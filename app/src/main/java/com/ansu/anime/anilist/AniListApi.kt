@@ -1637,12 +1637,16 @@ class AniListApi(
         return (execute(mutation, mapOf("id" to staffId), idempotent = false) != null).also { if (it) clearCache() }
     }
 
-    private fun JsonObject.toVoiceActor(): AniListVoiceActor? = AniListVoiceActor(
-        id = this["id"]?.jsonPrimitive?.content?.toIntOrNull() ?: return null,
-        name = this["name"]?.jsonObject?.get("full")?.jsonPrimitive?.contentOrNull ?: return null,
-        imageUrl = this["image"]?.jsonObject?.get("large")?.jsonPrimitive?.contentOrNull,
-        language = this["languageV2"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-    )
+    private fun JsonObject.toVoiceActor(): AniListVoiceActor? {
+        val actorId = this["id"]?.jsonPrimitive?.content?.toIntOrNull() ?: return null
+        val actorName = this["name"]?.jsonObject?.get("full")?.jsonPrimitive?.contentOrNull ?: return null
+        return AniListVoiceActor(
+            id = actorId,
+            name = actorName,
+            imageUrl = this["image"]?.jsonObject?.get("large")?.jsonPrimitive?.contentOrNull,
+            language = this["languageV2"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        )
+    }
 
     /** Japanese first (the original cast), English second, the other dubs after. */
     private fun languageRank(language: String): Int = when (language) {
