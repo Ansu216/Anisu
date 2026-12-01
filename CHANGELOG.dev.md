@@ -20,6 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-01
+
+### Added
+
+- [APK] **Christmas: the Santa hat is on the start-up logo, and a one-time Christmas card.** `StartupAnimation(season = ...)` takes the season (`MainActivity` passes `appearancePrefs.seasonalTheme.value`); during Christmas the A is wrapped in a `Box` that also carries `ic_emblem_christmas`, which drops onto the A's tip with a bouncy spring after the A fades in (`hatDrop`, 40 x 27 dp, offset -17 dp) and moves and scales with the A. `WelcomeOverlay(christmas = true)` reuses the welcome card with a Christmas title, message, sign-off ("Merry Christmas, Anisu Team"), buttons and the hat on the rotating badge (`RotatingLogoBadge(hat = true)`). `WelcomePrefs.hasSeenChristmas` / `markChristmasSeen` keep a per-year flag (`christmas_seen_<year>`, early January counts as the year before), so the card comes back every Christmas; `MainActivity` shows it after the start-up animation and after the welcome card, with the same background blur. Not build-tested.
+- [APK] **Discord is in About > Anisu Community and on the welcome and Christmas cards.** New `ic_discord.xml` (blurple disc, white mark, same 24 dp footprint as `ic_telegram`; mark scaled 0.58 inside a `<group>`). `AboutScreen` gets `DISCORD_URL` (`https://discord.gg/FNdncUGUK`) and a Discord `GlassRow` under Telegram in the community panel, and the Links row now says "Telegram, Discord, repository, licence, issues". `WelcomeGlassCard` (shared by the welcome and Christmas cards) has a second outlined button under Telegram: "Join us on Discord", or "Join the party on Discord" on the Christmas card.
+
+### Changed
+
+- [APK] **The GitHub workflows run again, the hourly nightly skips idle hours, and signing can use repository secrets.** `apk-nightly.yml`, `release-apk.yml` and `extract-fix-zip.yml` moved from `.github/disabled_workflows/` to `.github/workflows/`, the only folder GitHub runs. Nightly: the `plan` job gets a `fresh` step that, on the hourly `schedule` run only, reads `nightly.json` on the apk-nightly branch and sets `build_needed=false` when it already carries this commit and both APKs (so an idle hour costs seconds and a failed build is retried next hour); push and manual runs always build. The `build` matrix stays (release and debug build in parallel) and one `publish` job pushes whichever APKs were built in a single commit (`stage-nightly.sh` now stages `artifacts/apk-release` and `artifacts/apk-debug` and no longer merges with the branch). `cancel-in-progress` is now `github.event_name != 'schedule'`, so the hourly run no longer cancels a build in progress. Signing: both workflows get a step that writes the `KEYSTORE_BASE64` secret to `keystore/anisu.jks` when it is set (a warning otherwise) and pass `STORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` to Gradle as `ORG_GRADLE_PROJECT_ANSU_*`; `app/build.gradle.kts` ignores a blank override, so an unset secret keeps the committed key and nothing changes until the secrets exist. `keystore/README.md` has the steps and the one-time reinstall a new key causes.
+
 ## [1.2.3] - 2026-11-24
 
 ### Added

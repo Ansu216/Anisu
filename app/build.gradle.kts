@@ -94,13 +94,13 @@ android {
     // A keystore is committed at keystore/anisu.jks so that local builds and CI
     // produce identically-signed APKs with no setup. The credentials can be
     // overridden (e.g. -PANSU_STORE_PASSWORD=... or GitHub secrets) without
-    // touching this file.
+    // touching this file. A blank override (a secret that is not set) is ignored.
     signingConfigs {
         create("ansu") {
             storeFile = rootProject.file("keystore/anisu.jks")
-            storePassword = (project.findProperty("ANSU_STORE_PASSWORD") as String?) ?: "android"
-            keyAlias = (project.findProperty("ANSU_KEY_ALIAS") as String?) ?: "anisu"
-            keyPassword = (project.findProperty("ANSU_KEY_PASSWORD") as String?) ?: "android"
+            storePassword = (project.findProperty("ANSU_STORE_PASSWORD") as String?)?.takeIf { it.isNotBlank() } ?: "android"
+            keyAlias = (project.findProperty("ANSU_KEY_ALIAS") as String?)?.takeIf { it.isNotBlank() } ?: "anisu"
+            keyPassword = (project.findProperty("ANSU_KEY_PASSWORD") as String?)?.takeIf { it.isNotBlank() } ?: "android"
             // Sign with every scheme Android understands, not just v2. A v2-only APK is
             // rejected or flagged as untrusted by some installers, OEM package managers
             // and older devices; v1 (JAR) covers them, v2 is the modern baseline and v3

@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-01
+
+### Added
+
+- [APK] **Christmas: the Santa hat is on the start-up logo, and a one-time Christmas card.**
+- [APK] **Discord is in About > Anisu Community and on the welcome and Christmas cards.**
+
+### Changed
+
+- [APK] **The GitHub workflows run again, the hourly nightly skips idle hours, and signing can use repository secrets.**
+
 ## [1.2.3] - 2026-11-24
 
 ### Added

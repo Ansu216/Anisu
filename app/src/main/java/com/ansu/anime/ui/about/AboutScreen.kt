@@ -119,6 +119,7 @@ private const val DEVELOPER_NAME = "Ansuman Sahu"
 private const val DEVELOPER_HANDLE = "Ansu216"
 private const val REPO_URL = "https://github.com/Ansu216/Anisu"
 private const val TELEGRAM_URL = "https://t.me/anisu_anime_app"
+private const val DISCORD_URL = "https://discord.gg/FNdncUGUK"
 private const val DEVELOPER_URL = "https://github.com/$DEVELOPER_HANDLE"
 private const val ISSUES_URL = "$REPO_URL/issues"
 
@@ -264,7 +265,7 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                     GlassRow(
                         icon = Icons.Filled.Link,
                         title = "Anisu Community",
-                        description = "Telegram, repository, licence, issues",
+                        description = "Telegram, Discord, repository, licence, issues",
                         showDivider = false,
                         trailing = { LinkChevron() },
                         onClick = {
@@ -626,6 +627,19 @@ private fun LinksOverlay(
                         },
                         trailing = { LinkChevron() },
                         onClick = { onOpen(TELEGRAM_URL, "Telegram opened") },
+                    )
+                    GlassRow(
+                        title = "Discord",
+                        description = DISCORD_URL.removePrefix("https://"),
+                        leading = {
+                            Image(
+                                painter = painterResource(R.drawable.ic_discord),
+                                contentDescription = null,
+                                modifier = Modifier.size(40.dp),
+                            )
+                        },
+                        trailing = { LinkChevron() },
+                        onClick = { onOpen(DISCORD_URL, "Discord opened") },
                     )
                     GlassRow(
                         title = "Repository",

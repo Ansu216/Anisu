@@ -31,42 +31,27 @@ APK installable as an update.
 with read access can build APKs signed with this certificate. That is fine for a personal / nightly
 project, but **do not ship this to the Play Store** — Play requires a private upload key.
 
-### Rotating to secrets (recommended if the repo is/should be private)
+### Signing with repository secrets (already wired into the workflows)
 
-1. Base64-encode the keystore and store it as a repository secret `KEYSTORE_BASE64`:
+`apk-nightly.yml` and `release-apk.yml` look for these repository secrets and use them when they exist.
+Nothing changes until you add them: without `KEYSTORE_BASE64` the build falls back to the committed
+keystore above and prints a warning.
 
-   ```bash
-   base64 -w0 keystore/anisu.jks
-   ```
+| Secret | What it holds |
+|---|---|
+| `KEYSTORE_BASE64` | the new keystore, from `base64 -w0 my-new.jks` |
+| `STORE_PASSWORD` | its store password |
+| `KEY_ALIAS` | the key alias |
+| `KEY_PASSWORD` | the key password |
 
-2. Add secrets `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-3. Decode it in the workflow before the Gradle step:
+1. Make a private key, for example
+   `keytool -genkeypair -v -keystore my-new.jks -alias anisu -keyalg RSA -keysize 4096 -validity 10000`.
+   Keep `my-new.jks` somewhere safe and never commit it: losing it means nobody can update the app again.
+2. Add the four secrets under Settings > Secrets and variables > Actions.
+3. Run the nightly workflow once; the log should say "Signing with the keystore from the KEYSTORE_BASE64 secret".
+4. When you are happy, delete `keystore/anisu.jks` from the repository and add `keystore/*.jks` to `.gitignore`
+   (local `assembleRelease` then needs `-PANSU_STORE_PASSWORD=...` and a keystore of your own).
 
-   ```yaml
-   - name: Decode keystore
-     run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore/anisu.jks
-   ```
-
-4. Pass the passwords to Gradle (they already exist as overridable properties):
-
-   ```
-   ./gradlew assembleRelease \
-     -PANSU_STORE_PASSWORD="${{ secrets.STORE_PASSWORD }}" \
-     -PANSU_KEY_ALIAS="${{ secrets.KEY_ALIAS }}" \
-     -PANSU_KEY_PASSWORD="${{ secrets.KEY_PASSWORD }}"
-   ```
-
-5. Delete `keystore/anisu.jks` from the repository and add `keystore/*.jks` to
-   `.gitignore`.
-
-## Verify a built APK
-
-```bash
-apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
-```
-
-Expected fingerprint (SHA-256):
-
-```
-9E:BE:BC:E3:65:42:33:82:EE:E6:45:74:CD:F8:53:60:28:6A:C0:3D:B7:9D:CB:85:DB:E1:30:50:C7:F1:CC:BA
-```
+> **One-time cost:** the new key has a different signature, so Android will not install it over an APK
+> signed with the old key. Everyone who already has Anisu has to uninstall and reinstall once (back up
+> first). After that, updates work normally. Do it before the user base grows, and announce it.

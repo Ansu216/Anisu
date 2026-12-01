@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -60,6 +61,19 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 private const val TELEGRAM_URL = "https://t.me/anisu_anime_app"
+private const val DISCORD_URL = "https://discord.gg/FNdncUGUK"
+
+private const val CHRISTMAS_TITLE = "Merry Christmas from Anisu \uD83C\uDF84"
+
+/** The Christmas card's message: Santa, hot cocoa and a short wish list. */
+private const val CHRISTMAS_MESSAGE =
+    "Ho ho ho, it's the most wonderful time of the year! \uD83C\uDF85 Anisu put on a Santa hat, the snow is " +
+        "falling, and we couldn't let the season go by without saying thank you. Every watch, every share and " +
+        "every bit of feedback you sent us this year was the best present we could have asked for.\n\n" +
+        "So grab some hot cocoa \u2615, wrap up in your coziest blanket and finally watch that show you've been " +
+        "saving for the holidays. Our wish list is short: no buffering, no spoilers and plenty of new episodes. " +
+        "\uD83C\uDF81\n\n" +
+        "Happy holidays and a great new year, from all of us to all of you! \u2744\uFE0F"
 
 /**
  * The one-time welcome card: an [ErrorGlassCard]-style frosted card in the middle of the screen over a
@@ -77,6 +91,7 @@ fun WelcomeOverlay(
     visible: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    christmas: Boolean = false,
 ) {
     Box(modifier = modifier) {
         AnimatedVisibility(
@@ -96,6 +111,7 @@ fun WelcomeOverlay(
             ) {
                 WelcomeGlassCard(
                     onDismiss = onDismiss,
+                    christmas = christmas,
                     modifier = Modifier
                         .padding(horizontal = 28.dp)
                         .animateEnterExit(
@@ -111,6 +127,7 @@ fun WelcomeOverlay(
 @Composable
 private fun WelcomeGlassCard(
     onDismiss: () -> Unit,
+    christmas: Boolean,
     modifier: Modifier = Modifier,
 ) {
     HeavyGlassCard(
@@ -137,9 +154,9 @@ private fun WelcomeGlassCard(
                     .padding(horizontal = 24.dp, vertical = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                RotatingLogoBadge()
+                RotatingLogoBadge(hat = christmas)
                 Text(
-                    text = "Welcome to Anisu \uD83D\uDC4B",
+                    text = if (christmas) CHRISTMAS_TITLE else "Welcome to Anisu \uD83D\uDC4B",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = AnsuColors.TextPrimary,
@@ -147,7 +164,7 @@ private fun WelcomeGlassCard(
                     modifier = Modifier.padding(top = 22.dp),
                 )
                 Text(
-                    text = "Hey, and thank you for being here! Anisu is made by anime fans, for anime fans, " +
+                    text = if (christmas) CHRISTMAS_MESSAGE else "Hey, and thank you for being here! Anisu is made by anime fans, for anime fans, " +
                         "and we put a lot of care into every corner of it. Sign in with AniList to sync your lists, " +
                         "add sources to start streaming, and make the app yours in Settings.\n\n" +
                         "Found a bug or got an idea? Come hang out with us on Telegram, your feedback shapes what Anisu becomes. " +
@@ -158,7 +175,7 @@ private fun WelcomeGlassCard(
                     modifier = Modifier.padding(top = 10.dp),
                 )
                 Text(
-                    text = "With love, Anisu Team \u2764\uFE0F",
+                    text = if (christmas) "Merry Christmas, Anisu Team \uD83C\uDF81" else "With love, Anisu Team \u2764\uFE0F",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = AnsuColors.TextPrimary,
@@ -177,7 +194,23 @@ private fun WelcomeGlassCard(
                         .height(52.dp),
                 ) {
                     Text(
-                        text = "Join us on Telegram",
+                        text = if (christmas) "Join the party on Telegram" else "Join us on Telegram",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                OutlinedButton(
+                    onClick = { runCatching { uriHandler.openUri(DISCORD_URL) } },
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Text(
+                        text = if (christmas) "Join the party on Discord" else "Join us on Discord",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
@@ -195,7 +228,7 @@ private fun WelcomeGlassCard(
                         .height(58.dp),
                 ) {
                     Text(
-                        text = "Let's go",
+                        text = if (christmas) "Ho ho ho, let's go!" else "Let's go",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -207,7 +240,7 @@ private fun WelcomeGlassCard(
 
 /** The logo's "A" centred on a Material cookie shape that turns slowly, in place of the error card's badge. */
 @Composable
-private fun RotatingLogoBadge() {
+private fun RotatingLogoBadge(hat: Boolean = false) {
     val turn by rememberInfiniteTransition(label = "welcomeShape").animateFloat(
         initialValue = 0f,
         targetValue = 360f,
@@ -237,6 +270,17 @@ private fun RotatingLogoBadge() {
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(44.dp),
         )
+        if (hat) {
+            // The Christmas hat from About, riding on the tip of the A.
+            Image(
+                painter = painterResource(R.drawable.ic_emblem_christmas),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = 9.dp)
+                    .size(width = 39.dp, height = 26.dp),
+            )
+        }
     }
 }
 

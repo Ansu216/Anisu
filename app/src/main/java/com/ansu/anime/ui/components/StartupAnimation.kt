@@ -4,6 +4,8 @@ import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,6 +13,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -33,6 +37,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ansu.anime.R
+import com.ansu.anime.data.prefs.SeasonalTheme
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -51,6 +56,11 @@ private val LogoHeight = 64.dp
 /** The letters are sized so the tops of "n", "s" and "u" sit well under the A and the dot of the "i" just under its tip. */
 private const val LETTER_SIZE_PER_LOGO = 1.18f
 
+/** The Christmas hat on the A: its size, and how far above the top of the A it sits (its fur trim lands on the tip). */
+private val HatWidth = 40.dp
+private val HatHeight = 27.dp
+private val HatOffsetY = (-17).dp
+
 /** Each letter starts this much later (of the reveal) than the one before it. */
 private const val LETTER_STAGGER = 0.16f
 
@@ -60,8 +70,15 @@ private const val LETTER_STAGGER = 0.16f
  * while the app loads underneath, takes every touch while it plays, and is skipped when the system's animations are off.
  */
 @Composable
-fun StartupAnimation(onFinished: () -> Unit, modifier: Modifier = Modifier) {
+fun StartupAnimation(
+    onFinished: () -> Unit,
+    modifier: Modifier = Modifier,
+    season: SeasonalTheme? = null,
+) {
     val context = LocalContext.current
+    val christmas = season == SeasonalTheme.CHRISTMAS
+    // Christmas only: the Santa hat drops onto the tip of the A once the A is in (0 = above it, 1 = on it).
+    val hatDrop = remember { Animatable(if (christmas) 0f else 1f) }
     val logoAlpha = remember { Animatable(0f) }
     val logoScale = remember { Animatable(0.82f) }
     val reveal = remember { Animatable(0f) }
@@ -80,6 +97,7 @@ fun StartupAnimation(onFinished: () -> Unit, modifier: Modifier = Modifier) {
             launch { logoAlpha.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
             launch { logoScale.animateTo(1f, tween(600, easing = FastOutSlowInEasing)) }
         }
+        if (christmas) launch { hatDrop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
         delay(200)
         // ...then the letters follow, which moves the A left because the row stays centred as it grows.
         reveal.animateTo(1f, tween(1000, easing = LinearEasing))
@@ -91,6 +109,7 @@ fun StartupAnimation(onFinished: () -> Unit, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val letterSize = with(density) { (LogoHeight.value * LETTER_SIZE_PER_LOGO).dp.toSp() }
     val slidePx = with(density) { 18.dp.toPx() }
+    val hatDropPx = with(density) { 30.dp.toPx() }
 
     Box(
         modifier = modifier
@@ -108,9 +127,7 @@ fun StartupAnimation(onFinished: () -> Unit, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Row {
-            Image(
-                painter = painterResource(R.drawable.splash_logo_a),
-                contentDescription = null,
+            Box(
                 modifier = Modifier
                     .height(LogoHeight)
                     .aspectRatio(LOGO_ASPECT)
@@ -121,7 +138,29 @@ fun StartupAnimation(onFinished: () -> Unit, modifier: Modifier = Modifier) {
                         scaleX = logoScale.value
                         scaleY = logoScale.value
                     },
-            )
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.splash_logo_a),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (christmas) {
+                    // The same hat the About logo wears, riding on the A's tip so it moves and scales with it.
+                    Image(
+                        painter = painterResource(R.drawable.ic_emblem_christmas),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .offset(y = HatOffsetY)
+                            .size(width = HatWidth, height = HatHeight)
+                            .graphicsLayer {
+                                val p = hatDrop.value
+                                alpha = (p * 3f).coerceIn(0f, 1f)
+                                translationY = (1f - p) * -hatDropPx
+                            },
+                    )
+                }
+            }
             WORD.forEachIndexed { index, letter ->
                 RevealLetter(
                     letter = letter,
