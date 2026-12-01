@@ -1,83 +1,41 @@
 #!/usr/bin/env bash
 #
-# Stage ONE variant of the nightly build onto a fresh directory, ready to be
-# pushed to the `apk-nightly` branch by `push-nightly.sh`.
+# Stage the nightly build onto a fresh directory, ready to be pushed to the
+# `apk-nightly` branch by `push-nightly.sh`.
 #
 # Used by `.github/workflows/apk-nightly.yml`. The release and the debug APK are
-# built in parallel and published **independently**: each leg runs this script as
-# soon as its build succeeds, so a failure on one side never holds back the other.
-#
-# Because a single leg knows nothing about the other one, this script first reads
-# the branch as it stands. When the branch already carries a build from *this* run
-# (the sibling variant of this very run, identified by the run id this script writes
-# into nightly.json), its APK is carried over so publishing one leg never drops the
-# other. A branch carrying a build from an older run is replaced wholesale instead, so
-# the two APKs can never belong to different runs. The run id is what identifies the
-# run: neither the version *name* (every nightly is called `<version>-nightly` now)
-# nor the version *code* (the shared release counter, deliberately the same on every
-# nightly) can say which run a build belongs to.
+# built in parallel and published **together**: the single `publish` job downloads both
+# artifacts (`artifacts/apk-release/` and `artifacts/apk-debug/`) and this script puts
+# whichever of them exist on the branch in one commit. If one build failed, only the
+# other APK is staged, and nightly.json lists exactly what is there.
 #
 # Usage: stage-nightly.sh <output-directory>
 #
 # Reads these from the environment (set by the workflow):
 #
-#   VARIANT            release | debug
+#   VARIANT            both | release | debug (informational)
 #   VERSION_NAME, VERSION_CODE, ISO   the version computed by the `plan` job
-#   GITHUB_REPOSITORY, GITHUB_TOKEN   to read the current branch
 #   GITHUB_SHA, GITHUB_RUN_ID         written into nightly.json
 #
-# The APK this leg built is looked up under `artifacts/`.
 
 set -euo pipefail
 
 STAGE="${1:?usage: stage-nightly.sh <output-directory>}"
-: "${VARIANT:?VARIANT is required}"
 : "${VERSION_NAME:?VERSION_NAME is required}"
 : "${VERSION_CODE:?VERSION_CODE is required}"
 : "${ISO:?ISO is required}"
-: "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
-: "${GITHUB_TOKEN:?GITHUB_TOKEN is required}"
 
 mkdir -p "$STAGE"
 
-# The file this leg publishes, and the one its sibling would have published.
-case "$VARIANT" in
-  release) APK_NAME="Ansu-nightly.apk";       SIBLING="Ansu-nightly-debug.apk" ;;
-  debug)   APK_NAME="Ansu-nightly-debug.apk"; SIBLING="Ansu-nightly.apk" ;;
-  *) echo "::error::stage-nightly.sh got an unknown variant '$VARIANT'"; exit 1 ;;
-esac
-
-# `download-artifact@v4` flattens uploaded paths, so find the APK by name.
-APK="$(find artifacts -type f -name '*.apk' | head -1 || true)"
-if [ -z "$APK" ]; then
-  echo "::error::No APK artifact was found for the $VARIANT build."
+# `download-artifact@v4` puts each artifact in a folder named after it.
+RELEASE_APK="$(find artifacts -type f -path '*apk-release*' -name '*.apk' | head -1 || true)"
+DEBUG_APK="$(find artifacts -type f -path '*apk-debug*' -name '*.apk' | head -1 || true)"
+if [ -z "$RELEASE_APK" ] && [ -z "$DEBUG_APK" ]; then
+  echo "::error::No APK artifact was found."
   exit 1
 fi
-cp "$APK" "$STAGE/$APK_NAME"
-
-# Carry the sibling variant over, but only when it belongs to this same run.
-EXISTING="$(mktemp -d)"
-if git clone --quiet --depth 1 --branch apk-nightly \
-    "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-    "$EXISTING" 2>/dev/null; then
-  EXISTING_RUN="$(python3 - "$EXISTING/nightly.json" <<'PY' 2>/dev/null || true
-import json
-import sys
-
-try:
-    manifest = json.load(open(sys.argv[1], encoding="utf-8"))
-    # The run id says whether that build belongs to this run. The version name is only a fallback for a
-    # manifest written before the id was recorded, and it can never equal a run id anyway.
-    print(manifest.get("runId") or manifest.get("versionName", ""))
-except Exception:
-    pass
-PY
-)"
-  if [ "$EXISTING_RUN" = "$GITHUB_RUN_ID" ] && [ -f "$EXISTING/$SIBLING" ]; then
-    cp "$EXISTING/$SIBLING" "$STAGE/$SIBLING"
-    echo "Carried over the sibling variant $SIBLING from the same run."
-  fi
-fi
+if [ -n "$RELEASE_APK" ]; then cp "$RELEASE_APK" "$STAGE/Ansu-nightly.apk"; fi
+if [ -n "$DEBUG_APK" ]; then cp "$DEBUG_APK" "$STAGE/Ansu-nightly-debug.apk"; fi
 
 # nightly.json lists exactly the APKs the branch now carries. The in-app updater
 # reads `apk`, which is always the release build; `apkDebug` is informational.
@@ -119,7 +77,7 @@ cat > "$STAGE/README.md" <<'MD'
 This branch is **generated automatically** by the
 [`Anisu Nightly APK`](../actions/workflows/apk-nightly.yml) workflow.
 Every run replaces the branch with the newest build. The release and the debug
-APK are published independently, as soon as their own build succeeds.
+APK are published together, in one commit, once both builds are done.
 
 | File | Description |
 |---|---|
