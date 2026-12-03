@@ -313,7 +313,13 @@ fun SearchScreen(
     }
 
     // ---- Search history and the expanding search panel ----
-    val history by container.searchHistory.items.collectAsStateWithLifecycle()
+    // Anime, Characters and Staff each remember their own searches.
+    val historyStore = when (panelMode) {
+        SearchPanelMode.ANIME -> container.searchHistory
+        SearchPanelMode.CHARACTERS -> container.characterSearchHistory
+        SearchPanelMode.STAFF -> container.staffSearchHistory
+    }
+    val history by historyStore.items.collectAsStateWithLifecycle()
     // True while the search bar is open: the dark panel has grown out of it to the screen's edges and shows the history.
     var searching by remember { mutableStateOf(false) }
     val expand = remember { Animatable(0f) }
@@ -344,6 +350,7 @@ fun SearchScreen(
 
     val openPerson: (com.ansu.anime.anilist.AniListPersonHit) -> Unit = { hit ->
         val kind = if (panelMode == SearchPanelMode.STAFF) com.ansu.anime.core.util.PersonKind.STAFF else com.ansu.anime.core.util.PersonKind.CHARACTER
+        historyStore.add(query)
         closeSearch()
         navController.navigate(
             container.selectionHolder.openPerson(com.ansu.anime.core.util.PersonPreview(kind, hit.id, hit.name, hit.imageUrl, hit.subtitle)),
@@ -366,7 +373,9 @@ fun SearchScreen(
           // Filter chips and results sit under the bar row, which is drawn last so the panel can slide beneath it.
           // Only the results (not the bar itself) are the blur source: the bar samples this layer, so including
           // the bar in it would make the pill blur its own text.
-          Column(modifier = Modifier.fillMaxSize().backdropSource(backdrop)) {
+          // The open search panel is part of the source too, so the bar frosts the panel and not the results under it.
+          Box(modifier = Modifier.fillMaxSize().backdropSource(backdrop)) {
+          Column(modifier = Modifier.fillMaxSize()) {
             // The filter sheet's options are AniList's, so they are not offered while a single source is searched.
             val chips = if (sourceId == null) activeFilterChips(filters) else emptyList()
             // With no chip row, the results list starts at the top of the screen and its own top content padding
@@ -482,9 +491,6 @@ fun SearchScreen(
             }
           }
 
-          // Blurred, fading status bar: results scrolling up under it are softened instead of cut off.
-          com.ansu.anime.ui.components.StatusBarBlurFade(backdrop = backdrop, modifier = Modifier.align(Alignment.TopCenter))
-
           if (panelVisible) {
               SearchPanel(
                   panelBackgroundStyle = container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle().value,
@@ -499,10 +505,11 @@ fun SearchScreen(
                   filter = query.trim(),
                   bottomPadding = padding.calculateBottomPadding(),
                   topInset = topInset,
-                  onPick = { submit(it) },
+                  // Anime searches run and fold the panel away; a name search just fills the bar, its results are in the panel.
+                  onPick = { if (panelMode == SearchPanelMode.ANIME) submit(it) else query = it },
                   onFill = { query = it },
-                  onRemove = container.searchHistory::remove,
-                  onClearAll = container.searchHistory::clear,
+                  onRemove = historyStore::remove,
+                  onClearAll = historyStore::clear,
                   onOpen = { anime -> closeSearch(); openResult(anime) },
                   mode = panelMode,
                   onMode = { session.panelMode = it },
@@ -512,6 +519,13 @@ fun SearchScreen(
                   onRetryPeople = { retryTick += 1 },
                   onOpenPerson = openPerson,
               )
+          }
+          }
+
+          // Blurred, fading status bar: results scrolling up under it are softened instead of cut off.
+          // While the panel is open it covers the status bar itself.
+          if (!panelVisible) {
+              com.ansu.anime.ui.components.StatusBarBlurFade(backdrop = backdrop, modifier = Modifier.align(Alignment.TopCenter))
           }
 
           val pressGroup = com.ansu.anime.ui.components.rememberPressGroup()
@@ -526,7 +540,7 @@ fun SearchScreen(
                   value = query,
                   onValueChange = { query = it },
                   onClear = { query = "" },
-                  onSearch = { if (panelMode == SearchPanelMode.ANIME) submit() else focusManager.clearFocus() },
+                  onSearch = { if (panelMode == SearchPanelMode.ANIME) submit() else { historyStore.add(query); focusManager.clearFocus() } },
                   hint = when (panelMode) {
                       SearchPanelMode.ANIME -> "Search anime..."
                       SearchPanelMode.CHARACTERS -> "Search characters..."
@@ -799,8 +813,43 @@ private fun SearchPanel(
             item(key = "mode-chips") { PanelModeChips(mode = mode, onMode = onMode) }
             if (mode != SearchPanelMode.ANIME) {
                 val noun = if (mode == SearchPanelMode.CHARACTERS) "characters" else "staff"
+                if (!typing && history.isNotEmpty()) {
+                    item(key = "people-history-header") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Search history",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = AnsuColors.TextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = onClearAll) { Text("Clear all", color = AnsuColors.TextSecondary) }
+                        }
+                    }
+                    items(history, key = { "people-history-$it" }) { entry ->
+                        SearchHistoryRow(
+                            text = entry,
+                            onPick = { onPick(entry) },
+                            onFill = { onFill(entry) },
+                            onRemove = { onRemove(entry) },
+                        )
+                    }
+                } else if (typing && shown.isNotEmpty()) {
+                    item(key = "people-matching-header") { PanelSectionHeader("From your searches") }
+                    items(shown, key = { "people-matching-$it" }) { entry ->
+                        SearchHistoryRow(
+                            text = entry,
+                            onPick = { onPick(entry) },
+                            onFill = { onFill(entry) },
+                            onRemove = { onRemove(entry) },
+                        )
+                    }
+                }
                 when {
-                    !typing || typed1(filter) -> item(key = "people-hint") { EmptyPanelText("Type a name to search $noun.") }
+                    !typing || typed1(filter) -> if (history.isEmpty() || typing) item(key = "people-hint") { EmptyPanelText("Type a name to search $noun.") }
                     peopleLoading -> item(key = "people-loading") { PanelSpinner() }
                     peopleFailed -> item(key = "people-failed") {
                         Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {

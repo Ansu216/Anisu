@@ -12,6 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.5] - 2026-12-03
+
+### Added
+
+- [APK] **The Characters and Staff searches keep their own history.**
+
+- [APK] **Hold the save button on the details page: the page frosts over and the list droplets pour out of it.**
+
+### Fixed
+
+- [APK] **The bottom bar no longer shows the results' colours while the search panel is open.**
+- [APK] **Schedule, News and My List scroll as one page.**
+
 ## [1.2.4] - 2026-12-01
 
 ### Added

@@ -9,9 +9,9 @@ import org.json.JSONArray
  * What the user has searched for, newest first, kept in plain SharedPreferences as a small JSON array.
  * A search counts once: repeating one moves it back to the top instead of adding a copy.
  */
-class SearchHistoryPrefs(context: Context) {
+class SearchHistoryPrefs(context: Context, fileName: String = DEFAULT_FILE) {
 
-    private val prefs = context.applicationContext.getSharedPreferences("ansu_search_history", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences(fileName, Context.MODE_PRIVATE)
 
     private val _items = MutableStateFlow(load())
 
@@ -45,6 +45,10 @@ class SearchHistoryPrefs(context: Context) {
     }
 
     companion object {
+        /** The anime searches; the Characters and Staff searches each get a file of their own so the lists stay apart. */
+        const val DEFAULT_FILE = "ansu_search_history"
+        const val CHARACTERS_FILE = "ansu_search_history_characters"
+        const val STAFF_FILE = "ansu_search_history_staff"
         private const val KEY_ITEMS = "items"
         const val MAX_ITEMS = 30
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -168,124 +169,162 @@ fun MySpaceScreen(
         ListTab.Repeating -> if (isLoggedIn) repeating else localRepeating
     }
 
+    val onSync: () -> Unit = {
+        if (!isSyncing) {
+            isSyncing = true
+            scope.launch {
+                val result = container.librarySyncRepository.syncToAniList()
+                isSyncing = false
+                val message = when {
+                    result == null -> "Sign in to AniList to sync"
+                    result.checked == 0 -> "Nothing saved on this device to sync"
+                    result.failed > 0 -> "Synced ${result.changed} item(s), ${result.failed} failed"
+                    result.changed == 0 -> "Already up to date with AniList"
+                    else -> "Synced ${result.changed} item(s) to AniList"
+                }
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                if (result != null && result.changed > 0) reloadKey++
+            }
+        }
+    }
+    val header: @Composable () -> Unit = {
+        MySpaceHeader(
+            name = viewer?.name,
+            avatarUrl = viewer?.avatarUrl,
+            bannerUrl = viewer?.bannerUrl,
+            isLoggedIn = isLoggedIn,
+            isSyncing = isSyncing,
+            selected = selected,
+            onConnect = { navController.navigate(Dest.ANILIST_LOGIN) },
+            onSettings = { navController.navigate(Dest.SETTINGS) },
+            onDownloads = { navController.navigate(Dest.DOWNLOADS) },
+            onSync = onSync,
+            onTab = { container.appearancePrefs.setMySpaceTab(it.name) },
+        )
+    }
+    val loadingNow = isLoggedIn && isLoading
+    val tablet = com.ansu.anime.ui.components.LocalTabletMode.current
+
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = { AppBottomBarReserve() },
     ) { padding ->
+        val bottom = 4.dp + padding.calculateBottomPadding()
+        // The whole page is ONE scrolling list: the banner, shortcuts and tabs are its first item and scroll away
+        // with the shows, instead of staying put and leaving the list a strip at the bottom of the screen.
         // The background sits inside the recorded layer: without it the layer is transparent wherever no card is
         // drawn, so the nav bar had nothing opaque to blur on this screen.
-        Column(modifier = Modifier.fillMaxSize().backdropSource(backdrop)) {
-            ProfileBanner(
-                name = viewer?.name,
-                avatarUrl = viewer?.avatarUrl,
-                bannerUrl = viewer?.bannerUrl,
-                isLoggedIn = isLoggedIn,
-                onConnect = { navController.navigate(Dest.ANILIST_LOGIN) },
-            )
-
-            // The two shortcuts from the sketch: the settings (unchanged) and the downloaded episodes.
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+        if (tablet && !loadingNow && shown.isNotEmpty()) {
+            // Tablet mode: the list cards sit in two columns instead of one stretched row each.
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+                modifier = Modifier.fillMaxSize().backdropSource(backdrop),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = bottom),
             ) {
-                ShortcutBox(icon = Icons.Filled.Settings, label = "Settings", onClick = { navController.navigate(Dest.SETTINGS) })
-                ShortcutBox(icon = Icons.Filled.Download, label = "Your downloads", onClick = { navController.navigate(Dest.DOWNLOADS) })
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // "My [AniList logo] List", as in the sketch.
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = "My", style = MaterialTheme.typography.titleMedium, color = AnsuColors.TextPrimary)
-                    Image(
-                        painter = painterResource(R.drawable.ic_anilist),
-                        contentDescription = "AniList",
-                        modifier = Modifier.size(22.dp).clip(RoundedCornerShape(5.dp)),
-                    )
-                    Text(text = "List", style = MaterialTheme.typography.titleMedium, color = AnsuColors.TextPrimary)
-                }
-                // Only meaningful with an account: uploads what is saved on this device to AniList.
-                if (isLoggedIn) {
-                    SyncButton(
-                        syncing = isSyncing,
-                        onClick = {
-                            if (isSyncing) return@SyncButton
-                            isSyncing = true
-                            scope.launch {
-                                val result = container.librarySyncRepository.syncToAniList()
-                                isSyncing = false
-                                val message = when {
-                                    result == null -> "Sign in to AniList to sync"
-                                    result.checked == 0 -> "Nothing saved on this device to sync"
-                                    result.failed > 0 -> "Synced ${result.changed} item(s), ${result.failed} failed"
-                                    result.changed == 0 -> "Already up to date with AniList"
-                                    else -> "Synced ${result.changed} item(s) to AniList"
-                                }
-                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                                if (result != null && result.changed > 0) reloadKey++
-                            }
-                        },
-                    )
-                }
-            }
-
-            // Scrolls sideways instead of squeezing the chips, so a long label like "Completed" never wraps.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(androidx.compose.foundation.rememberScrollState())
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                ListTab.entries.forEach { tab ->
-                    ListChip(text = tab.label, selected = tab == selected, onClick = { container.appearancePrefs.setMySpaceTab(tab.name) })
-                }
-            }
-
-            when {
-                isLoggedIn && isLoading -> Box(modifier = Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.TopCenter) {
-                    CircularProgressIndicator(color = AnsuColors.Accent)
-                }
-                shown.isEmpty() -> CenteredMessage(
-                    if (isLoggedIn) "Nothing in ${selected.label} yet."
-                    else "Nothing in ${selected.label} yet. Open any anime and use the heart or bookmark button to save it on this device.",
-                )
-                // Tablet mode: the list cards sit in two columns instead of one stretched row each.
-                com.ansu.anime.ui.components.LocalTabletMode.current -> androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                    columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
-                    modifier = Modifier.fillMaxSize().padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 32.dp,
-                        top = 4.dp,
-                        end = 32.dp,
-                        bottom = 4.dp + padding.calculateBottomPadding(),
-                    ),
-                ) {
-                    gridItems(shown, key = { it.id }) { media ->
+                item(
+                    span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) },
+                    key = "header",
+                    contentType = "header",
+                ) { header() }
+                gridItems(shown, key = { it.id }, contentType = { "media" }) { media ->
+                    Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                         ListItemRow(media = media, onDetails = { onAnimeSelected(media.toSAnime()) })
                     }
                 }
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(top = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 20.dp,
-                        top = 4.dp,
-                        end = 20.dp,
-                        bottom = 4.dp + padding.calculateBottomPadding(),
-                    ),
-                ) {
-                    items(shown, key = { it.id }) { media ->
-                        ListItemRow(media = media, onDetails = { onAnimeSelected(media.toSAnime()) })
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().backdropSource(backdrop),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = bottom),
+            ) {
+                item(key = "header", contentType = "header") { header() }
+                when {
+                    loadingNow -> item(key = "loading", contentType = "message") {
+                        Box(modifier = Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.TopCenter) {
+                            CircularProgressIndicator(color = AnsuColors.Accent)
+                        }
+                    }
+                    shown.isEmpty() -> item(key = "empty", contentType = "message") {
+                        CenteredMessage(
+                            if (isLoggedIn) "Nothing in ${selected.label} yet."
+                            else "Nothing in ${selected.label} yet. Open any anime and use the heart or bookmark button to save it on this device.",
+                        )
+                    }
+                    else -> items(shown, key = { it.id }, contentType = { "media" }) { media ->
+                        Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                            ListItemRow(media = media, onDetails = { onAnimeSelected(media.toSAnime()) })
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** Everything above the shows: the profile banner, the two shortcuts, the "My List" title with Sync, and the list tabs. */
+@Composable
+private fun MySpaceHeader(
+    name: String?,
+    avatarUrl: String?,
+    bannerUrl: String?,
+    isLoggedIn: Boolean,
+    isSyncing: Boolean,
+    selected: ListTab,
+    onConnect: () -> Unit,
+    onSettings: () -> Unit,
+    onDownloads: () -> Unit,
+    onSync: () -> Unit,
+    onTab: (ListTab) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        ProfileBanner(name = name, avatarUrl = avatarUrl, bannerUrl = bannerUrl, isLoggedIn = isLoggedIn, onConnect = onConnect)
+
+        // The two shortcuts from the sketch: the settings (unchanged) and the downloaded episodes.
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ShortcutBox(icon = Icons.Filled.Settings, label = "Settings", onClick = onSettings)
+            ShortcutBox(icon = Icons.Filled.Download, label = "Your downloads", onClick = onDownloads)
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // "My [AniList logo] List", as in the sketch.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(text = "My", style = MaterialTheme.typography.titleMedium, color = AnsuColors.TextPrimary)
+                Image(
+                    painter = painterResource(R.drawable.ic_anilist),
+                    contentDescription = "AniList",
+                    modifier = Modifier.size(22.dp).clip(RoundedCornerShape(5.dp)),
+                )
+                Text(text = "List", style = MaterialTheme.typography.titleMedium, color = AnsuColors.TextPrimary)
+            }
+            // Only meaningful with an account: uploads what is saved on this device to AniList.
+            if (isLoggedIn) {
+                SyncButton(syncing = isSyncing, onClick = onSync)
+            }
+        }
+
+        // Scrolls sideways instead of squeezing the chips, so a long label like "Completed" never wraps.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ListTab.entries.forEach { tab ->
+                ListChip(text = tab.label, selected = tab == selected, onClick = { onTab(tab) })
+            }
+        }
+        Spacer(Modifier.height(6.dp))
     }
 }
 

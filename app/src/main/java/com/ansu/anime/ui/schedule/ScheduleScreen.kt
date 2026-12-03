@@ -118,39 +118,40 @@ fun ScheduleScreen(
         val barInset = padding.calculateBottomPadding()
         // The floating toggle is a sibling of the content it blurs, never inside it.
         Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .backdropSource(backdrop)
-                    .padding(top = padding.calculateTopPadding()),
-            ) {
-                Text(
-                    text = if (tab == ScheduleTab.NEWS) "Anime News" else "Schedule",
-                    color = AnsuColors.TextPrimary,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp),
-                )
-
-                Box(modifier = Modifier.weight(1f)) {
-                    if (state.isLoading) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            // The title scrolls away with the list (it is the list's first item), so the whole screen is for reading.
+            // The list runs up under the status bar, which blurs and fades what passes beneath it.
+            val title = if (tab == ScheduleTab.NEWS) "Anime News" else "Schedule"
+            val topInset = padding.calculateTopPadding()
+            Box(modifier = Modifier.fillMaxSize().backdropSource(backdrop)) {
+                if (state.isLoading) {
+                    Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
+                        ScreenTitle(title)
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(color = AnsuColors.Accent)
                         }
-                    } else {
-                        when (tab) {
-                            ScheduleTab.NEWS -> NewsList(articles = state.news, loading = state.newsLoading, bottomInset = barInset)
-                            ScheduleTab.SCHEDULE -> ScheduleList(
-                                entries = state.schedule,
-                                selectedDate = selectedDate,
-                                onSelectDate = { selectedDate = it },
-                                onClick = onEntrySelected,
-                                bottomInset = barInset,
-                            )
-                        }
+                    }
+                } else {
+                    when (tab) {
+                        ScheduleTab.NEWS -> NewsList(
+                            title = title,
+                            articles = state.news,
+                            loading = state.newsLoading,
+                            topInset = topInset,
+                            bottomInset = barInset,
+                        )
+                        ScheduleTab.SCHEDULE -> ScheduleList(
+                            title = title,
+                            entries = state.schedule,
+                            selectedDate = selectedDate,
+                            onSelectDate = { selectedDate = it },
+                            onClick = onEntrySelected,
+                            topInset = topInset,
+                            bottomInset = barInset,
+                        )
                     }
                 }
             }
+            com.ansu.anime.ui.components.StatusBarBlurFade(backdrop = backdrop, modifier = Modifier.align(Alignment.TopCenter))
 
             if (!separateTabs) {
                 SubTabToggle(
@@ -314,25 +315,42 @@ private fun ToggleSegment(
     }
 }
 
+/** The big heading at the top of the Schedule and News pages. */
 @Composable
-private fun NewsList(articles: List<NewsArticle>, loading: Boolean, bottomInset: Dp) {
+private fun ScreenTitle(text: String) {
+    Text(
+        text = text,
+        color = AnsuColors.TextPrimary,
+        fontSize = 30.sp,
+        fontWeight = FontWeight.ExtraBold,
+        modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun NewsList(title: String, articles: List<NewsArticle>, loading: Boolean, topInset: Dp, bottomInset: Dp) {
     if (articles.isEmpty()) {
-        if (loading) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AnsuColors.Accent)
+        Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
+            ScreenTitle(title)
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                if (loading) {
+                    CircularProgressIndicator(color = AnsuColors.Accent)
+                } else {
+                    EmptyState(text = "Could not load the news. Check your connection and reopen this tab.")
+                }
             }
-        } else {
-            EmptyState(text = "Could not load the news. Check your connection and reopen this tab.")
         }
         return
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = bottomInset + 72.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(top = topInset, bottom = bottomInset + 72.dp),
     ) {
-        items(articles, key = { it.id }) { article ->
-            NewsCard(article = article)
+        item(key = "title", contentType = "title") { ScreenTitle(title) }
+        items(articles, key = { it.id }, contentType = { "article" }) { article ->
+            Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                NewsCard(article = article)
+            }
         }
     }
 }
@@ -394,24 +412,32 @@ private fun NewsCard(article: NewsArticle) {
 
 @Composable
 private fun ScheduleList(
+    title: String,
     entries: List<ScheduleEntry>,
     selectedDate: LocalDate,
     onSelectDate: (LocalDate) -> Unit,
     onClick: (ScheduleEntry) -> Unit,
+    topInset: Dp,
     bottomInset: Dp,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        DayPillBar(selectedDate = selectedDate, onSelectDate = onSelectDate)
-
-        val dayEntries = entries.filter { it.date == selectedDate }
+    val dayEntries = remember(entries, selectedDate) { entries.filter { it.date == selectedDate } }
+    // The title and the day pills are the first items, so they scroll away with the episodes instead of
+    // keeping a third of the screen for themselves.
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = topInset, bottom = bottomInset + 72.dp),
+    ) {
+        item(key = "title", contentType = "title") { ScreenTitle(title) }
+        item(key = "days", contentType = "days") { DayPillBar(selectedDate = selectedDate, onSelectDate = onSelectDate) }
         if (dayEntries.isEmpty()) {
-            EmptyState(text = "Nothing airing on ${selectedDate.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())}.")
+            item(key = "empty", contentType = "empty") {
+                Box(modifier = Modifier.fillMaxWidth().height(240.dp)) {
+                    EmptyState(text = "Nothing airing on ${selectedDate.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())}.")
+                }
+            }
         } else {
-            LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = bottomInset + 72.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(dayEntries, key = { "${it.animeId}-${it.episodeNumber}" }) { entry ->
+            items(dayEntries, key = { "${it.animeId}-${it.episodeNumber}" }, contentType = { "episode" }) { entry ->
+                Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)) {
                     ScheduleCard(entry = entry, onClick = { onClick(entry) })
                 }
             }

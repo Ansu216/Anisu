@@ -98,6 +98,7 @@ import com.ansu.anime.ui.components.GenreChip
 import com.ansu.anime.ui.components.PersonCard
 import com.ansu.anime.ui.components.PosterGlassLabel
 import com.ansu.anime.ui.components.GlassDropdownMenu
+import com.ansu.anime.ui.components.blurWhile
 import com.ansu.anime.ui.components.LocalPosterSettled
 import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.components.StatItem
@@ -146,6 +147,8 @@ fun DetailsScreen(
     var expandSynopsis by remember { mutableStateOf(false) }
     var playingTrailer by remember { mutableStateOf<com.ansu.anime.data.repository.Trailer?>(null) }
     var showComments by remember { mutableStateOf(false) }
+    // The press-and-hold list picker on the save button.
+    val listPicker = remember { ListPickerController() }
     // The download options dialog: asks for the picture quality of one episode, or for how many episodes to queue.
     var downloadDialog by remember { mutableStateOf<DownloadDialogTarget?>(null) }
     // The menu a long press on an episode opens (download, or play the other way round).
@@ -225,7 +228,10 @@ fun DetailsScreen(
             settledOnly = true,
             modifier = Modifier.recordGlassBackground(glassBackground, AnsuColors.Background),
         )
-        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().blurWhile(listPicker.active),
+            contentPadding = PaddingValues(bottom = 40.dp),
+        ) {
             item {
                 // Art of this exact entry: a first season keeps the series backdrop, while later seasons,
                 // movies and specials use their own banner/cover so they no longer all look the same.
@@ -292,10 +298,7 @@ fun DetailsScreen(
                     // Signed in it edits the AniList list; signed out it edits the on-device list.
                     showListButton = anime?.anilistId != null,
                     listStatus = state.shownListStatus,
-                    onSetListStatus = {
-                        container.diagnostics.log(LogCategory.CLICK, "List status set to $it: ${anime?.title}")
-                        viewModel.setListStatus(it)
-                    },
+                    listPicker = listPicker,
                 )
             }
 
@@ -523,6 +526,17 @@ fun DetailsScreen(
                 }
             }
         }
+        // Hold the save button: the page frosts over and the list droplets pour out of it.
+        if (listPicker.shown) {
+            ListStatusPickerOverlay(
+                controller = listPicker,
+                currentStatus = state.shownListStatus,
+                onPick = {
+                    container.diagnostics.log(LogCategory.CLICK, "List status set to $it: ${anime?.title}")
+                    viewModel.setListStatus(it)
+                },
+            )
+        }
     }
     }
 
@@ -739,7 +753,7 @@ private fun PlayLikeRow(
     onToggleLike: () -> Unit,
     showListButton: Boolean,
     listStatus: String?,
-    onSetListStatus: (String?) -> Unit,
+    listPicker: ListPickerController,
 ) {
     val pressGroup = com.ansu.anime.ui.components.rememberPressGroup()
     Row(
@@ -788,37 +802,11 @@ private fun PlayLikeRow(
             }
         }
         if (showListButton) {
-            var menuOpen by remember { mutableStateOf(false) }
-            Box {
-                HeavyGlassCard(modifier = Modifier.height(50.dp).pressGroupWidth(pressGroup, 2, 50.dp), shape = CircleShape, tintAlpha = 0.5f) {
-                    BouncyIconButton(onClick = { menuOpen = true }, modifier = Modifier.fillMaxSize()) {
-                        Icon(
-                            imageVector = if (listStatus != null) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                            contentDescription = ListStatus.label(listStatus),
-                            tint = if (listStatus != null) AnsuColors.Accent else AnsuColors.TextPrimary,
-                        )
-                    }
-                }
-                GlassDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    ListStatus.ALL.forEach { status ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    ListStatus.label(status),
-                                    fontWeight = if (status == listStatus) FontWeight.Bold else FontWeight.Normal,
-                                )
-                            },
-                            onClick = { menuOpen = false; onSetListStatus(status) },
-                        )
-                    }
-                    if (listStatus != null) {
-                        DropdownMenuItem(
-                            text = { Text("Remove from list") },
-                            onClick = { menuOpen = false; onSetListStatus(null) },
-                        )
-                    }
-                }
-            }
+            SaveListButton(
+                controller = listPicker,
+                listStatus = listStatus,
+                modifier = Modifier.height(50.dp).pressGroupWidth(pressGroup, 2, 50.dp),
+            )
         }
     }
 }
