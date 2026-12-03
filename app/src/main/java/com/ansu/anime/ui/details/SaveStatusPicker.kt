@@ -19,8 +19,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.getBottom
-import androidx.compose.foundation.layout.getTop
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -64,6 +62,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -617,7 +616,7 @@ private fun CookieButton(center: Offset, hasStatus: Boolean, amp: Animatable<Flo
             val radius = lerp(ButtonRadius.toPx(), CookieButtonRadius.toPx(), k)
             cookieInto(path, amp.value.coerceAtLeast(0f), spin.value, radius)
             val c = this.center
-            androidx.compose.ui.graphics.drawscope.translate(c.x, c.y) {
+            translate(c.x, c.y) {
                 drawPath(path, AnsuColors.Accent.copy(alpha = 0.96f * k))
             }
         }
@@ -673,7 +672,7 @@ private fun StatusDroplet(
             val border = if (current) AnsuColors.Accent else Color.White.copy(alpha = 0.30f * (1f - t))
             rotate(arc.tangentDegrees((p * theta).coerceAtLeast(0.02f)), pivot = c) {
                 scale(1f + 0.5f * travel, 1f - 0.2f * travel, pivot = c) {
-                    androidx.compose.ui.graphics.drawscope.translate(c.x, c.y) {
+                    translate(c.x, c.y) {
                         drawPath(path, fill)
                         drawPath(path, border, style = Stroke(width = if (current) 2.2.dp.toPx() else 1.2.dp.toPx()))
                     }
