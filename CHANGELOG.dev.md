@@ -20,6 +20,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- [APK] **Each home row has an arrow beside its name that opens a vertical page of everything in it.** `ShelfHeader` takes `onSeeAll` and draws a chevron at the right end of the header, level with the name (the whole header is tappable); the Home rows pass it. New route `Dest.FEED` (`feed/{name}`, `feedRoute`) opens `FeedPageScreen` (`ui/home/FeedPageScreen.kt`): a poster grid with titles, 3 columns (6 in Tablet mode), its own `FeedPageViewModel` paging the same AniList feed 30 titles at a time as the last rows come into view, with a retry card if a page fails. Not build-tested.
+- [APK] **Dragging the player's seek bar shows the time it will land on and how far that skips.** `PlayerSeekBar` floats a bubble above the thumb while it is dragged (`ScrubBubble`: target time plus a signed skip such as +1:20 or -0:35); it is placed in the layout pass so it adds no height to the bar. Not build-tested.
+
+### Changed
+
+- [APK] **The save picker's droplets sit on a gentle curve with their names always showing.** `ArcLayout` in `SaveStatusPicker.kt` is now a "(" curve (one droplet every ~60 dp, bulging toward the middle of the screen, flowing back toward the button's column) instead of a circular arc, following the sketch; it picks the roomier direction and tightens its step on short screens. Every name sits beside its droplet from the moment the droplet lands (`DropletLabel`, fading in with it) instead of appearing on hover; the name under the finger turns white (red for Remove). The droplet for the list the title is saved under, and the one under the finger, are white rotating four-sided cookies (the previous accent ring is gone). Not build-tested.
+- [APK] **The save picker animates faster.** Droplets pour out in about a third of the time (stagger 22 ms instead of 45 ms, stiffer springs), the frost and cookie come in at 170 ms, closing retracts in about 160 ms, and the hover cookie and name highlight react quicker. Not build-tested.
+
+### Fixed
+
+- [APK] **The glow behind a character or staff page no longer scrolls away, and its hard edge is gone.** `PersonScreen`'s `FlowingGradient` was translated up with the first list item, so it vanished after one scroll; it now stays behind the page. Its blobs were larger than its 520 dp box and the canvas did not clip, so what spilled below the closing fade showed as a straight line across the page; the canvas is now `clipToBounds()`. Not build-tested.
+- [APK] **Backing out of a character or staff page returns to that same search panel.** `openPerson` closed the panel before navigating, and the Search screen's own state is lost when it leaves composition, so Back landed on the anime results for the typed name. `SearchSession` now carries `reopenPanel`, `people` and `peopleFor`: the screen reopens the panel already expanded on the same chip, with the same typed name and the same results (no refetch). Not build-tested.
+
+
 ## [1.2.5] - 2026-12-03
 ### Added
 

@@ -54,6 +54,7 @@ import com.ansu.anime.ui.components.HeroCarousel
 import com.ansu.anime.ui.components.PagedPosterRow
 import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.components.ShelfHeader
+import com.ansu.anime.ui.navigation.feedRoute
 import com.ansu.anime.ui.navigation.Dest
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlinx.coroutines.launch
@@ -226,6 +227,7 @@ fun HomeScreen(
                         row = state.feed(AniListFeed.TRENDING_NOW),
                         onLoadMore = { viewModel.loadMore(AniListFeed.TRENDING_NOW) },
                         onClick = selectAnime,
+                        onSeeAll = { navController.navigate(feedRoute(AniListFeed.TRENDING_NOW)) },
                     )
                 }
 
@@ -255,6 +257,7 @@ fun HomeScreen(
                         row = row,
                         onLoadMore = { viewModel.loadMore(row.feed) },
                         onClick = selectAnime,
+                        onSeeAll = { navController.navigate(feedRoute(row.feed)) },
                     )
                 }
 
@@ -344,6 +347,7 @@ private fun FeedShelf(
     row: FeedState,
     onLoadMore: () -> Unit,
     onClick: (SAnime) -> Unit,
+    onSeeAll: () -> Unit,
 ) {
     // Runs when the row first composes (i.e. scrolls into view) and again if it
     // leaves and re-enters composition after a failed first load.
@@ -352,7 +356,7 @@ private fun FeedShelf(
     if (row.hasLoaded && row.items.isEmpty()) return
 
     Column {
-        ShelfHeader(row.feed.title)
+        ShelfHeader(row.feed.title, onSeeAll = onSeeAll)
         if (row.items.isEmpty()) {
             if (row.loadFailed) {
                 com.ansu.anime.ui.components.ErrorGlassCard(

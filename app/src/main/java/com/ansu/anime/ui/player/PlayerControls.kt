@@ -622,6 +622,19 @@ fun PlayerSeekBar(
             ),
         contentAlignment = Alignment.CenterStart,
     ) {
+        // While the bar is being dragged, a bubble above the thumb says where it will land and how far that skips.
+        dragFraction?.let { dragged ->
+            if (durationMs > 0) {
+                val targetSec = (dragged * durationMs / 1000f).toLong()
+                val deltaSec = targetSec - positionMs / 1000
+                ScrubBubble(
+                    time = formatDuration(targetSec),
+                    skip = (if (deltaSec >= 0) "+" else "-") + formatDuration(kotlin.math.abs(deltaSec)),
+                    fraction = dragged,
+                    widthPx = widthPx,
+                )
+            }
+        }
         if (style != SeekBarStyle.Classic) {
             StyledSeekVisual(style = style, fraction = fraction, dragging = dragFraction != null, compact = compact, modifier = Modifier.fillMaxSize())
         } else {
@@ -655,6 +668,30 @@ fun PlayerSeekBar(
                 .background(AnsuColors.Accent),
         )
         }
+    }
+}
+
+/** The time under the finger and the signed skip from the current position, floating above the seek bar's thumb. */
+@Composable
+private fun ScrubBubble(time: String, skip: String, fraction: Float, widthPx: Float) {
+    val gapPx = with(LocalDensity.current) { 24.dp.roundToPx() }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            // Placed from the layout pass on its own, so it adds no height to the bar and can sit above it.
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = Int.MAX_VALUE, maxHeight = Int.MAX_VALUE))
+                layout(0, 0) {
+                    val x = (fraction * widthPx - placeable.width / 2f).coerceIn(0f, (widthPx - placeable.width).coerceAtLeast(0f))
+                    placeable.place(x.toInt(), -(placeable.height + gapPx))
+                }
+            }
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.Black.copy(alpha = 0.78f))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        Text(time, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(skip, color = AnsuColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
     }
 }
 

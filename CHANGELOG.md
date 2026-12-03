@@ -12,6 +12,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- [APK] **Each home row has an arrow beside its name that opens a vertical page of everything in it.**
+- [APK] **Dragging the player's seek bar shows the time it will land on and how far that skips.**
+
+### Changed
+
+- [APK] **The save picker's droplets sit on a gentle curve with their names always showing.**
+- [APK] **The save picker animates faster.**
+
+### Fixed
+
+- [APK] **The glow behind a character or staff page no longer scrolls away, and its hard edge is gone.**
+- [APK] **Backing out of a character or staff page returns to that same search panel.**
+
 ## [1.2.5] - 2026-12-03
 
 ### Added

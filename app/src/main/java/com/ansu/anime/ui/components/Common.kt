@@ -108,13 +108,31 @@ import com.ansu.anime.data.db.ContinueWatchingEntity
 import com.ansu.anime.ui.theme.AnsuColors
 
 @Composable
-fun ShelfHeader(title: String, modifier: Modifier = Modifier) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        color = AnsuColors.TextPrimary,
-        modifier = modifier.padding(start = tabletDp(20.dp, 32.dp), top = 26.dp, bottom = 12.dp),
-    )
+fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> Unit)? = null) {
+    // With [onSeeAll] an arrow sits at the right end of the header, level with the name; the whole header opens
+    // the vertical page of that row.
+    androidx.compose.foundation.layout.Row(
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onSeeAll != null) Modifier.clickable(onClick = onSeeAll) else Modifier)
+            .padding(start = tabletDp(20.dp, 32.dp), end = tabletDp(12.dp, 24.dp), top = 26.dp, bottom = 12.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = AnsuColors.TextPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        if (onSeeAll != null) {
+            androidx.compose.material3.Icon(
+                imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "See all $title",
+                tint = AnsuColors.TextSecondary,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
 }
 
 /** A poster-only catalogue row — the generic browse shelf used for extension and AniList lists. */

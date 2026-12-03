@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -190,15 +191,12 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
     }
 
     Box(modifier = Modifier.fillMaxSize().background(AnsuColors.Background)) {
-        // The gradient is part of the page: it scrolls away with the header instead of staying behind the list.
+        // The gradient stays behind the page while it scrolls, so the glow never disappears.
         FlowingGradient(
             colors = colors,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(520.dp)
-                .graphicsLayer {
-                    translationY = if (listState.firstVisibleItemIndex == 0) -listState.firstVisibleItemScrollOffset.toFloat() else -size.height
-                },
+                .height(520.dp),
         )
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item(key = "bar") {
@@ -509,7 +507,8 @@ private fun FlowingGradient(colors: List<Color>, modifier: Modifier = Modifier) 
         label = "personGradientPhase",
     )
     val page = AnsuColors.Background
-    Canvas(modifier = modifier) {
+    // Clipped to its own box: the blobs are bigger than it, and what spilled out below the fade showed as a hard line.
+    Canvas(modifier = modifier.clipToBounds()) {
         drawRect(c0.copy(alpha = 0.32f))
         val radius = size.width * 0.9f
         listOf(c0, c1, c2).forEachIndexed { i, color ->

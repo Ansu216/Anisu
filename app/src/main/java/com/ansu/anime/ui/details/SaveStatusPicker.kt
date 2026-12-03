@@ -1,6 +1,7 @@
 package com.ansu.anime.ui.details
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -19,6 +20,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.getBottom
+import androidx.compose.foundation.layout.getTop
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -56,13 +59,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -330,25 +333,35 @@ private val DroppedIcon: ImageVector by lazy {
     }.build()
 }
 
-/** Where the droplets sit: an arc that leaves the button and bends toward the roomier side of the screen. */
+/**
+ * Where the droplets sit: a gentle "(" curve leaving the button, one droplet every [stepY], bulging toward the middle
+ * of the screen and flowing back toward the button's column at the far end, like the sketch. [u] runs from 0 (the
+ * button) to [count] (the last droplet), so a droplet at slot k travels the curve from u = 0 to u = k + 1.
+ */
 private class ArcLayout(
     val center: Offset,
-    val radius: Float,
     val dirX: Float,
     val dirY: Float,
-    val thetas: FloatArray,
+    val stepY: Float,
+    val bulge: Float,
+    val count: Int,
 ) {
+    val thetas = FloatArray(count) { (it + 1).toFloat() }
     val slots: List<Offset> = thetas.map { pointAt(it) }
 
-    /** The point on the arc [theta] radians out of the button. */
-    fun pointAt(theta: Float) = Offset(
-        center.x + dirX * radius * (1f - cos(theta)),
-        center.y + dirY * radius * sin(theta),
+    private val along = (PI / (count + 1)).toFloat()
+
+    fun pointAt(u: Float) = Offset(
+        center.x + dirX * bulge * sin(along * u),
+        center.y + dirY * stepY * u,
     )
 
-    /** The direction of travel at [theta], in degrees, for stretching a droplet along its path. */
-    fun tangentDegrees(theta: Float): Float =
-        Math.toDegrees(atan2((dirY * radius * cos(theta)).toDouble(), (dirX * radius * sin(theta)).toDouble())).toFloat()
+    /** The direction of travel at [u], in degrees, for stretching a droplet along its path. */
+    fun tangentDegrees(u: Float): Float {
+        val dx = dirX * bulge * cos(along * u) * along
+        val dy = dirY * stepY
+        return Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
+    }
 }
 
 private fun arcLayout(
@@ -361,38 +374,25 @@ private fun arcLayout(
     d: Float,
 ): ArcLayout {
     val drop = DropSize.value * d
-    val spacing = drop + DropGap.value * d
     val margin = 14f * d + drop / 2f
     val dirX = if (center.x > width / 2f) -1f else 1f
     val roomX = if (dirX < 0f) center.x - margin else width - center.x - margin
     val minY = topInset + drop / 2f + 8f * d
     val maxY = height - bottomInset - drop / 2f - 8f * d
 
-    // The biggest radius (up to 230 dp) whose arc still fits across the screen.
-    var radius = 230f * d
-    var step: Float
-    do {
-        step = 2f * asin(min(1f, spacing / (2f * radius)))
-        val tryCount = step * count
-        val reachX = if (tryCount >= PI.toFloat()) 2f * radius else radius * (1f - cos(tryCount))
-        val fits = (reachX <= roomX && tryCount <= PI.toFloat() * 0.9f) || radius <= spacing
-        if (!fits) radius -= 8f * d
-    } while (!fits)
-    val sweep = step * count
-    val reachY = radius * (if (sweep >= (PI / 2).toFloat()) 1f else sin(sweep))
+    val idealStep = (DropSize.value + 14f) * d
+    val minStep = (DropSize.value + 4f) * d
+    val downStep = min(idealStep, (maxY - center.y) / count)
+    val upStep = min(idealStep, (center.y - minY) / count)
     val prefersDown = center.y < height / 2f
-    val fitsDown = center.y + reachY <= maxY
-    val fitsUp = center.y - reachY >= minY
-    val dirY = when {
-        prefersDown && fitsDown -> 1f
-        !prefersDown && fitsUp -> -1f
-        fitsDown -> 1f
-        fitsUp -> -1f
-        prefersDown -> 1f
-        else -> -1f
+    val goDown = when {
+        prefersDown && downStep >= idealStep -> true
+        !prefersDown && upStep >= idealStep -> false
+        else -> downStep >= upStep
     }
-    val thetas = FloatArray(count) { step * (it + 1) }
-    return ArcLayout(center, radius, dirX, dirY, thetas)
+    val step = max(if (goDown) downStep else upStep, minStep * 0.9f)
+    val bulge = min(58f * d, roomX)
+    return ArcLayout(center, dirX, if (goDown) 1f else -1f, step, bulge, count)
 }
 
 /** The frosted picker. Composed by the details page while [ListPickerController.shown]. */
@@ -429,12 +429,13 @@ internal fun ListStatusPickerOverlay(
     }
 
     LaunchedEffect(Unit) {
-        launch { bg.animateTo(1f, tween(280, easing = FastOutSlowInEasing)) }
-        launch { buttonAmp.animateTo(COOKIE_AMP, spring(dampingRatio = 0.55f, stiffness = 420f)) }
+        launch { bg.animateTo(1f, tween(170, easing = FastOutSlowInEasing)) }
+        launch { buttonAmp.animateTo(COOKIE_AMP, spring(dampingRatio = 0.6f, stiffness = 800f)) }
+        // The droplet nearest the button comes out first, whichever way the curve runs.
         drops.forEachIndexed { i, drop ->
             launch {
-                delay(70L + i * 45L)
-                drop.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 170f))
+                delay(10L + i * 22L)
+                drop.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 460f))
             }
         }
     }
@@ -445,12 +446,12 @@ internal fun ListStatusPickerOverlay(
         controller.startClosing()
         scope.launch {
             coroutineScope {
-                launch { bg.animateTo(0f, tween(260, easing = FastOutSlowInEasing)) }
-                launch { buttonAmp.animateTo(0f, tween(240, easing = FastOutSlowInEasing)) }
+                launch { bg.animateTo(0f, tween(160, easing = FastOutSlowInEasing)) }
+                launch { buttonAmp.animateTo(0f, tween(150, easing = FastOutSlowInEasing)) }
                 drops.asReversed().forEachIndexed { i, drop ->
                     launch {
-                        delay(i * 22L)
-                        drop.animateTo(0f, tween(250, easing = FastOutSlowInEasing))
+                        delay(i * 10L)
+                        drop.animateTo(0f, tween(160, easing = FastOutSlowInEasing))
                     }
                 }
             }
@@ -547,12 +548,13 @@ internal fun ListStatusPickerOverlay(
             spin = spin,
         )
 
-        // The droplets.
+        // The droplets. The one the title is saved under, and the one under the finger, are white four-sided cookies.
         options.forEachIndexed { i, option ->
             val hovered = hoverIndex == i
+            val selected = option.status != null && option.status == currentStatus
             val hover by animateFloatAsState(
-                targetValue = if (hovered) COOKIE_AMP else 0f,
-                animationSpec = spring(dampingRatio = 0.5f, stiffness = 520f),
+                targetValue = if (hovered || selected) COOKIE_AMP else 0f,
+                animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
                 label = "hoverAmp$i",
             )
             StatusDroplet(
@@ -562,22 +564,22 @@ internal fun ListStatusPickerOverlay(
                 arc = arc,
                 progress = drops[i],
                 hover = { hover },
-                current = option.status != null && option.status == currentStatus,
                 spin = spin,
                 dropPx = dropPx,
             )
         }
 
-        // The names, fading in beside whichever droplet the finger is over.
+        // Every name is always showing beside its droplet; the one under the finger lights up white.
         options.forEachIndexed { i, option ->
-            val labelAlpha by animateFloatAsState(
-                targetValue = if (hoverIndex == i) 1f else 0f,
-                animationSpec = tween(180),
-                label = "label$i",
+            DropletLabel(
+                text = option.label,
+                slot = arc.slots[i],
+                dropPx = dropPx,
+                marginPx = 10f * d,
+                hovered = hoverIndex == i,
+                remove = option.remove,
+                alpha = { ((drops[i].value - 0.6f) / 0.4f).coerceIn(0f, 1f) },
             )
-            if (labelAlpha > 0.01f) {
-                DropletLabel(text = option.label, slot = arc.slots[i], dropPx = dropPx, marginPx = 10f * d, alpha = { labelAlpha })
-            }
         }
     }
 }
@@ -616,7 +618,7 @@ private fun CookieButton(center: Offset, hasStatus: Boolean, amp: Animatable<Flo
             val radius = lerp(ButtonRadius.toPx(), CookieButtonRadius.toPx(), k)
             cookieInto(path, amp.value.coerceAtLeast(0f), spin.value, radius)
             val c = this.center
-            translate(c.x, c.y) {
+            androidx.compose.ui.graphics.drawscope.translate(c.x, c.y) {
                 drawPath(path, AnsuColors.Accent.copy(alpha = 0.96f * k))
             }
         }
@@ -636,7 +638,6 @@ private fun StatusDroplet(
     arc: ArcLayout,
     progress: Animatable<Float, *>,
     hover: () -> Float,
-    current: Boolean,
     spin: State<Float>,
     dropPx: Float,
 ) {
@@ -669,12 +670,12 @@ private fun StatusDroplet(
             cookieInto(path, amp, spin.value, radius)
             val c = this.center
             val fill = lerp(Color.White.copy(alpha = 0.15f), hoverFill.copy(alpha = 0.96f), t)
-            val border = if (current) AnsuColors.Accent else Color.White.copy(alpha = 0.30f * (1f - t))
+            val border = Color.White.copy(alpha = 0.30f * (1f - t))
             rotate(arc.tangentDegrees((p * theta).coerceAtLeast(0.02f)), pivot = c) {
                 scale(1f + 0.5f * travel, 1f - 0.2f * travel, pivot = c) {
-                    translate(c.x, c.y) {
+                    androidx.compose.ui.graphics.drawscope.translate(c.x, c.y) {
                         drawPath(path, fill)
-                        drawPath(path, border, style = Stroke(width = if (current) 2.2.dp.toPx() else 1.2.dp.toPx()))
+                        drawPath(path, border, style = Stroke(width = 1.2.dp.toPx()))
                     }
                 }
             }
@@ -682,7 +683,6 @@ private fun StatusDroplet(
         val t = (hover() / COOKIE_AMP).coerceIn(0f, 1f)
         val iconTint = when {
             option.remove -> lerp(RemoveRed, Color.White, t)
-            current -> lerp(AnsuColors.Accent, AnsuColors.Background, t)
             else -> lerp(AnsuColors.TextPrimary, AnsuColors.Background, t)
         }
         Icon(
@@ -699,22 +699,52 @@ private fun StatusDroplet(
     }
 }
 
-/** The category name in a small dark pill, on whichever side of its droplet has room. */
+/** The category name in a small pill on whichever side of its droplet has room; white while its droplet is under the finger. */
 @Composable
-private fun DropletLabel(text: String, slot: Offset, dropPx: Float, marginPx: Float, alpha: () -> Float) {
+private fun DropletLabel(
+    text: String,
+    slot: Offset,
+    dropPx: Float,
+    marginPx: Float,
+    hovered: Boolean,
+    remove: Boolean,
+    alpha: () -> Float,
+) {
+    val fill by animateColorAsState(
+        targetValue = when {
+            hovered && remove -> RemoveRed
+            hovered -> Color.White
+            else -> AnsuColors.BackgroundElevated.copy(alpha = 0.94f)
+        },
+        animationSpec = tween(100),
+        label = "labelFill",
+    )
+    val ink by animateColorAsState(
+        targetValue = when {
+            hovered && remove -> Color.White
+            hovered -> AnsuColors.Background
+            remove -> RemoveRed
+            else -> AnsuColors.TextPrimary
+        },
+        animationSpec = tween(100),
+        label = "labelInk",
+    )
     Layout(
         modifier = Modifier
             .fillMaxSize()
-            .graphicsLayer { this.alpha = alpha() },
+            .graphicsLayer {
+                this.alpha = alpha()
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            },
         content = {
             Text(
                 text = text,
-                color = AnsuColors.TextPrimary,
+                color = ink,
                 fontSize = 13.sp,
                 maxLines = 1,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(AnsuColors.BackgroundElevated.copy(alpha = 0.94f))
+                    .background(fill)
                     .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(10.dp))
                     .padding(horizontal = 12.dp, vertical = 7.dp),
             )

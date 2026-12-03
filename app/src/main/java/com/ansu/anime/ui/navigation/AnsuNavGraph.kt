@@ -93,6 +93,8 @@ object Dest {
     const val DETAILS = "details"
     /** Character or staff page: `person/{kind}/{id}` (see [personRoute]). */
     const val PERSON = "person/{kind}/{id}"
+    /** The vertical "see all" page of a home row: `feed/{name}` (see [feedRoute]). */
+    const val FEED = "feed/{name}"
     const val SOURCES = "sources"
     const val PLAYER = "player"
     const val EXTENSIONS = "extensions"
@@ -101,6 +103,9 @@ object Dest {
 
 /** The route of one character's or staff member's page. */
 fun personRoute(kind: com.ansu.anime.core.util.PersonKind, id: Int): String = "person/${kind.name}/$id"
+
+/** The route of the vertical "see all" page of one home row. */
+fun feedRoute(feed: com.ansu.anime.anilist.AniListFeed): String = "feed/${feed.name}"
 
 /** Bottom bar destinations, in display order. */
 val bottomNavDestinations = listOf(Dest.HOME, Dest.SEARCH, Dest.SCHEDULE, Dest.NEWS, Dest.MY_SPACE)
@@ -468,6 +473,16 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                         navController.navigate(if (auto) Dest.PLAYER else Dest.SOURCES)
                     },
                 )
+            }
+        }
+        composable(
+            Dest.FEED,
+            arguments = listOf(androidx.navigation.navArgument("name") { type = androidx.navigation.NavType.StringType }),
+        ) { entry ->
+            val feed = com.ansu.anime.anilist.AniListFeed.entries.firstOrNull { it.name == entry.arguments?.getString("name") }
+                ?: com.ansu.anime.anilist.AniListFeed.TRENDING_NOW
+            TabletCentered(840.dp) {
+                com.ansu.anime.ui.home.FeedPageScreen(container = container, navController = navController, feed = feed)
             }
         }
         composable(

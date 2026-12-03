@@ -23,6 +23,16 @@ class SearchSession {
     /** The chip chosen in the open search panel; kept so the panel opens on the same chip next time. */
     var panelMode by mutableStateOf(SearchPanelMode.ANIME)
 
+    /**
+     * Set when a character or staff page is opened from the open panel, so backing out lands in the same panel
+     * (same chip, same typed name, same results) instead of on the anime results for that name.
+     */
+    var reopenPanel: Boolean = false
+
+    /** The characters or staff the open panel found, and what they were found for, so they survive the round trip. */
+    var people by mutableStateOf<List<com.ansu.anime.anilist.AniListPersonHit>>(emptyList())
+    var peopleFor: Pair<SearchPanelMode, String>? = null
+
     var query by mutableStateOf("")
     var filters by mutableStateOf(AniListSearchFilters())
     var results by mutableStateOf<List<SAnime>>(emptyList())

@@ -1,5 +1,5 @@
 1.2.5
-2026120301
+2026120302
 nightly
 # version.txt - the release metadata, read by app/build.gradle.kts and by the
 # workflows. Three value lines, then these notes:

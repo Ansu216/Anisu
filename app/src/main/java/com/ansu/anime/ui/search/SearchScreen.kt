@@ -287,8 +287,8 @@ fun SearchScreen(
     val panelMode = session.panelMode
     var peopleLoading by remember { mutableStateOf(false) }
     var peopleFailed by remember { mutableStateOf(false) }
-    var people by remember { mutableStateOf<List<com.ansu.anime.anilist.AniListPersonHit>>(emptyList()) }
-    var peopleFor by remember { mutableStateOf<Pair<SearchPanelMode, String>?>(null) }
+    var people by session::people
+    var peopleFor by session::peopleFor
     LaunchedEffect(panelMode, typedNow, retryTick) {
         if (panelMode == SearchPanelMode.ANIME || typedNow.length < 2) {
             people = emptyList()
@@ -321,8 +321,10 @@ fun SearchScreen(
     }
     val history by historyStore.items.collectAsStateWithLifecycle()
     // True while the search bar is open: the dark panel has grown out of it to the screen's edges and shows the history.
-    var searching by remember { mutableStateOf(false) }
-    val expand = remember { Animatable(0f) }
+    // Coming back from a character or staff page reopens the panel the way it was left.
+    var searching by remember { mutableStateOf(session.reopenPanel) }
+    LaunchedEffect(Unit) { session.reopenPanel = false }
+    val expand = remember { Animatable(if (searching) 1f else 0f) }
     LaunchedEffect(searching) {
         if (searching) {
             expand.animateTo(1f, tween(420, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)))
@@ -351,7 +353,9 @@ fun SearchScreen(
     val openPerson: (com.ansu.anime.anilist.AniListPersonHit) -> Unit = { hit ->
         val kind = if (panelMode == SearchPanelMode.STAFF) com.ansu.anime.core.util.PersonKind.STAFF else com.ansu.anime.core.util.PersonKind.CHARACTER
         historyStore.add(query)
-        closeSearch()
+        // The panel stays open underneath: Back from the page returns to these results.
+        session.reopenPanel = true
+        focusManager.clearFocus()
         navController.navigate(
             container.selectionHolder.openPerson(com.ansu.anime.core.util.PersonPreview(kind, hit.id, hit.name, hit.imageUrl, hit.subtitle)),
         )
