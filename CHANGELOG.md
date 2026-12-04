@@ -14,15 +14,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **The player's episode list falls back to the series art, and long episode descriptions collapse.** Episodes without a thumbnail show the show's banner or poster; the description in the portrait player shows three lines with a More / Less toggle.
+- [APK] **The details page has two layouts to choose from.** Settings > Appearance > Details page switches between Classic (the original, default) and Streaming (logo hero, quick actions, Overview / Episodes / Comments tabs).
+- [APK] **Comments under the player can be turned off when the Streaming layout is chosen.** The switch only appears with Streaming; Classic always shows them, as before.
+- [APK] **Home rows can be reordered and hidden.** Settings > Home layout lists Continue Watching, Your Next Watch and every catalogue row with up/down arrows and a switch for each.
 - [APK] **Each home row has an arrow beside its name that opens a vertical page of everything in it.**
-- [APK] **Dragging the player's seek bar shows the time it will land on and how far that skips.**
+- [APK] **Swiping to seek shows the time you will land on and how far that skips.**
 
 ### Changed
 
-- [APK] **The save picker's droplets sit on a gentle curve with their names always showing.**
+- [APK] **The save picker's droplets sit on a half circle around the button, with their names always showing.**
 - [APK] **The save picker animates faster.**
 
 ### Fixed
+
+- [APK] **A missing description, banner, poster or avatar from AniList no longer causes an error.**
+- [APK] **The save picker's names no longer sit on top of their droplets, and touch targets match what is drawn.**
 
 - [APK] **The glow behind a character or staff page no longer scrolls away, and its hard edge is gone.**
 - [APK] **Backing out of a character or staff page returns to that same search panel.**

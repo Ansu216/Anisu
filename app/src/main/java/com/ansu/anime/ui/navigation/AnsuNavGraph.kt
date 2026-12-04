@@ -73,6 +73,7 @@ object Dest {
     const val NEWS = "news"
     const val SETTINGS = "settings"
     const val APPEARANCE = "appearance"
+    const val HOME_LAYOUT = "home_layout"
     const val PLAYER_STREAMING = "player_streaming"
     const val ABOUT = "about"
     const val DEVELOPER_OPTIONS = "developer-options"
@@ -356,6 +357,9 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         }
         composable(Dest.APPEARANCE) {
             TabletCentered(720.dp) { AppearanceScreen(container = container, navController = navController) }
+        }
+        composable(Dest.HOME_LAYOUT) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.settings.HomeLayoutScreen(container = container, navController = navController) }
         }
         composable(Dest.PLAYER_STREAMING) {
             TabletCentered(720.dp) { com.ansu.anime.ui.playersettings.PlayerStreamingScreen(container = container, navController = navController) }

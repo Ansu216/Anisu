@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import com.ansu.anime.core.util.formatDuration
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -61,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** What the video-surface gestures may do, straight from Settings > Player and streaming. */
@@ -98,8 +101,15 @@ fun PlayerGestureLayer(
     modifier: Modifier = Modifier,
     /** Called with true when a hold starts and false when it ends; the caller sets and restores the speed. */
     onHoldSpeed: (Boolean) -> Unit = {},
+    /** Where the video is and how long it is, so a swipe can show the time it will land on. */
+    positionMs: () -> Long = { 0L },
+    durationMs: () -> Long = { 0L },
 ) {
     val context = LocalContext.current
+    val positionNow by rememberUpdatedState(positionMs)
+    val durationNow by rememberUpdatedState(durationMs)
+    // While a horizontal swipe is in progress: the time it would land on and the signed skip from here.
+    var seekPreview by remember { mutableStateOf<SeekPreview?>(null) }
     val holdCallback by rememberUpdatedState(onHoldSpeed)
     var holding by remember { mutableStateOf(false) }
     // Never leave the video stuck at 2x if the layer leaves the screen mid-hold.
@@ -253,23 +263,26 @@ fun PlayerGestureLayer(
                         val seconds = (travelled / size.width.coerceAtLeast(1) * SWIPE_SEEK_FULL_WIDTH_S).roundToInt()
                         return seconds * 1000L
                     }
-                    fun label(): String {
-                        val s = seekMs() / 1000
-                        return if (s >= 0) "+${s}s" else "${s}s"
-                    }
                     detectHorizontalDragGestures(
                         onDragStart = { travelled = 0f },
                         onHorizontalDrag = { change, dragAmount ->
                             change.consume()
                             travelled += dragAmount
-                            showHud(label())
+                            val from = positionNow()
+                            val length = durationNow()
+                            val target = (from + seekMs()).coerceIn(0L, if (length > 0L) length else Long.MAX_VALUE)
+                            seekPreview = SeekPreview(targetMs = target, deltaSec = (target - from) / 1000)
                         },
                         onDragEnd = {
                             val ms = seekMs()
                             if (ms != 0L) onSeekBy(ms)
                             travelled = 0f
+                            seekPreview = null
                         },
-                        onDragCancel = { travelled = 0f },
+                        onDragCancel = {
+                            travelled = 0f
+                            seekPreview = null
+                        },
                     )
                 }
                 .pointerInput(config.enabled, config.brightness, config.volume) {
@@ -331,6 +344,29 @@ fun PlayerGestureLayer(
                 }
             }
         }
+        seekPreview?.let { preview ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.Black.copy(alpha = 0.62f))
+                    .padding(horizontal = 28.dp, vertical = 14.dp),
+            ) {
+                Text(
+                    text = formatDuration(preview.targetMs / 1000),
+                    color = Color.White,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Text(
+                    text = (if (preview.deltaSec >= 0) "+" else "-") + formatDuration(abs(preview.deltaSec)),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
         hud?.let {
             Text(
                 text = it,
@@ -347,6 +383,8 @@ fun PlayerGestureLayer(
         }
     }
 }
+
+private class SeekPreview(val targetMs: Long, val deltaSec: Long)
 
 private const val SKIP_SERIES_MS = 700L
 const val HOLD_SPEED = 2f

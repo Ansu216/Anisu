@@ -106,6 +106,29 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putString(KEY_ACCENT, value.key).apply()
     }
 
+    private val _detailsLayout = MutableStateFlow(DetailsLayout.fromKey(prefs.getString(KEY_DETAILS_LAYOUT, null)))
+
+    /** Which details page layout is drawn. Classic is the original and the default. */
+    val detailsLayout: StateFlow<DetailsLayout> = _detailsLayout
+
+    fun setDetailsLayout(value: DetailsLayout) {
+        _detailsLayout.value = value
+        prefs.edit().putString(KEY_DETAILS_LAYOUT, value.key).apply()
+    }
+
+    private val _portraitComments = MutableStateFlow(prefs.getBoolean(KEY_PORTRAIT_COMMENTS, true))
+
+    /**
+     * The episode's AniList discussion under its description in the player (portrait). Only a choice with the
+     * Streaming details layout; the Classic layout always shows it, as before.
+     */
+    val portraitComments: StateFlow<Boolean> = _portraitComments
+
+    fun setPortraitComments(value: Boolean) {
+        _portraitComments.value = value
+        prefs.edit().putBoolean(KEY_PORTRAIT_COMMENTS, value).apply()
+    }
+
     private val _tabletUnlocked = MutableStateFlow(prefs.getBoolean(KEY_TABLET_UNLOCKED, false))
 
     /** Tablet mode stays hidden (no toggle) until it is unlocked by tapping the Anisu logo in About seven times. */
@@ -352,6 +375,8 @@ class AppearancePrefs(context: Context) {
         private const val NO_SOURCE = Long.MIN_VALUE
         private const val KEY_MY_SPACE_TAB = "my_space_tab"
         private const val KEY_TITLE_LANGUAGE = "title_language"
+        private const val KEY_DETAILS_LAYOUT = "details_layout"
+        private const val KEY_PORTRAIT_COMMENTS = "portrait_comments"
 
         private const val KEY_BACKGROUND_STYLE = "background_style"
         private const val KEY_AMOLED = "amoled_black"
@@ -393,6 +418,16 @@ enum class TitleLanguage(val key: String, val label: String) {
 
     companion object {
         fun fromKey(key: String?): TitleLanguage = entries.firstOrNull { it.key == key } ?: ROMAJI
+    }
+}
+
+/** The details page layout: the original, or the streaming-app style with a logo hero, action row and tabs. */
+enum class DetailsLayout(val key: String, val label: String) {
+    CLASSIC("classic", "Classic"),
+    STREAMING("streaming", "Streaming");
+
+    companion object {
+        fun fromKey(key: String?): DetailsLayout = entries.firstOrNull { it.key == key } ?: CLASSIC
     }
 }
 

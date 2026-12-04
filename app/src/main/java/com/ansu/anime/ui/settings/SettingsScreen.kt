@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -107,9 +108,15 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                 SettingsRow(
                     icon = Icons.Filled.Palette,
                     title = "Appearance",
-                    subtitle = "Titles, accent and navigation bar",
-                    showDivider = false,
+                    subtitle = "Titles, details page, accent and navigation bar",
                     onClick = { navController.navigate(Dest.APPEARANCE) },
+                )
+                SettingsRow(
+                    icon = Icons.Filled.Home,
+                    title = "Home layout",
+                    subtitle = "Order and visibility of home rows",
+                    showDivider = false,
+                    onClick = { navController.navigate(Dest.HOME_LAYOUT) },
                 )
             }
 

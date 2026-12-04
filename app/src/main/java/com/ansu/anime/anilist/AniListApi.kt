@@ -102,7 +102,7 @@ class AniListApi(
         return AniListViewer(
             id = id,
             name = name,
-            avatarUrl = viewer["avatar"]?.jsonObject?.get("medium")?.jsonPrimitive?.content,
+            avatarUrl = viewer["avatar"]?.jsonObject?.get("medium")?.jsonPrimitive?.contentOrNull,
             bannerUrl = viewer["bannerImage"]?.jsonPrimitive?.contentOrNull,
         )
     }
@@ -1344,9 +1344,9 @@ class AniListApi(
         return AniListMedia(
             id = idValue,
             title = title,
-            posterUrl = this["coverImage"]?.jsonObject?.get("extraLarge")?.jsonPrimitive?.content,
-            bannerUrl = this["bannerImage"]?.jsonPrimitive?.content,
-            description = this["description"]?.jsonPrimitive?.content,
+            posterUrl = this["coverImage"]?.jsonObject?.get("extraLarge")?.jsonPrimitive?.contentOrNull,
+            bannerUrl = this["bannerImage"]?.jsonPrimitive?.contentOrNull,
+            description = this["description"]?.jsonPrimitive?.contentOrNull,
             genres = this["genres"]?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList(),
             averageScore = this["averageScore"]?.jsonPrimitive?.content?.toIntOrNull(),
             episodes = this["episodes"]?.jsonPrimitive?.content?.toIntOrNull(),
@@ -1412,9 +1412,9 @@ class AniListApi(
         return AniListMediaDetails(
             id = idValue,
             title = title,
-            posterUrl = this["coverImage"]?.jsonObject?.get("extraLarge")?.jsonPrimitive?.content,
-            bannerUrl = this["bannerImage"]?.jsonPrimitive?.content,
-            description = this["description"]?.jsonPrimitive?.content,
+            posterUrl = this["coverImage"]?.jsonObject?.get("extraLarge")?.jsonPrimitive?.contentOrNull,
+            bannerUrl = this["bannerImage"]?.jsonPrimitive?.contentOrNull,
+            description = this["description"]?.jsonPrimitive?.contentOrNull,
             genres = this["genres"]?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList(),
             averageScore = this["averageScore"]?.jsonPrimitive?.content?.toIntOrNull(),
             episodes = this["episodes"]?.jsonPrimitive?.content?.toIntOrNull(),
@@ -1666,7 +1666,7 @@ class AniListApi(
             name = name,
             imageUrl = node["image"]?.jsonObject?.get("large")?.jsonPrimitive?.content,
             role = this["role"]?.jsonPrimitive?.content ?: "BACKGROUND",
-            description = node["description"]?.jsonPrimitive?.content,
+            description = node["description"]?.jsonPrimitive?.contentOrNull,
             voiceActorName = voiceActor?.get("name")?.jsonObject?.get("full")?.jsonPrimitive?.content,
             voiceActorImageUrl = voiceActor?.get("image")?.jsonObject?.get("large")?.jsonPrimitive?.content,
         )
@@ -1681,7 +1681,7 @@ class AniListApi(
             name = name,
             imageUrl = node["image"]?.jsonObject?.get("large")?.jsonPrimitive?.content,
             role = this["role"]?.jsonPrimitive?.content ?: "",
-            description = node["description"]?.jsonPrimitive?.content,
+            description = node["description"]?.jsonPrimitive?.contentOrNull,
         )
     }
 

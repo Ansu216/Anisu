@@ -86,6 +86,8 @@ fun HomeScreen(
     val savedIds by viewModel.savedIds.collectAsStateWithLifecycle()
     val notifications by container.notificationHistory.entries.collectAsStateWithLifecycle()
     val titleLanguage by container.appearancePrefs.titleLanguage.collectAsStateWithLifecycle()
+    val layoutOrder by container.homeLayoutPrefs.order.collectAsStateWithLifecycle()
+    val hiddenSections by container.homeLayoutPrefs.hidden.collectAsStateWithLifecycle()
     // Stable until the language changes, so the carousel re-resolves its logos exactly then.
     val logoLookup: suspend (Int) -> String? = remember(titleLanguage) {
         { id -> container.artworkRepository.get(id).logoFor(titleLanguage) }
@@ -165,9 +167,15 @@ fun HomeScreen(
                     }
                 }
 
-                if (state.continueWatching.isNotEmpty()) {
-                    item { ShelfHeader("Continue Watching") }
-                    item {
+                // Every section after the hero renders in the order chosen in Settings > Home layout;
+                // a section switched off there is skipped here.
+                for (section in layoutOrder) {
+                    if (section in hiddenSections) continue
+                    when {
+                        section == com.ansu.anime.data.prefs.HomeLayoutPrefs.CONTINUE_WATCHING && state.continueWatching.isNotEmpty() -> {
+                            item(key = "section:continue") {
+                                Column {
+                                    ShelfHeader("Continue Watching")
                         ContinueWatchingRow(
                             entries = state.continueWatching,
                             hiddenId = actionTarget?.entry?.anilistId,
@@ -212,53 +220,51 @@ fun HomeScreen(
                                 navController.navigate(Dest.PLAYER)
                             },
                         )
-                    }
-                }
+                                }
+                            }
+                        }
 
-                // Titles AniList suggests from the shows the user watches; hidden until there is something to base them on.
-                if (state.picks.isNotEmpty()) {
-                    item(key = "next-watch") {
-                        NextWatchBanner(picks = state.picks, onClick = selectAnime)
-                    }
-                }
+                        // Titles AniList suggests from the shows the user watches; hidden until there is something to base them on.
+                        section == com.ansu.anime.data.prefs.HomeLayoutPrefs.NEXT_WATCH && state.picks.isNotEmpty() -> {
+                            item(key = "next-watch") {
+                                NextWatchBanner(picks = state.picks, onClick = selectAnime)
+                            }
+                        }
 
-                item(key = "feed:${AniListFeed.TRENDING_NOW.name}") {
-                    FeedShelf(
-                        row = state.feed(AniListFeed.TRENDING_NOW),
-                        onLoadMore = { viewModel.loadMore(AniListFeed.TRENDING_NOW) },
-                        onClick = selectAnime,
-                        onSeeAll = { navController.navigate(feedRoute(AniListFeed.TRENDING_NOW)) },
-                    )
-                }
-
-                // Every other endless row loads its first page when it scrolls into view. The two "new releases"
-                // banners sit right above the matching Upcoming row.
-                items(
-                    items = state.feeds.filter { it.feed != AniListFeed.TRENDING_NOW },
-                    key = { "feed:${it.feed.name}" },
-                ) { row ->
-                    if (row.feed == AniListFeed.UPCOMING_ANIME && state.newAnime.isNotEmpty()) {
-                        NextWatchBanner(
-                            picks = state.newAnime,
-                            onClick = selectAnime,
-                            header = "New Anime",
-                            captionPrefix = "",
-                        )
+                        else -> {
+                            // A catalogue row: the section key is the feed's enum name. The two "new releases"
+                            // banners sit right above the matching Upcoming row.
+                            val feed = AniListFeed.entries.firstOrNull { it.name == section }
+                            if (feed != null) {
+                                item(key = "feed:${feed.name}") {
+                                    Column {
+                                        if (feed == AniListFeed.UPCOMING_ANIME && state.newAnime.isNotEmpty()) {
+                                            NextWatchBanner(
+                                                picks = state.newAnime,
+                                                onClick = selectAnime,
+                                                header = "New Anime",
+                                                captionPrefix = "",
+                                            )
+                                        }
+                                        if (feed == AniListFeed.UPCOMING_MOVIES && state.newMovies.isNotEmpty()) {
+                                            NextWatchBanner(
+                                                picks = state.newMovies,
+                                                onClick = selectAnime,
+                                                header = "New Movies",
+                                                captionPrefix = "",
+                                            )
+                                        }
+                                        FeedShelf(
+                                            row = state.feed(feed),
+                                            onLoadMore = { viewModel.loadMore(feed) },
+                                            onClick = selectAnime,
+                                            onSeeAll = { navController.navigate(feedRoute(feed)) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
-                    if (row.feed == AniListFeed.UPCOMING_MOVIES && state.newMovies.isNotEmpty()) {
-                        NextWatchBanner(
-                            picks = state.newMovies,
-                            onClick = selectAnime,
-                            header = "New Movies",
-                            captionPrefix = "",
-                        )
-                    }
-                    FeedShelf(
-                        row = row,
-                        onLoadMore = { viewModel.loadMore(row.feed) },
-                        onClick = selectAnime,
-                        onSeeAll = { navController.navigate(feedRoute(row.feed)) },
-                    )
                 }
 
                 state.error?.let { error ->

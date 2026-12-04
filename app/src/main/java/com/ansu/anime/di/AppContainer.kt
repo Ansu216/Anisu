@@ -83,6 +83,7 @@ class AppContainer(context: Context) {
 
     val aniListAuthManager: AniListAuthManager = AniListAuthManager(appContext)
     val appearancePrefs: AppearancePrefs = AppearancePrefs(appContext)
+    val homeLayoutPrefs: com.ansu.anime.data.prefs.HomeLayoutPrefs = com.ansu.anime.data.prefs.HomeLayoutPrefs(appContext)
     val welcomePrefs: com.ansu.anime.data.prefs.WelcomePrefs = com.ansu.anime.data.prefs.WelcomePrefs(appContext)
     val playerPrefs: com.ansu.anime.data.prefs.PlayerPrefs = com.ansu.anime.data.prefs.PlayerPrefs(appContext)
     val searchHistory: com.ansu.anime.data.prefs.SearchHistoryPrefs = com.ansu.anime.data.prefs.SearchHistoryPrefs(appContext)

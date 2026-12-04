@@ -1033,7 +1033,14 @@ private fun PlayerSurface(
         // Everything else lives in the part of the screen the panel leaves free, so the title, the transport buttons
         // and the seek bar re-centre in the shrunken video area.
         Box(modifier = Modifier.fillMaxHeight().freeWidth(panelWidth, panelProgress)) {
-            PlayerGestureLayer(config = gestures, onTap = onTap, onSeekBy = onSeekBy, onHoldSpeed = onHoldSpeed)
+            PlayerGestureLayer(
+                config = gestures,
+                onTap = onTap,
+                onSeekBy = onSeekBy,
+                onHoldSpeed = onHoldSpeed,
+                positionMs = { state.positionMs },
+                durationMs = { state.durationMs },
+            )
 
             when {
                 state.isLoadingSources -> BufferingIndicator(buffering = true, modifier = Modifier.align(Alignment.Center))

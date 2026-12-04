@@ -133,6 +133,7 @@ internal fun EpisodesPanel(
                             episode = episode,
                             current = sameEpisode(state.episode, episode),
                             onClick = { onPlayEpisode(episode) },
+                            fallbackImageUrl = state.anime?.bannerUrl ?: state.anime?.posterUrl,
                         )
                     }
                 }

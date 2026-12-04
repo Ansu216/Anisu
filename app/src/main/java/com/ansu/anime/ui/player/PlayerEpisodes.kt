@@ -68,6 +68,8 @@ fun EpisodeRow(
     modifier: Modifier = Modifier,
     /** Something at the end of the row, such as the download button (portrait list only). */
     trailing: (@Composable () -> Unit)? = null,
+    /** Series art shown when the episode has no thumbnail of its own. */
+    fallbackImageUrl: String? = null,
 ) {
     val number = episode.episodeNumber.formatEpisodeNumber()
     Row(
@@ -88,9 +90,11 @@ fun EpisodeRow(
                 .background(Color.White.copy(alpha = 0.08f))
                 .then(if (current) Modifier.border(1.5.dp, com.ansu.anime.ui.theme.AnsuColors.Accent, RoundedCornerShape(8.dp)) else Modifier),
         ) {
-            if (!episode.thumbnailUrl.isNullOrBlank()) {
+            val imageUrl = episode.thumbnailUrl.takeUnless { it.isNullOrBlank() }
+                ?: fallbackImageUrl.takeUnless { it.isNullOrBlank() }
+            if (imageUrl != null) {
                 AsyncImage(
-                    model = episode.thumbnailUrl,
+                    model = imageUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
@@ -148,6 +152,10 @@ fun EpisodeInfoPane(
     val statuses = remember(downloadItems) { downloadItems.associate { it.entry.id to it.status } }
     var downloadDialogFor by remember { mutableStateOf<SEpisode?>(null) }
     val anilistKey = state.anime?.let { it.anilistId ?: it.id.toIntOrNull() }
+    // The Classic details layout always shows the episode discussion; with Streaming it is a setting.
+    val detailsLayout by container.appearancePrefs.detailsLayout.collectAsStateWithLifecycle()
+    val portraitComments by container.appearancePrefs.portraitComments.collectAsStateWithLifecycle()
+    val showEpisodeComments = detailsLayout == com.ansu.anime.data.prefs.DetailsLayout.CLASSIC || portraitComments
     fun keyOf(episode: SEpisode): String? = anilistKey?.let { com.ansu.anime.data.download.downloadKey(it, episode.episodeNumber) }
     fun startDownload(episode: SEpisode) {
         val show = state.anime ?: return
@@ -214,12 +222,25 @@ fun EpisodeInfoPane(
                 state.selectedSource?.let {
                     Text(it.label, color = AnsuColors.TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                state.episode?.description?.takeIf { it.isNotBlank() }?.let {
+                state.episode?.description?.takeIf { it.isNotBlank() }?.let { description ->
+                    // The description starts collapsed to a few lines; "More" opens it, "Less" closes it again.
+                    var descriptionExpanded by remember(state.episode?.id) { mutableStateOf(false) }
                     Text(
-                        it,
+                        description,
                         color = Color.White.copy(alpha = 0.85f),
                         fontSize = 14.sp,
+                        maxLines = if (descriptionExpanded) Int.MAX_VALUE else 3,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 8.dp),
+                    )
+                    Text(
+                        if (descriptionExpanded) "Less" else "More",
+                        color = AnsuColors.Accent,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .clickable { descriptionExpanded = !descriptionExpanded },
                     )
                 }
                 // The episode's AniList discussion, under its description (needs the show's AniList id).
@@ -228,7 +249,9 @@ fun EpisodeInfoPane(
                 val commentsEpisode = state.episode?.episodeNumber?.toInt()?.takeIf { it > 0 }
                     ?: (currentIndex + 1).takeIf { currentIndex >= 0 }
                 val commentsIsMovie = (state.anime?.format).equals("MOVIE", ignoreCase = true)
-                if (commentsMedia != null && commentsIsMovie) {
+                if (!showEpisodeComments) {
+                    // Switched off in Settings > Appearance (Streaming details layout only).
+                } else if (commentsMedia != null && commentsIsMovie) {
                     // A movie has no episode to match a discussion to, so all of the title's discussions show.
                     MovieCommentsSection(
                         container = container,
@@ -261,6 +284,7 @@ fun EpisodeInfoPane(
                 episode = episode,
                 current = isSameEpisode(state.episode, episode),
                 onClick = { onPlayEpisode(episode) },
+                fallbackImageUrl = state.anime?.bannerUrl ?: state.anime?.posterUrl,
                 trailing = {
                     com.ansu.anime.ui.components.EpisodeDownloadButton(
                         status = keyOf(episode)?.let { statuses[it] },
@@ -308,6 +332,7 @@ fun EpisodeListSheet(
                     EpisodeRow(
                         episode = episode,
                         current = isSameEpisode(state.episode, episode),
+                        fallbackImageUrl = state.anime?.bannerUrl ?: state.anime?.posterUrl,
                         onClick = {
                             onPlayEpisode(episode)
                             onDismiss()

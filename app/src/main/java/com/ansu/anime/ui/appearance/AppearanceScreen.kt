@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.ansu.anime.data.prefs.AccentPalette
 import com.ansu.anime.data.prefs.AppearancePrefs
+import com.ansu.anime.data.prefs.DetailsLayout
 import com.ansu.anime.data.prefs.TitleLanguage
 import com.ansu.anime.di.AppContainer
 import com.ansu.anime.ui.components.NavBarSurface
@@ -114,6 +115,8 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
     }
     val previewBackdrop = rememberBackdropState()
     val titleLanguage by container.appearancePrefs.titleLanguage.collectAsStateWithLifecycle()
+    val detailsLayout by container.appearancePrefs.detailsLayout.collectAsStateWithLifecycle()
+    val portraitComments by container.appearancePrefs.portraitComments.collectAsStateWithLifecycle()
     val accent by container.appearancePrefs.accent.collectAsStateWithLifecycle()
     val appFontName by container.appearancePrefs.appFontName.collectAsStateWithLifecycle()
     val subtitleFontName by container.appearancePrefs.subtitleFontName.collectAsStateWithLifecycle()
@@ -193,6 +196,34 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
                             )
                         }
                     }
+                }
+            }
+
+            GlassGroupLabel("Details page")
+            GlassGroup {
+                GlassContentRow(
+                    title = "Details Layout",
+                    description = "Classic is the original page. Streaming has a logo hero, quick actions and tabs",
+                    showDivider = false,
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        DetailsLayout.entries.forEach { layout ->
+                            FilterChip(
+                                selected = detailsLayout == layout,
+                                onClick = { container.appearancePrefs.setDetailsLayout(layout) },
+                                label = { Text(layout.label) },
+                            )
+                        }
+                    }
+                }
+                // Only the Streaming layout has this choice; Classic always shows the comments.
+                if (detailsLayout == DetailsLayout.STREAMING) {
+                    GlassToggleRow(
+                        title = "Comments under the player",
+                        description = "Show the episode's AniList discussion below its description in portrait",
+                        checked = portraitComments,
+                        onCheckedChange = { container.appearancePrefs.setPortraitComments(it) },
+                    )
                 }
             }
 

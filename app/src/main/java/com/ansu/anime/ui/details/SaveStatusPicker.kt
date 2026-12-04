@@ -333,33 +333,27 @@ private val DroppedIcon: ImageVector by lazy {
 }
 
 /**
- * Where the droplets sit: a gentle "(" curve leaving the button, one droplet every [stepY], bulging toward the middle
- * of the screen and flowing back toward the button's column at the far end, like the sketch. [u] runs from 0 (the
- * button) to [count] (the last droplet), so a droplet at slot k travels the curve from u = 0 to u = k + 1.
+ * Where the droplets sit: a half circle around the save button, bulging toward the middle of the screen, with the
+ * first droplet straight above the button and the last straight below it (as drawn in the sketch). The button is the
+ * centre of the half circle where the screen has room; near the top or bottom edge the half circle slides along the
+ * edge so every droplet stays on screen. Droplets burst outward from the button in straight lines.
  */
 private class ArcLayout(
     val center: Offset,
     val dirX: Float,
-    val dirY: Float,
-    val stepY: Float,
-    val bulge: Float,
-    val count: Int,
+    val radius: Float,
+    arcCenterY: Float,
+    count: Int,
 ) {
-    val thetas = FloatArray(count) { (it + 1).toFloat() }
-    val slots: List<Offset> = thetas.map { pointAt(it) }
+    val slots: List<Offset> = List(count) { k ->
+        val phi = -PI.toFloat() / 2f + k * PI.toFloat() / (count - 1).coerceAtLeast(1)
+        Offset(center.x + dirX * radius * cos(phi), arcCenterY + radius * sin(phi))
+    }
 
-    private val along = (PI / (count + 1)).toFloat()
-
-    fun pointAt(u: Float) = Offset(
-        center.x + dirX * bulge * sin(along * u),
-        center.y + dirY * stepY * u,
-    )
-
-    /** The direction of travel at [u], in degrees, for stretching a droplet along its path. */
-    fun tangentDegrees(u: Float): Float {
-        val dx = dirX * bulge * cos(along * u) * along
-        val dy = dirY * stepY
-        return Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
+    /** The direction a droplet travels out of the button, in degrees, for stretching it along its path. */
+    fun angleTo(index: Int): Float {
+        val slot = slots[index]
+        return Math.toDegrees(atan2((slot.y - center.y).toDouble(), (slot.x - center.x).toDouble())).toFloat()
     }
 }
 
@@ -373,25 +367,16 @@ private fun arcLayout(
     d: Float,
 ): ArcLayout {
     val drop = DropSize.value * d
-    val margin = 14f * d + drop / 2f
     val dirX = if (center.x > width / 2f) -1f else 1f
-    val roomX = if (dirX < 0f) center.x - margin else width - center.x - margin
     val minY = topInset + drop / 2f + 8f * d
     val maxY = height - bottomInset - drop / 2f - 8f * d
-
-    val idealStep = (DropSize.value + 14f) * d
-    val minStep = (DropSize.value + 4f) * d
-    val downStep = min(idealStep, (maxY - center.y) / count)
-    val upStep = min(idealStep, (center.y - minY) / count)
-    val prefersDown = center.y < height / 2f
-    val goDown = when {
-        prefersDown && downStep >= idealStep -> true
-        !prefersDown && upStep >= idealStep -> false
-        else -> downStep >= upStep
-    }
-    val step = max(if (goDown) downStep else upStep, minStep * 0.9f)
-    val bulge = min(58f * d, roomX)
-    return ArcLayout(center, dirX, if (goDown) 1f else -1f, step, bulge, count)
+    // Room across the screen: the half circle plus a name (about 100 dp) beside its widest droplet.
+    val roomX = if (dirX < 0f) center.x - 150f * d else width - center.x - 150f * d
+    // Neighbours need about 56 dp between them, which a half circle of 7 droplets gives from a radius of ~108 dp.
+    val minRadius = 108f * d
+    val radius = max(minRadius, min(200f * d, min(roomX, (maxY - minY) / 2f)))
+    val arcCenterY = center.y.coerceIn(minY + radius, max(minY + radius, maxY - radius))
+    return ArcLayout(center, dirX, radius, arcCenterY, count)
 }
 
 /** The frosted picker. Composed by the details page while [ListPickerController.shown]. */
@@ -559,8 +544,8 @@ internal fun ListStatusPickerOverlay(
             StatusDroplet(
                 option = option,
                 slot = arc.slots[i],
-                theta = arc.thetas[i],
-                arc = arc,
+                origin = arc.center,
+                angleDeg = arc.angleTo(i),
                 progress = drops[i],
                 hover = { hover },
                 spin = spin,
@@ -577,6 +562,7 @@ internal fun ListStatusPickerOverlay(
                 marginPx = 10f * d,
                 hovered = hoverIndex == i,
                 remove = option.remove,
+                preferLeft = arc.dirX < 0f,
                 alpha = { ((drops[i].value - 0.6f) / 0.4f).coerceIn(0f, 1f) },
             )
         }
@@ -633,8 +619,8 @@ private fun CookieButton(center: Offset, hasStatus: Boolean, amp: Animatable<Flo
 private fun StatusDroplet(
     option: PickerOption,
     slot: Offset,
-    theta: Float,
-    arc: ArcLayout,
+    origin: Offset,
+    angleDeg: Float,
     progress: Animatable<Float, *>,
     hover: () -> Float,
     spin: State<Float>,
@@ -647,11 +633,10 @@ private fun StatusDroplet(
             .offset { IntOffset((slot.x - dropPx / 2f).roundToInt(), (slot.y - dropPx / 2f).roundToInt()) }
             .size(DropSize)
             .graphicsLayer {
-                // The droplet rides the arc out of the button: it starts as a speck on the button and grows as it goes.
+                // The droplet bursts out of the button in a straight line and grows as it goes.
                 val p = progress.value
-                val point = arc.pointAt(p * theta)
-                translationX = point.x - slot.x
-                translationY = point.y - slot.y
+                translationX = (origin.x - slot.x) * (1f - p)
+                translationY = (origin.y - slot.y) * (1f - p)
                 val grow = lerp(0.12f, 1f, p.coerceIn(0f, 1.3f))
                 val swell = 1f + 0.16f * (hover() / COOKIE_AMP).coerceIn(0f, 1f)
                 scaleX = grow * swell
@@ -670,7 +655,7 @@ private fun StatusDroplet(
             val c = this.center
             val fill = lerp(Color.White.copy(alpha = 0.15f), hoverFill.copy(alpha = 0.96f), t)
             val border = Color.White.copy(alpha = 0.30f * (1f - t))
-            rotate(arc.tangentDegrees((p * theta).coerceAtLeast(0.02f)), pivot = c) {
+            rotate(angleDeg, pivot = c) {
                 scale(1f + 0.5f * travel, 1f - 0.2f * travel, pivot = c) {
                     translate(c.x, c.y) {
                         drawPath(path, fill)
@@ -707,6 +692,7 @@ private fun DropletLabel(
     marginPx: Float,
     hovered: Boolean,
     remove: Boolean,
+    preferLeft: Boolean,
     alpha: () -> Float,
 ) {
     val fill by animateColorAsState(
@@ -752,7 +738,10 @@ private fun DropletLabel(
         val pill = measurables.first().measure(Constraints())
         layout(constraints.maxWidth, constraints.maxHeight) {
             val leftX = slot.x - dropPx / 2f - marginPx - pill.width
-            val x = if (leftX >= marginPx) leftX else slot.x + dropPx / 2f + marginPx
+            val rightX = slot.x + dropPx / 2f + marginPx
+            val rightFits = rightX + pill.width <= constraints.maxWidth - marginPx
+            // Names sit on the outer side of the half circle (the side it bulges toward), flipping if that side is full.
+            val x = if (preferLeft) { if (leftX >= marginPx) leftX else rightX } else { if (rightFits) rightX else leftX }
             val y = (slot.y - pill.height / 2f).coerceIn(0f, max(0f, constraints.maxHeight - pill.height.toFloat()))
             pill.place(x.roundToInt(), y.roundToInt())
         }
