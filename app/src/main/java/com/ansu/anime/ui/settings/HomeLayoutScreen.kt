@@ -40,6 +40,7 @@ import com.ansu.anime.di.AppContainer
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.FadingTopAppBar
 import com.ansu.anime.ui.components.HeavyGlassCard
+import com.ansu.anime.ui.components.SettingsTitleStyle
 import com.ansu.anime.ui.components.backdropSource
 import com.ansu.anime.ui.components.rememberBackdropState
 import com.ansu.anime.ui.components.withoutTop

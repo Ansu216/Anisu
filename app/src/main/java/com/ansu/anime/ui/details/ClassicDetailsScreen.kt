@@ -106,7 +106,7 @@ import com.ansu.anime.ui.components.TitleLogo
 import com.ansu.anime.ui.theme.AnsuColors
 
 /** The last state the page showed, kept outside composition state so reading it never subscribes the page. */
-private class HeldState {
+private class ClassicHeldState {
     var value: DetailsUiState? = null
 }
 
@@ -139,7 +139,7 @@ fun ClassicDetailsScreen(
     // frame that is also moving the window is what made the animation stutter now and then. While held back this
     // does not even read the live state, so the page is not recomposed at all.
     val settled = LocalPosterSettled.current
-    val heldState = remember { HeldState() }
+    val heldState = remember { ClassicHeldState() }
     val state = if (settled || heldState.value == null) liveState.also { heldState.value = it } else heldState.value!!
     val titleLanguage by container.appearancePrefs.titleLanguage.collectAsStateWithLifecycle()
     val downloadItems by container.downloads.items.collectAsStateWithLifecycle()
@@ -150,7 +150,7 @@ fun ClassicDetailsScreen(
     // The press-and-hold list picker on the save button.
     val listPicker = remember { ListPickerController() }
     // The download options dialog: asks for the picture quality of one episode, or for how many episodes to queue.
-    var downloadDialog by remember { mutableStateOf<DownloadDialogTarget?>(null) }
+    var downloadDialog by remember { mutableStateOf<ClassicDownloadDialogTarget?>(null) }
     // The menu a long press on an episode opens (download, or play the other way round).
     var episodeMenu by remember { mutableStateOf<SEpisode?>(null) }
     var selectedGroup by remember(anime?.id) { mutableIntStateOf(0) }
@@ -174,7 +174,7 @@ fun ClassicDetailsScreen(
     val isMovie = (details?.format ?: anime?.format).equals("MOVIE", ignoreCase = true)
     val playTarget = remember(resumeEntries, anime?.anilistId, episodes, upcomingIds, isMovie) {
         val resume = anime?.anilistId?.let { id -> resumeEntries.firstOrNull { it.anilistId == id } }
-        resolvePlayTarget(episodes.filter { it.id !in upcomingIds }, resume, isMovie)
+        resolveClassicPlayTarget(episodes.filter { it.id !in upcomingIds }, resume, isMovie)
     }
 
     // An unreleased show has nothing to play: its main button becomes "Notify me" (release notification).
@@ -196,7 +196,7 @@ fun ClassicDetailsScreen(
                     android.widget.Toast.makeText(appContext, "Already downloading", android.widget.Toast.LENGTH_SHORT).show()
                 else -> {
                     if (container.playerPrefs.downloadQuality.value == com.ansu.anime.data.prefs.PlayerPrefs.DOWNLOAD_QUALITY_ASK) {
-                        downloadDialog = DownloadDialogTarget(episode)
+                        downloadDialog = ClassicDownloadDialogTarget(episode)
                     } else {
                         container.downloads.enqueue(show, episode)
                         android.widget.Toast.makeText(appContext, "Download started", android.widget.Toast.LENGTH_SHORT).show()
@@ -393,7 +393,7 @@ fun ClassicDetailsScreen(
                     }
                 } else {
                     item(key = "download-next") {
-                        DownloadNextRow(onClick = { downloadDialog = DownloadDialogTarget(null) })
+                        DownloadNextRow(onClick = { downloadDialog = ClassicDownloadDialogTarget(null) })
                     }
                     val groups = episodes.chunked(EPISODE_GROUP_SIZE)
                     val groupIndex = selectedGroup.coerceIn(0, groups.lastIndex)
@@ -1041,20 +1041,20 @@ private fun MovieRow(
 }
 
 /** The episode the main button plays and the text on it. */
-private class PlayTarget(val episode: SEpisode, val label: String)
+private class ClassicPlayTarget(val episode: SEpisode, val label: String)
 
 /**
  * Picks what the main button does: continue the episode that was left unfinished, move on to the next one
  * after a finished episode, or start at the first episode when nothing was watched yet.
  */
-private fun resolvePlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.data.db.ContinueWatchingEntity?, isMovie: Boolean = false): PlayTarget? {
+private fun resolveClassicPlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.data.db.ContinueWatchingEntity?, isMovie: Boolean = false): ClassicPlayTarget? {
     val sorted = playable.sortedBy { it.episodeNumber }
     val first = sorted.firstOrNull() ?: return null
     if (isMovie) {
         val unfinished = resume != null && resume.positionSeconds > 5 &&
             !(resume.durationSeconds > 0 && resume.positionSeconds >= resume.durationSeconds * 0.9)
         val finished = resume != null && resume.durationSeconds > 0 && resume.positionSeconds >= resume.durationSeconds * 0.9
-        return PlayTarget(
+        return ClassicPlayTarget(
             first,
             when {
                 unfinished -> "Continue movie · ${formatClock(resume!!.positionSeconds)}"
@@ -1063,7 +1063,7 @@ private fun resolvePlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.d
             },
         )
     }
-    fun start(episode: SEpisode) = PlayTarget(episode, "Play Ep. ${episode.episodeNumber.formatEpisodeNumber()}")
+    fun start(episode: SEpisode) = ClassicPlayTarget(episode, "Play Ep. ${episode.episodeNumber.formatEpisodeNumber()}")
     if (resume == null) return start(first)
     val last = sorted.firstOrNull { it.id == resume.episodeId } ?: sorted.firstOrNull { it.episodeNumber == resume.episodeNumber }
         ?: return start(first)
@@ -1071,13 +1071,13 @@ private fun resolvePlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.d
     if (!finished) {
         val number = last.episodeNumber.formatEpisodeNumber()
         val time = if (resume.positionSeconds > 5) " · ${formatClock(resume.positionSeconds)}" else ""
-        return PlayTarget(last, "Continue Ep. $number$time")
+        return ClassicPlayTarget(last, "Continue Ep. $number$time")
     }
     val next = sorted.firstOrNull { it.episodeNumber > last.episodeNumber }
     return if (next != null) {
-        PlayTarget(next, "Continue Ep. ${next.episodeNumber.formatEpisodeNumber()}")
+        ClassicPlayTarget(next, "Continue Ep. ${next.episodeNumber.formatEpisodeNumber()}")
     } else {
-        PlayTarget(first, "Rewatch from Ep. ${first.episodeNumber.formatEpisodeNumber()}")
+        ClassicPlayTarget(first, "Rewatch from Ep. ${first.episodeNumber.formatEpisodeNumber()}")
     }
 }
 
@@ -1234,7 +1234,7 @@ private fun AniListMedia.toSAnime(): SAnime = SAnime(
 
 
 /** What the download dialog is for: one episode (a quality choice) or, with no episode, the "next N" batch. */
-private class DownloadDialogTarget(val episode: SEpisode?)
+private class ClassicDownloadDialogTarget(val episode: SEpisode?)
 
 /** The button above the episode list that queues the next few episodes at once. */
 @Composable
