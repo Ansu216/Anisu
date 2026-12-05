@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.player
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.animation.core.tween
