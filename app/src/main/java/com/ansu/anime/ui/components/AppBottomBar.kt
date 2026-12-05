@@ -1,5 +1,9 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -67,13 +71,19 @@ import com.ansu.anime.ui.navigation.TAB_TRANSITION_MILLIS
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlin.math.roundToInt
 
-private data class BarItem(val route: String, val label: String, val icon: ImageVector)
+private data class BarItem(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+    val outlined: ImageVector,
+    val motion: IconMotion,
+)
 
 private val barItems = listOf(
-    BarItem(Dest.HOME, "Home", Icons.Filled.Home),
-    BarItem(Dest.SEARCH, "Search", Icons.Filled.Search),
-    BarItem(Dest.SCHEDULE, "Schedule", Icons.Filled.Today),
-    BarItem(Dest.MY_SPACE, "My Space", Icons.Filled.Person),
+    BarItem(Dest.HOME, "Home", Icons.Filled.Home, Icons.Outlined.Home, IconMotion.Hop),
+    BarItem(Dest.SEARCH, "Search", Icons.Filled.Search, Icons.Outlined.Search, IconMotion.Tilt),
+    BarItem(Dest.SCHEDULE, "Schedule", Icons.Filled.Today, Icons.Outlined.Today, IconMotion.Flip),
+    BarItem(Dest.MY_SPACE, "My Space", Icons.Filled.Person, Icons.Outlined.Person, IconMotion.Sway),
 )
 
 /**
@@ -445,8 +455,11 @@ fun NavBarSurface(
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            imageVector = item.icon,
+                        DynamicNavIcon(
+                            filled = item.icon,
+                            outlined = item.outlined,
+                            motion = item.motion,
+                            selected = index == activeIndex,
                             contentDescription = item.label,
                             tint = if (index == activeIndex) AnsuColors.Accent else AnsuColors.TextTertiary,
                             modifier = Modifier

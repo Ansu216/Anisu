@@ -1,5 +1,11 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.Spring
@@ -69,14 +75,20 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-private data class RailItem(val route: String, val label: String, val icon: ImageVector)
+private data class RailItem(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+    val outlined: ImageVector,
+    val motion: IconMotion,
+)
 
 private val railItems = listOf(
-    RailItem(Dest.HOME, "Home", Icons.Filled.Home),
-    RailItem(Dest.SEARCH, "Search", Icons.Filled.Search),
-    RailItem(Dest.SCHEDULE, "Schedule", Icons.Filled.Today),
-    RailItem(Dest.NEWS, "News", Icons.AutoMirrored.Filled.Article),
-    RailItem(Dest.MY_SPACE, "My Space", Icons.Filled.Person),
+    RailItem(Dest.HOME, "Home", Icons.Filled.Home, Icons.Outlined.Home, IconMotion.Hop),
+    RailItem(Dest.SEARCH, "Search", Icons.Filled.Search, Icons.Outlined.Search, IconMotion.Tilt),
+    RailItem(Dest.SCHEDULE, "Schedule", Icons.Filled.Today, Icons.Outlined.Today, IconMotion.Flip),
+    RailItem(Dest.NEWS, "News", Icons.AutoMirrored.Filled.Article, Icons.AutoMirrored.Outlined.Article, IconMotion.Shake),
+    RailItem(Dest.MY_SPACE, "My Space", Icons.Filled.Person, Icons.Outlined.Person, IconMotion.Sway),
 )
 
 /** A release faster than this (towards the edge the rail sits on) switches sides even from a short drag. */
@@ -223,6 +235,8 @@ fun TabletNavRail(
                 railItems.forEach { item ->
                     RailButton(
                         icon = item.icon,
+                        outlined = item.outlined,
+                        motion = item.motion,
                         label = item.label,
                         selected = currentRoute == item.route,
                         onClick = { pendingRoute.value = item.route },
@@ -234,6 +248,8 @@ fun TabletNavRail(
         // Settings at the bottom.
         RailButton(
             icon = Icons.Filled.Settings,
+            outlined = Icons.Outlined.Settings,
+            motion = IconMotion.Spin,
             label = "Settings",
             selected = false,
             onClick = { navController.navigate(Dest.SETTINGS) { launchSingleTop = true } },
@@ -242,7 +258,16 @@ fun TabletNavRail(
 }
 
 @Composable
-private fun RailButton(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+private fun RailButton(
+    icon: ImageVector,
+    outlined: ImageVector,
+    motion: IconMotion,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val tapMotion = rememberIconMotion(motion)
+    val tapScope = rememberCoroutineScope()
     val container by animateColorAsState(
         targetValue = if (selected) AnsuColors.Accent else androidx.compose.ui.graphics.Color.Transparent,
         label = "railSelected",
@@ -257,10 +282,22 @@ private fun RailButton(icon: ImageVector, label: String, selected: Boolean, onCl
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 role = Role.Tab,
-                onClick = onClick,
+                onClick = {
+                    // Settings (never "selected") plays its turn on tap; the tabs play theirs on becoming selected.
+                    if (motion == IconMotion.Spin) tapScope.launch { tapMotion.play() }
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(imageVector = icon, contentDescription = label, tint = tint)
+        DynamicNavIcon(
+            filled = icon,
+            outlined = outlined,
+            contentDescription = label,
+            selected = selected,
+            motion = motion,
+            tint = tint,
+            modifier = Modifier.size(24.dp).iconMotion(tapMotion),
+        )
     }
 }

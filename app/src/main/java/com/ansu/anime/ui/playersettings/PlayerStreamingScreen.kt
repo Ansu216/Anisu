@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.playersettings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.foundation.layout.Arrangement
 import kotlinx.coroutines.launch
@@ -11,9 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.key
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Animatable
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -34,7 +34,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -55,19 +54,14 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import com.ansu.anime.ui.components.backdropSource
 import com.ansu.anime.ui.components.rememberBackdropState
 import com.ansu.anime.ui.components.FadingTopAppBar
 import com.ansu.anime.ui.components.withoutTop
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -76,7 +70,6 @@ import androidx.navigation.NavHostController
 import com.ansu.anime.data.prefs.PlayerPrefs
 import com.ansu.anime.di.AppContainer
 import androidx.compose.foundation.clickable
-import com.ansu.anime.ui.player.PlayerSeekBar
 import com.ansu.anime.ui.player.SeekBarStyle
 import com.ansu.anime.ui.player.ColorSwatchRow
 import com.ansu.anime.ui.player.SubtitleBgColors
@@ -113,6 +106,14 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
     val castButton by prefs.castButton.collectAsStateWithLifecycle()
     val castUnlocked by prefs.castUnlocked.collectAsStateWithLifecycle()
     val seekBarStyleKey by prefs.seekBarStyle.collectAsStateWithLifecycle()
+    var showSeekBarPicker by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (showSeekBarPicker) {
+        SeekBarStylePicker(
+            selected = SeekBarStyle.fromKey(seekBarStyleKey),
+            onSelect = { prefs.setSeekBarStyle(it.key) },
+            onDismiss = { showSeekBarPicker = false },
+        )
+    }
     val brightness by prefs.brightnessGesture.collectAsStateWithLifecycle()
     val volume by prefs.volumeGesture.collectAsStateWithLifecycle()
     val skipSeconds by prefs.skipSeconds.collectAsStateWithLifecycle()
@@ -224,44 +225,13 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
 
             GlassGroupLabel("Controls")
             GlassGroup {
-                GlassContentRow(
+                GlassRow(
                     title = "Seek Bar Style",
                     description = "How the progress bar looks in the player",
+                    trailing = { GlassRowValue(SeekBarStyle.fromKey(seekBarStyleKey).label) },
                     showDivider = false,
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        SeekBarStyle.entries.forEach { option ->
-                            val selected = SeekBarStyle.fromKey(seekBarStyleKey) == option
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .border(
-                                        width = if (selected) 2.dp else 1.dp,
-                                        color = if (selected) AnsuColors.Accent else AnsuColors.StrokeGlass,
-                                        shape = RoundedCornerShape(14.dp),
-                                    )
-                                    .clickable { prefs.setSeekBarStyle(option.key) }
-                                    .padding(horizontal = 6.dp, vertical = 10.dp),
-                            ) {
-                                PlayerSeekBar(
-                                    positionMs = 60_000L,
-                                    durationMs = 100_000L,
-                                    onSeek = {},
-                                    trackHeight = 8.dp,
-                                    thumbWidth = 4.dp,
-                                    thumbHeight = 16.dp,
-                                    showEndDot = false,
-                                    style = option,
-                                    interactive = false,
-                                    compact = true,
-                                )
-                                Text(option.label, style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
-                }
+                    onClick = { showSeekBarPicker = true },
+                )
                 GlassRow(
                     title = "Orientation Lock",
                     description = "Which way the player opens",

@@ -100,7 +100,6 @@ import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -124,6 +123,9 @@ private val DropGap = 10.dp
 private val ButtonRadius = 25.dp
 private val CookieButtonRadius = 29.dp
 private val HitRadius = 34.dp
+
+/** Radius of the half circle the droplets sit on; the same in every layout. */
+private val ArcRadius = 112.dp
 private val RemoveRed = Color(0xFFFF6B6B)
 
 /** Owns the picker's state so the button (which receives the finger) and the overlay (which draws) can talk. */
@@ -368,13 +370,14 @@ private fun arcLayout(
 ): ArcLayout {
     val drop = DropSize.value * d
     val dirX = if (center.x > width / 2f) -1f else 1f
-    val minY = topInset + drop / 2f + 8f * d
-    val maxY = height - bottomInset - drop / 2f - 8f * d
-    // Room across the screen: the half circle plus a name (about 100 dp) beside its widest droplet.
-    val roomX = if (dirX < 0f) center.x - 150f * d else width - center.x - 150f * d
-    // Neighbours need about 56 dp between them, which a half circle of 7 droplets gives from a radius of ~108 dp.
-    val minRadius = 108f * d
-    val radius = max(minRadius, min(200f * d, min(roomX, (maxY - minY) / 2f)))
+    // The first and last droplets carry their names above and below them, so keep that room on screen too.
+    val nameRoom = 38f * d
+    val minY = topInset + drop / 2f + 8f * d + nameRoom
+    val maxY = height - bottomInset - drop / 2f - 8f * d - nameRoom
+    // One fixed radius, so the droplets sit equally close whichever side of the screen the button is on (the
+    // Streaming layout's button sits near the middle, the Classic layout's at the right edge). Neighbours need
+    // about 56 dp between them, which a half circle of 7 droplets gives from a radius of ~112 dp.
+    val radius = ArcRadius.value * d
     val arcCenterY = center.y.coerceIn(minY + radius, max(minY + radius, maxY - radius))
     return ArcLayout(center, dirX, radius, arcCenterY, count)
 }
@@ -563,6 +566,11 @@ internal fun ListStatusPickerOverlay(
                 hovered = hoverIndex == i,
                 remove = option.remove,
                 preferLeft = arc.dirX < 0f,
+                placement = when (i) {
+                    0 -> LabelPlacement.Above
+                    options.lastIndex -> LabelPlacement.Below
+                    else -> LabelPlacement.Beside
+                },
                 alpha = { ((drops[i].value - 0.6f) / 0.4f).coerceIn(0f, 1f) },
             )
         }
@@ -683,6 +691,9 @@ private fun StatusDroplet(
     }
 }
 
+/** Where a droplet's name sits: beside it, or (for the first and last droplets) above or below it. */
+private enum class LabelPlacement { Beside, Above, Below }
+
 /** The category name in a small pill on whichever side of its droplet has room; white while its droplet is under the finger. */
 @Composable
 private fun DropletLabel(
@@ -693,6 +704,7 @@ private fun DropletLabel(
     hovered: Boolean,
     remove: Boolean,
     preferLeft: Boolean,
+    placement: LabelPlacement,
     alpha: () -> Float,
 ) {
     val fill by animateColorAsState(
@@ -741,8 +753,19 @@ private fun DropletLabel(
             val rightX = slot.x + dropPx / 2f + marginPx
             val rightFits = rightX + pill.width <= constraints.maxWidth - marginPx
             // Names sit on the outer side of the half circle (the side it bulges toward), flipping if that side is full.
-            val x = if (preferLeft) { if (leftX >= marginPx) leftX else rightX } else { if (rightFits) rightX else leftX }
-            val y = (slot.y - pill.height / 2f).coerceIn(0f, max(0f, constraints.maxHeight - pill.height.toFloat()))
+            val sideX = if (preferLeft) { if (leftX >= marginPx) leftX else rightX } else { if (rightFits) rightX else leftX }
+            val x = if (placement == LabelPlacement.Beside) {
+                sideX
+            } else {
+                // Above or below: centred on the droplet, kept inside the screen.
+                (slot.x - pill.width / 2f).coerceIn(marginPx, max(marginPx, constraints.maxWidth - marginPx - pill.width))
+            }
+            val rawY = when (placement) {
+                LabelPlacement.Beside -> slot.y - pill.height / 2f
+                LabelPlacement.Above -> slot.y - dropPx / 2f - marginPx / 2f - pill.height
+                LabelPlacement.Below -> slot.y + dropPx / 2f + marginPx / 2f
+            }
+            val y = rawY.coerceIn(0f, max(0f, constraints.maxHeight - pill.height.toFloat()))
             pill.place(x.roundToInt(), y.roundToInt())
         }
     }

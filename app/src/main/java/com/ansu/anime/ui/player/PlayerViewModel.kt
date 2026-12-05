@@ -246,6 +246,8 @@ data class PlayerUiState(
     val error: String? = null,
     val isPlaying: Boolean = false,
     val positionMs: Long = 0L,
+    /** How far ahead of [positionMs] the stream is already downloaded, for the seek bar styles that show it. */
+    val bufferedMs: Long = 0L,
     val durationMs: Long = 0L,
     val showControls: Boolean = true,
     val isBuffering: Boolean = false,
@@ -1718,6 +1720,7 @@ class PlayerViewModel(
                 val reallyPlaying = player.isPlaying && player.playbackState == Player.STATE_READY
                 _uiState.value = _uiState.value.copy(
                     positionMs = player.currentPosition,
+                    bufferedMs = player.bufferedPosition.coerceAtLeast(0L),
                     // Some streams report a length shorter than what actually plays (HLS manifests that undercount, or a
                     // wrong container duration), so the clock ran past the end: 24:16 of 24:07. The bar's length is never
                     // allowed to fall below where playback already is.
