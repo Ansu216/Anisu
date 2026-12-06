@@ -22,7 +22,8 @@ import java.util.concurrent.TimeUnit
 /**
  * Solves Cloudflare's anti-bot challenge the way Aniyomi does: when a response is a 403/503 served by
  * Cloudflare, the page is opened in a hidden WebView until it earns a fresh `cf_clearance` cookie (the
- * cookie jar is shared with the WebView), then the original request is repeated.
+ * cookie jar is shared with the WebView), then the original request is repeated. When the hidden page cannot get
+ * through (a real captcha), [CaptchaCoordinator] asks the person to solve it in a visible page first.
  */
 class CloudflareInterceptor(
     context: Context,
@@ -45,10 +46,16 @@ class CloudflareInterceptor(
             response.close()
             cookieJar.remove(request.url, COOKIE_NAMES, 0)
             val oldCookie = cookieJar.get(request.url).firstOrNull { it.name == CLEARANCE }
-            resolveWithWebView(request, oldCookie)
+            try {
+                resolveWithWebView(request, oldCookie)
+            } catch (e: CloudflareBypassException) {
+                // The hidden page could not get through, so there is a real captcha: ask the person to solve it.
+                val agent = request.header("User-Agent") ?: defaultUserAgentProvider()
+                if (!CaptchaCoordinator.awaitManual(request.url, agent)) throw e
+            }
             chain.proceed(request)
         } catch (e: CloudflareBypassException) {
-            throw IOException("Cloudflare protection could not be bypassed; open the site in a browser and retry", e)
+            throw IOException("Cloudflare verification was not completed; use Verify in browser on the source and retry", e)
         } catch (e: IOException) {
             throw e
         } catch (e: Exception) {
@@ -113,7 +120,7 @@ class CloudflareInterceptor(
             }
         }
 
-        latch.await(30, TimeUnit.SECONDS)
+        latch.await(20, TimeUnit.SECONDS)
         mainHandler.post {
             webView?.run {
                 stopLoading()

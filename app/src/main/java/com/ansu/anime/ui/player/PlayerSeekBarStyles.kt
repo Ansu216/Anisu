@@ -20,9 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -46,9 +49,6 @@ enum class SeekBarStyle(val key: String, val label: String) {
 
     /** A thick played part ending in a dot, a small gap, then a thin line for what is left. */
     Dot("dot", "Dot"),
-
-    /** A thick played part inside an outlined track that stays hollow for what is left. */
-    Outline("outline", "Outline"),
 
     /** The played part is a gentle wave that drifts toward a tall handle; the rest is a straight thin line. */
     Wavy("wavy", "Wavy"),
@@ -81,8 +81,48 @@ private val TrackColor = Color(0xFF4A4660)
 /** How tall the touch area of a non-classic bar is. */
 internal fun styledSeekHeight(compact: Boolean): Dp = if (compact) 24.dp else 44.dp
 
-/** A stretch of the video (intro, outro, recap) as fractions 0..1 of its length, drawn on the Chapters bar. */
-data class SeekMarker(val start: Float, val end: Float)
+/** What a marked stretch of the video is. */
+enum class SeekMarkerKind { Intro, Outro, Other }
+
+/** A stretch of the video (intro, outro, recap) as fractions 0..1 of its length, drawn on every seek bar style. */
+data class SeekMarker(val start: Float, val end: Float, val kind: SeekMarkerKind = SeekMarkerKind.Other)
+
+/**
+ * Cuts a small gap through the bar at the start and end of every intro / outro, whichever style it is, and tints
+ * those stretches with the accent colour. The gap is
+ * cleared out of the drawing, so it takes the bar's own look. Apply it to the bar's drawing (not the touch area).
+ */
+internal fun Modifier.seekCuts(markers: List<SeekMarker>, compact: Boolean): Modifier {
+    if (markers.isEmpty()) return this
+    val edges = markers.flatMap { listOf(it.start, it.end) }.filter { it > 0.005f && it < 0.995f }.distinct()
+    return this
+        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            // The intro / outro stretches take a soft accent tint; SrcAtop paints only where the bar already is.
+            markers.forEach { m ->
+                val x0 = m.start.coerceIn(0f, 1f) * size.width
+                val x1 = m.end.coerceIn(0f, 1f) * size.width
+                if (x1 > x0) {
+                    drawRect(
+                        color = AnsuColors.Accent.copy(alpha = 0.32f),
+                        topLeft = Offset(x0, 0f),
+                        size = Size(x1 - x0, size.height),
+                        blendMode = BlendMode.SrcAtop,
+                    )
+                }
+            }
+            val gap = (if (compact) 1.5.dp else 2.5.dp).toPx()
+            edges.forEach { e ->
+                drawRect(
+                    color = Color.Black,
+                    topLeft = Offset(e * size.width - gap / 2f, 0f),
+                    size = Size(gap, size.height),
+                    blendMode = BlendMode.Clear,
+                )
+            }
+        }
+}
 
 /** Turns skip segments into [SeekMarker]s for a video [durationMs] long. */
 internal fun List<com.ansu.anime.data.repository.SkipSegment>.toSeekMarkers(durationMs: Long): List<SeekMarker> {
@@ -90,7 +130,12 @@ internal fun List<com.ansu.anime.data.repository.SkipSegment>.toSeekMarkers(dura
     return mapNotNull {
         val a = (it.startMs.toFloat() / durationMs).coerceIn(0f, 1f)
         val b = (it.endMs.toFloat() / durationMs).coerceIn(0f, 1f)
-        if (b > a) SeekMarker(a, b) else null
+        val kind = when (it.type) {
+            com.ansu.anime.data.repository.SkipType.INTRO -> SeekMarkerKind.Intro
+            com.ansu.anime.data.repository.SkipType.OUTRO -> SeekMarkerKind.Outro
+            else -> SeekMarkerKind.Other
+        }
+        if (b > a) SeekMarker(a, b, kind) else null
     }
 }
 
@@ -221,32 +266,6 @@ internal fun StyledSeekVisual(
                 if (restStart < w) {
                     drawLine(TrackColor, Offset(restStart, cy), Offset(w, cy), strokeWidth = thin, cap = StrokeCap.Round)
                 }
-            }
-
-            SeekBarStyle.Outline -> {
-                val h = (if (compact) 9.dp else 20.dp).toPx() * (1f + 0.2f * pop)
-                val stroke = (if (compact) 1.dp else 1.5.dp).toPx()
-                val inset = (if (compact) 2.dp else 3.dp).toPx()
-                val top = cy - h / 2f
-                drawRoundRect(
-                    color = Color.White.copy(alpha = 0.6f),
-                    topLeft = Offset(stroke / 2, top + stroke / 2),
-                    size = Size(w - stroke, h - stroke),
-                    cornerRadius = CornerRadius(h / 2),
-                    style = Stroke(width = stroke),
-                )
-                // The played part is the inner pill, cut off where playback is.
-                val inner = Path().apply {
-                    addRoundRect(
-                        androidx.compose.ui.geometry.RoundRect(
-                            left = inset, top = top + inset, right = w - inset, bottom = top + h - inset,
-                            cornerRadius = CornerRadius((h - 2 * inset) / 2),
-                        ),
-                    )
-                }
-                val played = Path().apply { addRect(androidx.compose.ui.geometry.Rect(0f, 0f, f * w, size.height)) }
-                val clipped = Path.combine(PathOperation.Intersect, inner, played)
-                drawPath(clipped, accent)
             }
 
             SeekBarStyle.Wavy -> {

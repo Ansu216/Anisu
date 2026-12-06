@@ -78,6 +78,7 @@ class AppContainer(context: Context) {
     val newsRepository: com.ansu.anime.data.news.NewsRepository = com.ansu.anime.data.news.NewsRepository(okHttpClient)
     val sourceHealth: com.ansu.anime.extension.SourceHealth = com.ansu.anime.extension.SourceHealth(appContext)
     val sourceTester: SourceTester = SourceTester(okHttpClient, sourceHealth)
+    val captchaNotifier: com.ansu.anime.extension.CaptchaNotifier = com.ansu.anime.extension.CaptchaNotifier(appContext, diagnostics)
 
     val apiErrorHandler: ApiErrorHandler = ApiErrorHandler(diagnostics)
 

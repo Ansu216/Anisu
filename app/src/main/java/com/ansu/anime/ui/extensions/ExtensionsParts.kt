@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -258,6 +259,9 @@ internal fun InstalledSourceCard(
     siteLine: Pair<String, Boolean>? = null,
     /** The step a running test is on right now ("Asking for servers…"); replaces the last result while it runs. */
     progressLine: String? = null,
+    /** True when the site is asking for a captcha: a Verify button appears beside Test. */
+    needsVerification: Boolean = false,
+    onVerify: () -> Unit = {},
 ) {
     val extraContent: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -298,7 +302,12 @@ internal fun InstalledSourceCard(
         modifier = modifier.graphicsLayer { alpha = if (row.enabled) 1f else 0.6f },
         extra = if (resultLine != null || siteLine != null || progressLine != null) extraContent else null,
         trailing = {
-            if (row.source != null) OutlineAction("Test", onClick = onTest, loading = testing)
+            if (row.source != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (needsVerification) OutlineAction("Verify", onClick = onVerify, minWidth = 72.dp)
+                    OutlineAction("Test", onClick = onTest, loading = testing)
+                }
+            }
         },
     )
 }
@@ -475,6 +484,7 @@ internal fun ExtensionActionOverlay(
     target: ExtensionActionTarget,
     backdrop: BackdropState,
     onConfigure: (InstalledSource) -> Unit,
+    onVerify: (InstalledSource) -> Unit,
     onToggleEnabled: (InstalledSource) -> Unit,
     onDelete: (InstalledSource) -> Unit,
     onFinished: () -> Unit,
@@ -533,6 +543,9 @@ internal fun ExtensionActionOverlay(
 
     val entries = buildList {
         if (row.settings != null) add(MenuEntry("Configuration", Icons.Outlined.Settings, AnsuColors.TextPrimary) { close { onConfigure(row) } })
+        if (row.source is AniyomiSourceAdapter && row.source.baseUrl.startsWith("http")) {
+            add(MenuEntry("Verify in browser", Icons.Outlined.VerifiedUser, AnsuColors.TextPrimary) { close { onVerify(row) } })
+        }
         add(
             MenuEntry(
                 if (row.enabled) "Disable" else "Enable",

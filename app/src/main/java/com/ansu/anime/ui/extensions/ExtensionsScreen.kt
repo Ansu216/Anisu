@@ -72,6 +72,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.navigation.NavHostController
 import com.ansu.anime.di.AppContainer
 import com.ansu.anime.extension.ExtensionRepoEntry
@@ -240,7 +242,9 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
     // A quick look at every installed source's website when the list opens, filling in as each answers, so a dead or
     // blocked one shows before anyone tries to stream from it.
     val siteCheckKeys = installedRows.filter { it.source != null }.map { it.key }
-    LaunchedEffect(siteCheckKeys) {
+    // Solving a captcha makes every site look again, so a solved source loses its Verify button.
+    val captchasSolved by eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.solved.collectAsState()
+    LaunchedEffect(siteCheckKeys, captchasSolved) {
         val gate = Semaphore(4)
         coroutineScope {
             installedRows.forEach { row ->
@@ -248,7 +252,17 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                 launch {
                     gate.withPermit {
                         val url = runCatching { source.baseUrl }.getOrDefault("")
-                        container.sourceTester.checkSite(url)?.let { siteStatus[row.key] = it }
+                        container.sourceTester.checkSite(url)?.let { status ->
+                            siteStatus[row.key] = status
+                            // Only sources that can use a solved captcha (Aniyomi-style) are flagged and announced.
+                            if (source is AniyomiSourceAdapter) {
+                                val host = url.toHttpUrlOrNull()?.host
+                                if (host != null) {
+                                    if (status is SiteStatus.NeedsVerification) container.captchaNotifier.notifyNeeded(row.title, host)
+                                    else container.captchaNotifier.clear(host)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -394,6 +408,14 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                                 resultLine = line,
                                 siteLine = siteStatus[row.key]?.let { it.label to it.good },
                                 progressLine = testProgress[row.key],
+                                needsVerification = row.source is AniyomiSourceAdapter && siteStatus[row.key] is SiteStatus.NeedsVerification,
+                                onVerify = {
+                                    row.source?.baseUrl?.takeIf { it.startsWith("http") }?.let {
+                                        eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.openManual(
+                                            it, eu.kanade.tachiyomi.network.NetworkHelper.DEFAULT_USER_AGENT,
+                                        )
+                                    }
+                                },
                                 onTest = {
                                     val source = row.source
                                     if (source != null) {
@@ -617,6 +639,13 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                     target = target,
                     backdrop = backdrop,
                     onConfigure = { row -> settingsFor = row.settings },
+                    onVerify = { row ->
+                        row.source?.baseUrl?.takeIf { it.startsWith("http") }?.let {
+                            eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.openManual(
+                                it, eu.kanade.tachiyomi.network.NetworkHelper.DEFAULT_USER_AGENT,
+                            )
+                        }
+                    },
                     // Read the live state, not the row captured when the menu opened: switching back on must see "disabled".
                     onToggleEnabled = { row -> row.source?.let { manager.setSourceEnabled(it.id, it.id in manager.disabledSourceIds.value) } },
                     onDelete = { row ->

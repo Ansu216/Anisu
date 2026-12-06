@@ -14,20 +14,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- [APK] **The player's episode list falls back to the series art, and long episode descriptions collapse.** Episodes without a thumbnail show the show's banner or poster; the description in the portrait player shows three lines with a More / Less toggle.
-- [APK] **The details page has two layouts to choose from.** Settings > Appearance > Details page switches between Classic (the original, default) and Streaming (logo hero, quick actions, Overview / Episodes / Comments tabs).
-- [APK] **Comments under the player can be turned off when the Streaming layout is chosen.** The switch only appears with Streaming; Classic always shows them, as before.
-- [APK] **Home rows can be reordered and hidden.** Settings > Home layout lists Continue Watching, Your Next Watch and every catalogue row with up/down arrows and a switch for each.
+- [APK] **Sources behind a captcha can be solved by hand.**
+- [APK] **Installed sources that need a captcha show a Verify button, and a notification announces them.**
+- [APK] **Intro and outro are cut into the seek bar, whichever style is chosen.**
+- [APK] **The player's episode list falls back to the series art, and long episode descriptions collapse.**
+- [APK] **The details page has two layouts to choose from.**
+- [APK] **Comments under the player can be turned off when the Streaming layout is chosen.**
+- [APK] **Home rows can be reordered and hidden.**
 - [APK] **Each home row has an arrow beside its name that opens a vertical page of everything in it.**
 - [APK] **Swiping to seek shows the time you will land on and how far that skips.**
 
 ### Changed
 
+- [APK] **The player's buttons no longer play a one-shot icon motion.**
+- [APK] **The Outline seek bar style is gone.**
 - [APK] **The save picker's droplets sit on a half circle around the button, with their names always showing.**
 - [APK] **The save picker animates faster.**
 
 ### Fixed
 
+- [APK] **Navigation icons no longer freeze mid-animation when tabs change, and their motion is much smaller.**
 - [APK] **A missing description, banner, poster or avatar from AniList no longer causes an error.**
 - [APK] **The save picker's names no longer sit on top of their droplets, and touch targets match what is drawn.**
 

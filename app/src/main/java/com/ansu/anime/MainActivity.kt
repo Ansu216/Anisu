@@ -244,6 +244,9 @@ class MainActivity : FragmentActivity() {
                             onShowingChange = { outageShowing = it },
                         )
 
+                        // A source blocked by a captcha: the card, then the page to solve it on.
+                        com.ansu.anime.ui.components.CaptchaOverlay(modifier = Modifier.fillMaxSize())
+
                         SnackbarHost(
                             hostState = snackbarHostState,
                             modifier = Modifier

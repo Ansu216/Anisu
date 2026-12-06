@@ -83,40 +83,28 @@ internal fun GraphicsLayerScope.applyIconMotion(motion: IconMotion, p: Float) {
     if (p >= 1f) return
     val damp = 1f - p
     val d = density
+    // Kept deliberately small: a nudge of a couple of dp or a few degrees, nothing that sweeps across the icon.
+    val s = sin(PI.toFloat() * p)
     when (motion) {
-        IconMotion.Hop -> {
-            val s = sin(PI.toFloat() * p)
-            translationY = -7f * d * s
-            scaleX = 1f - 0.08f * s
-            scaleY = 1f + 0.12f * s
-        }
-        IconMotion.Tilt -> rotationZ = 24f * sin(TWO_PI * 1.5f * p) * damp
+        IconMotion.Hop -> translationY = -2f * d * s
+        IconMotion.Tilt -> rotationZ = 8f * sin(TWO_PI * p) * damp
         IconMotion.Flip -> {
-            cameraDistance = 14f * d
-            rotationX = 360f * easeOut(p)
+            scaleX = 1f - 0.12f * s
+            scaleY = 1f + 0.06f * s
         }
-        IconMotion.Sway -> {
-            rotationZ = 16f * sin(TWO_PI * 2f * p) * damp
-            translationY = -3f * d * sin(PI.toFloat() * p)
+        IconMotion.Sway -> rotationZ = 7f * sin(TWO_PI * p) * damp
+        IconMotion.Spin -> rotationZ = 45f * easeOut(p) * damp
+        IconMotion.Shake -> rotationZ = 7f * sin(TWO_PI * 2f * p) * damp
+        IconMotion.NudgeLeft -> translationX = -2f * d * s
+        IconMotion.NudgeRight -> translationX = 2f * d * s
+        IconMotion.Quarter -> rotationZ = 20f * s
+        IconMotion.Pulse, IconMotion.Pop -> {
+            val k = 1f + 0.08f * s
+            scaleX = k
+            scaleY = k
         }
-        IconMotion.Spin -> rotationZ = 360f * easeOut(p)
-        IconMotion.Shake -> rotationZ = 18f * sin(TWO_PI * 3f * p) * damp
-        IconMotion.NudgeLeft -> translationX = -9f * d * sin(PI.toFloat() * p)
-        IconMotion.NudgeRight -> translationX = 9f * d * sin(PI.toFloat() * p)
-        IconMotion.Quarter -> rotationZ = 90f * sin(PI.toFloat() * p)
-        IconMotion.Pulse -> {
-            val s = 1f + 0.25f * sin(PI.toFloat() * p)
-            scaleX = s
-            scaleY = s
-        }
-        IconMotion.Pop -> {
-            val s = 1f - 0.35f * damp * cos(TWO_PI * 1.5f * p)
-            scaleX = s
-            scaleY = s
-            rotationZ = 70f * damp
-        }
-        IconMotion.TurnCw -> rotationZ = 360f * easeOut(p)
-        IconMotion.TurnCcw -> rotationZ = -360f * easeOut(p)
+        IconMotion.TurnCw -> rotationZ = 45f * s
+        IconMotion.TurnCcw -> rotationZ = -45f * s
     }
 }
 
@@ -183,7 +171,9 @@ fun DynamicNavIcon(
             first = false
             return@LaunchedEffect
         }
-        if (selected) state.play()
+        // Switching tabs cancels this effect, which can leave a half-played motion frozen on the icon (it stuck
+        // mid-hop). An icon that is not selected is always put back at rest.
+        if (selected) state.play() else state.progress.snapTo(1f)
     }
     Box(modifier = modifier.iconMotion(state), contentAlignment = Alignment.Center) {
         Crossfade(targetState = selected, label = "navIconFill") { on ->

@@ -35,6 +35,9 @@ sealed class SiteStatus(val label: String, val good: Boolean) {
     /** The site answered; a refusal such as 403 still proves the host is up. */
     class Online(ms: Long) : SiteStatus("Site online · $ms ms", true)
 
+    /** Cloudflare is asking for a human check (a captcha); [ms] is the round trip. The source works once it is solved. */
+    class NeedsVerification(ms: Long) : SiteStatus("Needs verification · solve the captcha to use this source · $ms ms", false)
+
     /** The site answered with a server error (Cloudflare's 530 means it cannot reach the site's own server). */
     class Down(code: Int) : SiteStatus("Site is down (HTTP $code)", false)
 
@@ -75,10 +78,26 @@ class SourceTester(
         if (url.isBlank()) return@withContext null
         val started = System.nanoTime()
         try {
-            val request = Request.Builder().url(url).head().build()
+            // Asked the way the source asks: the app's browser string plus whatever Cloudflare cookie a solved
+            // captcha left in the shared store, so a site that was just verified shows as fine.
+            val builder = Request.Builder().url(url).head()
+                .header("User-Agent", eu.kanade.tachiyomi.network.NetworkHelper.DEFAULT_USER_AGENT)
+            builder.build().url.let { httpUrl ->
+                eu.kanade.tachiyomi.network.AndroidCookieJar().get(httpUrl)
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { cookies -> builder.header("Cookie", cookies.joinToString("; ") { "${it.name}=${it.value}" }) }
+            }
             client.newBuilder().callTimeout(10, java.util.concurrent.TimeUnit.SECONDS).build()
-                .newCall(request).execute().use { response ->
-                    if (response.code in 500..599) SiteStatus.Down(response.code) else SiteStatus.Online((System.nanoTime() - started) / 1_000_000)
+                .newCall(builder.build()).execute().use { response ->
+                    val ms = (System.nanoTime() - started) / 1_000_000
+                    val behindCloudflare = response.header("Server")?.contains("cloudflare", ignoreCase = true) == true
+                    when {
+                        // Cloudflare marks a challenge page in this header; a bare 403/503 from it is treated the same.
+                        response.header("cf-mitigated").equals("challenge", ignoreCase = true) ||
+                            (behindCloudflare && (response.code == 403 || response.code == 503)) -> SiteStatus.NeedsVerification(ms)
+                        response.code in 500..599 -> SiteStatus.Down(response.code)
+                        else -> SiteStatus.Online(ms)
+                    }
                 }
         } catch (e: CancellationException) {
             throw e

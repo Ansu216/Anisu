@@ -85,7 +85,7 @@ fun SeekBarStylePicker(
     }
 }
 
-private val PreviewMarkers = listOf(SeekMarker(0.05f, 0.18f), SeekMarker(0.88f, 1f))
+private val PreviewMarkers = emptyList<SeekMarker>()
 
 @Composable
 private fun SeekStyleTile(style: SeekBarStyle, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {

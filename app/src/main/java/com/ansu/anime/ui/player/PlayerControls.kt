@@ -2,13 +2,6 @@
 
 package com.ansu.anime.ui.player
 
-import com.ansu.anime.ui.components.rememberIconMotion
-import com.ansu.anime.ui.components.iconMotion
-import com.ansu.anime.ui.components.MotionIconButton
-import com.ansu.anime.ui.components.IconMotion
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.GlassModalBottomSheet
 import androidx.compose.foundation.background
@@ -131,7 +124,7 @@ class PlayerActions(
 /** The Chromecast button of the top bar; it turns accent-coloured while a TV is connected. */
 @Composable
 private fun CastIconButton(actions: PlayerActions, iconSize: Dp) {
-    MotionIconButton(IconMotion.Pulse, onClick = actions.onCast) {
+    BouncyIconButton(onClick = actions.onCast) {
         Icon(
             if (actions.castConnected) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
             contentDescription = "Cast to TV",
@@ -247,10 +240,10 @@ fun PlayerControlsOverlay(
                 )
             }
             if (actions.showCastButton) CastIconButton(actions, 26.dp)
-            MotionIconButton(IconMotion.Shake, onClick = actions.onLock) {
+            BouncyIconButton(onClick = actions.onLock) {
                 Icon(Icons.Rounded.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(26.dp))
             }
-            MotionIconButton(IconMotion.NudgeLeft, onClick = actions.onBack) {
+            BouncyIconButton(onClick = actions.onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
             }
         }
@@ -279,7 +272,7 @@ fun PlayerControlsOverlay(
                 modifier = Modifier.fillMaxWidth().clipToBounds().growVertically(panelProgress),
                 horizontalArrangement = Arrangement.End,
             ) {
-                MotionIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
+                BouncyIconButton(onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Rounded.FullscreenExit, contentDescription = "Exit fullscreen", tint = Color.White, modifier = Modifier.size(22.dp))
                 }
             }
@@ -308,7 +301,7 @@ fun PlayerControlsOverlay(
                     actions = actions,
                     modifier = Modifier.align(Alignment.Center),
                 )
-                MotionIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.align(Alignment.CenterEnd)) {
+                BouncyIconButton(onClick = actions.onRotate, modifier = Modifier.align(Alignment.CenterEnd)) {
                     Icon(Icons.Rounded.ScreenRotation, contentDescription = "Rotate screen", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
@@ -343,7 +336,7 @@ private fun Modifier.growVertically(progress: () -> Float): Modifier = layout { 
 fun LockedOverlay(onUnlock: () -> Unit, isBuffering: Boolean = false, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
         BufferingIndicator(buffering = isBuffering, modifier = Modifier.align(Alignment.Center))
-        MotionIconButton(IconMotion.Shake, onClick = onUnlock, modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
+        BouncyIconButton(onClick = onUnlock, modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
             Icon(Icons.Rounded.Lock, contentDescription = "Unlock controls", tint = Color.White, modifier = Modifier.size(26.dp))
         }
     }
@@ -364,11 +357,11 @@ private fun TransportRow(
         horizontalArrangement = Arrangement.spacedBy(((if (actions.hideEpisodeButtons) 64 else 36) * iconScale).dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipPrevious, "Previous episode", IconMotion.NudgeLeft, hasPrev, iconScale, actions.onPrevEpisode)
+        if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipPrevious, "Previous episode", hasPrev, iconScale, actions.onPrevEpisode)
         SeekGlyph(forward = false, seconds = actions.seekSeconds, scale = iconScale, onClick = { actions.onSeekBy(-actions.seekSeconds * 1000L) })
         PlayPauseGlyph(isPlaying = isPlaying, isBuffering = isBuffering, scale = iconScale, onClick = actions.onPlayPause)
         SeekGlyph(forward = true, seconds = actions.seekSeconds, scale = iconScale, onClick = { actions.onSeekBy(actions.seekSeconds * 1000L) })
-        if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipNext, "Next episode", IconMotion.NudgeRight, hasNext, iconScale, actions.onNextEpisode)
+        if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipNext, "Next episode", hasNext, iconScale, actions.onNextEpisode)
     }
 }
 
@@ -376,12 +369,11 @@ private fun TransportRow(
 private fun EpisodeSkipButton(
     icon: ImageVector,
     description: String,
-    motion: IconMotion,
     enabled: Boolean,
     scale: Float,
     onClick: () -> Unit,
 ) {
-    MotionIconButton(motion, onClick = onClick, enabled = enabled, modifier = Modifier.size((48 * scale).dp)) {
+    BouncyIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size((48 * scale).dp)) {
         Icon(
             icon,
             contentDescription = description,
@@ -394,21 +386,15 @@ private fun EpisodeSkipButton(
 /** A circular "replay" arrow with the seek step written inside (Material has no 15-second icon). */
 @Composable
 private fun SeekGlyph(forward: Boolean, seconds: Int, scale: Float, onClick: () -> Unit) {
-    // The arrow turns once in its own direction on every tap; the number stays put.
-    val turn = rememberIconMotion(if (forward) IconMotion.TurnCw else IconMotion.TurnCcw)
-    val turnScope = rememberCoroutineScope()
     Box(
-        modifier = Modifier.size((48 * scale).dp).clip(CircleShape).clickable {
-            turnScope.launch { turn.play() }
-            onClick()
-        },
+        modifier = Modifier.size((48 * scale).dp).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             Icons.Rounded.Replay,
             contentDescription = if (forward) "Forward $seconds seconds" else "Back $seconds seconds",
             tint = Color.White,
-            modifier = Modifier.size((46 * scale).dp).iconMotion(turn).graphicsLayer { scaleX = if (forward) -1f else 1f },
+            modifier = Modifier.size((46 * scale).dp).graphicsLayer { scaleX = if (forward) -1f else 1f },
         )
         // The number is drawn by hand, centred on the arrow's circle by its digit height. A Text here sat off
         // centre: the Replay icon's circle is centred a little below the icon box, and fonts add their own
@@ -440,14 +426,8 @@ private fun SeekGlyph(forward: Boolean, seconds: Int, scale: Float, onClick: () 
 @Composable
 private fun PlayPauseGlyph(isPlaying: Boolean, isBuffering: Boolean, scale: Float, onClick: () -> Unit) {
     val morph = rememberBufferingMorph(isBuffering)
-    // The glyph springs in with a small turn each time it swaps between play and pause (not on first show).
-    val pop = rememberIconMotion(IconMotion.Pop)
-    var popReady by remember { mutableStateOf(false) }
-    LaunchedEffect(isPlaying) {
-        if (popReady) pop.play() else popReady = true
-    }
     Box(
-        modifier = Modifier.size((64 * scale).dp).iconMotion(pop).clip(CircleShape).clickable(onClick = onClick),
+        modifier = Modifier.size((64 * scale).dp).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         // While it buffers the bars squeeze, curl into a spinner and spring back (see BufferingGlyph.kt).
@@ -514,17 +494,12 @@ private fun ControlPill(fitLabel: String, speedLabel: String, actions: PlayerAct
 
 @Composable
 private fun PillItem(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val tap = rememberIconMotion(IconMotion.Pop)
-    val tapScope = rememberCoroutineScope()
     Row(
-        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-            tapScope.launch { tap.play() }
-            onClick()
-        },
+        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp).iconMotion(tap))
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
         Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
@@ -549,16 +524,16 @@ fun PlayerControlsCompact(
             modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MotionIconButton(IconMotion.NudgeLeft, onClick = actions.onBack) {
+            BouncyIconButton(onClick = actions.onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
             }
             Box(modifier = Modifier.weight(1f))
             AutoplayToggle(checked = actions.autoplayNext, onCheckedChange = actions.onAutoplayNext, modifier = Modifier.padding(horizontal = 6.dp))
             if (actions.showCastButton) CastIconButton(actions, 22.dp)
-            MotionIconButton(IconMotion.Shake, onClick = actions.onLock) {
+            BouncyIconButton(onClick = actions.onLock) {
                 Icon(Icons.Rounded.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(22.dp))
             }
-            MotionIconButton(IconMotion.Spin, onClick = actions.onSettings) {
+            BouncyIconButton(onClick = actions.onSettings) {
                 Icon(Icons.Rounded.Settings, contentDescription = "Player settings", tint = Color.White, modifier = Modifier.size(22.dp))
             }
         }
@@ -599,7 +574,7 @@ fun PlayerControlsCompact(
                 Text(formatDuration(state.positionMs / 1000), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(formatDuration(state.durationMs / 1000), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    MotionIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
+                    BouncyIconButton(onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Rounded.ScreenRotation, contentDescription = "Rotate screen", tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
@@ -625,7 +600,7 @@ fun PlayerSeekBar(
     style: SeekBarStyle = SeekBarStyle.Classic,
     /** How far playback is buffered ahead, for the bars that show it (Buffer). */
     bufferedMs: Long = 0L,
-    /** Intro / outro / recap stretches, for the bar that marks them (Chapters). */
+    /** Intro / outro / recap stretches, cut into the bar of every style. */
     markers: List<SeekMarker> = emptyList(),
     /** False for the small previews in Settings: draws the bar but ignores touches. */
     interactive: Boolean = true,
@@ -670,11 +645,12 @@ fun PlayerSeekBar(
                 fraction = fraction,
                 dragging = dragFraction != null,
                 compact = compact,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().seekCuts(if (style == SeekBarStyle.Chapters) emptyList() else markers, compact),
                 buffered = if (durationMs > 0) (bufferedMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
                 markers = markers,
             )
         } else {
+        Box(modifier = Modifier.fillMaxSize().seekCuts(markers, compact), contentAlignment = Alignment.CenterStart) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -704,6 +680,7 @@ fun PlayerSeekBar(
                 .clip(RoundedCornerShape(thumbWidth / 2))
                 .background(AnsuColors.Accent),
         )
+        }
         }
     }
 }
