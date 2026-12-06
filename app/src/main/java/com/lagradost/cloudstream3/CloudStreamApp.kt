@@ -29,16 +29,39 @@ open class CloudStreamApp {
             else -> null
         }
 
-        // The library's Jackson mapper is only a runtime dependency here, so it is called by reflection.
-        private fun toJsonText(value: Any?): String {
-            val m: Any = mapper
-            return m.javaClass.getMethod("writeValueAsString", Any::class.java).invoke(m, value) as String
+        // Values are stored as text with a one-letter type tag. Jackson (the library's mapper) is only a runtime
+        // dependency of this module, so it cannot be named here; plain values, maps and lists cover what plugins store.
+        private fun toJsonText(value: Any?): String? = when (value) {
+            null -> null
+            is String -> "s:$value"
+            is Boolean -> "b:$value"
+            is Int -> "i:$value"
+            is Long -> "l:$value"
+            is Float -> "f:$value"
+            is Double -> "d:$value"
+            is Map<*, *> -> "j:" + org.json.JSONObject(value).toString()
+            is Collection<*> -> "j:" + org.json.JSONArray(value).toString()
+            else -> null
         }
 
         private fun <T> fromJsonText(text: String, type: Class<T>): T? {
-            val m: Any = mapper
+            if (text.length < 2 || text[1] != ':') return null
+            val body = text.substring(2)
+            val value: Any? = when (text[0]) {
+                's' -> body
+                'b' -> body.toBooleanStrictOrNull()
+                'i' -> body.toIntOrNull()
+                'l' -> body.toLongOrNull()
+                'f' -> body.toFloatOrNull()
+                'd' -> body.toDoubleOrNull()
+                'j' -> runCatching {
+                    if (body.startsWith("[")) org.json.JSONArray(body).let { a -> (0 until a.length()).map { a.get(it) } }
+                    else org.json.JSONObject(body).let { o -> o.keys().asSequence().associateWith { k -> o.get(k) } }
+                }.getOrNull()
+                else -> null
+            }
             @Suppress("UNCHECKED_CAST")
-            return m.javaClass.getMethod("readValue", String::class.java, Class::class.java).invoke(m, text, type) as T?
+            return if (value != null && (type.isInstance(value) || type == Any::class.java)) value as T else null
         }
 
         private fun prefs() = context?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -47,7 +70,7 @@ open class CloudStreamApp {
         internal fun join(folder: String, path: String) = "$folder/$path"
 
         fun <T : Any> setKeyClass(path: String, value: T) {
-            runCatching { prefs()?.edit()?.putString(path, toJsonText(value))?.apply() }
+            runCatching { toJsonText(value)?.let { prefs()?.edit()?.putString(path, it)?.apply() } }
         }
 
         fun <T : Any> getKeyClass(path: String, valueType: Class<T>): T? = runCatching {
@@ -57,7 +80,7 @@ open class CloudStreamApp {
         fun <T> setKey(path: String, value: T) {
             runCatching {
                 if (value == null) prefs()?.edit()?.remove(path)?.apply()
-                else prefs()?.edit()?.putString(path, toJsonText(value))?.apply()
+                else toJsonText(value)?.let { prefs()?.edit()?.putString(path, it)?.apply() }
             }
         }
 
