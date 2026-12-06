@@ -54,6 +54,7 @@ class CloudStreamSourceAdapter(private val api: MainAPI) : AnsuSource {
             throw e
         } catch (t: Throwable) {
             android.util.Log.e("CloudStreamSource", "${api.name}: provider raised ${t::class.java.name}", t)
+            com.ansu.anime.extension.cloudstream.CloudStreamRuntime.report("${api.name}: provider raised ${t::class.java.name}: ${t.message}", t)
             throw ExtensionApiError(describePluginError(t), t)
         }
     }

@@ -10,6 +10,14 @@ import okhttp3.OkHttpClient
  */
 object CloudStreamRuntime {
 
+    /** Where plugin failures are written (the exported logs); set by AppContainer. */
+    @Volatile
+    var diagnostics: com.ansu.anime.core.diagnostics.Diagnostics? = null
+
+    fun report(message: String, error: Throwable? = null) {
+        diagnostics?.log(com.ansu.anime.core.diagnostics.LogCategory.APP, message, error)
+    }
+
     @Volatile
     private var installed = false
 

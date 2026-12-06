@@ -72,6 +72,7 @@ data class SourceTestResult(
 class SourceTester(
     private val client: OkHttpClient,
     private val health: SourceHealth? = null,
+    private val diagnostics: com.ansu.anime.core.diagnostics.Diagnostics? = null,
 ) {
     /** Quick look at a source's website, without running anything through the extension. Null when it has no address. */
     suspend fun checkSite(url: String): SiteStatus? = withContext(Dispatchers.IO) {
@@ -113,6 +114,13 @@ class SourceTester(
         when (target) {
             is TestTarget.Extension -> testExtension(target.source, onProgress).copy(target = target.label).also {
                 health?.record(target.source.id, it.ok, it.error)
+                // The card on screen cuts a long error off, so the whole line goes to the exported logs too.
+                val line = if (it.ok) {
+                    "Source test OK: ${target.label} (ping ${it.pingMs} ms, ${it.latencyMs} ms, ${it.itemCount} results)"
+                } else {
+                    "Source test FAILED: ${target.label}: ${it.error}"
+                }
+                diagnostics?.log(com.ansu.anime.core.diagnostics.LogCategory.NETWORK, line)
             }
         }
     }

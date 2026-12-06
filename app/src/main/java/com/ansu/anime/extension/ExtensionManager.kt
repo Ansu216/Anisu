@@ -76,6 +76,9 @@ class ExtensionManager(private val context: Context) {
         private const val PRIVATE_SUFFIX = ".ext"
     }
 
+    /** Set by AppContainer; extensions that fail to load are written to the exported logs. */
+    var diagnostics: com.ansu.anime.core.diagnostics.Diagnostics? = null
+
     private val cloudStreamLoader by lazy { CloudStreamExtensionLoader(context) }
 
     private val privateDir: File get() = File(context.filesDir, PRIVATE_DIR).apply { mkdirs() }
@@ -293,6 +296,9 @@ class ExtensionManager(private val context: Context) {
             ext.copy(isPrivate = true)
         }
         val everything = loaded + cloudStream
+        everything.filter { it.loadError != null }.forEach {
+            diagnostics?.log(com.ansu.anime.core.diagnostics.LogCategory.APP, "Extension failed to load: ${it.displayName} (${it.packageName}): ${it.loadError}")
+        }
         val next = LinkedHashMap<Long, AnimeCatalogueSource>()
         builtInSources.forEach { next[it.id] = it }
         everything.forEach { ext -> ext.sources.forEach { next[it.id] = it } }

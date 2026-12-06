@@ -73,11 +73,11 @@ class AppContainer(context: Context) {
 
     val database: AppDatabase = AppDatabase.build(appContext)
 
-    val extensionManager: ExtensionManager = ExtensionManager(appContext)
+    val extensionManager: ExtensionManager = ExtensionManager(appContext).also { it.diagnostics = diagnostics }
     val extensionRepo: ExtensionRepo = ExtensionRepo(appContext, okHttpClient)
     val newsRepository: com.ansu.anime.data.news.NewsRepository = com.ansu.anime.data.news.NewsRepository(okHttpClient)
     val sourceHealth: com.ansu.anime.extension.SourceHealth = com.ansu.anime.extension.SourceHealth(appContext)
-    val sourceTester: SourceTester = SourceTester(okHttpClient, sourceHealth)
+    val sourceTester: SourceTester = SourceTester(okHttpClient, sourceHealth, diagnostics)
     val captchaNotifier: com.ansu.anime.extension.CaptchaNotifier = com.ansu.anime.extension.CaptchaNotifier(appContext, diagnostics)
 
     val apiErrorHandler: ApiErrorHandler = ApiErrorHandler(diagnostics)
@@ -215,6 +215,7 @@ class AppContainer(context: Context) {
         // CloudStream plugins make their requests through the library's global client; give it Anisu's.
         try {
             com.ansu.anime.extension.cloudstream.CloudStreamRuntime.install(appContext, okHttpClient)
+            com.ansu.anime.extension.cloudstream.CloudStreamRuntime.diagnostics = diagnostics
         } catch (t: Throwable) {
             android.util.Log.e("CloudStreamRuntime", "CloudStream setup failed", t)
         }
