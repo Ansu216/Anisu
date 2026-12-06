@@ -214,7 +214,7 @@ class AppContainer(context: Context) {
         }
         // CloudStream plugins make their requests through the library's global client; give it Anisu's.
         try {
-            com.ansu.anime.extension.cloudstream.CloudStreamRuntime.install(okHttpClient)
+            com.ansu.anime.extension.cloudstream.CloudStreamRuntime.install(appContext, okHttpClient)
         } catch (t: Throwable) {
             android.util.Log.e("CloudStreamRuntime", "CloudStream setup failed", t)
         }

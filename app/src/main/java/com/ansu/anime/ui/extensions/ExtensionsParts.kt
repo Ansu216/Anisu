@@ -259,7 +259,7 @@ internal fun InstalledSourceCard(
     siteLine: Pair<String, Boolean>? = null,
     /** The step a running test is on right now ("Asking for servers…"); replaces the last result while it runs. */
     progressLine: String? = null,
-    /** True when the site is asking for a captcha: a Verify button appears beside Test. */
+    /** True when the site is asking for a captcha: Verify replaces the Test button. */
     needsVerification: Boolean = false,
     onVerify: () -> Unit = {},
 ) {
@@ -304,8 +304,10 @@ internal fun InstalledSourceCard(
         trailing = {
             if (row.source != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Verify takes Test's place while the site wants a captcha; once it is solved the site check
+                    // runs again, needsVerification turns false and Test comes back.
                     if (needsVerification) OutlineAction("Verify", onClick = onVerify, minWidth = 72.dp)
-                    OutlineAction("Test", onClick = onTest, loading = testing)
+                    else OutlineAction("Test", onClick = onTest, loading = testing)
                 }
             }
         },

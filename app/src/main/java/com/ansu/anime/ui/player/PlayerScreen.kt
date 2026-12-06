@@ -40,6 +40,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -574,6 +578,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
         if (isLandscape) {
             PlayerSurface(
                 modifier = Modifier.fillMaxSize(),
+                onChooseStream = { panel = PlayerPanel.SOURCES },
                 viewModel = viewModel,
                 state = state,
                 resizeMode = FitModes[fitIndex].second,
@@ -642,6 +647,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
                 Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 PlayerSurface(
                     modifier = Modifier.fillMaxSize(),
+                    onChooseStream = { sheet = PlayerSheet.SOURCES },
                     viewModel = viewModel,
                     state = state,
                     resizeMode = FitModes[fitIndex].second,
@@ -874,6 +880,53 @@ private const val SUBTITLE_SCALE_CURVE = 0.8
 private const val SUBTITLE_MIN_SCALE = 0.5f
 private const val SUBTITLE_MAX_SCALE = 1.6f
 
+/**
+ * What shows when playback fails: a card with a plain title and the reason, instead of a bare red line. When the
+ * message asks for another source ("Pick another source."), that sentence is dropped from the text and becomes a
+ * button that opens the manual stream selector.
+ */
+@Composable
+private fun PlaybackErrorCard(
+    message: String,
+    canChooseStream: Boolean,
+    onChooseStream: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pickHint = Regex("""\s*(Pick|Choose|Select|Try) another (source|stream)\.?""", RegexOption.IGNORE_CASE)
+    val asksForAnother = pickHint.containsMatchIn(message)
+    val detail = message.replace(pickHint, "").trim().ifBlank { "Something went wrong while playing this stream." }
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+    androidx.compose.foundation.layout.Column(
+        modifier = modifier
+            .widthIn(max = 380.dp)
+            .background(Color(0xE61B1B1F), shape)
+            .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            Icons.Rounded.ErrorOutline,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(32.dp),
+        )
+        Text("Playback failed", color = Color.White, style = MaterialTheme.typography.titleMedium)
+        Text(
+            detail,
+            color = Color.White.copy(alpha = 0.72f),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        if (asksForAnother || canChooseStream) {
+            androidx.compose.material3.Button(
+                onClick = onChooseStream,
+                modifier = Modifier.padding(top = 6.dp),
+            ) { Text("Choose another stream") }
+        }
+    }
+}
+
 /** The video, the tap-to-toggle layer, loading/error/buffering states, and the controls [overlay] on top. */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
@@ -903,6 +956,8 @@ private fun PlayerSurface(
     panelProgress: () -> Float = { 0f },
     /** Called with the video view once it exists (the portrait layout reads colours from it for the ambient glow). */
     onPlayerView: (PlayerView) -> Unit = {},
+    /** Opens the manual stream selector (the Sources panel or sheet); the error card's button calls it. */
+    onChooseStream: () -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit,
 ) {
     Box(modifier = modifier.background(Color.Black)) {
@@ -1044,10 +1099,11 @@ private fun PlayerSurface(
 
             when {
                 state.isLoadingSources -> BufferingIndicator(buffering = true, modifier = Modifier.align(Alignment.Center))
-                state.error != null -> Text(
-                    text = state.error.orEmpty(),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                state.error != null -> PlaybackErrorCard(
+                    message = state.error.orEmpty(),
+                    canChooseStream = state.sources.isNotEmpty(),
+                    onChooseStream = onChooseStream,
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp, vertical = 16.dp),
                 )
                 state.showControls -> overlay()
             }

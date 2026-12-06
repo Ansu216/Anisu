@@ -14,9 +14,10 @@ object CloudStreamRuntime {
     private var installed = false
 
     @Synchronized
-    fun install(client: OkHttpClient) {
+    fun install(context: android.content.Context, client: OkHttpClient) {
         if (installed) return
         app.baseClient = client
+        com.lagradost.cloudstream3.CloudStreamApp.context = context
         installed = true
     }
 }

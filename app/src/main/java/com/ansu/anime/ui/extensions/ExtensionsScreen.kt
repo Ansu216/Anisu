@@ -46,6 +46,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -103,6 +107,7 @@ import kotlinx.coroutines.withContext
  * sources. Installed rows have a Test button, and holding one floats it over a live blur with Configuration,
  * Enable / Disable and Delete.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExtensionsScreen(container: AppContainer, navController: NavHostController) {
     val manager = container.extensionManager
@@ -142,6 +147,9 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
     // Live: what a quick look at each source's website found, and the step each running test is on.
     val siteStatus = remember { mutableStateMapOf<String, SiteStatus>() }
     val testProgress = remember { mutableStateMapOf<String, String>() }
+    // Pull to refresh on Installed: rescans the packages, then every site is looked at again.
+    var refreshing by remember { mutableStateOf(false) }
+    var refreshTick by remember { mutableIntStateOf(0) }
 
     var actionTarget by remember { mutableStateOf<ExtensionActionTarget?>(null) }
     var settingsFor by remember { mutableStateOf<AniyomiSourceAdapter?>(null) }
@@ -244,7 +252,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
     val siteCheckKeys = installedRows.filter { it.source != null }.map { it.key }
     // Solving a captcha makes every site look again, so a solved source loses its Verify button.
     val captchasSolved by eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.solved.collectAsState()
-    LaunchedEffect(siteCheckKeys, captchasSolved) {
+    LaunchedEffect(siteCheckKeys, captchasSolved, refreshTick) {
         val gate = Semaphore(4)
         coroutineScope {
             installedRows.forEach { row ->
@@ -317,6 +325,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
 
     var headerPx by remember { mutableIntStateOf(0) }
     // The lists scroll up under the blurred header, so they start below it (minus most of its fade).
+    val pullState = rememberPullToRefreshState()
     val topInset = (with(density) { headerPx.toDp() } - 20.dp).coerceAtLeast(0.dp)
     Box(modifier = Modifier.fillMaxSize()) {
         // ---------------- Content (what the bar and the cards blur) ----------------
@@ -367,7 +376,27 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         }
                     }
 
-                    ExtensionsTab.Installed -> LazyColumn(
+                    ExtensionsTab.Installed -> PullToRefreshBox(
+                        isRefreshing = refreshing,
+                        onRefresh = {
+                            scope.launch {
+                                refreshing = true
+                                withContext(Dispatchers.IO) { runCatching { manager.reloadAll() } }
+                                siteStatus.clear()
+                                refreshTick++
+                                refreshing = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        state = pullState,
+                        indicator = {
+                            PullToRefreshDefaults.Indicator(
+                                state = pullState,
+                                isRefreshing = refreshing,
+                                modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset),
+                            )
+                        },
+                    ) { LazyColumn(
                         state = installedState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = listPadding,
@@ -439,7 +468,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                                     },
                             )
                         }
-                    }
+                    } }
                 }
             }
         }
