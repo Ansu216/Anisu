@@ -376,6 +376,12 @@ class AniListRepository(
         }
     }
 
+    /** Gives the show a 0-10 score on the signed-in AniList account (0 clears it). False when signed out or it failed. */
+    suspend fun setScore(mediaId: Int, score: Float): Boolean {
+        if (!authManager.isLoggedIn) return false
+        return guarded("Saving your rating", false) { api.saveScore(mediaId, score) }
+    }
+
     /** Episodes airing in the given window — public data, works logged out too. */
     suspend fun weeklySchedule(fromEpochSeconds: Long, toEpochSeconds: Long): List<AniListAiringEntry> =
         guarded("Loading the schedule", emptyList()) { api.getAiringSchedule(fromEpochSeconds, toEpochSeconds) }

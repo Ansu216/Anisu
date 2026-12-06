@@ -150,11 +150,15 @@ fun StreamingDetailsScreen(
     val heldState = remember { HeldState() }
     val state = if (settled || heldState.value == null) liveState.also { heldState.value = it } else heldState.value!!
     val titleLanguage by container.appearancePrefs.titleLanguage.collectAsStateWithLifecycle()
+    val verticalHero by container.appearancePrefs.verticalHero.collectAsStateWithLifecycle()
     val downloadItems by container.downloads.items.collectAsStateWithLifecycle()
     val downloadStatuses = remember(downloadItems) { downloadItems.associate { it.entry.id to it.status } }
     var expandSynopsis by remember { mutableStateOf(false) }
+    var showSpoilerTags by remember { mutableStateOf(false) }
     var playingTrailer by remember { mutableStateOf<com.ansu.anime.data.repository.Trailer?>(null) }
     var showComments by remember { mutableStateOf(false) }
+    // The rating picker opened by "Add your rating".
+    var showRatingDialog by remember { mutableStateOf(false) }
     // The press-and-hold list picker on the save button.
     val listPicker = remember { ListPickerController() }
     // The download options dialog: asks for the picture quality of one episode, or for how many episodes to queue.
@@ -245,9 +249,12 @@ fun StreamingDetailsScreen(
                 // movies and specials use their own banner/cover so they no longer all look the same.
                 // The title comes from AniList's details in the chosen language once they have loaded.
                 val shownTitle = details?.title ?: anime?.title.orEmpty()
+                val coverArt = details?.posterUrl ?: anime?.posterUrl
                 DetailsHero(
                     title = shownTitle,
-                    imageUrl = pickHeroImage(
+                    // The vertical hero uses the portrait cover; a title with no cover keeps the wide banner.
+                    vertical = verticalHero && !coverArt.isNullOrBlank(),
+                    imageUrl = if (verticalHero && !coverArt.isNullOrBlank()) coverArt else pickHeroImage(
                         title = shownTitle,
                         format = details?.format ?: anime?.format,
                         hasPrequel = details?.hasPrequel == true,
@@ -422,9 +429,42 @@ fun StreamingDetailsScreen(
                 details?.trailerYoutubeId?.let { listOf(com.ansu.anime.data.repository.Trailer(it, "Official Trailer")) }.orEmpty() +
                     state.trailers
                 ).distinctBy { it.youtubeId }
+            // Overview order after the description: tags, trailer, ratings, popularity, more from this show,
+            // more like this, characters, staff, studio.
+            if (selectedTab == 0 && !details?.tags.isNullOrEmpty()) {
+                item {
+                    DetailsTagsHeader(
+                        hasSpoilers = details?.tags.orEmpty().any { it.isSpoiler },
+                        showSpoilers = showSpoilerTags,
+                        onToggle = { showSpoilerTags = !showSpoilerTags },
+                    )
+                }
+                item { DetailsTagsSection(tags = details?.tags.orEmpty(), showSpoilers = showSpoilerTags) }
+            }
             if (selectedTab == 0 && trailers.isNotEmpty()) {
                 item { DetailsSectionHeader("Trailers") }
                 item { TrailersRow(trailers = trailers, onPlay = { playingTrailer = it }) }
+            }
+            if (selectedTab == 0 && details != null && details.status != "NOT_YET_RELEASED") {
+                item { DetailsSectionHeader("Ratings") }
+                item {
+                    DetailsRatingsSection(
+                        distribution = details.scoreDistribution,
+                        userScore = state.userScore,
+                        showButton = anime?.anilistId != null,
+                        onAddRating = {
+                            if (state.isLoggedIn) {
+                                showRatingDialog = true
+                            } else {
+                                android.widget.Toast.makeText(appContext, "Sign in to AniList to rate this show", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                    )
+                }
+            }
+            if (selectedTab == 0 && details != null && details.rankings.isNotEmpty()) {
+                item { DetailsSectionHeader("Popularity") }
+                item { DetailsPopularitySection(rankings = details.rankings) }
             }
 
             // A movie has no episode list: its one entry sits on the Movie tab, the same way episodes do.
@@ -512,7 +552,7 @@ fun StreamingDetailsScreen(
             if (selectedTab != 0) return@LazyColumn
 
             details?.franchise?.takeIf { it.isNotEmpty() }?.let { franchise ->
-                item { DetailsSectionHeader("Seasons & More") }
+                item { DetailsSectionHeader("More from this Show") }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         itemsIndexed(franchise, key = { index, relation -> "fr:${relation.media.id}#$index" }) { _, relation ->
@@ -529,8 +569,25 @@ fun StreamingDetailsScreen(
                 }
             }
 
+            details?.related?.takeIf { it.isNotEmpty() }?.let { related ->
+                item { DetailsSectionHeader("More Like This") }
+                item {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        itemsIndexed(related, key = { index, media -> "rl:${media.id}#$index" }) { _, media ->
+                            RelatedPoster(
+                                media = media,
+                                onClick = {
+                                    container.selectionHolder.selectAnime(media.toSAnime())
+                                    navController.navigate(com.ansu.anime.ui.navigation.Dest.DETAILS)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
             details?.characters?.takeIf { it.isNotEmpty() }?.let { characters ->
-                item { DetailsSectionHeader("Cast") }
+                item { DetailsSectionHeader("Characters") }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         itemsIndexed(characters, key = { index, character -> "ch:${character.id}#$index" }) { _, character ->
@@ -576,22 +633,11 @@ fun StreamingDetailsScreen(
                 }
             }
 
-            details?.related?.takeIf { it.isNotEmpty() }?.let { related ->
-                item { DetailsSectionHeader("More Like This") }
-                item {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        itemsIndexed(related, key = { index, media -> "rl:${media.id}#$index" }) { _, media ->
-                            RelatedPoster(
-                                media = media,
-                                onClick = {
-                                    container.selectionHolder.selectAnime(media.toSAnime())
-                                    navController.navigate(com.ansu.anime.ui.navigation.Dest.DETAILS)
-                                },
-                            )
-                        }
-                    }
-                }
+            details?.studios?.takeIf { it.isNotEmpty() }?.let { studios ->
+                item { DetailsSectionHeader("Studio") }
+                item { DetailsStudiosSection(studios = studios) }
             }
+
         }
         // Hold the save button: the page frosts over and the list droplets pour out of it.
         if (listPicker.shown) {
@@ -605,6 +651,18 @@ fun StreamingDetailsScreen(
             )
         }
     }
+    }
+
+    if (showRatingDialog) {
+        RatingDialog(
+            current = state.userScore,
+            onDismiss = { showRatingDialog = false },
+            onSave = { score ->
+                showRatingDialog = false
+                container.diagnostics.log(LogCategory.CLICK, "Rated ${anime?.title}: $score")
+                viewModel.setScore(score)
+            },
+        )
     }
 
     val commentsFor = anime
@@ -688,9 +746,10 @@ fun StreamingDetailsScreen(
  * one exists and plain text otherwise.
  */
 @Composable
-private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBack: () -> Unit) {
+private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBack: () -> Unit, vertical: Boolean = false) {
     // Taller than the art's 16:9 so the fade has room; the banner melts into the page like the home hero.
-    Box(modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
+    // The vertical hero is the portrait cover, cropped from the top into a 3:4 frame, so it is taller still.
+    Box(modifier = Modifier.fillMaxWidth().aspectRatio(if (vertical) 3f / 4f else 4f / 3f)) {
         if (imageUrl.isNullOrBlank()) {
             // No banner yet (an unreleased title, say): the "No image" gradient.
             com.ansu.anime.ui.components.NoImageBanner()
@@ -699,19 +758,31 @@ private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBa
                 model = imageUrl,
                 contentDescription = title,
                 contentScale = ContentScale.Crop,
+                alignment = if (vertical) Alignment.TopCenter else Alignment.Center,
                 modifier = Modifier.fillMaxSize().background(AnsuColors.BackgroundElevated),
             )
         }
         // Long, eased fade into the page background (no hard bottom edge), same colour the home hero ends in.
+        // The tall cover keeps its face clear and starts the fade lower.
         Box(
             modifier = Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Color.Transparent,
-                    0.35f to Color.Black.copy(alpha = 0.08f),
-                    0.6f to AnsuColors.Background.copy(alpha = 0.55f),
-                    0.82f to AnsuColors.Background.copy(alpha = 0.92f),
-                    1f to AnsuColors.Background,
-                ),
+                if (vertical) {
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.5f to Color.Black.copy(alpha = 0.05f),
+                        0.7f to AnsuColors.Background.copy(alpha = 0.55f),
+                        0.88f to AnsuColors.Background.copy(alpha = 0.94f),
+                        1f to AnsuColors.Background,
+                    )
+                } else {
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.35f to Color.Black.copy(alpha = 0.08f),
+                        0.6f to AnsuColors.Background.copy(alpha = 0.55f),
+                        0.82f to AnsuColors.Background.copy(alpha = 0.92f),
+                        1f to AnsuColors.Background,
+                    )
+                },
             ),
         )
         // Keeps the status-bar icons legible over bright artwork, as on the home hero.
@@ -1473,7 +1544,6 @@ private fun AniListMedia.toSAnime(): SAnime = SAnime(
     altTitles = altTitles,
     origin = MediaOrigin.Extension(sourceId = 1L, urlPath = id.toString()),
 )
-
 
 /** What the download dialog is for: one episode (a quality choice) or, with no episode, the "next N" batch. */
 private class DownloadDialogTarget(val episode: SEpisode?)

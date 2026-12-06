@@ -118,7 +118,34 @@ data class AniListMediaDetails(
     /** Month and day of AniList's start date (a movie's release date), when AniList knows them. */
     val startMonth: Int? = null,
     val startDay: Int? = null,
+    /** AniList's tags for the show (Body swap, Villainess ...), best-ranked first; spoiler tags are left out. */
+    val tags: List<AniListTag> = emptyList(),
+    /** AniList's ranking lines ("#10 highest rated of all time", "#4 most popular 2026"), as AniList lists them. */
+    val rankings: List<AniListRanking> = emptyList(),
+    /** How many people gave each score, 10..100 in tens (AniList's score distribution); empty when it has none. */
+    val scoreDistribution: List<AniListScoreBucket> = emptyList(),
+    /** The studios that made the show (main studios first). */
+    val studios: List<AniListStudio> = emptyList(),
+    /** The signed-in user's own score for this show on a 0-10 scale (0 = not rated), or null when signed out. */
+    val userScore: Float? = null,
 )
+
+/** [rank] is the percentage of voters who agreed; [isSpoiler] tags give away the story and are hidden until asked for. */
+data class AniListTag(val name: String, val rank: Int, val isSpoiler: Boolean = false)
+
+/** One line of AniList's rankings: [rank] among [type] (RATED or POPULAR), all time or in [year]. */
+data class AniListRanking(
+    val rank: Int,
+    val type: String,
+    val allTime: Boolean,
+    val year: Int?,
+    val season: String?,
+)
+
+/** [score] is 10, 20 ... 100; [amount] is how many users gave it. */
+data class AniListScoreBucket(val score: Int, val amount: Int)
+
+data class AniListStudio(val id: Int, val name: String)
 
 /** A show connected to another one on AniList, with how it connects (e.g. "Sequel", "Movie"). */
 data class AniListRelation(

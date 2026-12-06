@@ -41,6 +41,8 @@ data class DetailsUiState(
     /** AniList list status for this show while signed in. */
     val remoteListStatus: String? = null,
     val isLoggedIn: Boolean = false,
+    /** The signed-in user's own 0-10 score for this show (0 = not rated yet); null until AniList has answered. */
+    val userScore: Float? = null,
     /** Promo videos from Jikan; the screen falls back to AniList's own trailer when this stays empty. */
     val trailers: List<Trailer> = emptyList(),
     val error: String? = null,
@@ -113,6 +115,7 @@ class DetailsViewModel(
                     aniListDetails = details,
                     isFavourite = details?.isFavourite ?: false,
                     remoteListStatus = details?.listStatus,
+                    userScore = details?.userScore,
                     error = if (_uiState.value.episodes.isEmpty() && !_uiState.value.isLoading && details == null) "Couldn't load this title" else _uiState.value.error,
                 )
                 // A show AniList knows lists AniList's own episodes: no source is searched to build the page.
@@ -317,6 +320,19 @@ class DetailsViewModel(
             if (!aniListRepository.setListStatus(id, status)) {
                 // Revert rather than show a list the account does not actually have.
                 _uiState.value = _uiState.value.copy(remoteListStatus = previous)
+            }
+        }
+    }
+
+    /** Gives the show a 0-10 score on the signed-in AniList account; false (and no change) when signed out. */
+    fun setScore(score: Float) {
+        val id = anime.value?.anilistId ?: return
+        if (!aniListRepository.isLoggedIn.value) return
+        val previous = _uiState.value.userScore
+        _uiState.value = _uiState.value.copy(userScore = score)
+        viewModelScope.launch {
+            if (!aniListRepository.setScore(id, score)) {
+                _uiState.value = _uiState.value.copy(userScore = previous)
             }
         }
     }

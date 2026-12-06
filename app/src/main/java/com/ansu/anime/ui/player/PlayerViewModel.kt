@@ -237,6 +237,8 @@ data class TrackOption(
 
 data class PlayerUiState(
     val isLoadingSources: Boolean = true,
+    /** True while the Sources list is being completed in the background (a list handed over part-filled); the panel shows a footer. */
+    val isCompletingSources: Boolean = false,
     val anime: SAnime? = null,
     val episode: SEpisode? = null,
     val sources: List<PlayableSource> = emptyList(),
@@ -394,6 +396,11 @@ class PlayerViewModel(
 
     // Declared before init{}: loadSources() runs from init and assigns these.
     private var loadJob: kotlinx.coroutines.Job? = null
+
+    /** True once every source was asked for this episode; false while the list may be missing some (see [ensureAllSources]). */
+    private var fullLookupDone = false
+    private var fullLookupJob: kotlinx.coroutines.Job? = null
+    private var offlinePlayback = false
 
     private var startWatchdog: kotlinx.coroutines.Job? = null
 
@@ -732,11 +739,15 @@ class PlayerViewModel(
 
         loadSkipTimes(anime, episode)
         triedKeys.clear()
+        fullLookupJob?.cancel()
+        fullLookupDone = false
+        offlinePlayback = false
         val continuing = continuation
         continuation = null
         // A downloaded episode plays from the device, with no source lookup at all.
         val offlineId = selectionHolder.offlineDownloadId
         if (offlineId != null && downloads != null) {
+            offlinePlayback = true
             playOffline(anime, episode, offlineId, downloads)
             return
         }
@@ -900,7 +911,10 @@ class PlayerViewModel(
                     seed.filter { it.url.isBlank() }.forEach { seededKeys += triedKey(it) }
                 }
                 // The look-ahead finished and a stream already started from it: nothing more to ask.
-                if (!(seedDone && !first)) resolveSources(anime, episode, onBatch)
+                if (!(seedDone && !first)) {
+                    resolveSources(anime, episode, onBatch)
+                    fullLookupDone = true
+                }
                 // Every source has answered: if the first pick was waiting (for a dub that never came), start now.
                 if (first && collected.isNotEmpty()) startNow()
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1612,6 +1626,48 @@ class PlayerViewModel(
     }
 
     /** Retry in the Sources panel: asks for the latencies again; when no stream was found at all, resolves the sources again. */
+    /**
+     * Makes sure the Sources list holds every source's streams. A list can reach the player part-filled: the
+     * source picker hands over what it had when a stream was tapped, and a look-ahead for the next episode asks
+     * nothing more once it has started. Then the panel behind "Choose another stream" showed only the stream that
+     * had just failed. This asks every source now and merges what arrives into the list, without touching what
+     * is playing. It does nothing when the full lookup already ran (or for a downloaded episode).
+     */
+    fun ensureAllSources() {
+        if (fullLookupDone || offlinePlayback || fullLookupJob?.isActive == true) return
+        val anime = _uiState.value.anime ?: return
+        val episode = _uiState.value.episode ?: return
+        fullLookupJob = viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isCompletingSources = true)
+            diagnostics?.log(LogCategory.PLAYBACK, "Sources panel opened with a partial list (${_uiState.value.sources.size}): asking every source for the rest")
+            try {
+                resolveSources(
+                    anime,
+                    episode,
+                    onBatch = { batch ->
+                        val current = _uiState.value.sources
+                        val known = current.map { triedKey(it) }.toHashSet()
+                        val fresh = batch.filter { b ->
+                            triedKey(b) !in known && (b.url.isBlank() || current.none { it.url == b.url })
+                        }
+                        if (fresh.isNotEmpty()) {
+                            val merged = (current + fresh).sortedWith(compareBy<PlayableSource> { rankOf(it.sourceId) })
+                            _uiState.value = _uiState.value.copy(sources = merged)
+                        }
+                    },
+                    track = false,
+                )
+                fullLookupDone = true
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                diagnostics?.log(LogCategory.PLAYBACK, "Completing the sources list failed: ${e::class.simpleName}: ${e.message}", e)
+            } finally {
+                _uiState.value = _uiState.value.copy(isCompletingSources = false)
+            }
+        }
+    }
+
     fun retrySources() {
         if (_uiState.value.sources.isEmpty() && !_uiState.value.isLoadingSources) {
             _uiState.value = _uiState.value.copy(isLoadingSources = true, error = null)

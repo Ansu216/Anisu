@@ -129,6 +129,19 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_PORTRAIT_COMMENTS, value).apply()
     }
 
+    private val _verticalHero = MutableStateFlow(prefs.getBoolean(KEY_VERTICAL_HERO, false))
+
+    /**
+     * The Streaming details page opens with the show's portrait cover as a tall hero instead of the wide banner.
+     * Only a choice with the Streaming layout; the Classic layout is not affected. Off by default.
+     */
+    val verticalHero: StateFlow<Boolean> = _verticalHero
+
+    fun setVerticalHero(value: Boolean) {
+        _verticalHero.value = value
+        prefs.edit().putBoolean(KEY_VERTICAL_HERO, value).apply()
+    }
+
     private val _tabletUnlocked = MutableStateFlow(prefs.getBoolean(KEY_TABLET_UNLOCKED, false))
 
     /** Tablet mode stays hidden (no toggle) until it is unlocked by tapping the Anisu logo in About seven times. */
@@ -377,6 +390,7 @@ class AppearancePrefs(context: Context) {
         private const val KEY_TITLE_LANGUAGE = "title_language"
         private const val KEY_DETAILS_LAYOUT = "details_layout"
         private const val KEY_PORTRAIT_COMMENTS = "portrait_comments"
+        private const val KEY_VERTICAL_HERO = "vertical_hero"
 
         private const val KEY_BACKGROUND_STYLE = "background_style"
         private const val KEY_AMOLED = "amoled_black"

@@ -296,6 +296,11 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     LaunchedEffect(panel, sheet, state.sources.size) {
         if (panel == PlayerPanel.SOURCES || sheet == PlayerSheet.SOURCES) viewModel.measurePings()
     }
+    // A list handed over part-filled (from the source picker, or after a look-ahead) is completed the moment the
+    // Sources panel opens, so "Choose another stream" always has the other sources to choose from.
+    LaunchedEffect(panel, sheet) {
+        if (panel == PlayerPanel.SOURCES || sheet == PlayerSheet.SOURCES) viewModel.ensureAllSources()
+    }
     BackHandler(enabled = panel != null) { panel = null }
     // Picking a TV in the Casting panel connects it; once it is connected the panel has done its job.
     LaunchedEffect(castState.connected) {

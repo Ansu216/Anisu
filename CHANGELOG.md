@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **The Streaming details page can open with a vertical hero.**
+- [APK] **The Streaming details page has Tags, Ratings and Popularity sections, and a new section order.**
 - [APK] **Sources behind a captcha can be solved by hand.**
 - [APK] **Installed sources that need a captcha show a Verify button, and a notification announces them.**
 - [APK] **Intro and outro are cut into the seek bar, whichever style is chosen.**
@@ -33,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [APK] **"Choose another stream" now lists the other sources.**
 - [APK] **Navigation icons no longer freeze mid-animation when tabs change, and their motion is much smaller.**
 - [APK] **A missing description, banner, poster or avatar from AniList no longer causes an error.**
 - [APK] **The save picker's names no longer sit on top of their droplets, and touch targets match what is drawn.**

@@ -116,6 +116,7 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
     val previewBackdrop = rememberBackdropState()
     val titleLanguage by container.appearancePrefs.titleLanguage.collectAsStateWithLifecycle()
     val detailsLayout by container.appearancePrefs.detailsLayout.collectAsStateWithLifecycle()
+    val verticalHero by container.appearancePrefs.verticalHero.collectAsStateWithLifecycle()
     val portraitComments by container.appearancePrefs.portraitComments.collectAsStateWithLifecycle()
     val accent by container.appearancePrefs.accent.collectAsStateWithLifecycle()
     val appFontName by container.appearancePrefs.appFontName.collectAsStateWithLifecycle()
@@ -218,6 +219,12 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
                 }
                 // Only the Streaming layout has this choice; Classic always shows the comments.
                 if (detailsLayout == DetailsLayout.STREAMING) {
+                    GlassToggleRow(
+                        title = "Vertical hero banner",
+                        description = "Open the details page with the tall cover instead of the wide banner",
+                        checked = verticalHero,
+                        onCheckedChange = { container.appearancePrefs.setVerticalHero(it) },
+                    )
                     GlassToggleRow(
                         title = "Comments under the player",
                         description = "Show the episode's AniList discussion below its description in portrait",

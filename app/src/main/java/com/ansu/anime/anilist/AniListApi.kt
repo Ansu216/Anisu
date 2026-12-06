@@ -687,11 +687,15 @@ class AniListApi(
                 duration
                 format
                 isFavourite
-                mediaListEntry { status }
+                mediaListEntry { status score(format: POINT_10_DECIMAL) }
                 status
                 nextAiringEpisode { episode }
                 trailer { id site }
                 startDate { year month day }
+                tags { name rank isMediaSpoiler isGeneralSpoiler }
+                rankings { rank type allTime year season }
+                stats { scoreDistribution { score amount } }
+                studios(isMain: true) { nodes { id name } }
                 characters(sort: [ROLE, RELEVANCE], perPage: 10) {
                   edges {
                     role
@@ -859,6 +863,21 @@ class AniListApi(
             if (progress != null) put("progress", progress)
         }
         return (execute(mutation, variables) != null).also { if (it) clearCache() }
+    }
+
+    /**
+     * Gives the show a score on the 0-10 scale (0 clears it). It is sent as `scoreRaw` (0-100), which AniList
+     * reads the same way whatever score format the account uses; saving a score also puts a show that was not
+     * on the list on it, which AniList does by itself.
+     */
+    suspend fun saveScore(mediaId: Int, score: Float): Boolean {
+        val mutation = """
+            mutation (${'$'}mediaId: Int, ${'$'}raw: Int) {
+              SaveMediaListEntry(mediaId: ${'$'}mediaId, scoreRaw: ${'$'}raw) { id }
+            }
+        """.trimIndent()
+        val raw = (score * 10f).toInt().coerceIn(0, 100)
+        return (execute(mutation, mapOf("mediaId" to mediaId, "raw" to raw)) != null).also { if (it) clearCache() }
     }
 
     /** Removes the show from the user's list. Succeeds when it was not on the list to begin with. */
@@ -1435,6 +1454,38 @@ class AniListApi(
             durationMinutes = this["duration"]?.jsonPrimitive?.content?.toIntOrNull(),
             startMonth = this["startDate"]?.jsonObject?.get("month")?.jsonPrimitive?.content?.toIntOrNull(),
             startDay = this["startDate"]?.jsonObject?.get("day")?.jsonPrimitive?.content?.toIntOrNull(),
+            tags = this["tags"]?.jsonArray.orEmpty().mapNotNull { element ->
+                val obj = element as? JsonObject ?: return@mapNotNull null
+                val spoiler = obj["isMediaSpoiler"]?.jsonPrimitive?.contentOrNull == "true" ||
+                    obj["isGeneralSpoiler"]?.jsonPrimitive?.contentOrNull == "true"
+                val name = obj["name"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                AniListTag(name, obj["rank"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0, spoiler)
+            }.distinctBy { it.name }.sortedByDescending { it.rank },
+            rankings = this["rankings"]?.jsonArray.orEmpty().mapNotNull { element ->
+                val obj = element as? JsonObject ?: return@mapNotNull null
+                AniListRanking(
+                    rank = obj["rank"]?.jsonPrimitive?.content?.toIntOrNull() ?: return@mapNotNull null,
+                    type = obj["type"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null,
+                    allTime = obj["allTime"]?.jsonPrimitive?.contentOrNull == "true",
+                    year = obj["year"]?.jsonPrimitive?.content?.toIntOrNull(),
+                    season = obj["season"]?.jsonPrimitive?.contentOrNull,
+                )
+            },
+            scoreDistribution = (this["stats"] as? JsonObject)?.get("scoreDistribution")?.jsonArray.orEmpty().mapNotNull { element ->
+                val obj = element as? JsonObject ?: return@mapNotNull null
+                AniListScoreBucket(
+                    score = obj["score"]?.jsonPrimitive?.content?.toIntOrNull() ?: return@mapNotNull null,
+                    amount = obj["amount"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0,
+                )
+            },
+            studios = ((this["studios"] as? JsonObject)?.get("nodes") as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { element ->
+                val obj = element as? JsonObject ?: return@mapNotNull null
+                AniListStudio(
+                    id = obj["id"]?.jsonPrimitive?.content?.toIntOrNull() ?: return@mapNotNull null,
+                    name = obj["name"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return@mapNotNull null,
+                )
+            }.distinctBy { it.id },
+            userScore = (this["mediaListEntry"] as? JsonObject)?.get("score")?.jsonPrimitive?.contentOrNull?.toFloatOrNull(),
         )
     }
 

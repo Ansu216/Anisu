@@ -462,6 +462,16 @@ internal fun SourcesPanel(
                     onClick = { onSelect(source) },
                 )
             }
+            if (state.isCompletingSources && shown.isNotEmpty()) {
+                item {
+                    Text(
+                        "Looking for more sources\u2026",
+                        color = PanelMuted,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                }
+            }
         }
     }
 }
