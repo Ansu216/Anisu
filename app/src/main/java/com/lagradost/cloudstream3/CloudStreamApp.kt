@@ -29,22 +29,35 @@ open class CloudStreamApp {
             else -> null
         }
 
+        // The library's Jackson mapper is only a runtime dependency here, so it is called by reflection.
+        private fun toJsonText(value: Any?): String {
+            val m: Any = mapper
+            return m.javaClass.getMethod("writeValueAsString", Any::class.java).invoke(m, value) as String
+        }
+
+        private fun <T> fromJsonText(text: String, type: Class<T>): T? {
+            val m: Any = mapper
+            @Suppress("UNCHECKED_CAST")
+            return m.javaClass.getMethod("readValue", String::class.java, Class::class.java).invoke(m, text, type) as T?
+        }
+
         private fun prefs() = context?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-        private fun join(folder: String, path: String) = "$folder/$path"
+        @PublishedApi
+        internal fun join(folder: String, path: String) = "$folder/$path"
 
         fun <T : Any> setKeyClass(path: String, value: T) {
-            runCatching { prefs()?.edit()?.putString(path, mapper.writeValueAsString(value))?.apply() }
+            runCatching { prefs()?.edit()?.putString(path, toJsonText(value))?.apply() }
         }
 
         fun <T : Any> getKeyClass(path: String, valueType: Class<T>): T? = runCatching {
-            prefs()?.getString(path, null)?.let { mapper.readValue(it, valueType) }
+            prefs()?.getString(path, null)?.let { fromJsonText(it, valueType) }
         }.getOrNull()
 
         fun <T> setKey(path: String, value: T) {
             runCatching {
                 if (value == null) prefs()?.edit()?.remove(path)?.apply()
-                else prefs()?.edit()?.putString(path, mapper.writeValueAsString(value))?.apply()
+                else prefs()?.edit()?.putString(path, toJsonText(value))?.apply()
             }
         }
 
