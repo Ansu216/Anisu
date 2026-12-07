@@ -42,6 +42,15 @@ class HomeLayoutPrefs(context: Context) {
         prefs.edit().putString(KEY_ORDER, current.joinToString(",")).apply()
     }
 
+    /** Saves a whole new order at once, as a drag-and-drop reorder produces it. */
+    fun setOrder(keys: List<String>) {
+        val known = keys.filter { it in DEFAULT_ORDER }.distinct()
+        val next = known + DEFAULT_ORDER.filter { it !in known }
+        if (next == _order.value) return
+        _order.value = next
+        prefs.edit().putString(KEY_ORDER, next.joinToString(",")).apply()
+    }
+
     /** Shows or hides one section. */
     fun setHidden(key: String, hidden: Boolean) {
         val current = if (hidden) _hidden.value + key else _hidden.value - key

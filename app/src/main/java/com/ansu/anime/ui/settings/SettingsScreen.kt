@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -75,10 +77,10 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Settings") },
+                title = { Text(stringResource(com.ansu.anime.R.string.settings)) },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(com.ansu.anime.R.string.back))
                     }
                 },
             )
@@ -94,7 +96,7 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            SettingsGroup(title = "Account") {
+            SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_account)) {
                 AccountRow(
                     name = viewer?.name,
                     avatarUrl = viewer?.avatarUrl,
@@ -104,75 +106,81 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                 )
             }
 
-            SettingsGroup(title = "Personalization") {
+            SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_personalization)) {
                 SettingsRow(
                     icon = Icons.Filled.Palette,
-                    title = "Appearance",
-                    subtitle = "Titles, details page, accent and navigation bar",
+                    title = stringResource(com.ansu.anime.R.string.appearance),
+                    subtitle = stringResource(com.ansu.anime.R.string.appearance_sub),
                     onClick = { navController.navigate(Dest.APPEARANCE) },
                 )
                 SettingsRow(
+                    icon = Icons.Filled.Language,
+                    title = stringResource(com.ansu.anime.R.string.language),
+                    subtitle = stringResource(com.ansu.anime.R.string.language_sub),
+                    onClick = { navController.navigate(Dest.LANGUAGE) },
+                )
+                SettingsRow(
                     icon = Icons.Filled.Home,
-                    title = "Home layout",
-                    subtitle = "Order and visibility of home rows",
+                    title = stringResource(com.ansu.anime.R.string.home_layout),
+                    subtitle = stringResource(com.ansu.anime.R.string.home_layout_sub),
                     showDivider = false,
                     onClick = { navController.navigate(Dest.HOME_LAYOUT) },
                 )
             }
 
-            SettingsGroup(title = "Player") {
+            SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_player)) {
                 SettingsRow(
                     icon = Icons.Filled.PlayCircle,
-                    title = "Playback",
-                    subtitle = "Gestures, PiP, subtitles, sources",
+                    title = stringResource(com.ansu.anime.R.string.playback),
+                    subtitle = stringResource(com.ansu.anime.R.string.playback_sub),
                     showDivider = false,
                     onClick = { navController.navigate(Dest.PLAYER_STREAMING) },
                 )
             }
 
-            SettingsGroup(title = "Content & sources") {
+            SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_content)) {
                 SettingsRow(
                     icon = Icons.Filled.Extension,
-                    title = "Extensions",
-                    subtitle = "Manage anime sources",
+                    title = stringResource(com.ansu.anime.R.string.extensions),
+                    subtitle = stringResource(com.ansu.anime.R.string.extensions_sub),
                     showDivider = false,
                     onClick = { navController.navigate(Dest.EXTENSIONS) },
                 )
             }
 
-            SettingsGroup(title = "App") {
+            SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_app)) {
                 SettingsRow(
                     icon = Icons.Filled.SystemUpdate,
-                    title = "Updates",
-                    subtitle = "Channel and automatic checks",
+                    title = stringResource(com.ansu.anime.R.string.updates),
+                    subtitle = stringResource(com.ansu.anime.R.string.updates_sub),
                     showDivider = false,
                     onClick = { navController.navigate(Dest.UPDATES) },
                 )
                 SettingsRow(
                     icon = Icons.Filled.BugReport,
-                    title = "System",
-                    subtitle = "Logs and diagnostics",
+                    title = stringResource(com.ansu.anime.R.string.system),
+                    subtitle = stringResource(com.ansu.anime.R.string.system_sub),
                     onClick = { navController.navigate(Dest.SYSTEM) },
                 )
                 SettingsRow(
                     icon = Icons.Filled.Backup,
-                    title = "Backup",
-                    subtitle = "Save or restore your data",
+                    title = stringResource(com.ansu.anime.R.string.backup),
+                    subtitle = stringResource(com.ansu.anime.R.string.backup_sub),
                     onClick = { navController.navigate(Dest.BACKUP) },
                 )
             }
 
-            SettingsGroup(title = "Info") {
+            SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_info)) {
                 SettingsRow(
                     icon = Icons.Filled.Description,
-                    title = "License and attribution",
-                    subtitle = "Services and projects Anisu uses",
+                    title = stringResource(com.ansu.anime.R.string.license),
+                    subtitle = stringResource(com.ansu.anime.R.string.license_sub),
                     onClick = { navController.navigate(Dest.LICENSES) },
                 )
                 SettingsRow(
                     icon = Icons.Filled.Info,
-                    title = "About",
-                    subtitle = "Version and links",
+                    title = stringResource(com.ansu.anime.R.string.about),
+                    subtitle = stringResource(com.ansu.anime.R.string.about_sub),
                     showDivider = false,
                     onClick = { navController.navigate(Dest.ABOUT) },
                 )
@@ -180,11 +188,11 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
 
             // Hidden category: it only exists once the seven taps in Updates have unlocked it.
             if (developerUnlocked) {
-                SettingsGroup(title = "Developer") {
+                SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_developer)) {
                     SettingsRow(
                         icon = Icons.Filled.Code,
-                        title = "Developer options",
-                        subtitle = "Seasonal themes and hidden test switches",
+                        title = stringResource(com.ansu.anime.R.string.developer_options),
+                        subtitle = stringResource(com.ansu.anime.R.string.developer_options_sub),
                         showDivider = false,
                         onClick = { navController.navigate(Dest.DEVELOPER_OPTIONS) },
                     )
@@ -240,17 +248,17 @@ private fun AccountRow(
             )
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(name ?: "Not connected", style = MaterialTheme.typography.titleSmall)
+            Text(name ?: stringResource(com.ansu.anime.R.string.not_connected), style = MaterialTheme.typography.titleSmall)
             Text(
-                if (isLoggedIn) "AniList connected" else "Connect to sync progress",
+                if (isLoggedIn) stringResource(com.ansu.anime.R.string.anilist_connected) else stringResource(com.ansu.anime.R.string.connect_to_sync),
                 style = MaterialTheme.typography.bodyMedium,
                 color = AnsuColors.TextSecondary,
             )
         }
         if (isLoggedIn) {
-            TextButton(onClick = onLogout) { Text("Log out") }
+            TextButton(onClick = onLogout) { Text(stringResource(com.ansu.anime.R.string.log_out)) }
         } else {
-            Button(onClick = onConnect) { Text("Connect") }
+            Button(onClick = onConnect) { Text(stringResource(com.ansu.anime.R.string.connect)) }
         }
     }
 }

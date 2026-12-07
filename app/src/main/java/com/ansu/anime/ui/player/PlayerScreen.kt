@@ -396,15 +396,6 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
 
-    // Auto-hide controls after a few seconds of inactivity (not while a bottom sheet is open). A side panel does not
-    // keep them up: the video shrinks beside it and its controls leave after 3 seconds like normal.
-    LaunchedEffect(state.showControls, state.isPlaying, sheet, panel) {
-        if (state.showControls && state.isPlaying && sheet == null) {
-            delay(3500)
-            viewModel.toggleControls()
-        }
-    }
-
     // Pause screen: once the video has sat paused for a moment (and nothing else is open over it), the controls
     // leave and the picture dims under the title being watched. Touching the screen only dismisses it; anything that restarts
     // playback, a seek, an opened panel or any touch puts the timer back to zero. A touch on the pause screen only
@@ -418,6 +409,17 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     var pauseIdle by remember { mutableStateOf(false) }
     // Counts touches anywhere on the player (see the root layout): every one puts the pause screen's timer back to zero.
     var pauseTouchTick by remember { mutableIntStateOf(0) }
+
+    // Auto-hide controls after a few seconds of inactivity (not while a bottom sheet is open). A side panel does not
+    // keep them up: the video shrinks beside it and its controls leave after 3 seconds like normal. A finger on the
+    // screen (dragging the seek bar included) holds them up, and every press or release starts the countdown again,
+    // so they only leave 3.5 seconds after the last touch.
+    LaunchedEffect(state.showControls, state.isPlaying, sheet, panel, fingerDown, pauseTouchTick) {
+        if (state.showControls && state.isPlaying && sheet == null && !fingerDown) {
+            delay(3500)
+            viewModel.toggleControls()
+        }
+    }
     LaunchedEffect(pauseEligible, state.positionMs, pauseTouchTick) {
         pauseIdle = false
         if (pauseEligible) {

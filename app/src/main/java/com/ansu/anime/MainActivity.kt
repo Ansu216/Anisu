@@ -86,6 +86,10 @@ class MainActivity : FragmentActivity() {
     /** Set by a tap on a release / new-episode notification: the AniList id and title to open, until consumed. */
     private val openAnimeRequest = mutableStateOf<Pair<Int, String>?>(null)
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.ansu.anime.data.prefs.LanguagePrefs.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Cast framework must start with the Activity (before the player opens), or it never sees the app come

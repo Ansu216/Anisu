@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.ansu.anime.ui.components.recordGlassBackground
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -73,6 +74,14 @@ object Dest {
     const val NEWS = "news"
     const val SETTINGS = "settings"
     const val APPEARANCE = "appearance"
+    const val LANGUAGE = "language"
+    const val APPEARANCE_THEME = "appearance_theme"
+    const val APPEARANCE_SUBTITLES = "appearance_subtitles"
+    const val APPEARANCE_NAV_BAR = "appearance_nav_bar"
+    const val APPEARANCE_FROSTED = "appearance_frosted"
+    const val APPEARANCE_PLAYER = "appearance_player"
+    const val APPEARANCE_LAYOUT = "appearance_layout"
+    const val APPEARANCE_LANGUAGE = "appearance_language"
     const val HOME_LAYOUT = "home_layout"
     const val PLAYER_STREAMING = "player_streaming"
     const val ABOUT = "about"
@@ -355,8 +364,32 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         composable(Dest.SETTINGS) {
             TabletCentered(720.dp) { SettingsScreen(container = container, navController = navController) }
         }
+        composable(Dest.LANGUAGE) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.settings.LanguageScreen(navController = navController) }
+        }
         composable(Dest.APPEARANCE) {
             TabletCentered(720.dp) { AppearanceScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_THEME) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.ThemeSettingsScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_SUBTITLES) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.SubtitleSettingsScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_NAV_BAR) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.NavBarSettingsScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_FROSTED) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.FrostedBlurScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_PLAYER) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.PlayerAppearanceScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_LAYOUT) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.LayoutSettingsScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_LANGUAGE) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.LanguageHubScreen(container = container, navController = navController) }
         }
         composable(Dest.HOME_LAYOUT) {
             TabletCentered(720.dp) { com.ansu.anime.ui.settings.HomeLayoutScreen(container = container, navController = navController) }
@@ -516,16 +549,38 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     // settings, ...) is opened over them.
     val currentRoute = backStackEntry?.destination?.route
     if (currentRoute != null) {
-        AnimatedVisibility(
-            visible = currentRoute in bottomNavDestinations,
-            enter = fadeIn(animationSpec = tween(durationMillis = 150)),
-            exit = fadeOut(animationSpec = tween(durationMillis = 150)),
-            modifier = Modifier.align(Alignment.BottomCenter).graphicsLayer { translationY = barHide.value * com.ansu.anime.ui.components.NavBarHideDistance.toPx() },
-        ) {
-            if (!tabletMode) {
+        // The bar is never taken out of the composition: leaving a tab only fades it, and it is not placed once the
+        // fade is over (so it draws nothing and takes no touches). Removing it and building it again on every return
+        // from a details page rebuilt its frosted-glass layer from scratch, which is what made the close stutter
+        // and left the bar drawn black until the glass had sampled the page behind it again.
+        val barShown = currentRoute in bottomNavDestinations
+        // While hidden the bar keeps pointing at the last tab, so its selection marker does not wander off and
+        // slide back in when the tab page returns.
+        var lastTabRoute by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(currentRoute) }
+        if (barShown && lastTabRoute != currentRoute) lastTabRoute = currentRoute
+        val barAlpha by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (barShown) 1f else 0f,
+            animationSpec = tween(durationMillis = 150),
+            label = "navBarAlpha",
+        )
+        if (!tabletMode) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .graphicsLayer {
+                        alpha = barAlpha
+                        translationY = barHide.value * com.ansu.anime.ui.components.NavBarHideDistance.toPx()
+                    }
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        layout(placeable.width, placeable.height) {
+                            if (barAlpha > 0.01f || barShown) placeable.place(0, 0)
+                        }
+                    },
+            ) {
                 AppBottomBar(
                     navController = navController,
-                    currentRoute = currentRoute,
+                    currentRoute = if (barShown) currentRoute else lastTabRoute,
                     backdrop = backdrop,
                 )
             }

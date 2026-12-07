@@ -29,6 +29,10 @@ class AnsuApp : Application(), ImageLoaderFactory {
         }
         .build()
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(com.ansu.anime.data.prefs.LanguagePrefs.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         com.ansu.anime.ui.components.GlassTuning.load(this)

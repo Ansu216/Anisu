@@ -145,6 +145,7 @@ fun ClassicDetailsScreen(
     val downloadItems by container.downloads.items.collectAsStateWithLifecycle()
     val downloadStatuses = remember(downloadItems) { downloadItems.associate { it.entry.id to it.status } }
     var expandSynopsis by remember { mutableStateOf(false) }
+    var showRatingDialog by remember { mutableStateOf(false) }
     var playingTrailer by remember { mutableStateOf<com.ansu.anime.data.repository.Trailer?>(null) }
     var showComments by remember { mutableStateOf(false) }
     // The press-and-hold list picker on the save button.
@@ -343,6 +344,25 @@ fun ClassicDetailsScreen(
             if (trailers.isNotEmpty()) {
                 item { DetailsSectionHeader("Trailers") }
                 item { TrailersRow(trailers = trailers, onPlay = { playingTrailer = it }) }
+            }
+
+            // Ratings sit right after the trailer, the same block the Streaming layout shows.
+            if (details != null && details.status != "NOT_YET_RELEASED") {
+                item { DetailsSectionHeader("Ratings") }
+                item {
+                    DetailsRatingsSection(
+                        distribution = details.scoreDistribution,
+                        userScore = state.userScore,
+                        showButton = anime?.anilistId != null,
+                        onAddRating = {
+                            if (state.isLoggedIn) {
+                                showRatingDialog = true
+                            } else {
+                                android.widget.Toast.makeText(appContext, "Sign in to AniList to rate this show", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                    )
+                }
             }
 
             // The show's comments are its AniList forum threads, so they need its AniList id.
@@ -608,6 +628,17 @@ fun ClassicDetailsScreen(
                 onEpisodePlayWith(episode, !usingAuto)
             },
             onDismiss = { episodeMenu = null },
+        )
+    }
+    if (showRatingDialog) {
+        RatingDialog(
+            current = state.userScore,
+            onDismiss = { showRatingDialog = false },
+            onSave = { score ->
+                showRatingDialog = false
+                container.diagnostics.log(LogCategory.CLICK, "Rated ${anime?.title}: $score")
+                viewModel.setScore(score)
+            },
         )
     }
     playingTrailer?.let { trailer ->

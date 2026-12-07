@@ -77,18 +77,18 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private data class RailItem(
     val route: String,
-    val label: String,
+    @androidx.annotation.StringRes val label: Int,
     val icon: ImageVector,
     val outlined: ImageVector,
     val motion: IconMotion,
 )
 
 private val railItems = listOf(
-    RailItem(Dest.HOME, "Home", Icons.Filled.Home, Icons.Outlined.Home, IconMotion.Hop),
-    RailItem(Dest.SEARCH, "Search", Icons.Filled.Search, Icons.Outlined.Search, IconMotion.Tilt),
-    RailItem(Dest.SCHEDULE, "Schedule", Icons.Filled.Today, Icons.Outlined.Today, IconMotion.Flip),
-    RailItem(Dest.NEWS, "News", Icons.AutoMirrored.Filled.Article, Icons.AutoMirrored.Outlined.Article, IconMotion.Shake),
-    RailItem(Dest.MY_SPACE, "My Space", Icons.Filled.Person, Icons.Outlined.Person, IconMotion.Sway),
+    RailItem(Dest.HOME, com.ansu.anime.R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home, IconMotion.Hop),
+    RailItem(Dest.SEARCH, com.ansu.anime.R.string.nav_search, Icons.Filled.Search, Icons.Outlined.Search, IconMotion.Tilt),
+    RailItem(Dest.SCHEDULE, com.ansu.anime.R.string.nav_schedule, Icons.Filled.Today, Icons.Outlined.Today, IconMotion.Flip),
+    RailItem(Dest.NEWS, com.ansu.anime.R.string.nav_news, Icons.AutoMirrored.Filled.Article, Icons.AutoMirrored.Outlined.Article, IconMotion.Shake),
+    RailItem(Dest.MY_SPACE, com.ansu.anime.R.string.nav_my_space, Icons.Filled.Person, Icons.Outlined.Person, IconMotion.Sway),
 )
 
 /** A release faster than this (towards the edge the rail sits on) switches sides even from a short drag. */
@@ -237,7 +237,7 @@ fun TabletNavRail(
                         icon = item.icon,
                         outlined = item.outlined,
                         motion = item.motion,
-                        label = item.label,
+                        label = androidx.compose.ui.res.stringResource(item.label),
                         selected = currentRoute == item.route,
                         onClick = { pendingRoute.value = item.route },
                     )
@@ -250,7 +250,7 @@ fun TabletNavRail(
             icon = Icons.Filled.Settings,
             outlined = Icons.Outlined.Settings,
             motion = IconMotion.Spin,
-            label = "Settings",
+            label = androidx.compose.ui.res.stringResource(com.ansu.anime.R.string.settings),
             selected = false,
             onClick = { navController.navigate(Dest.SETTINGS) { launchSingleTop = true } },
         )

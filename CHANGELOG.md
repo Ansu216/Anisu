@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Settings > Appearance is a menu of tiles, each opening its own screen.**
+- [APK] **Playback no longer repeats the subtitle, seek bar, skip duration, orientation, next/previous and cast settings.**
+- [APK] **Home layout reorders by dragging.**
 - [APK] **The player's buttons no longer play a one-shot icon motion.**
 - [APK] **The Outline seek bar style is gone.**
 - [APK] **The save picker's droplets sit on a half circle around the button, with their names always showing.**

@@ -70,11 +70,6 @@ import androidx.navigation.NavHostController
 import com.ansu.anime.data.prefs.PlayerPrefs
 import com.ansu.anime.di.AppContainer
 import androidx.compose.foundation.clickable
-import com.ansu.anime.ui.player.SeekBarStyle
-import com.ansu.anime.ui.player.ColorSwatchRow
-import com.ansu.anime.ui.player.SubtitleBgColors
-import com.ansu.anime.ui.player.SubtitlePreview
-import com.ansu.anime.ui.player.SubtitleTextColors
 import com.ansu.anime.ui.components.GlassContentRow
 import com.ansu.anime.ui.components.GlassModalBottomSheet
 import com.ansu.anime.ui.components.GlassRowValue
@@ -101,34 +96,13 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
     val doubleTap by prefs.doubleTapSeek.collectAsStateWithLifecycle()
     val swipeSeek by prefs.swipeSeek.collectAsStateWithLifecycle()
     val holdSpeed by prefs.holdSpeed.collectAsStateWithLifecycle()
-    val hideEpisodeButtons by prefs.hideEpisodeButtons.collectAsStateWithLifecycle()
     val incognito by prefs.incognito.collectAsStateWithLifecycle()
-    val castButton by prefs.castButton.collectAsStateWithLifecycle()
-    val castUnlocked by prefs.castUnlocked.collectAsStateWithLifecycle()
-    val seekBarStyleKey by prefs.seekBarStyle.collectAsStateWithLifecycle()
-    var showSeekBarPicker by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    if (showSeekBarPicker) {
-        SeekBarStylePicker(
-            selected = SeekBarStyle.fromKey(seekBarStyleKey),
-            onSelect = { prefs.setSeekBarStyle(it.key) },
-            onDismiss = { showSeekBarPicker = false },
-        )
-    }
     val brightness by prefs.brightnessGesture.collectAsStateWithLifecycle()
     val volume by prefs.volumeGesture.collectAsStateWithLifecycle()
-    val skipSeconds by prefs.skipSeconds.collectAsStateWithLifecycle()
     val pip by prefs.pipEnabled.collectAsStateWithLifecycle()
-    val orientationLock by prefs.orientationLock.collectAsStateWithLifecycle()
-    var showOrientationSheet by remember { mutableStateOf(false) }
     val autoSourcePick by prefs.autoSourcePick.collectAsStateWithLifecycle()
     val preferredQuality by prefs.preferredQuality.collectAsStateWithLifecycle()
     val preferredLanguage by prefs.preferredLanguage.collectAsStateWithLifecycle()
-    val subSize by prefs.subtitleSize.collectAsStateWithLifecycle()
-    val subHeight by prefs.subtitleHeight.collectAsStateWithLifecycle()
-    val subColor by prefs.subtitleColor.collectAsStateWithLifecycle()
-    val subBgColor by prefs.subtitleBgColor.collectAsStateWithLifecycle()
-    val subBgOpacity by prefs.subtitleBgOpacity.collectAsStateWithLifecycle()
-    val subRoundedBg by prefs.subtitleRoundedBg.collectAsStateWithLifecycle()
     val raceSources by prefs.raceSources.collectAsStateWithLifecycle()
     val downloadWifiOnly by prefs.downloadWifiOnly.collectAsStateWithLifecycle()
     val downloadParallel by prefs.downloadParallel.collectAsStateWithLifecycle()
@@ -137,17 +111,6 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
     // The page scrolls; the source list asks it to scroll further while a row is dragged to its edge.
     val scrollState = rememberScrollState()
     val autoScroll = remember { DragAutoScroll() }
-
-    if (showOrientationSheet) {
-        OrientationLockSheet(
-            selected = orientationLock,
-            onSelect = {
-                prefs.setOrientationLock(it)
-                showOrientationSheet = false
-            },
-            onDismiss = { showOrientationSheet = false },
-        )
-    }
 
     val topBackdrop = rememberBackdropState()
     Scaffold(
@@ -178,27 +141,12 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
             // Every block below is the same shape: the heading outside, a box, and a line between its rows.
             GlassGroupLabel("Gestures")
             GlassGroup {
-                GlassContentRow(
-                    title = "Skip Duration",
-                    description = "Jump length for double tap and skip buttons",
-                    showDivider = false,
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        PlayerPrefs.SKIP_OPTIONS.forEach { seconds ->
-                            FilterChip(
-                                selected = skipSeconds == seconds,
-                                onClick = { prefs.setSkipSeconds(seconds) },
-                                colors = chipColors,
-                                label = { Text("${seconds}s") },
-                            )
-                        }
-                    }
-                }
                 GlassToggleRow(
                     title = "Double Tap To Seek",
                     description = "Left side rewinds, right side forwards",
                     checked = doubleTap,
                     onCheckedChange = prefs::setDoubleTapSeek,
+                    showDivider = false,
                 )
                 GlassToggleRow(
                     title = "Swipe To Seek",
@@ -223,44 +171,15 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 )
             }
 
-            GlassGroupLabel("Controls")
+            GlassGroupLabel("Privacy")
             GlassGroup {
-                GlassRow(
-                    title = "Seek Bar Style",
-                    description = "How the progress bar looks in the player",
-                    trailing = { GlassRowValue(SeekBarStyle.fromKey(seekBarStyleKey).label) },
-                    showDivider = false,
-                    onClick = { showSeekBarPicker = true },
-                )
-                GlassRow(
-                    title = "Orientation Lock",
-                    description = "Which way the player opens",
-                    onClick = { showOrientationSheet = true },
-                    trailing = {
-                        GlassRowValue(orientationLabel(orientationLock))
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = AnsuColors.TextTertiary)
-                    },
-                )
                 GlassToggleRow(
                     title = "Incognito Mode",
                     description = "What you watch is not saved or synced: no Continue Watching, no AniList progress, no local list entry",
                     checked = incognito,
                     onCheckedChange = prefs::setIncognito,
+                    showDivider = false,
                 )
-                GlassToggleRow(
-                    title = "Hide Next And Previous",
-                    description = "Remove the previous and next episode buttons from the player controls",
-                    checked = hideEpisodeButtons,
-                    onCheckedChange = prefs::setHideEpisodeButtons,
-                )
-                if (castUnlocked) {
-                    GlassToggleRow(
-                        title = "Cast Button",
-                        description = "Show a Chromecast button in the player's top bar, between the autoplay switch and the lock",
-                        checked = castButton,
-                        onCheckedChange = prefs::setCastButton,
-                    )
-                }
             }
 
             GlassGroupLabel("Preferred stream")
@@ -382,58 +301,6 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
 
-            GlassGroupLabel("Subtitles")
-            GlassGroup {
-                GlassContentRow(
-                    title = "Live Preview",
-                    description = "A sample that follows your changes",
-                    showDivider = false,
-                ) {
-                    SubtitlePreview(size = subSize, height = subHeight, textColor = subColor, bgColor = subBgColor, bgOpacity = subBgOpacity, roundedBg = subRoundedBg)
-                }
-                GlassContentRow(title = "Text Colour", description = "Colour of the subtitle text") {
-                    ColorSwatchRow(SubtitleTextColors, subColor, prefs::setSubtitleColor)
-                }
-                GlassContentRow(title = "Background Colour", description = "Box behind the text") {
-                    ColorSwatchRow(SubtitleBgColors, subBgColor, prefs::setSubtitleBgColor)
-                }
-                GlassSliderRow(
-                    title = "Background Opacity",
-                    description = "0% is clear, 100% is solid",
-                    valueText = "$subBgOpacity %",
-                    value = subBgOpacity.toFloat(),
-                    valueRange = 0f..100f,
-                    onValueChange = { prefs.setSubtitleBgOpacity(it.roundToInt()) },
-                )
-                GlassToggleRow(
-                    title = "Rounded Background",
-                    description = "Soft bars behind each line. Off gives a plain box",
-                    checked = subRoundedBg,
-                    onCheckedChange = prefs::setSubtitleRoundedBg,
-                )
-                GlassSliderRow(
-                    title = "Text Size",
-                    description = "Subtitle text size",
-                    valueText = "$subSize sp",
-                    value = subSize.toFloat(),
-                    valueRange = PlayerPrefs.SUBTITLE_SIZE_RANGE.first.toFloat()..PlayerPrefs.SUBTITLE_SIZE_RANGE.last.toFloat(),
-                    onValueChange = { prefs.setSubtitleSize(it.roundToInt()) },
-                )
-                GlassSliderRow(
-                    title = "Vertical Position",
-                    description = "Distance from the bottom of the video",
-                    valueText = "$subHeight %",
-                    value = subHeight.toFloat(),
-                    valueRange = PlayerPrefs.SUBTITLE_HEIGHT_RANGE.first.toFloat()..PlayerPrefs.SUBTITLE_HEIGHT_RANGE.last.toFloat(),
-                    onValueChange = { prefs.setSubtitleHeight(it.roundToInt()) },
-                )
-                GlassRow(
-                    title = "Reset Subtitle Style",
-                    description = "Back to the default look",
-                    onClick = prefs::resetSubtitleStyle,
-                )
-            }
-
             GlassGroupLabel("Source Priority")
             GlassGroup {
                 Column(
@@ -447,45 +314,6 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
         }
-    }
-}
-
-private fun orientationLabel(key: String) = when (key) {
-    PlayerPrefs.ORIENTATION_PORTRAIT -> "Portrait"
-    PlayerPrefs.ORIENTATION_SYSTEM -> "System"
-    else -> "Landscape"
-}
-
-/** The Orientation Lock picker: a glass bottom sheet with one tick next to the chosen way. */
-@Composable
-private fun OrientationLockSheet(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
-    GlassModalBottomSheet(onDismissRequest = onDismiss) {
-        Text(
-            "Orientation Lock",
-            style = MaterialTheme.typography.titleLarge,
-            color = AnsuColors.TextPrimary,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
-        PlayerPrefs.ORIENTATION_OPTIONS.forEach { option ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onSelect(option) }
-                    .padding(horizontal = 24.dp, vertical = 18.dp),
-            ) {
-                Text(
-                    orientationLabel(option),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AnsuColors.TextPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-                if (option == selected) {
-                    Icon(Icons.Filled.Check, contentDescription = "Selected", tint = AnsuColors.Accent)
-                }
-            }
-        }
-        Spacer(Modifier.height(24.dp))
     }
 }
 

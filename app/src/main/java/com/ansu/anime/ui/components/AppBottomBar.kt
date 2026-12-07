@@ -73,17 +73,17 @@ import kotlin.math.roundToInt
 
 private data class BarItem(
     val route: String,
-    val label: String,
+    @androidx.annotation.StringRes val label: Int,
     val icon: ImageVector,
     val outlined: ImageVector,
     val motion: IconMotion,
 )
 
 private val barItems = listOf(
-    BarItem(Dest.HOME, "Home", Icons.Filled.Home, Icons.Outlined.Home, IconMotion.Hop),
-    BarItem(Dest.SEARCH, "Search", Icons.Filled.Search, Icons.Outlined.Search, IconMotion.Tilt),
-    BarItem(Dest.SCHEDULE, "Schedule", Icons.Filled.Today, Icons.Outlined.Today, IconMotion.Flip),
-    BarItem(Dest.MY_SPACE, "My Space", Icons.Filled.Person, Icons.Outlined.Person, IconMotion.Sway),
+    BarItem(Dest.HOME, com.ansu.anime.R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home, IconMotion.Hop),
+    BarItem(Dest.SEARCH, com.ansu.anime.R.string.nav_search, Icons.Filled.Search, Icons.Outlined.Search, IconMotion.Tilt),
+    BarItem(Dest.SCHEDULE, com.ansu.anime.R.string.nav_schedule, Icons.Filled.Today, Icons.Outlined.Today, IconMotion.Flip),
+    BarItem(Dest.MY_SPACE, com.ansu.anime.R.string.nav_my_space, Icons.Filled.Person, Icons.Outlined.Person, IconMotion.Sway),
 )
 
 /**
@@ -460,7 +460,7 @@ fun NavBarSurface(
                             outlined = item.outlined,
                             motion = item.motion,
                             selected = index == activeIndex,
-                            contentDescription = item.label,
+                            contentDescription = androidx.compose.ui.res.stringResource(item.label),
                             tint = if (index == activeIndex) AnsuColors.Accent else AnsuColors.TextTertiary,
                             modifier = Modifier
                                 .size(24.dp)

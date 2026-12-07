@@ -15,7 +15,10 @@ import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -91,6 +94,15 @@ internal class GlassBackground(val layer: GraphicsLayer, val blurred: GraphicsLa
     var origin: Offset by mutableStateOf(Offset.Zero)
 }
 
+/**
+ * The blurred copy is made at 1/[BLUR_DOWNSCALE] of the size and drawn back up. Every glass card draws that copy,
+ * and Android runs the blur again for every draw, so a full-size blur with a radius of tens of dp, repeated for each
+ * card on screen on every scrolled frame, was what made the pages full of cards stutter (the Extensions page has no
+ * glass cards and was smooth). A blur this wide is a soft haze, so the smaller copy looks the same at about 1/16 of
+ * the work.
+ */
+internal const val BLUR_DOWNSCALE = 4f
+
 internal val LocalGlassBackground = staticCompositionLocalOf<GlassBackground?> { null }
 
 @Composable
@@ -100,7 +112,7 @@ internal fun rememberGlassBackground(radius: Dp = GlassTuning.blurRadiusDp.dp): 
     val radiusPx = with(LocalDensity.current) { radius.toPx() }
     remember(blurred, radiusPx) {
         blurred.renderEffect = if (backdropBlurSupported && radiusPx > 0.5f) {
-            BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
+            BlurEffect(radiusPx / BLUR_DOWNSCALE, radiusPx / BLUR_DOWNSCALE, TileMode.Clamp)
         } else {
             null
         }
@@ -119,9 +131,16 @@ internal fun Modifier.recordGlassBackground(background: GlassBackground, base: C
         .drawWithContent {
             background.layer.record { this@drawWithContent.drawContent() }
             if (backdropBlurSupported) {
-                background.blurred.record {
-                    if (base != null) drawRect(base)
-                    drawLayer(background.layer)
+                val fullSize = size
+                val smallSize = IntSize(
+                    (fullSize.width / BLUR_DOWNSCALE).toInt().coerceAtLeast(1),
+                    (fullSize.height / BLUR_DOWNSCALE).toInt().coerceAtLeast(1),
+                )
+                background.blurred.record(this, layoutDirection, smallSize) {
+                    scale(1f / BLUR_DOWNSCALE, Offset.Zero) {
+                        if (base != null) drawRect(base, size = Size(fullSize.width, fullSize.height))
+                        drawLayer(background.layer)
+                    }
                 }
             }
             drawLayer(background.layer)
@@ -136,5 +155,5 @@ internal class GlassCardPlace {
 internal fun DrawScope.drawGlassBackground(background: GlassBackground?, place: GlassCardPlace) {
     if (background == null || !backdropBlurSupported || GlassTuning.blurRadiusDp <= 0.5f) return
     val topLeft = place.origin - background.origin
-    translate(-topLeft.x, -topLeft.y) { drawLayer(background.blurred) }
+    translate(-topLeft.x, -topLeft.y) { scale(BLUR_DOWNSCALE, Offset.Zero) { drawLayer(background.blurred) } }
 }

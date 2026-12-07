@@ -1174,8 +1174,19 @@ private fun GlassIconButton(
                 Text(
                     text = badgeCount.toString(),
                     color = AnsuColors.OnAccent,
-                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
+                    // The default line box has extra space above and below the digits, which pushed the number off
+                    // the circle's centre; a line exactly as tall as the text, trimmed on both sides, centres it.
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontSize = 10.sp,
+                        lineHeight = 10.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
+                        lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+                            alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+                            trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
+                        ),
+                    ),
                 )
             }
         }

@@ -74,9 +74,9 @@ android {
         applicationId = "com.ansu.anime"
         minSdk = 26
         targetSdk = 35
-        // The app is English only; this drops the translated strings that Material, Play services and the other
-        // libraries ship for dozens of languages.
-        resourceConfigurations += "en"
+        // Only the languages the app itself is translated into (see LanguagePrefs.languages); this drops the strings
+        // that Material, Play services and the other libraries ship for dozens of other languages.
+        resourceConfigurations += listOf("en", "es", "pt-rBR", "fr", "de", "it", "ru", "tr", "ar", "hi", "bn", "in", "ja", "ko", "zh-rCN")
         versionCode = ciVersionCode
         versionName = ciVersionName
 

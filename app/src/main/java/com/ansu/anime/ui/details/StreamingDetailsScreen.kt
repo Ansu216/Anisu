@@ -569,23 +569,6 @@ fun StreamingDetailsScreen(
                 }
             }
 
-            details?.related?.takeIf { it.isNotEmpty() }?.let { related ->
-                item { DetailsSectionHeader("More Like This") }
-                item {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        itemsIndexed(related, key = { index, media -> "rl:${media.id}#$index" }) { _, media ->
-                            RelatedPoster(
-                                media = media,
-                                onClick = {
-                                    container.selectionHolder.selectAnime(media.toSAnime())
-                                    navController.navigate(com.ansu.anime.ui.navigation.Dest.DETAILS)
-                                },
-                            )
-                        }
-                    }
-                }
-            }
-
             details?.characters?.takeIf { it.isNotEmpty() }?.let { characters ->
                 item { DetailsSectionHeader("Characters") }
                 item {
@@ -626,6 +609,23 @@ fun StreamingDetailsScreen(
                                             ),
                                         ),
                                     )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            details?.related?.takeIf { it.isNotEmpty() }?.let { related ->
+                item { DetailsSectionHeader("More Like This") }
+                item {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        itemsIndexed(related, key = { index, media -> "rl:${media.id}#$index" }) { _, media ->
+                            RelatedPoster(
+                                media = media,
+                                onClick = {
+                                    container.selectionHolder.selectAnime(media.toSAnime())
+                                    navController.navigate(com.ansu.anime.ui.navigation.Dest.DETAILS)
                                 },
                             )
                         }

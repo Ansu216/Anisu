@@ -14,6 +14,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.systemGestureExclusion
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -620,6 +621,9 @@ fun PlayerSeekBar(
             .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
             .then(
                 if (!interactive) Modifier else Modifier
+                    // Dragging toward the screen edge was being taken by the phone's back swipe, which closed the player;
+                    // this keeps the system from claiming touches that start on the bar.
+                    .systemGestureExclusion()
                     .pointerInput(durationMs) {
                         detectTapGestures { tap ->
                             if (durationMs > 0) onSeek(((tap.x / widthPx).coerceIn(0f, 1f) * durationMs).toLong())
