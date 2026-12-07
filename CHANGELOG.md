@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [APK] **`Modifier.systemGestureExclusion` is now a local helper.**
 - [APK] **"Choose another stream" now lists the other sources.**
 - [APK] **Navigation icons no longer freeze mid-animation when tabs change, and their motion is much smaller.**
 - [APK] **A missing description, banner, poster or avatar from AniList no longer causes an error.**
