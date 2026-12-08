@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -263,7 +262,7 @@ private fun AccountRow(
     }
 }
 
-/** A single tappable row inside a group. [showDivider] is false for the first row of each group. */
+/** A single tappable row inside a group. [showDivider] is kept so existing callers compile; no divider line is drawn any more. */
 @Composable
 private fun SettingsRow(
     icon: ImageVector,
@@ -273,9 +272,6 @@ private fun SettingsRow(
     showDivider: Boolean = true,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (showDivider) {
-            HorizontalDivider(color = AnsuColors.StrokeGlass)
-        }
         Row(
             modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = com.ansu.anime.ui.components.SettingsRowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,

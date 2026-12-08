@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import com.ansu.anime.anilist.AniListMedia
 import com.ansu.anime.R
@@ -100,6 +101,22 @@ private enum class ListTab(val label: String) {
     Repeating("Repeating"),
 }
 
+/**
+ * The lists My Space showed last time, kept in memory. The tab is rebuilt every time it is opened, so without this
+ * it opened empty behind its fade-in and the lists popped in a moment later; now it opens with what it had and
+ * refreshes quietly. [owner] is the signed-in viewer's id, so a different account never sees the previous one's lists.
+ */
+private object MySpaceCache {
+    var owner: Any? = null
+    var liked: List<AniListMedia> = emptyList()
+    var watching: List<AniListMedia> = emptyList()
+    var planning: List<AniListMedia> = emptyList()
+    var completed: List<AniListMedia> = emptyList()
+    var paused: List<AniListMedia> = emptyList()
+    var dropped: List<AniListMedia> = emptyList()
+    var repeating: List<AniListMedia> = emptyList()
+}
+
 @Composable
 fun MySpaceScreen(
     container: AppContainer,
@@ -113,15 +130,18 @@ fun MySpaceScreen(
 
     val savedTab by container.appearancePrefs.mySpaceTab.collectAsStateWithLifecycle()
     val selected = ListTab.entries.firstOrNull { it.name == savedTab } ?: ListTab.Watching
-    var liked by remember { mutableStateOf<List<AniListMedia>>(emptyList()) }
-    var watching by remember { mutableStateOf<List<AniListMedia>>(emptyList()) }
-    var planning by remember { mutableStateOf<List<AniListMedia>>(emptyList()) }
-    var completed by remember { mutableStateOf<List<AniListMedia>>(emptyList()) }
-    var paused by remember { mutableStateOf<List<AniListMedia>>(emptyList()) }
-    var dropped by remember { mutableStateOf<List<AniListMedia>>(emptyList()) }
-    var repeating by remember { mutableStateOf<List<AniListMedia>>(emptyList()) }
-    // Starts true when signed in, so the first frame shows the spinner instead of a flash of "Nothing in ... yet".
-    var isLoading by remember { mutableStateOf(isLoggedIn) }
+    // Opens with the lists from last time when they belong to this account (see MySpaceCache).
+    val cacheHit = remember { isLoggedIn && viewer?.id != null && MySpaceCache.owner == viewer?.id }
+    var liked by remember { mutableStateOf<List<AniListMedia>>(if (cacheHit) MySpaceCache.liked else emptyList()) }
+    var watching by remember { mutableStateOf<List<AniListMedia>>(if (cacheHit) MySpaceCache.watching else emptyList()) }
+    var planning by remember { mutableStateOf<List<AniListMedia>>(if (cacheHit) MySpaceCache.planning else emptyList()) }
+    var completed by remember { mutableStateOf<List<AniListMedia>>(if (cacheHit) MySpaceCache.completed else emptyList()) }
+    var paused by remember { mutableStateOf<List<AniListMedia>>(if (cacheHit) MySpaceCache.paused else emptyList()) }
+    var dropped by remember { mutableStateOf<List<AniListMedia>>(if (cacheHit) MySpaceCache.dropped else emptyList()) }
+    var repeating by remember { mutableStateOf<List<AniListMedia>>(if (cacheHit) MySpaceCache.repeating else emptyList()) }
+    // Starts true when signed in and there is nothing to show yet, so the first frame shows the spinner instead of a
+    // flash of "Nothing in ... yet".
+    var isLoading by remember { mutableStateOf(isLoggedIn && !cacheHit) }
     var isSyncing by remember { mutableStateOf(false) }
     var reloadKey by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
@@ -139,16 +159,32 @@ fun MySpaceScreen(
     // viewer is loaded asynchronously by the repository, so key on it as well as login state.
     LaunchedEffect(isLoggedIn, viewer?.id, reloadKey, titleLanguage) {
         if (isLoggedIn && viewer != null) {
-            isLoading = true
-            liked = container.aniListRepository.getLiked()
-            watching = container.aniListRepository.getCurrentlyWatching().map { it.media.copy(progress = it.progress) }
-            planning = container.aniListRepository.getPlanning().map { it.media.copy(progress = it.progress) }
-            completed = container.aniListRepository.getCompleted().map { it.media.copy(progress = it.progress) }
-            paused = container.aniListRepository.getPaused().map { it.media.copy(progress = it.progress) }
-            dropped = container.aniListRepository.getDropped().map { it.media.copy(progress = it.progress) }
-            repeating = container.aniListRepository.getRepeating().map { it.media.copy(progress = it.progress) }
+            // Only show the spinner when there is nothing on screen yet; otherwise refresh behind what is shown.
+            if (MySpaceCache.owner != viewer?.id) isLoading = true
+            // The seven lists are asked for together, not one after another.
+            kotlinx.coroutines.coroutineScope {
+                val likedJob = async { container.aniListRepository.getLiked() }
+                val watchingJob = async { container.aniListRepository.getCurrentlyWatching().map { it.media.copy(progress = it.progress) } }
+                val planningJob = async { container.aniListRepository.getPlanning().map { it.media.copy(progress = it.progress) } }
+                val completedJob = async { container.aniListRepository.getCompleted().map { it.media.copy(progress = it.progress) } }
+                val pausedJob = async { container.aniListRepository.getPaused().map { it.media.copy(progress = it.progress) } }
+                val droppedJob = async { container.aniListRepository.getDropped().map { it.media.copy(progress = it.progress) } }
+                val repeatingJob = async { container.aniListRepository.getRepeating().map { it.media.copy(progress = it.progress) } }
+                liked = likedJob.await()
+                watching = watchingJob.await()
+                planning = planningJob.await()
+                completed = completedJob.await()
+                paused = pausedJob.await()
+                dropped = droppedJob.await()
+                repeating = repeatingJob.await()
+            }
+            MySpaceCache.owner = viewer?.id
+            MySpaceCache.liked = liked; MySpaceCache.watching = watching; MySpaceCache.planning = planning
+            MySpaceCache.completed = completed; MySpaceCache.paused = paused; MySpaceCache.dropped = dropped
+            MySpaceCache.repeating = repeating
             isLoading = false
         } else {
+            MySpaceCache.owner = null
             liked = emptyList(); watching = emptyList(); planning = emptyList(); completed = emptyList()
             paused = emptyList(); dropped = emptyList(); repeating = emptyList()
             isLoading = false

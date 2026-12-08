@@ -7,6 +7,7 @@ import com.ansu.anime.ui.components.tabletRailPadding
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -128,6 +129,12 @@ val bottomNavDestinations = listOf(Dest.HOME, Dest.SEARCH, Dest.SCHEDULE, Dest.N
 const val TAB_TRANSITION_MILLIS = 230
 
 /**
+ * The page being left fades out in this first part of a tab move, and the page being opened fades in during the
+ * rest. They never overlap, so a full-bleed page such as Home does not show through the page opening over it.
+ */
+private const val TAB_FADE_OUT_MILLIS = 90
+
+/**
  * Counts the tab screens whose enter or exit animation is running right now, as reported by the NavHost itself
  * (see [TrackTabTransition]). The bottom bar waits for it to reach zero before it starts the next tab move.
  * A fixed wait could end while the previous move was still under way, for instance when the screen being
@@ -246,7 +253,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         startDestination = Dest.HOME,
         enterTransition = {
             if (tabSlideDirection(initialState.destination.route, targetState.destination.route) != 0) {
-                fadeIn(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS, easing = LinearOutSlowInEasing))
+                fadeIn(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS - TAB_FADE_OUT_MILLIS, delayMillis = TAB_FADE_OUT_MILLIS, easing = LinearOutSlowInEasing))
             } else {
                 fadeIn(animationSpec = tween(durationMillis = 175))
             }
@@ -258,7 +265,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                 targetState.destination.route == Dest.DETAILS ->
                     fadeOut(targetAlpha = 0.55f, animationSpec = tween(durationMillis = PosterTransition.OPEN_MILLIS))
                 tabSlideDirection(initialState.destination.route, targetState.destination.route) != 0 ->
-                    fadeOut(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS, easing = FastOutSlowInEasing))
+                    fadeOut(animationSpec = tween(durationMillis = TAB_FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
                 else -> fadeOut(animationSpec = tween(durationMillis = 150))
             }
         },
@@ -267,7 +274,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                 initialState.destination.route == Dest.DETAILS ->
                     fadeIn(initialAlpha = 0.55f, animationSpec = tween(durationMillis = PosterTransition.CLOSE_MILLIS))
                 tabSlideDirection(initialState.destination.route, targetState.destination.route) != 0 ->
-                    fadeIn(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS, easing = LinearOutSlowInEasing))
+                    fadeIn(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS - TAB_FADE_OUT_MILLIS, delayMillis = TAB_FADE_OUT_MILLIS, easing = LinearOutSlowInEasing))
                 else -> fadeIn(animationSpec = tween(durationMillis = 150))
             }
         },
@@ -275,7 +282,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         // the entering one does; everything else keeps the plain quick fade.
         popExitTransition = {
             if (tabSlideDirection(initialState.destination.route, targetState.destination.route) != 0) {
-                fadeOut(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS, easing = FastOutSlowInEasing))
+                fadeOut(animationSpec = tween(durationMillis = TAB_FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
             } else {
                 fadeOut(animationSpec = tween(durationMillis = 150))
             }

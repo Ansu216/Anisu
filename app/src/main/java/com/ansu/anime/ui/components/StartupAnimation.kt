@@ -130,7 +130,9 @@ fun StartupAnimation(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer { alpha = fade.value }
-            .background(if (themed) Color.Transparent else AnsuColors.Background)
+            // Opaque from the first frame: a themed backdrop fades in from black over this, so the app underneath
+            // is never seen through the start of the animation.
+            .background(if (themed) Color.Black else AnsuColors.Background)
             // Nothing underneath can be touched while the animation plays.
             .pointerInput(Unit) {
                 awaitPointerEventScope {

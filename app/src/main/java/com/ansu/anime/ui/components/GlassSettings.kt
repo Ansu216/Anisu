@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -102,8 +101,7 @@ fun GlassGroup(
 
 /**
  * One settings row: a round accent icon, a title, an optional description and an optional trailing
- * slot. The whole row is tappable when [onClick] is given. [showDivider] is false for the first row of
- * a card, the same way the Settings rows do it.
+ * slot. The whole row is tappable when [onClick] is given. [showDivider] is kept so existing callers still compile; settings rows no longer draw divider lines.
  *
  * A row that leads with a picture instead of an icon (the developer's avatar, say) passes [leading]:
  * it replaces the icon tile and the row keeps the same 12dp gap, so the two kinds of row line up.
@@ -119,9 +117,6 @@ fun GlassRow(
     leading: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (showDivider) {
-            HorizontalDivider(modifier = Modifier.padding(start = 16.dp), color = AnsuColors.StrokeGlass)
-        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -222,9 +217,6 @@ fun GlassDisclosureRow(
     content: @Composable () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (showDivider) {
-            HorizontalDivider(modifier = Modifier.padding(start = 16.dp), color = AnsuColors.StrokeGlass)
-        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -298,7 +290,6 @@ fun GlassContentRow(
     content: @Composable () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (showDivider) HorizontalDivider(modifier = Modifier.padding(start = 16.dp), color = AnsuColors.StrokeGlass)
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = SettingsRowVerticalPadding),
             verticalArrangement = Arrangement.spacedBy(10.dp),

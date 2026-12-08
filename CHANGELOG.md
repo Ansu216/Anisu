@@ -42,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [APK] **Glass cards are even from top to bottom, and Settings has no divider lines.**
+- [APK] **The app no longer shows through the start of a themed opening animation.**
+- [APK] **Switching from Home to My Space no longer ghosts or pops.**
 - [APK] **The icon opening animations are no longer a bright flash in the dark.**
 - [APK] **Your UI colour and background animation are no longer overwritten by the season.**
 - [APK] **`Modifier.systemGestureExclusion` is now a local helper.**

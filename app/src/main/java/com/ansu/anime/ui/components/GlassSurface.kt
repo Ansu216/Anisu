@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -70,12 +71,9 @@ fun FrostedGlassCard(
         val backgroundModifier = Modifier
             .matchParentSize()
             .background(
-                Brush.verticalGradient(
-                    listOf(
-                        AnsuColors.SurfaceGlassBase.copy(alpha = effectiveTint),
-                        AnsuColors.SurfaceGlassBase.copy(alpha = (effectiveTint * 0.86f).coerceIn(0f, 1f)),
-                    ),
-                ),
+                // One even tint from top to bottom. A fill that fades toward the bottom leaves a darker, thicker band
+                // along the top edge even when the sheen is off.
+                SolidColor(AnsuColors.SurfaceGlassBase.copy(alpha = (effectiveTint * 0.93f).coerceIn(0f, 1f))),
             )
             .then(
                 if (sheenAlpha > 0.001f) {
@@ -91,14 +89,10 @@ fun FrostedGlassCard(
                     Modifier
                 },
             )
+            // The rim is the same all the way round, so the top edge is no thicker than the bottom one.
             .border(
                 width = 1.dp,
-                brush = Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = rimAlpha),
-                        Color.White.copy(alpha = rimAlpha * 0.35f),
-                    ),
-                ),
+                color = Color.White.copy(alpha = rimAlpha * 0.67f),
                 shape = shape,
             )
 
