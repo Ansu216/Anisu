@@ -133,29 +133,20 @@ fun ThemeSettingsScreen(container: AppContainer, navController: NavHostControlle
                 }
             }
 
-            GlassGroupLabel("Colours")
+            GlassGroupLabel("UI colour")
             GlassGroup {
                 GlassContentRow(
-                    title = "UI Colour",
-                    description = "Buttons, chips and the progress bar. White is default",
+                    title = "Solid",
+                    description = "One colour for buttons, chips, switches and the progress bar. White is default",
                     showDivider = false,
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        AccentPalette.entries.forEach { palette ->
-                            val selected = palette == accent
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(palette.color)
-                                    .border(if (selected) 3.dp else 1.dp, if (selected) AnsuColors.TextPrimary else AnsuColors.StrokeGlass, CircleShape)
-                                    .clickable { prefs.setAccent(palette) },
-                            )
-                        }
-                    }
+                    ColourSwatches(AccentPalette.entries.filter { !it.isMulti }, accent) { prefs.setAccent(it) }
+                }
+                GlassContentRow(
+                    title = "Multi-colour",
+                    description = "Two colours blended. Progress bars, the player seek bar and selected pills fade from one to the other",
+                ) {
+                    ColourSwatches(AccentPalette.entries.filter { it.isMulti }, accent) { prefs.setAccent(it) }
                 }
             }
 
@@ -216,7 +207,7 @@ private fun ThemePreview(amoled: Boolean, backgroundStyle: BackgroundStyle) {
         Column(modifier = Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(modifier = Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)).background(AnsuColors.SurfaceGlassBase))
-                Box(modifier = Modifier.size(22.dp).clip(CircleShape).background(AnsuColors.Accent))
+                Box(modifier = Modifier.size(22.dp).clip(CircleShape).background(AnsuColors.AccentBrush))
             }
             Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
@@ -224,7 +215,7 @@ private fun ThemePreview(amoled: Boolean, backgroundStyle: BackgroundStyle) {
                     contentAlignment = Alignment.BottomStart,
                 ) {
                     Box(
-                        modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(16.dp)).background(AnsuColors.Accent).padding(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(16.dp)).background(AnsuColors.AccentBrush).padding(horizontal = 14.dp, vertical = 6.dp),
                     ) { Text("Play Ep. 1", color = AnsuColors.OnAccent, style = MaterialTheme.typography.labelLarge) }
                 }
                 Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -233,8 +224,30 @@ private fun ThemePreview(amoled: Boolean, backgroundStyle: BackgroundStyle) {
                 }
             }
             Box(modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(AnsuColors.AccentSoft)) {
-                Box(modifier = Modifier.fillMaxWidth(0.6f).fillMaxHeight().background(AnsuColors.Accent))
+                Box(modifier = Modifier.fillMaxWidth(0.6f).fillMaxHeight().background(AnsuColors.AccentBrush))
             }
+        }
+    }
+}
+
+/** A scrolling row of colour dots. A multi-colour palette is drawn as its two colours blended diagonally. */
+@Composable
+private fun ColourSwatches(palettes: List<AccentPalette>, selected: AccentPalette, onSelect: (AccentPalette) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        palettes.forEach { palette ->
+            val isSelected = palette == selected
+            val fill = palette.end?.let { Brush.linearGradient(listOf(palette.color, it)) } ?: androidx.compose.ui.graphics.SolidColor(palette.color)
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(fill)
+                    .border(if (isSelected) 3.dp else 1.dp, if (isSelected) AnsuColors.TextPrimary else AnsuColors.StrokeGlass, CircleShape)
+                    .clickable { onSelect(palette) },
+            )
         }
     }
 }

@@ -280,7 +280,7 @@ private fun StatusLine(phase: DownloadPhase, percent: Float, bytes: Long, messag
     if (phase == DownloadPhase.Downloading || phase == DownloadPhase.Preparing || phase == DownloadPhase.Queued) {
         Box(modifier = Modifier.padding(top = 2.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(AnsuColors.AccentSoft)) {
             if (phase == DownloadPhase.Downloading && percent >= 0f) {
-                Box(modifier = Modifier.fillMaxWidth((percent / 100f).coerceIn(0f, 1f)).height(4.dp).clip(CircleShape).background(AnsuColors.Accent))
+                Box(modifier = Modifier.fillMaxWidth((percent / 100f).coerceIn(0f, 1f)).height(4.dp).clip(CircleShape).background(AnsuColors.AccentBrush))
             } else {
                 Box(modifier = Modifier.fillMaxWidth(0.25f).height(4.dp).clip(CircleShape).background(AnsuColors.Accent.copy(alpha = 0.5f)))
             }

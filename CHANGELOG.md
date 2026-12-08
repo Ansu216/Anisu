@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **Each launcher icon opens the app on its own background.**
+- [APK] **Choose your launcher icon (Settings > Appearance > App icon).**
 - [APK] **The Streaming details page can open with a vertical hero.**
 - [APK] **The Streaming details page has Tags, Ratings and Popularity sections, and a new section order.**
 - [APK] **Sources behind a captcha can be solved by hand.**
@@ -28,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Multi-colour UI options.**
+- [APK] **Playback settings are regrouped, and Double Tap To Seek and Hold To Speed have no switch any more.**
 - [APK] **Settings > Appearance is a menu of tiles, each opening its own screen.**
 - [APK] **Playback no longer repeats the subtitle, seek bar, skip duration, orientation, next/previous and cast settings.**
 - [APK] **Home layout reorders by dragging.**

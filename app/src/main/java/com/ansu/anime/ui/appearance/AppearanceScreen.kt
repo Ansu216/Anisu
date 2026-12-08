@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.BlurOn
@@ -124,6 +125,7 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
                 AppearanceTile(Icons.Filled.LinearScale, "Navigation bar", "Roundness, opacity and blur of the bottom bar") { navController.navigate(Dest.APPEARANCE_NAV_BAR) }
                 AppearanceTile(Icons.Filled.BlurOn, "Frosted blur", "Fine tune the glass used across the app") { navController.navigate(Dest.APPEARANCE_FROSTED) }
                 AppearanceTile(Icons.Filled.Dashboard, "Layout", "Tablet mode and the details page") { navController.navigate(Dest.APPEARANCE_LAYOUT) }
+                AppearanceTile(Icons.Filled.Apps, "App icon", "Pick the icon on your home screen") { navController.navigate(Dest.APPEARANCE_ICON) }
             }
 
             GlassGroupLabel("Watching")

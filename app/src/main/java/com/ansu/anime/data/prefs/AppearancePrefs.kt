@@ -97,12 +97,12 @@ class AppearancePrefs(context: Context) {
     val accent: StateFlow<AccentPalette> = _accent
 
     init {
-        AnsuColors.setAccent(_accent.value.color)
+        AnsuColors.setAccent(_accent.value.color, _accent.value.end)
     }
 
     fun setAccent(value: AccentPalette) {
         _accent.value = value
-        AnsuColors.setAccent(value.color)
+        AnsuColors.setAccent(value.color, value.end)
         prefs.edit().putString(KEY_ACCENT, value.key).apply()
     }
 
@@ -366,7 +366,7 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putString(KEY_SEASONAL_OVERRIDE, theme?.key.orEmpty()).apply()
         // Resolve back to the person's stored choice when no season applies.
         _accent.value = resolved?.accent ?: AccentPalette.fromKey(prefs.getString(KEY_ACCENT, null))
-        AnsuColors.setAccent(_accent.value.color)
+        AnsuColors.setAccent(_accent.value.color, _accent.value.end)
         _backgroundStyle.value = resolved?.background ?: BackgroundStyle.fromKey(prefs.getString(KEY_BACKGROUND_STYLE, null))
     }
 
@@ -446,7 +446,7 @@ enum class DetailsLayout(val key: String, val label: String) {
 }
 
 /** Accent colour choices; White is the original look. */
-enum class AccentPalette(val key: String, val label: String, val color: Color) {
+enum class AccentPalette(val key: String, val label: String, val color: Color, val end: Color? = null) {
     WHITE("white", "White", Color(0xFFFFFFFF)),
     SKY("sky", "Sky", Color(0xFF2D9CDB)),
     MINT("mint", "Mint", Color(0xFF1FAF7A)),
@@ -468,7 +468,22 @@ enum class AccentPalette(val key: String, val label: String, val color: Color) {
     BROWN("brown", "Brown", Color(0xFFA0643C)),
     SLATE("slate", "Slate", Color(0xFF6B7A99)),
     // A soft cherry-blossom pink. It is light, so text on it switches to dark (see AnsuColors.OnAccent).
-    SAKURA("sakura", "Sakura", Color(0xFFF6B3CB));
+    SAKURA("sakura", "Sakura", Color(0xFFF6B3CB)),
+
+    // Multi-colour palettes: the first colour is the accent used everywhere, the second is blended in on
+    // progress bars, the player seek bar and selected pills. Both stay mid-tone so white text reads on them.
+    SUNSET("sunset", "Sunset", Color(0xFFF2792B), Color(0xFFE8456B)),
+    OCEAN("ocean", "Ocean", Color(0xFF0E9FB5), Color(0xFF2F6FEB)),
+    AURORA("aurora", "Aurora", Color(0xFF1FAF7A), Color(0xFF7C5CE6)),
+    BERRY("berry", "Berry", Color(0xFFD63FA8), Color(0xFF7C5CE6)),
+    LAVA("lava", "Lava", Color(0xFFE5393B), Color(0xFFD98E00)),
+    NEON("neon", "Neon", Color(0xFF0E9FB5), Color(0xFFD63FA8)),
+    FOREST("forest", "Forest", Color(0xFF3BA935), Color(0xFF138F86)),
+    CANDY("candy", "Candy", Color(0xFFE8456B), Color(0xFF2D9CDB)),
+    GALAXY("galaxy", "Galaxy", Color(0xFF4F5BD5), Color(0xFFA647D1));
+
+    /** True for the palettes that blend two colours. */
+    val isMulti: Boolean get() = end != null
 
     companion object {
         fun fromKey(key: String?): AccentPalette = entries.firstOrNull { it.key == key } ?: WHITE

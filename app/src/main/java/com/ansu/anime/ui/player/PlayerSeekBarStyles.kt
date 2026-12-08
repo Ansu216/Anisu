@@ -194,6 +194,8 @@ internal fun StyledSeekVisual(
     markers: List<SeekMarker> = emptyList(),
 ) {
     val accent = AnsuColors.Accent
+    // Blends toward the palette's second colour along the played part; a solid palette stays one colour.
+    val accentBrush = AnsuColors.AccentBrush
     val wavePath = remember { Path() }
     val pieces = remember(markers) { chapterPieces(markers) }
     // The wave only runs (and only redraws every frame) while the Wavy bar is the one on screen.
@@ -233,7 +235,7 @@ internal fun StyledSeekVisual(
                 val r = (if (compact) 10.dp else 19.dp).toPx() * (1f + 0.14f * pop)
                 val cx = r + f * (w - 2 * r)
                 drawRoundRect(TrackColor, Offset(0f, cy - trackH / 2), Size(w, trackH), CornerRadius(trackH / 2))
-                drawRoundRect(accent, Offset(0f, cy - trackH / 2), Size(cx.coerceAtLeast(trackH), trackH), CornerRadius(trackH / 2))
+                drawRoundRect(accentBrush, Offset(0f, cy - trackH / 2), Size(cx.coerceAtLeast(trackH), trackH), CornerRadius(trackH / 2))
                 // The handle turns as it travels, like a wheel.
                 withTransform({
                     translate(cx, cy)
@@ -259,7 +261,7 @@ internal fun StyledSeekVisual(
                 val cx = (dotR + f * (w - 2 * dotR))
                 val playedEnd = cx - dotR - gap
                 if (playedEnd > 0f) {
-                    drawRoundRect(accent, Offset(0f, cy - thick / 2), Size(playedEnd, thick), CornerRadius(thick / 2))
+                    drawRoundRect(accentBrush, Offset(0f, cy - thick / 2), Size(playedEnd, thick), CornerRadius(thick / 2))
                 }
                 drawCircle(accent, dotR, Offset(cx, cy))
                 val restStart = cx + dotR + gap
@@ -303,7 +305,7 @@ internal fun StyledSeekVisual(
                 val r = (if (compact) 6.dp else 9.dp).toPx() * (1f + 0.9f * pop)
                 val cx = (r + f * (w - 2 * r)).coerceIn(r, (w - r).coerceAtLeast(r))
                 drawRoundRect(TrackColor, Offset(0f, cy - trackH / 2), Size(w, trackH), CornerRadius(trackH / 2))
-                drawRoundRect(accent, Offset(0f, cy - trackH / 2), Size(cx.coerceAtLeast(trackH), trackH), CornerRadius(trackH / 2))
+                drawRoundRect(accentBrush, Offset(0f, cy - trackH / 2), Size(cx.coerceAtLeast(trackH), trackH), CornerRadius(trackH / 2))
                 // The flower turns as it travels, and spins faster while it is held.
                 withTransform({
                     translate(cx, cy)
@@ -326,7 +328,7 @@ internal fun StyledSeekVisual(
                     val fill = ((f * w - x0) / segW).coerceIn(0f, 1f)
                     drawRoundRect(TrackColor, Offset(x0, cy - h / 2), Size(segW, h), CornerRadius(h / 2))
                     if (fill > 0f) {
-                        drawRoundRect(accent, Offset(x0, cy - h / 2), Size((segW * fill).coerceAtLeast(minOf(h, segW)), h), CornerRadius(h / 2))
+                        drawRoundRect(accentBrush, Offset(x0, cy - h / 2), Size((segW * fill).coerceAtLeast(minOf(h, segW)), h), CornerRadius(h / 2))
                     }
                 }
                 seekHandle(
@@ -408,7 +410,7 @@ internal fun StyledSeekVisual(
                 val hh = baseH * (1f - 0.18f * pop)
                 val cx = (f * w).coerceIn(hw / 2f, (w - hw / 2f).coerceAtLeast(hw / 2f))
                 drawRoundRect(TrackColor, Offset(0f, cy - trackH / 2), Size(w, trackH), CornerRadius(trackH / 2))
-                drawRoundRect(accent, Offset(0f, cy - trackH / 2), Size(cx.coerceAtLeast(trackH), trackH), CornerRadius(trackH / 2))
+                drawRoundRect(accentBrush, Offset(0f, cy - trackH / 2), Size(cx.coerceAtLeast(trackH), trackH), CornerRadius(trackH / 2))
                 drawRoundRect(Color.White, Offset(cx - hw / 2f, cy - hh / 2f), Size(hw, hh), CornerRadius(minOf(hw, hh) / 2f))
             }
 

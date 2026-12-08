@@ -36,6 +36,13 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TransformOrigin
+import com.ansu.anime.ui.appearance.AppIcon
+import com.ansu.anime.ui.appearance.AppIcons
 import com.ansu.anime.R
 import com.ansu.anime.data.prefs.SeasonalTheme
 import com.ansu.anime.ui.theme.AnsuColors
@@ -74,8 +81,15 @@ fun StartupAnimation(
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
     season: SeasonalTheme? = null,
+    /** Which launcher icon's look to wear; null reads the one that is on the home screen. */
+    icon: AppIcon? = null,
 ) {
     val context = LocalContext.current
+    val appIcon = icon ?: remember { AppIcons.current(context) }
+    val themed = iconBackdropColors(appIcon) != null
+    val nameColor = if (appIcon == AppIcon.MIDNIGHT) MidnightGold else Color.White
+    // Kitty only: the cat ears pop onto the top of the A once it is in.
+    val earPop = remember { Animatable(0f) }
     val christmas = season == SeasonalTheme.CHRISTMAS
     // Christmas only: the Santa hat drops onto the tip of the A once the A is in (0 = above it, 1 = on it).
     val hatDrop = remember { Animatable(if (christmas) 0f else 1f) }
@@ -98,6 +112,7 @@ fun StartupAnimation(
             launch { logoScale.animateTo(1f, tween(600, easing = FastOutSlowInEasing)) }
         }
         if (christmas) launch { hatDrop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
+        if (appIcon == AppIcon.KITTY) launch { earPop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) }
         delay(200)
         // ...then the letters follow, which moves the A left because the row stays centred as it grows.
         reveal.animateTo(1f, tween(1000, easing = LinearEasing))
@@ -115,7 +130,7 @@ fun StartupAnimation(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer { alpha = fade.value }
-            .background(AnsuColors.Background)
+            .background(if (themed) Color.Transparent else AnsuColors.Background)
             // Nothing underneath can be touched while the animation plays.
             .pointerInput(Unit) {
                 awaitPointerEventScope {
@@ -126,6 +141,7 @@ fun StartupAnimation(
             },
         contentAlignment = Alignment.Center,
     ) {
+        if (themed) IconBackdrop(appIcon, Modifier.fillMaxSize())
         Row {
             Box(
                 modifier = Modifier
@@ -143,7 +159,34 @@ fun StartupAnimation(
                     painter = painterResource(R.drawable.splash_logo_a),
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
+                    colorFilter = if (appIcon == AppIcon.MIDNIGHT) ColorFilter.tint(MidnightGold) else null,
                 )
+                if (appIcon == AppIcon.KITTY) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(LogoHeight * 0.24f)
+                            .offset(y = -(LogoHeight * 0.22f))
+                            .graphicsLayer {
+                                val p = earPop.value
+                                alpha = (p * 3f).coerceIn(0f, 1f)
+                                scaleY = 0.4f + 0.6f * p
+                                transformOrigin = TransformOrigin(0.5f, 1f)
+                            },
+                    ) {
+                        val w = size.width
+                        val h = size.height
+                        // The A's flat top runs from about a third to two thirds of its width; an ear sits on each half.
+                        val outerLeft = Path().apply { moveTo(0.335f * w, h); lineTo(0.365f * w, 0f); lineTo(0.50f * w, h); close() }
+                        val outerRight = Path().apply { moveTo(0.48f * w, h); lineTo(0.615f * w, 0f); lineTo(0.645f * w, h); close() }
+                        val innerLeft = Path().apply { moveTo(0.385f * w, h); lineTo(0.388f * w, 0.32f * h); lineTo(0.46f * w, h); close() }
+                        val innerRight = Path().apply { moveTo(0.52f * w, h); lineTo(0.592f * w, 0.32f * h); lineTo(0.595f * w, h); close() }
+                        drawPath(outerLeft, Color.White)
+                        drawPath(outerRight, Color.White)
+                        drawPath(innerLeft, Color(0xFFFF96B4))
+                        drawPath(innerRight, Color(0xFFFF96B4))
+                    }
+                }
                 if (christmas) {
                     // The same hat the About logo wears, riding on the A's tip so it moves and scales with it.
                     Image(
@@ -165,6 +208,7 @@ fun StartupAnimation(
                 RevealLetter(
                     letter = letter,
                     index = index,
+                    nameColor = nameColor,
                     reveal = { reveal.value },
                     fontSize = letterSize,
                     slidePx = slidePx,
@@ -192,6 +236,7 @@ private fun letterProgress(t: Float, index: Int): Float {
 private fun androidx.compose.foundation.layout.RowScope.RevealLetter(
     letter: Char,
     index: Int,
+    nameColor: Color,
     reveal: () -> Float,
     fontSize: TextUnit,
     slidePx: Float,
@@ -199,7 +244,7 @@ private fun androidx.compose.foundation.layout.RowScope.RevealLetter(
 ) {
     Text(
         text = letter.toString(),
-        color = Color.White,
+        color = nameColor,
         fontSize = fontSize,
         fontWeight = FontWeight.Bold,
         maxLines = 1,

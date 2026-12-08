@@ -10,7 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
@@ -44,11 +46,21 @@ object AnsuColors {
     val Accent: Color get() = accentState
     val AccentSoft: Color get() = accentState.copy(alpha = 0.16f)
 
+    // Multi-colour palettes carry a second colour; null means the palette is a single solid colour.
+    private var accentEndState by mutableStateOf<Color?>(null)
+
+    /** The second colour of a multi-colour palette, or the accent itself for a solid one. */
+    val AccentEnd: Color get() = accentEndState ?: accentState
+
+    /** The accent as a fill: a left-to-right blend for a multi-colour palette, a plain colour otherwise. */
+    val AccentBrush: Brush get() = accentEndState?.let { Brush.horizontalGradient(listOf(accentState, it)) } ?: SolidColor(accentState)
+
     /** Text and icons drawn on top of the accent: dark on the original white, white on every other colour. */
     val OnAccent: Color get() = if (accentState.luminance() > 0.5f) Background else Color.White
 
-    fun setAccent(color: Color) {
+    fun setAccent(color: Color, end: Color? = null) {
         accentState = color
+        accentEndState = end
     }
 
     val TextPrimary = Color(0xFFF3F4F6)

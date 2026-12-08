@@ -82,6 +82,7 @@ object Dest {
     const val APPEARANCE_PLAYER = "appearance_player"
     const val APPEARANCE_LAYOUT = "appearance_layout"
     const val APPEARANCE_LANGUAGE = "appearance_language"
+    const val APPEARANCE_ICON = "appearance_icon"
     const val HOME_LAYOUT = "home_layout"
     const val PLAYER_STREAMING = "player_streaming"
     const val ABOUT = "about"
@@ -387,6 +388,9 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         }
         composable(Dest.APPEARANCE_LAYOUT) {
             TabletCentered(720.dp) { com.ansu.anime.ui.appearance.LayoutSettingsScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_ICON) {
+            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.AppIconScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_LANGUAGE) {
             TabletCentered(720.dp) { com.ansu.anime.ui.appearance.LanguageHubScreen(container = container, navController = navController) }

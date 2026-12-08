@@ -257,9 +257,10 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     val titleLanguage by container.appearancePrefs.titleLanguage.collectAsStateWithLifecycle()
     var locked by remember { mutableStateOf(false) }
     var fitIndex by remember { mutableIntStateOf(0) }
-    val doubleTapSeek by container.playerPrefs.doubleTapSeek.collectAsStateWithLifecycle()
+    // Double tap to seek and hold to speed up are always on; they no longer have a switch in Settings.
+    val doubleTapSeek = true
     val swipeSeek by container.playerPrefs.swipeSeek.collectAsStateWithLifecycle()
-    val holdSpeed by container.playerPrefs.holdSpeed.collectAsStateWithLifecycle()
+    val holdSpeed = true
     val brightnessGesture by container.playerPrefs.brightnessGesture.collectAsStateWithLifecycle()
     val volumeGesture by container.playerPrefs.volumeGesture.collectAsStateWithLifecycle()
     val skipSeconds by container.playerPrefs.skipSeconds.collectAsStateWithLifecycle()

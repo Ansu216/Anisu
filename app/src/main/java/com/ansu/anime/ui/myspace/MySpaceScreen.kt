@@ -466,7 +466,7 @@ private fun ListChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     if (selected) {
         Box(
-            modifier = Modifier.shapedClickable(shape, onClick = onClick).background(AnsuColors.Accent).padding(horizontal = 18.dp, vertical = 9.dp),
+            modifier = Modifier.shapedClickable(shape, onClick = onClick).background(AnsuColors.AccentBrush).padding(horizontal = 18.dp, vertical = 9.dp),
             contentAlignment = Alignment.Center,
         ) { Text(text, color = AnsuColors.OnAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
     } else {
@@ -567,7 +567,7 @@ private fun WatchProgress(watched: Int, total: Int?, airedSoFar: Int?) {
             Box(modifier = Modifier.weight(1f).height(4.dp).clip(CircleShape).background(AnsuColors.AccentSoft)) {
                 if (denominator != null) {
                     val fraction = (watched.toFloat() / denominator).coerceIn(0f, 1f)
-                    Box(modifier = Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape).background(AnsuColors.Accent))
+                    Box(modifier = Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape).background(AnsuColors.AccentBrush))
                 } else {
                     Box(modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(AnsuColors.Accent.copy(alpha = 0.35f)))
                 }

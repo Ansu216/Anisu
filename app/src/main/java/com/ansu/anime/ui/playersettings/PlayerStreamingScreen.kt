@@ -93,9 +93,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
         selectedContainerColor = AnsuColors.AccentSoft,
         selectedLabelColor = AnsuColors.Accent,
     )
-    val doubleTap by prefs.doubleTapSeek.collectAsStateWithLifecycle()
     val swipeSeek by prefs.swipeSeek.collectAsStateWithLifecycle()
-    val holdSpeed by prefs.holdSpeed.collectAsStateWithLifecycle()
     val incognito by prefs.incognito.collectAsStateWithLifecycle()
     val brightness by prefs.brightnessGesture.collectAsStateWithLifecycle()
     val volume by prefs.volumeGesture.collectAsStateWithLifecycle()
@@ -139,56 +137,14 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 .padding(bottom = 32.dp),
         ) {
             // Every block below is the same shape: the heading outside, a box, and a line between its rows.
-            GlassGroupLabel("Gestures")
-            GlassGroup {
-                GlassToggleRow(
-                    title = "Double Tap To Seek",
-                    description = "Left side rewinds, right side forwards",
-                    checked = doubleTap,
-                    onCheckedChange = prefs::setDoubleTapSeek,
-                    showDivider = false,
-                )
-                GlassToggleRow(
-                    title = "Swipe To Seek",
-                    description = "Swipe right across the video to go ahead, left to go back",
-                    checked = swipeSeek,
-                    onCheckedChange = prefs::setSwipeSeek,
-                )
-                GlassToggleRow(
-                    title = "Hold To Speed",
-                    description = "Press and hold the video to play at 2x, release to go back to normal",
-                    checked = holdSpeed,
-                    onCheckedChange = prefs::setHoldSpeed,
-                )
-                GlassToggleRow(
-                    title = "Swipe Controls",
-                    description = "Swipe left half for brightness, right half for volume",
-                    checked = brightness && volume,
-                    onCheckedChange = { on ->
-                        prefs.setBrightnessGesture(on)
-                        prefs.setVolumeGesture(on)
-                    },
-                )
-            }
-
-            GlassGroupLabel("Privacy")
-            GlassGroup {
-                GlassToggleRow(
-                    title = "Incognito Mode",
-                    description = "What you watch is not saved or synced: no Continue Watching, no AniList progress, no local list entry",
-                    checked = incognito,
-                    onCheckedChange = prefs::setIncognito,
-                    showDivider = false,
-                )
-            }
-
-            GlassGroupLabel("Preferred stream")
+            GlassGroupLabel("Starting playback")
             GlassGroup {
                 GlassToggleRow(
                     title = "Auto Source",
                     description = "Skip the source list when you tap an episode and start playing on its own, using the quality, language and source priority below",
                     checked = autoSourcePick,
                     onCheckedChange = { prefs.setAutoSourcePick(it) },
+                    showDivider = false,
                 )
                 GlassToggleRow(
                     title = "Faster Start",
@@ -196,9 +152,14 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                     checked = raceSources,
                     onCheckedChange = prefs::setRaceSources,
                 )
+            }
+
+            GlassGroupLabel("Preferred stream")
+            GlassGroup {
                 GlassContentRow(
                     title = "Preferred Quality",
                     description = "Playback starts on the closest stream to this resolution. Any starts the first stream that answers, in your language, so it begins sooner",
+                    showDivider = false,
                 ) {
                     // FlowRow, and labels that never wrap: five chips in one Row squeezed "360p" into a narrow
                     // column that broke it into "3 / 6 / 0p". When they do not all fit, the last one drops to a new line.
@@ -235,6 +196,39 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
 
+            GlassGroupLabel("Source Priority")
+            GlassGroup {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Hint(
+                        "Drag to rank sources. The highest-ranked one with the episode plays first.",
+                    )
+                    SourcePriorityList(container, scrollState, autoScroll)
+                }
+            }
+
+            GlassGroupLabel("Gestures")
+            GlassGroup {
+                GlassToggleRow(
+                    title = "Swipe To Seek",
+                    description = "Swipe right across the video to go ahead, left to go back",
+                    checked = swipeSeek,
+                    onCheckedChange = prefs::setSwipeSeek,
+                    showDivider = false,
+                )
+                GlassToggleRow(
+                    title = "Swipe Controls",
+                    description = "Swipe left half for brightness, right half for volume",
+                    checked = brightness && volume,
+                    onCheckedChange = { on ->
+                        prefs.setBrightnessGesture(on)
+                        prefs.setVolumeGesture(on)
+                    },
+                )
+            }
+
             GlassGroupLabel("Picture in picture")
             GlassGroup {
                 GlassToggleRow(
@@ -253,6 +247,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                     description = "Downloads wait for Wi-Fi and never use mobile data",
                     checked = downloadWifiOnly,
                     onCheckedChange = prefs::setDownloadWifiOnly,
+                    showDivider = false,
                 )
                 GlassContentRow(
                     title = "Downloads At Once",
@@ -301,18 +296,17 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
 
-            GlassGroupLabel("Source Priority")
+            GlassGroupLabel("Privacy")
             GlassGroup {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Hint(
-                        "Drag to rank sources. The highest-ranked one with the episode plays first.",
-                    )
-                    SourcePriorityList(container, scrollState, autoScroll)
-                }
+                GlassToggleRow(
+                    title = "Incognito Mode",
+                    description = "What you watch is not saved or synced: no Continue Watching, no AniList progress, no local list entry",
+                    checked = incognito,
+                    onCheckedChange = prefs::setIncognito,
+                    showDivider = false,
+                )
             }
+
         }
     }
 }

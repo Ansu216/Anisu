@@ -387,7 +387,7 @@ fun ContinueWatchingThumbnail(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth(progressFraction(entry.positionSeconds, entry.durationSeconds))
                     .height(3.dp * scale)
-                    .background(AnsuColors.Accent),
+                    .background(AnsuColors.AccentBrush),
             )
         }
     }

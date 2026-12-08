@@ -1,0 +1,160 @@
+package com.ansu.anime.ui.components
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
+import com.ansu.anime.ui.appearance.AppIcon
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** The two colours a launcher icon's opening animation fades between, top to bottom. */
+internal fun iconBackdropColors(icon: AppIcon): Pair<Color, Color>? = when (icon) {
+    AppIcon.DEFAULT -> null
+    AppIcon.SAKURA -> Color(0xFFFFB3CB) to Color(0xFFF27AA6)
+    AppIcon.KITTY -> Color(0xFF14151C) to Color(0xFF262836)
+    AppIcon.CANDY -> Color(0xFF8DEBD0) to Color(0xFF43C6AC)
+    AppIcon.LAVENDER -> Color(0xFFC9A7FF) to Color(0xFFFF9ED2)
+    AppIcon.PEACH -> Color(0xFFFFC48A) to Color(0xFFFF7E7E)
+    AppIcon.MIDNIGHT -> Color(0xFF1B2250) to Color(0xFF3B2A6B)
+}
+
+/** Midnight uses gold for its name; every other icon keeps the name white. */
+internal val MidnightGold = Color(0xFFFFE28C)
+
+private class Speck(val x: Float, val y: Float, val size: Float, val phase: Float, val fast: Boolean)
+
+/**
+ * The moving part of an icon's opening animation, drawn over its gradient: petals for Sakura, hearts for Kitty and
+ * Lavender, twinkling sparkles for Candy and Peach, and stars, a moon and a shooting star for Midnight. Everything
+ * loops on one clock, and every speed is a whole number of laps so the loop never jumps.
+ */
+@Composable
+internal fun IconBackdrop(icon: AppIcon, modifier: Modifier = Modifier) {
+    val colors = iconBackdropColors(icon) ?: return
+    val t by rememberInfiniteTransition(label = "iconBackdrop").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing), RepeatMode.Restart),
+        label = "iconBackdropClock",
+    )
+    val specks = remember(icon) {
+        val r = Random(icon.ordinal * 31 + 7)
+        List(if (icon == AppIcon.MIDNIGHT) 34 else 18) { Speck(r.nextFloat(), r.nextFloat(), 0.55f + r.nextFloat() * 0.9f, r.nextFloat(), r.nextBoolean()) }
+    }
+    Canvas(modifier) {
+        drawRect(Brush.verticalGradient(listOf(colors.first, colors.second)))
+        when (icon) {
+            AppIcon.SAKURA -> specks.forEach { falling(it, t) }
+            AppIcon.KITTY -> specks.forEach { rising(it, t, Color(0xFFFF96B4), 0.9f) }
+            AppIcon.LAVENDER -> specks.forEach { rising(it, t, Color.White, 1f) }
+            AppIcon.CANDY, AppIcon.PEACH -> specks.forEach { twinkle(it, t, Color.White) }
+            AppIcon.MIDNIGHT -> {
+                specks.forEach { twinkle(it, t, MidnightGold, small = true) }
+                moon()
+                shootingStar(t)
+            }
+            AppIcon.DEFAULT -> Unit
+        }
+    }
+}
+
+/** Petals drifting down and turning over as they go. */
+private fun DrawScope.falling(s: Speck, t: Float) {
+    val laps = if (s.fast) 2 else 1
+    val p = (t * laps + s.phase) % 1f
+    val d = density
+    val x = s.x * size.width + sin((p + s.phase) * 2f * PI.toFloat()) * 22f * d
+    val y = p * (size.height + 60f * d) - 30f * d
+    val w = 9f * d * s.size
+    val h = 14f * d * s.size
+    rotate(p * 360f * laps, Offset(x, y)) {
+        drawOval(Color.White.copy(alpha = 0.85f), Offset(x - w / 2, y - h / 2), Size(w, h))
+    }
+}
+
+/** Hearts floating up, fading in near the bottom and out near the top. */
+private fun DrawScope.rising(s: Speck, t: Float, color: Color, strength: Float) {
+    val laps = if (s.fast) 2 else 1
+    val p = (t * laps + s.phase) % 1f
+    val d = density
+    val x = s.x * size.width + sin((p * 2f + s.phase) * 2f * PI.toFloat()) * 14f * d
+    val y = size.height - p * (size.height + 60f * d) + 30f * d
+    val edge = minOf(p, 1f - p) * 5f
+    drawPath(heartPath(x, y, 9f * d * s.size), color.copy(alpha = (edge.coerceIn(0f, 1f) * 0.85f * strength)))
+}
+
+/** Sparkles (or tiny stars) that pulse in place. */
+private fun DrawScope.twinkle(s: Speck, t: Float, color: Color, small: Boolean = false) {
+    val laps = if (s.fast) 2 else 1
+    val pulse = 0.5f + 0.5f * sin((t * laps + s.phase) * 2f * PI.toFloat())
+    val d = density
+    val r = (if (small) 3.5f else 10f) * d * s.size * (0.55f + 0.45f * pulse)
+    drawPath(sparklePath(s.x * size.width, s.y * size.height, r), color.copy(alpha = 0.25f + 0.75f * pulse))
+}
+
+/** A gold crescent in the top corner. */
+private fun DrawScope.moon() {
+    val d = density
+    val c = Offset(size.width * 0.82f, size.height * 0.14f)
+    val r = 26f * d
+    val disc = Path().apply { addOval(androidx.compose.ui.geometry.Rect(c, r)) }
+    val bite = Path().apply { addOval(androidx.compose.ui.geometry.Rect(Offset(c.x + r * 0.5f, c.y - r * 0.15f), r * 0.9f)) }
+    drawPath(Path.combine(PathOperation.Difference, disc, bite), MidnightGold)
+}
+
+/** One streak across the sky each lap, in the first third of it. */
+private fun DrawScope.shootingStar(t: Float) {
+    val lap = (t * 2f) % 1f
+    if (lap > 0.35f) return
+    val p = lap / 0.35f
+    val d = density
+    val head = Offset(size.width * (0.95f - 0.5f * p), size.height * (0.12f + 0.3f * p))
+    val tail = Offset(head.x + 70f * d, head.y - 28f * d)
+    val fade = (1f - p).coerceIn(0f, 1f)
+    drawLine(Brush.linearGradient(listOf(Color.White.copy(alpha = 0f), Color.White.copy(alpha = fade)), start = tail, end = head), tail, head, strokeWidth = 2.5f * d)
+}
+
+internal fun heartPath(cx: Float, cy: Float, s: Float): Path {
+    val path = Path()
+    for (i in 0..60) {
+        val a = i / 60f * 2f * PI.toFloat()
+        val x = 16f * sin(a).let { it * it * it }
+        val y = 13f * cos(a) - 5f * cos(2 * a) - 2f * cos(3 * a) - cos(4 * a)
+        val px = cx + x * s / 16f
+        val py = cy - y * s / 16f
+        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+    }
+    path.close()
+    return path
+}
+
+internal fun sparklePath(cx: Float, cy: Float, r: Float): Path {
+    val path = Path()
+    for (i in 0 until 8) {
+        val rad = if (i % 2 == 0) r else r * 0.28f
+        val a = (PI.toFloat() / 4f) * i - PI.toFloat() / 2f
+        val px = cx + rad * cos(a)
+        val py = cy + rad * sin(a)
+        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+    }
+    path.close()
+    return path
+}
