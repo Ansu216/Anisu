@@ -3,6 +3,11 @@ package com.ansu.anime.ui.components
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -25,15 +30,38 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** The two colours a launcher icon's opening animation fades between, top to bottom. */
+/**
+ * The two colours a launcher icon's opening animation fades between, top to bottom. They are deep, dark tints of the
+ * icon's own colours: the pastel of the icon itself would light up a dark screen when the app opens.
+ */
 internal fun iconBackdropColors(icon: AppIcon): Pair<Color, Color>? = when (icon) {
     AppIcon.DEFAULT -> null
-    AppIcon.SAKURA -> Color(0xFFFFB3CB) to Color(0xFFF27AA6)
-    AppIcon.KITTY -> Color(0xFF14151C) to Color(0xFF262836)
-    AppIcon.CANDY -> Color(0xFF8DEBD0) to Color(0xFF43C6AC)
-    AppIcon.LAVENDER -> Color(0xFFC9A7FF) to Color(0xFFFF9ED2)
-    AppIcon.PEACH -> Color(0xFFFFC48A) to Color(0xFFFF7E7E)
+    AppIcon.SAKURA -> Color(0xFF1A0E14) to Color(0xFF2E1322)
+    AppIcon.KITTY -> Color(0xFF0D0E13) to Color(0xFF1A1B25)
+    AppIcon.CANDY -> Color(0xFF07191A) to Color(0xFF0D332E)
+    AppIcon.LAVENDER -> Color(0xFF130E24) to Color(0xFF2A1640)
+    AppIcon.PEACH -> Color(0xFF1F120F) to Color(0xFF361A17)
     AppIcon.MIDNIGHT -> Color(0xFF1B2250) to Color(0xFF3B2A6B)
+}
+
+/** The soft light behind the logo: the icon's main colour, kept dim. Midnight already has its own sky. */
+private fun glowColor(icon: AppIcon): Color? = when (icon) {
+    AppIcon.SAKURA -> Color(0xFFF27AA6)
+    AppIcon.KITTY -> Color(0xFFFF96B4)
+    AppIcon.CANDY -> Color(0xFF43C6AC)
+    AppIcon.LAVENDER -> Color(0xFFB48CFF)
+    AppIcon.PEACH -> Color(0xFFFF8F6B)
+    else -> null
+}
+
+/** What the drifting petals, hearts and sparkles are drawn in: the icon's colours, not white. */
+private fun particleColor(icon: AppIcon): Color = when (icon) {
+    AppIcon.SAKURA -> Color(0xFFFFB3CB)
+    AppIcon.KITTY -> Color(0xFFFF96B4)
+    AppIcon.CANDY -> Color(0xFF8DEBD0)
+    AppIcon.LAVENDER -> Color(0xFFD9B8FF)
+    AppIcon.PEACH -> Color(0xFFFFC48A)
+    else -> Color.White
 }
 
 /** Midnight uses gold for its name; every other icon keeps the name white. */
@@ -59,13 +87,24 @@ internal fun IconBackdrop(icon: AppIcon, modifier: Modifier = Modifier) {
         val r = Random(icon.ordinal * 31 + 7)
         List(if (icon == AppIcon.MIDNIGHT) 34 else 18) { Speck(r.nextFloat(), r.nextFloat(), 0.55f + r.nextFloat() * 0.9f, r.nextFloat(), r.nextBoolean()) }
     }
-    Canvas(modifier) {
+    // Eases in from black instead of switching on, so opening the app in the dark is never a flash.
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val fadeIn by animateFloatAsState(if (shown) 1f else 0f, tween(650), label = "iconBackdropFade")
+    val particle = particleColor(icon)
+    val glow = glowColor(icon)
+    Canvas(modifier.graphicsLayer { alpha = fadeIn }) {
         drawRect(Brush.verticalGradient(listOf(colors.first, colors.second)))
+        if (glow != null) {
+            val centre = Offset(size.width / 2f, size.height * 0.52f)
+            val radius = maxOf(size.width, size.height) * 0.62f
+            drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.20f), Color.Transparent), center = centre, radius = radius), radius, centre)
+        }
         when (icon) {
-            AppIcon.SAKURA -> specks.forEach { falling(it, t) }
-            AppIcon.KITTY -> specks.forEach { rising(it, t, Color(0xFFFF96B4), 0.9f) }
-            AppIcon.LAVENDER -> specks.forEach { rising(it, t, Color.White, 1f) }
-            AppIcon.CANDY, AppIcon.PEACH -> specks.forEach { twinkle(it, t, Color.White) }
+            AppIcon.SAKURA -> specks.forEach { falling(it, t, particle) }
+            AppIcon.KITTY -> specks.forEach { rising(it, t, particle, 0.75f) }
+            AppIcon.LAVENDER -> specks.forEach { rising(it, t, particle, 0.8f) }
+            AppIcon.CANDY, AppIcon.PEACH -> specks.forEach { twinkle(it, t, particle) }
             AppIcon.MIDNIGHT -> {
                 specks.forEach { twinkle(it, t, MidnightGold, small = true) }
                 moon()
@@ -77,7 +116,7 @@ internal fun IconBackdrop(icon: AppIcon, modifier: Modifier = Modifier) {
 }
 
 /** Petals drifting down and turning over as they go. */
-private fun DrawScope.falling(s: Speck, t: Float) {
+private fun DrawScope.falling(s: Speck, t: Float, color: Color) {
     val laps = if (s.fast) 2 else 1
     val p = (t * laps + s.phase) % 1f
     val d = density
@@ -86,7 +125,7 @@ private fun DrawScope.falling(s: Speck, t: Float) {
     val w = 9f * d * s.size
     val h = 14f * d * s.size
     rotate(p * 360f * laps, Offset(x, y)) {
-        drawOval(Color.White.copy(alpha = 0.85f), Offset(x - w / 2, y - h / 2), Size(w, h))
+        drawOval(color.copy(alpha = 0.7f), Offset(x - w / 2, y - h / 2), Size(w, h))
     }
 }
 

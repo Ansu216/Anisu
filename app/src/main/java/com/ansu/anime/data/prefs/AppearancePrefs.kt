@@ -350,24 +350,38 @@ class AppearancePrefs(context: Context) {
     val seasonalTheme: StateFlow<SeasonalTheme?> = _seasonalTheme
 
     init {
-        // The seasonal accent and background are applied in memory only. Writing them to disk would replace the
-        // person's own choice, and when the window closes the app should go back to it.
-        _seasonalTheme.value?.let { season ->
-            _accent.value = season.accent
-            AnsuColors.setAccent(season.accent.color)
-            _backgroundStyle.value = season.background
-        }
+        resolveTheme(forceSeason = false)
+    }
+
+    /**
+     * Works out the accent and background in effect. A season (from the calendar or forced in Developer options)
+     * only fills in what the person has never chosen: once they pick a colour or an animation themselves, that
+     * choice is kept on every launch, in every season. The seasonal values are applied in memory only, never
+     * written to disk, so the person's stored choice is always there to come back to.
+     *
+     * [forceSeason] is for the moment a season is forced from Developer options, so it shows straight away even
+     * over a stored choice; the next launch goes back to the person's own pick.
+     */
+    private fun resolveTheme(forceSeason: Boolean) {
+        val season = _seasonalTheme.value
+        val ownAccent = prefs.contains(KEY_ACCENT)
+        val ownBackground = prefs.contains(KEY_BACKGROUND_STYLE)
+        _accent.value = if (season != null && (forceSeason || !ownAccent)) season.accent else AccentPalette.fromKey(prefs.getString(KEY_ACCENT, null))
+        AnsuColors.setAccent(_accent.value.color, _accent.value.end)
+        _backgroundStyle.value = if (season != null && (forceSeason || !ownBackground)) season.background else BackgroundStyle.fromKey(prefs.getString(KEY_BACKGROUND_STYLE, null))
+    }
+
+    /** Forgets the person's colour and animation choice, so the defaults (or the current season) apply again. */
+    fun clearThemeChoice() {
+        prefs.edit().remove(KEY_ACCENT).remove(KEY_BACKGROUND_STYLE).apply()
+        resolveTheme(forceSeason = false)
     }
 
     fun setSeasonalOverride(theme: SeasonalTheme?) {
         _seasonalOverride.value = theme
-        val resolved = theme ?: SeasonalTheme.activeOn(java.time.LocalDate.now())
-        _seasonalTheme.value = resolved
+        _seasonalTheme.value = theme ?: SeasonalTheme.activeOn(java.time.LocalDate.now())
         prefs.edit().putString(KEY_SEASONAL_OVERRIDE, theme?.key.orEmpty()).apply()
-        // Resolve back to the person's stored choice when no season applies.
-        _accent.value = resolved?.accent ?: AccentPalette.fromKey(prefs.getString(KEY_ACCENT, null))
-        AnsuColors.setAccent(_accent.value.color, _accent.value.end)
-        _backgroundStyle.value = resolved?.background ?: BackgroundStyle.fromKey(prefs.getString(KEY_BACKGROUND_STYLE, null))
+        resolveTheme(forceSeason = theme != null)
     }
 
     companion object {
