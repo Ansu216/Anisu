@@ -17,7 +17,8 @@ enum class AppIcon(val label: String, val alias: String, @DrawableRes val art: I
     CANDY("Candy", "LauncherCandy", R.drawable.ic_launcher_art_candy),
     LAVENDER("Lavender", "LauncherLavender", R.drawable.ic_launcher_art_lavender),
     PEACH("Peach", "LauncherPeach", R.drawable.ic_launcher_art_peach),
-    MIDNIGHT("Midnight", "LauncherMidnight", R.drawable.ic_launcher_art_midnight);
+    MIDNIGHT("Midnight", "LauncherMidnight", R.drawable.ic_launcher_art_midnight),
+    BREAD("Bread", "LauncherBread", R.drawable.ic_launcher_art_bread);
 
     internal fun component(context: Context) = ComponentName(context.packageName, "com.ansu.anime.$alias")
 }

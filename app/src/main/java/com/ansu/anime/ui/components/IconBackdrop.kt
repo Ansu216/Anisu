@@ -42,6 +42,7 @@ internal fun iconBackdropColors(icon: AppIcon): Pair<Color, Color>? = when (icon
     AppIcon.LAVENDER -> Color(0xFF130E24) to Color(0xFF2A1640)
     AppIcon.PEACH -> Color(0xFF1F120F) to Color(0xFF361A17)
     AppIcon.MIDNIGHT -> Color(0xFF1B2250) to Color(0xFF3B2A6B)
+    AppIcon.BREAD -> Color(0xFF1C120B) to Color(0xFF3A2212)
 }
 
 /** The soft light behind the logo: the icon's main colour, kept dim. Midnight already has its own sky. */
@@ -51,6 +52,7 @@ private fun glowColor(icon: AppIcon): Color? = when (icon) {
     AppIcon.CANDY -> Color(0xFF43C6AC)
     AppIcon.LAVENDER -> Color(0xFFB48CFF)
     AppIcon.PEACH -> Color(0xFFFF8F6B)
+    AppIcon.BREAD -> Color(0xFFF2A85A)
     else -> null
 }
 
@@ -61,6 +63,7 @@ private fun particleColor(icon: AppIcon): Color = when (icon) {
     AppIcon.CANDY -> Color(0xFF8DEBD0)
     AppIcon.LAVENDER -> Color(0xFFD9B8FF)
     AppIcon.PEACH -> Color(0xFFFFC48A)
+    AppIcon.BREAD -> Color(0xFFFFD9A0)
     else -> Color.White
 }
 
@@ -110,6 +113,10 @@ internal fun IconBackdrop(icon: AppIcon, modifier: Modifier = Modifier) {
                 moon()
                 shootingStar(t)
             }
+            AppIcon.BREAD -> {
+                specks.forEach { breadDrift(it, t, particle) }
+                specks.take(5).forEach { steam(it, t, particle) }
+            }
             AppIcon.DEFAULT -> Unit
         }
     }
@@ -138,6 +145,49 @@ private fun DrawScope.rising(s: Speck, t: Float, color: Color, strength: Float) 
     val y = size.height - p * (size.height + 60f * d) + 30f * d
     val edge = minOf(p, 1f - p) * 5f
     drawPath(heartPath(x, y, 9f * d * s.size), color.copy(alpha = (edge.coerceIn(0f, 1f) * 0.85f * strength)))
+}
+
+/**
+ * Bread: tiny toast slices, buns and crumbs drifting slowly up and turning a little, each fading in near the bottom and
+ * out near the top. The shape follows the speck: most are crumbs, a third are slices, a third are buns.
+ */
+private fun DrawScope.breadDrift(s: Speck, t: Float, color: Color) {
+    val laps = if (s.fast) 2 else 1
+    val p = (t * laps + s.phase) % 1f
+    val d = density
+    val x = s.x * size.width + sin((p * 2f + s.phase) * 2f * PI.toFloat()) * 12f * d
+    val y = size.height - p * (size.height + 60f * d) + 30f * d
+    val edge = (minOf(p, 1f - p) * 5f).coerceIn(0f, 1f)
+    val r = 9f * d * s.size
+    val tilt = sin((p + s.phase) * 2f * PI.toFloat()) * 18f
+    val kind = (s.phase * 3f).toInt()
+    rotate(tilt, Offset(x, y)) {
+        when (kind) {
+            0 -> drawCircle(color.copy(alpha = 0.55f * edge), radius = r * 0.32f, center = Offset(x, y))
+            1 -> {
+                // a slice of toast: a rounded body with puffy shoulders
+                drawRoundRect(color.copy(alpha = 0.22f * edge), Offset(x - r * 0.9f, y - r * 0.2f), Size(r * 1.8f, r * 1.4f), androidx.compose.ui.geometry.CornerRadius(r * 0.35f))
+                drawOval(color.copy(alpha = 0.22f * edge), Offset(x - r, y - r * 0.9f), Size(r * 2f, r * 1.4f))
+            }
+            else -> drawOval(color.copy(alpha = 0.22f * edge), Offset(x - r, y - r * 0.8f), Size(r * 2f, r * 1.6f))
+        }
+    }
+}
+
+/** A wisp of steam: a slow S-curve rising from under the logo, fading as it climbs. */
+private fun DrawScope.steam(s: Speck, t: Float, color: Color) {
+    val p = (t + s.phase) % 1f
+    val d = density
+    val baseX = size.width * (0.3f + 0.4f * s.x)
+    val baseY = size.height * 0.62f
+    val top = baseY - p * size.height * 0.34f
+    val alpha = (sin(p * PI.toFloat()) * 0.22f).coerceIn(0f, 1f)
+    val sway = sin((p * 2f + s.phase) * 2f * PI.toFloat()) * 10f * d
+    val path = Path().apply {
+        moveTo(baseX, top + 46f * d)
+        cubicTo(baseX + 12f * d + sway, top + 30f * d, baseX - 12f * d + sway, top + 16f * d, baseX + sway, top)
+    }
+    drawPath(path, color.copy(alpha = alpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f * d, cap = androidx.compose.ui.graphics.StrokeCap.Round))
 }
 
 /** Sparkles (or tiny stars) that pulse in place. */

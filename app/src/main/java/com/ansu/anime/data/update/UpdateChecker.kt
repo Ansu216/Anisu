@@ -181,6 +181,7 @@ class UpdateChecker(private val client: OkHttpClient) {
                 apkUrl = "$NIGHTLY_BRANCH_URL/$apkName",
                 pageUrl = NIGHTLY_PAGE_URL,
                 publishedAt = manifest.builtAt,
+                versionCode = manifest.versionCode,
             ),
         )
     }

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **The update screen shows the version code of the build it is updating to.**
+- [APK] **A Bread launcher icon, a bread opening animation, and nine kinds of bread in the Cute bread background.**
 - [APK] **Each launcher icon opens the app on its own background.**
 - [APK] **Choose your launcher icon (Settings > Appearance > App icon).**
 - [APK] **The Streaming details page can open with a vertical hero.**

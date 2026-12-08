@@ -26,6 +26,8 @@ data class AvailableUpdate(
     val apkUrl: String,
     val pageUrl: String,
     val publishedAt: String?,
+    /** The version code of this build, when the channel publishes it (the nightly manifest does; a release tag does not). */
+    val versionCode: Int? = null,
 )
 
 /** Outcome of a check, so the UI can tell "up to date" from "failed". */

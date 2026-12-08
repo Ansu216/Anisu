@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,6 +42,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
+import kotlin.math.PI
+import kotlin.math.sin
 import com.ansu.anime.ui.appearance.AppIcon
 import com.ansu.anime.ui.appearance.AppIcons
 import com.ansu.anime.R
@@ -87,7 +95,16 @@ fun StartupAnimation(
     val context = LocalContext.current
     val appIcon = icon ?: remember { AppIcons.current(context) }
     val themed = iconBackdropColors(appIcon) != null
-    val nameColor = if (appIcon == AppIcon.MIDNIGHT) MidnightGold else Color.White
+    val bread = appIcon == AppIcon.BREAD
+    val nameColor = when (appIcon) {
+        AppIcon.MIDNIGHT -> MidnightGold
+        AppIcon.BREAD -> BreadCream
+        else -> Color.White
+    }
+    // Bread only: the A pops up out of a toaster like a slice of toast (0 = down in the slot, past 1 = the overshoot),
+    // then the toast slides away (0 = on the A, 1 = gone) and the letters rise like dough.
+    val pop = remember { Animatable(if (bread) 0f else 1f) }
+    val toastOut = remember { Animatable(0f) }
     // Kitty only: the cat ears pop onto the top of the A once it is in.
     val earPop = remember { Animatable(0f) }
     val christmas = season == SeasonalTheme.CHRISTMAS
@@ -110,10 +127,12 @@ fun StartupAnimation(
         coroutineScope {
             launch { logoAlpha.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
             launch { logoScale.animateTo(1f, tween(600, easing = FastOutSlowInEasing)) }
+            if (bread) launch { pop.animateTo(1f, spring(0.5f, Spring.StiffnessMediumLow)) }
         }
         if (christmas) launch { hatDrop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
         if (appIcon == AppIcon.KITTY) launch { earPop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) }
         delay(200)
+        if (bread) launch { toastOut.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
         // ...then the letters follow, which moves the A left because the row stays centred as it grows.
         reveal.animateTo(1f, tween(1000, easing = LinearEasing))
         delay(450)
@@ -125,6 +144,7 @@ fun StartupAnimation(
     val letterSize = with(density) { (LogoHeight.value * LETTER_SIZE_PER_LOGO).dp.toSp() }
     val slidePx = with(density) { 18.dp.toPx() }
     val hatDropPx = with(density) { 30.dp.toPx() }
+    val popPx = with(density) { 70.dp.toPx() }
 
     Box(
         modifier = modifier
@@ -155,14 +175,46 @@ fun StartupAnimation(
                         alpha = logoAlpha.value
                         scaleX = logoScale.value
                         scaleY = logoScale.value
+                        if (bread) {
+                            translationY = (1f - pop.value) * popPx
+                            rotationZ = (1f - pop.value) * -7f
+                        }
                     },
             ) {
-                Image(
-                    painter = painterResource(R.drawable.splash_logo_a),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    colorFilter = if (appIcon == AppIcon.MIDNIGHT) ColorFilter.tint(MidnightGold) else null,
-                )
+                if (bread) {
+                    // The slice of toast the A pops up in, behind the A; it is wider than the A's own box.
+                    Canvas(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .requiredSize(LogoHeight * 1.75f)
+                            .graphicsLayer {
+                                val out = toastOut.value
+                                alpha = 1f - out
+                                scaleX = 1f - 0.18f * out
+                                scaleY = 1f - 0.18f * out
+                                translationY = out * 14.dp.toPx()
+                            },
+                    ) { drawToastSlice() }
+                    // Dark A on the toast, which hands over to the white A as the toast slides away.
+                    Image(
+                        painter = painterResource(R.drawable.splash_logo_a),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 1f - toastOut.value },
+                        colorFilter = ColorFilter.tint(BreadInk),
+                    )
+                    Image(
+                        painter = painterResource(R.drawable.splash_logo_a),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = toastOut.value },
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(R.drawable.splash_logo_a),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        colorFilter = if (appIcon == AppIcon.MIDNIGHT) ColorFilter.tint(MidnightGold) else null,
+                    )
+                }
                 if (appIcon == AppIcon.KITTY) {
                     Canvas(
                         modifier = Modifier
@@ -214,6 +266,7 @@ fun StartupAnimation(
                     reveal = { reveal.value },
                     fontSize = letterSize,
                     slidePx = slidePx,
+                    rise = bread,
                     // A little air between the A and the first letter, inside that letter so the A starts centred.
                     leadingGap = if (index == 0) 6.dp else 0.dp,
                 )
@@ -243,6 +296,8 @@ private fun androidx.compose.foundation.layout.RowScope.RevealLetter(
     fontSize: TextUnit,
     slidePx: Float,
     leadingGap: androidx.compose.ui.unit.Dp,
+    /** Bread: each letter also swells up from the line it stands on, like dough rising. */
+    rise: Boolean = false,
 ) {
     Text(
         text = letter.toString(),
@@ -266,7 +321,48 @@ private fun androidx.compose.foundation.layout.RowScope.RevealLetter(
                 val p = letterProgress(reveal(), index)
                 alpha = p
                 translationX = (1f - p) * -slidePx
+                if (rise) {
+                    scaleY = 0.55f + 0.45f * p + 0.1f * sin(p * PI.toFloat())
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                }
             }
             .padding(start = leadingGap),
     )
+}
+
+private val BreadInk = Color(0xFF4A2A12)
+private val BreadCream = Color(0xFFFFE9C2)
+private val ToastCrust = Color(0xFFB9742E)
+private val ToastCrumb = Color(0xFFF6DEAE)
+private val ToastButter = Color(0xFFFFE77A)
+
+/** The toast slice behind the A in the Bread opening animation: crust, pale crumb and a pat of butter, same as the icon. */
+private fun DrawScope.drawToastSlice() {
+    val cx = size.width / 2f
+    val cy = size.height / 2f
+    // The slice spans about +-1.05 across and +-0.85 down in its own units.
+    val k = size.minDimension / 2f * 0.98f / 1.05f
+    fun toast(sc: Float, dy: Float): Path {
+        fun x(v: Float) = cx + v * k * sc
+        fun y(v: Float) = cy + (v + dy) * k * sc
+        return Path().apply {
+            moveTo(x(-0.65f), y(0.85f))
+            lineTo(x(0.65f), y(0.85f))
+            quadraticTo(x(0.8f), y(0.85f), x(0.8f), y(0.7f))
+            lineTo(x(0.8f), y(-0.05f))
+            cubicTo(x(1.05f), y(-0.1f), x(1.05f), y(-0.85f), x(0.5f), y(-0.85f))
+            lineTo(x(-0.5f), y(-0.85f))
+            cubicTo(x(-1.05f), y(-0.85f), x(-1.05f), y(-0.1f), x(-0.8f), y(-0.05f))
+            lineTo(x(-0.8f), y(0.7f))
+            quadraticTo(x(-0.8f), y(0.85f), x(-0.65f), y(0.85f))
+            close()
+        }
+    }
+    drawPath(toast(1f, 0f), ToastCrust)
+    drawPath(toast(0.84f, 0.02f), ToastCrumb)
+    val bx = cx + 0.5f * k
+    val by = cy - 0.6f * k
+    rotate(-10f, Offset(bx, by)) {
+        drawRoundRect(ToastButter, Offset(bx - 0.28f * k, by - 0.2f * k), Size(0.56f * k, 0.4f * k), CornerRadius(0.08f * k))
+    }
 }

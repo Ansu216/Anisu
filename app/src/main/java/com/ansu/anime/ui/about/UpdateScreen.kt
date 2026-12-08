@@ -182,7 +182,7 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                         color = AnsuColors.TextTertiary,
                     )
                     Text(
-                        text = update.versionName,
+                        text = update.versionCode?.let { "${update.versionName} ($it)" } ?: update.versionName,
                         style = MaterialTheme.typography.labelSmall,
                         color = AnsuColors.TextPrimary,
                         fontWeight = FontWeight.SemiBold,
