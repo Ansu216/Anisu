@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Anisu</string>
+    <string name="app_tagline">Твоё аниме, твои источники.</string>
+    <string name="download_channel_name">Загрузки</string>
+    <string name="download_channel_description">Ход загрузки эпизодов для просмотра офлайн.</string>
+</resources>

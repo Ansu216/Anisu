@@ -327,11 +327,22 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_DEVELOPER_UNLOCKED, true).apply()
     }
 
-    /** Hides Developer options again; the forced season is dropped so no theme is left stuck on. */
+    /** Hides Developer options again; the season choice is dropped so no theme is left stuck on. */
     fun lockDeveloperOptions() {
         _developerUnlocked.value = false
         prefs.edit().putBoolean(KEY_DEVELOPER_UNLOCKED, false).apply()
         setSeasonalOverride(null)
+        setSeasonalDisabled(false)
+    }
+
+    private val _startupAnimation = MutableStateFlow(prefs.getBoolean(KEY_STARTUP_ANIMATION, true))
+
+    /** The Anisu start-up animation (the logo and the name); off opens the app straight away. */
+    val startupAnimation: StateFlow<Boolean> = _startupAnimation
+
+    fun setStartupAnimation(value: Boolean) {
+        _startupAnimation.value = value
+        prefs.edit().putBoolean(KEY_STARTUP_ANIMATION, value).apply()
     }
 
     private val _seasonalOverride = MutableStateFlow(
@@ -341,9 +352,17 @@ class AppearancePrefs(context: Context) {
     /** A season forced from developer options; null means "follow the calendar". */
     val seasonalOverride: StateFlow<SeasonalTheme?> = _seasonalOverride
 
+    private val _seasonalDisabled = MutableStateFlow(prefs.getBoolean(KEY_SEASONAL_DISABLED, false))
+
+    /** True when every seasonal theme is held off from developer options ("Off"), whatever the date. */
+    val seasonalDisabled: StateFlow<Boolean> = _seasonalDisabled
+
     private val _seasonalTheme = MutableStateFlow(
-        SeasonalTheme.fromKey(prefs.getString(KEY_SEASONAL_OVERRIDE, null))
-            ?: SeasonalTheme.activeOn(java.time.LocalDate.now()),
+        if (_seasonalDisabled.value) {
+            null
+        } else {
+            _seasonalOverride.value ?: SeasonalTheme.activeOn(java.time.LocalDate.now())
+        },
     )
 
     /** The season in effect right now (forced or from the calendar), or null. */
@@ -378,16 +397,37 @@ class AppearancePrefs(context: Context) {
     }
 
     fun setSeasonalOverride(theme: SeasonalTheme?) {
+        _seasonalDisabled.value = false
         _seasonalOverride.value = theme
         _seasonalTheme.value = theme ?: SeasonalTheme.activeOn(java.time.LocalDate.now())
-        prefs.edit().putString(KEY_SEASONAL_OVERRIDE, theme?.key.orEmpty()).apply()
+        prefs.edit()
+            .putString(KEY_SEASONAL_OVERRIDE, theme?.key.orEmpty())
+            .putBoolean(KEY_SEASONAL_DISABLED, false)
+            .apply()
         resolveTheme(forceSeason = theme != null)
+    }
+
+    /**
+     * Holds every seasonal theme off ("Off" in developer options), so no season comes back on its
+     * own: the calendar is not consulted. Picking Auto or a season turns this back off.
+     */
+    fun setSeasonalDisabled(disabled: Boolean) {
+        _seasonalDisabled.value = disabled
+        _seasonalTheme.value = if (disabled) {
+            null
+        } else {
+            _seasonalOverride.value ?: SeasonalTheme.activeOn(java.time.LocalDate.now())
+        }
+        prefs.edit().putBoolean(KEY_SEASONAL_DISABLED, disabled).apply()
+        resolveTheme(forceSeason = false)
     }
 
     companion object {
         private const val KEY_ACCENT = "accent_palette"
         private const val KEY_DEVELOPER_UNLOCKED = "developer_options_unlocked"
         private const val KEY_SEASONAL_OVERRIDE = "seasonal_theme_override"
+        private const val KEY_SEASONAL_DISABLED = "seasonal_theme_disabled"
+        private const val KEY_STARTUP_ANIMATION = "startup_animation"
         private const val KEY_APP_FONT_FILE = "app_font_file"
         private const val KEY_APP_FONT_NAME = "app_font_name"
         private const val KEY_SUB_FONT_FILE = "subtitle_font_file"

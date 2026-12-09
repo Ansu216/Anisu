@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - [APK] **The update screen shows the version code of the build it is updating to.**
+- [APK] **Every supported language now covers all 46 translatable strings.**
+- [APK] **Developer options can turn the start-up animation off.**
+- [APK] **Developer options can hold every seasonal theme off.**
+- [APK] **Developer options can force every background, including the seasonal ones.**
 - [APK] **A Bread launcher icon, a bread opening animation, and nine kinds of bread in the Cute bread background.**
 - [APK] **Each launcher icon opens the app on its own background.**
 - [APK] **Choose your launcher icon (Settings > Appearance > App icon).**
@@ -31,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **Swiping to seek shows the time you will land on and how far that skips.**
 
 ### Changed
+
+- [APK] **Nightly users are offered stable releases too.**
+
+- [APK] **A stable release shows its version code on the update page, like a nightly.**
 
 - [APK] **Settings names are consistent and correct: sentence case, accurate descriptions, one Language entry.**
 

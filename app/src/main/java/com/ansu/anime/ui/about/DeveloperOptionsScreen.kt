@@ -14,11 +14,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.ansu.anime.core.diagnostics.LogCategory
+import com.ansu.anime.data.prefs.BackgroundStyle
 import com.ansu.anime.data.prefs.SeasonalTheme
 import com.ansu.anime.di.AppContainer
 import com.ansu.anime.ui.components.GlassContentRow
@@ -47,12 +48,18 @@ import com.ansu.anime.ui.theme.AnsuColors
  * The hidden Developer options, reachable from the Developer category that appears in Settings under
  * About only after seven taps on "App version" in Updates. The first row is the way out: turning it
  * off hides the category again and drops any forced seasonal theme, so nothing stays stuck on a season
- * nobody can change. The seasonal picker lives here rather than in About, which keeps the public
- * About page free of test controls.
+ * nobody can change.
+ *
+ * It holds the three test controls the public screens do not: the start-up animation switch, the
+ * seasonal picker (Auto, Off, or one season forced on), and a full background list that includes the
+ * seasonal animations the Appearance picker keeps hidden.
  */
 @Composable
 fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostController) {
     val seasonalOverride by container.appearancePrefs.seasonalOverride.collectAsStateWithLifecycle()
+    val seasonalDisabled by container.appearancePrefs.seasonalDisabled.collectAsStateWithLifecycle()
+    val startupAnimation by container.appearancePrefs.startupAnimation.collectAsStateWithLifecycle()
+    val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
 
     val topBackdrop = rememberBackdropState()
     Scaffold(
@@ -108,28 +115,74 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 )
             }
 
+            GlassGroupLabel("Startup")
+            GlassGroup {
+                GlassToggleRow(
+                    icon = Icons.Filled.AutoAwesome,
+                    title = "Start-up animation",
+                    description = "Play the Anisu logo animation when the app opens.",
+                    checked = startupAnimation,
+                    showDivider = false,
+                    onCheckedChange = { on ->
+                        container.appearancePrefs.setStartupAnimation(on)
+                        container.diagnostics.log(
+                            LogCategory.CLICK,
+                            "Developer options → start-up animation ${if (on) "on" else "off"}",
+                        )
+                    },
+                )
+            }
+
             GlassGroupLabel("Seasonal theme")
             GlassGroup {
                 GlassContentRow(
                     title = "Theme",
-                    description = "Automatic follows the calendar. Force one to test it.",
+                    description = "Auto follows the calendar. Off keeps every season away. A picked " +
+                        "season is forced on for testing.",
                     showDivider = false,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SeasonalChip("Auto", seasonalOverride == null) {
+                            SeasonalChip("Auto", !seasonalDisabled && seasonalOverride == null) {
                                 container.appearancePrefs.setSeasonalOverride(null)
                             }
-                            SeasonalTheme.entries.take(2).forEach { theme ->
-                                SeasonalChip(theme.label, seasonalOverride == theme) {
+                            SeasonalChip("Off", seasonalDisabled) {
+                                container.appearancePrefs.setSeasonalDisabled(true)
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SeasonalTheme.entries.forEach { theme ->
+                                SeasonalChip(
+                                    label = theme.label,
+                                    selected = !seasonalDisabled && seasonalOverride == theme,
+                                ) {
                                     container.appearancePrefs.setSeasonalOverride(theme)
                                 }
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SeasonalTheme.entries.drop(2).forEach { theme ->
-                                SeasonalChip(theme.label, seasonalOverride == theme) {
-                                    container.appearancePrefs.setSeasonalOverride(theme)
+                    }
+                }
+            }
+
+            GlassGroupLabel("Background animation")
+            GlassGroup {
+                GlassContentRow(
+                    title = "Animation",
+                    description = "Every background, including the seasonal ones the Appearance picker " +
+                        "keeps hidden. A pick here is saved as your own, like the normal picker.",
+                    showDivider = false,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BackgroundStyle.entries.chunked(2).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                row.forEach { style ->
+                                    SeasonalChip(style.label, backgroundStyle == style) {
+                                        container.appearancePrefs.setBackgroundStyle(style)
+                                        container.diagnostics.log(
+                                            LogCategory.CLICK,
+                                            "Developer options → background ${style.key}",
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -140,7 +193,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
             Spacer(Modifier.height(16.dp))
             Text(
                 text = "Unlocked with seven taps on App version in Updates. Turning Developer options " +
-                    "off clears the forced season and hides this page's category from Settings.",
+                    "off clears the season choice and hides this page's category from Settings.",
                 style = MaterialTheme.typography.labelSmall,
                 color = AnsuColors.TextTertiary,
                 modifier = Modifier.padding(start = 4.dp),
@@ -149,7 +202,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
     }
 }
 
-/** One choice in the hidden Seasonal theme row. */
+/** One choice in the hidden Seasonal theme and Background animation rows. */
 @Composable
 private fun SeasonalChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(

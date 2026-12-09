@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Anisu</string>
+    <string name="app_tagline">आपका एनीमे, आपके स्रोत।</string>
+    <string name="download_channel_name">डाउनलोड</string>
+    <string name="download_channel_description">ऑफ़लाइन देखने के लिए डाउनलोड हो रहे एपिसोड की प्रगति।</string>
+</resources>

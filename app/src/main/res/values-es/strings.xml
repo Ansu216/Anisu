@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Anisu</string>
+    <string name="app_tagline">Tu anime, tus fuentes.</string>
+    <string name="download_channel_name">Descargas</string>
+    <string name="download_channel_description">Progreso de los episodios que se descargan para verlos sin conexión.</string>
+</resources>

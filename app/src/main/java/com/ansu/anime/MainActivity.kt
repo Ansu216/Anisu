@@ -120,8 +120,11 @@ class MainActivity : FragmentActivity() {
                 // the same on every nightly and would keep the banner hidden for good.
                 var dismissedBuild by rememberSaveable { mutableStateOf<String?>(null) }
                 val showUpdateBanner = update != null && update.buildId != dismissedBuild
-                // The start-up animation plays once per launch; turning the phone does not play it again.
-                var showStartup by rememberSaveable { mutableStateOf(true) }
+                // The start-up animation plays once per launch and can be turned off in Developer options;
+                // turning the phone does not replay it either way.
+                var showStartup by rememberSaveable {
+                    mutableStateOf(container.appearancePrefs.startupAnimation.value)
+                }
                 // The welcome card shows once, on the first launch, after the start-up animation has finished.
                 var welcomePending by rememberSaveable { mutableStateOf(!container.welcomePrefs.hasSeenWelcome()) }
                 val welcomeVisible = welcomePending && !showStartup

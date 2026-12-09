@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Anisu</string>
+    <string name="app_tagline">당신의 애니메, 당신의 소스.</string>
+    <string name="download_channel_name">다운로드</string>
+    <string name="download_channel_description">오프라인 시청을 위해 다운로드 중인 에피소드의 진행 상황.</string>
+</resources>

@@ -22,12 +22,51 @@ class UpdateChecker(private val client: OkHttpClient) {
         installedVersionCode: Int,
         installedCommit: String,
     ): UpdateCheckResult = withContext(Dispatchers.IO) {
-        runCatching {
-            when (channel) {
-                UpdateChannel.RELEASES -> checkReleases(installedVersionName)
-                UpdateChannel.NIGHTLY -> checkNightly(installedVersionName, installedVersionCode, installedCommit)
-            }
-        }.getOrElse { error -> UpdateCheckResult.Failed(describe(error, channel)) }
+        when (channel) {
+            UpdateChannel.RELEASES -> runCatching { checkReleases(installedVersionName) }
+                .getOrElse { error -> UpdateCheckResult.Failed(describe(error, channel)) }
+            UpdateChannel.NIGHTLY -> checkNightlyAndReleases(
+                installedVersionName = installedVersionName,
+                installedVersionCode = installedVersionCode,
+                installedCommit = installedCommit,
+            )
+        }
+    }
+
+    /**
+     * The nightly channel follows the `apk-nightly` branch **and** the tagged releases. A nightly is
+     * named `<version>-nightly`, so the stable release of the same version is newer than it, and a
+     * user who only ever saw nightlies used to stay on the old build until the next nightly. Both are
+     * read and the newer build is offered, with the channel it came from (`UpdateScreen` and the
+     * notification already label by `AvailableUpdate.channel`). A side that fails does not hide the
+     * other: the answer comes from whatever did arrive, and only two failures report a failure.
+     */
+    private fun checkNightlyAndReleases(
+        installedVersionName: String,
+        installedVersionCode: Int,
+        installedCommit: String,
+    ): UpdateCheckResult {
+        val nightly = runCatching { checkNightly(installedVersionName, installedVersionCode, installedCommit) }
+        val release = runCatching { checkReleases(installedVersionName) }
+        val answers = listOfNotNull(nightly.getOrNull(), release.getOrNull())
+
+        answers.mapNotNull { (it as? UpdateCheckResult.Available)?.update }
+            // A nightly of an older or equal version name must never be offered over an installed
+            // stable release: the commit differs on every nightly, so without this a user who
+            // installed the release but left the nightly channel on was pushed back to a pre-release.
+            .filter { compareVersions(it.versionName, installedVersionName) >= 0 }
+            .maxWithOrNull { a, b -> compareVersions(a.versionName, b.versionName) }
+            ?.let { return UpdateCheckResult.Available(it) }
+
+        answers.mapNotNull { (it as? UpdateCheckResult.UpToDate)?.latestVersionName }
+            .maxWithOrNull { a, b -> compareVersions(a, b) }
+            ?.let { return UpdateCheckResult.UpToDate(it) }
+
+        answers.filterIsInstance<UpdateCheckResult.Failed>().firstOrNull()?.let { return it }
+
+        val error = nightly.exceptionOrNull() ?: release.exceptionOrNull()
+            ?: IllegalStateException("Update check failed")
+        return UpdateCheckResult.Failed(describe(error, UpdateChannel.NIGHTLY))
     }
 
     /** Turns transport errors into something a person can act on. */
@@ -58,8 +97,27 @@ class UpdateChecker(private val client: OkHttpClient) {
                 apkUrl = apk.downloadUrl,
                 pageUrl = release.htmlUrl.ifBlank { "$REPO_URL/releases" },
                 publishedAt = release.publishedAt,
+                versionCode = releaseVersionCode(release.tagName),
             ),
         )
+    }
+
+    /**
+     * The version code of a tagged release, read from `version.txt` at that tag (line 2). A GitHub
+     * release carries no machine-readable code the way `nightly.json` does, so the tag's own copy of
+     * the file is read and the Updates screen can show the same `name (code)` it shows for a nightly.
+     * Best-effort on purpose: when the file cannot be read the update is still offered, name only.
+     */
+    private fun releaseVersionCode(ref: String): Int? {
+        if (!SAFE_REF.matches(ref)) return null
+        return runCatching {
+            get("$REPO_RAW_URL/$ref/version.txt?refresh=${System.currentTimeMillis()}")
+                .lineSequence()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && !it.startsWith("#") }
+                .elementAtOrNull(1)
+                ?.toIntOrNull()
+        }.getOrNull()
     }
 
     /**
@@ -208,14 +266,17 @@ class UpdateChecker(private val client: OkHttpClient) {
         private const val RELEASES_LIST_URL = "https://api.github.com/repos/Ansu216/Anisu/releases"
         private const val COMMITS_URL = "https://api.github.com/repos/Ansu216/Anisu/commits"
         private const val NIGHTLY_PAGE_URL = "$REPO_URL/tree/apk-nightly"
-        private const val NIGHTLY_BRANCH_URL =
-            "https://raw.githubusercontent.com/Ansu216/Anisu/apk-nightly"
+        private const val REPO_RAW_URL = "https://raw.githubusercontent.com/Ansu216/Anisu"
+        private const val NIGHTLY_BRANCH_URL = "$REPO_RAW_URL/apk-nightly"
         private const val NIGHTLY_JSON_URL = "$NIGHTLY_BRANCH_URL/nightly.json"
         private const val DEFAULT_NIGHTLY_APK = "Ansu-nightly.apk"
         private const val USER_AGENT = "Ansu-Android-Updater"
 
         /** `release-apk.yml` writes "built automatically from commit `<sha>`" into the body. */
         private val SHA_IN_RELEASE_BODY = Regex("commit `([0-9a-fA-F]{7,40})`")
+
+        /** A tag or branch name that is safe to put into a raw.githubusercontent.com URL. */
+        private val SAFE_REF = Regex("[A-Za-z0-9._-]+")
     }
 }
 
