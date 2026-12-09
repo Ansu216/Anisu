@@ -75,9 +75,3 @@ sealed class AnimeFilter {
 }
 
 typealias AnimeFilterList = List<AnimeFilter>
-
-/** A shelf of media to show on the home screen, e.g. "Trending Now" or "From Nuvio Streams". */
-data class Shelf(
-    val title: String,
-    val items: List<SAnime>,
-)

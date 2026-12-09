@@ -153,14 +153,14 @@ fun ThemeSettingsScreen(container: AppContainer, navController: NavHostControlle
             GlassGroupLabel("Background")
             GlassGroup {
                 GlassToggleRow(
-                    title = "AMOLED Black",
+                    title = "AMOLED black",
                     description = "Pure black background instead of the default near-black",
                     checked = amoled,
                     onCheckedChange = { prefs.setAmoledBlack(it) },
                     showDivider = false,
                 )
                 GlassRow(
-                    title = "Background Animation",
+                    title = "Background animation",
                     description = "Shapes that float behind the screens. Posters and cards stay solid",
                     trailing = { GlassRowValue(backgroundStyle.label) },
                     onClick = { showBackgroundPicker = true },
@@ -170,7 +170,7 @@ fun ThemeSettingsScreen(container: AppContainer, navController: NavHostControlle
             GlassGroupLabel("Font")
             GlassGroup {
                 GlassContentRow(
-                    title = "App Font",
+                    title = "App font",
                     description = "Use your own font for all text in the app",
                     showDivider = false,
                 ) {

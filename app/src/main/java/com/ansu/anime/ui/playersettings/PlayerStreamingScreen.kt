@@ -140,14 +140,14 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
             GlassGroupLabel("Starting playback")
             GlassGroup {
                 GlassToggleRow(
-                    title = "Auto Source",
+                    title = "Auto source",
                     description = "Skip the source list when you tap an episode and start playing on its own, using the quality, language and source priority below",
                     checked = autoSourcePick,
                     onCheckedChange = { prefs.setAutoSourcePick(it) },
                     showDivider = false,
                 )
                 GlassToggleRow(
-                    title = "Faster Start",
+                    title = "Faster start",
                     description = "When a stream is picked for you, the best few sources are opened at once and whichever answers first plays. Slower or broken ones are dropped",
                     checked = raceSources,
                     onCheckedChange = prefs::setRaceSources,
@@ -157,7 +157,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
             GlassGroupLabel("Preferred stream")
             GlassGroup {
                 GlassContentRow(
-                    title = "Preferred Quality",
+                    title = "Preferred quality",
                     description = "Playback starts on the closest stream to this resolution. Any starts the first stream that answers, in your language, so it begins sooner",
                     showDivider = false,
                 ) {
@@ -179,7 +179,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                     }
                 }
                 GlassContentRow(
-                    title = "Preferred Language",
+                    title = "Preferred language",
                     description = "Sub or dub. Falls back to the other when a show has no match",
                     showDivider = false,
                 ) {
@@ -196,7 +196,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
 
-            GlassGroupLabel("Source Priority")
+            GlassGroupLabel("Source priority")
             GlassGroup {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -212,14 +212,14 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
             GlassGroupLabel("Gestures")
             GlassGroup {
                 GlassToggleRow(
-                    title = "Swipe To Seek",
+                    title = "Swipe to seek",
                     description = "Swipe right across the video to go ahead, left to go back",
                     checked = swipeSeek,
                     onCheckedChange = prefs::setSwipeSeek,
                     showDivider = false,
                 )
                 GlassToggleRow(
-                    title = "Swipe Controls",
+                    title = "Swipe controls",
                     description = "Swipe left half for brightness, right half for volume",
                     checked = brightness && volume,
                     onCheckedChange = { on ->
@@ -232,7 +232,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
             GlassGroupLabel("Picture in picture")
             GlassGroup {
                 GlassToggleRow(
-                    title = "Picture In Picture",
+                    title = "Picture in picture",
                     description = "Keep playing in a floating window when you leave the app",
                     checked = pip,
                     onCheckedChange = prefs::setPipEnabled,
@@ -243,14 +243,14 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
             GlassGroupLabel("Downloads")
             GlassGroup {
                 GlassToggleRow(
-                    title = "Wi-Fi Only",
+                    title = "Wi-Fi only",
                     description = "Downloads wait for Wi-Fi and never use mobile data",
                     checked = downloadWifiOnly,
                     onCheckedChange = prefs::setDownloadWifiOnly,
                     showDivider = false,
                 )
                 GlassContentRow(
-                    title = "Downloads At Once",
+                    title = "Downloads at once",
                     description = "How many episodes download at the same time. Each one also fetches several parts of itself in parallel",
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -265,7 +265,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                     }
                 }
                 GlassContentRow(
-                    title = "Download Quality",
+                    title = "Download quality",
                     description = "Ask lets you choose for every download. A lower quality is a smaller, faster download",
                     showDivider = false,
                 ) {
@@ -299,7 +299,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
             GlassGroupLabel("Privacy")
             GlassGroup {
                 GlassToggleRow(
-                    title = "Incognito Mode",
+                    title = "Incognito mode",
                     description = "What you watch is not saved or synced: no Continue Watching, no AniList progress, no local list entry",
                     checked = incognito,
                     onCheckedChange = prefs::setIncognito,

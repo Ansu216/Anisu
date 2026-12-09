@@ -66,7 +66,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** What the video-surface gestures may do, straight from Settings > Player and streaming. */
+/** What the video-surface gestures may do, straight from Settings > Playback > Gestures. */
 data class PlayerGestureConfig(
     val doubleTapSeek: Boolean = true,
     val brightness: Boolean = true,
@@ -74,9 +74,9 @@ data class PlayerGestureConfig(
     val skipSeconds: Int = 15,
     /** False while the controls are locked: only a plain tap works then. */
     val enabled: Boolean = true,
-    /** Horizontal swipe scrubs the video (Settings > Swipe To Seek). */
+    /** Horizontal swipe scrubs the video (Settings > Playback > Gestures > Swipe to seek). */
     val swipeSeek: Boolean = false,
-    /** Press and hold plays at [HOLD_SPEED] until the finger lifts (Settings > Hold To Speed). */
+    /** Press and hold plays at [HOLD_SPEED] until the finger lifts (always on; it has no setting). */
     val holdSpeed: Boolean = true,
 )
 

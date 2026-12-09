@@ -6,10 +6,8 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -21,6 +19,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * Ansu's palette: deep near-black surfaces with a single white accent for CTAs,
@@ -48,9 +48,6 @@ object AnsuColors {
 
     // Multi-colour palettes carry a second colour; null means the palette is a single solid colour.
     private var accentEndState by mutableStateOf<Color?>(null)
-
-    /** The second colour of a multi-colour palette, or the accent itself for a solid one. */
-    val AccentEnd: Color get() = accentEndState ?: accentState
 
     /** The accent as a fill: a left-to-right blend for a multi-colour palette, a plain colour otherwise. */
     val AccentBrush: Brush get() = accentEndState?.let { Brush.horizontalGradient(listOf(accentState, it)) } ?: SolidColor(accentState)

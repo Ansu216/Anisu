@@ -6,7 +6,6 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import androidx.core.content.pm.PackageInfoCompat
-import com.ansu.anime.core.util.ContentFilter
 import com.ansu.anime.extension.aniyomi.AniyomiExtensionLoader
 import com.ansu.anime.extension.api.AnimeCatalogueSource
 import com.ansu.anime.extension.cloudstream.CloudStreamExtensionLoader
@@ -67,9 +66,6 @@ class ExtensionManager(private val context: Context) {
 
         /** Feature + metadata names Aniyomi/Keiyoushi APKs declare, so they can at least be recognised. */
         const val ANIYOMI_FEATURE = "tachiyomi.animeextension"
-        const val ANIYOMI_METADATA_CLASS = "tachiyomi.animeextension.class"
-        const val ANIYOMI_METADATA_NSFW = "tachiyomi.animeextension.nsfw"
-        const val ANIYOMI_METADATA_CONTENT_WARNING = "aniyomix.contentWarning"
 
         /** Extension files downloaded inside Ansu are kept as `<package>.ext` in this folder of the app's private storage. */
         private const val PRIVATE_DIR = "exts"
@@ -146,7 +142,6 @@ class ExtensionManager(private val context: Context) {
 
     @Volatile
     private var sourcesById: Map<Long, AnimeCatalogueSource> = emptyMap()
-    private val builtInSources = mutableListOf<AnimeCatalogueSource>()
 
     /**
      * Completed by the first [reloadAll]. The scan reads every installed package and loads its code, which is far
@@ -158,12 +153,6 @@ class ExtensionManager(private val context: Context) {
     /** Waits for the background extension scan to finish. Returns at once once it has run. */
     suspend fun awaitLoaded() {
         if (!firstLoad.isCompleted) firstLoad.await()
-    }
-
-    /** Registers a source compiled into the app itself (e.g. [DemoSource]), as opposed to a separately installed extension APK. */
-    fun registerBuiltIn(source: AnimeCatalogueSource) {
-        builtInSources += source
-        sourcesById = sourcesById + (source.id to source)
     }
 
     /** Every package on the device that declares itself as an Ansu or Aniyomi-format anime source. */
@@ -300,25 +289,10 @@ class ExtensionManager(private val context: Context) {
             diagnostics?.log(com.ansu.anime.core.diagnostics.LogCategory.APP, "Extension failed to load: ${it.displayName} (${it.packageName}): ${it.loadError}")
         }
         val next = LinkedHashMap<Long, AnimeCatalogueSource>()
-        builtInSources.forEach { next[it.id] = it }
         everything.forEach { ext -> ext.sources.forEach { next[it.id] = it } }
         sourcesById = next
         _extensions.update { everything }
         return everything
-    }
-
-    /** True for an extension that flags itself 18+ in its manifest, or whose package or app name says so. */
-    private fun isAdultExtension(info: PackageInfo): Boolean {
-        val appInfo = info.applicationInfo
-        val meta = appInfo?.metaData
-        if (meta != null && (
-                meta.getBoolean(METADATA_NSFW, false) ||
-                    meta.getInt(ANIYOMI_METADATA_NSFW, 0) == 1 ||
-                    meta.getInt(ANIYOMI_METADATA_CONTENT_WARNING, 0) > 0
-                )
-        ) return true
-        val label = appInfo?.let { runCatching { context.packageManager.getApplicationLabel(it).toString() }.getOrNull() }
-        return ContentFilter.isAdultName(info.packageName) || ContentFilter.isAdultName(label)
     }
 
     /** Deletes a private extension's stored APK and unpacked libraries. */

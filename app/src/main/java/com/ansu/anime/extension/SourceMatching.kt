@@ -384,20 +384,6 @@ private suspend fun rememberedMatch(source: AnimeCatalogueSource, titleKey: Stri
     return SourceMatch(source, saved.score, episodes, page)
 }
 
-/**
- * Same as [findEpisodesByTitle] but also guarantees [origin] (the source the title was opened from) is
- * included even when a title search in that source would not find it again.
- */
-suspend fun ExtensionManager.findEpisodesAcrossSources(
-    anime: SAnime,
-    originSourceId: Long,
-    originEpisodes: List<SEpisode>,
-    extraTitles: List<String> = emptyList(),
-): List<SEpisode> {
-    val found = runCatching { findEpisodesByTitle(anime, extraTitles) }.getOrDefault(emptyList())
-    return foldOriginEpisodes(found, originSourceId, originEpisodes)
-}
-
 /** Folds the origin source's own episodes into [found] (the merged cross-source list) as alternates. */
 fun foldOriginEpisodes(found: List<SEpisode>, originSourceId: Long, originEpisodes: List<SEpisode>): List<SEpisode> {
     if (originEpisodes.isEmpty()) return found

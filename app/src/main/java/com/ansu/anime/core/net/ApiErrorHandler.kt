@@ -16,8 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
  * card's "Details" line.
  */
 data class ApiOutage(val kind: ApiErrorKind, val httpCode: Int?, val detail: String?) {
-    /** The device has no connection, as opposed to AniList itself being down. */
-    val isOffline: Boolean get() = kind == ApiErrorKind.OFFLINE
 }
 
 /**

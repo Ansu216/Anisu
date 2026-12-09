@@ -3,7 +3,6 @@
 package com.ansu.anime.ui.player
 
 import com.ansu.anime.ui.components.BouncyIconButton
-import com.ansu.anime.ui.components.GlassModalBottomSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
@@ -22,13 +21,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
@@ -47,15 +43,10 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.rounded.Pause
@@ -87,6 +78,8 @@ import com.ansu.anime.core.util.formatDuration
 import com.ansu.anime.core.util.formatEpisodeNumber
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlin.math.roundToInt
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Everything the player UI can ask for; the screen wires these to the view model. */
 class PlayerActions(
@@ -106,16 +99,16 @@ class PlayerActions(
     val onEpisodes: () -> Unit,
     val onSettings: () -> Unit,
     val onSkipOutro: () -> Unit,
-    /** Seconds the back/forward buttons jump (Settings > Player and streaming). */
+    /** Seconds the back/forward buttons jump (Settings > Appearance > Player > Skip duration). */
     val seekSeconds: Int = 15,
     /** The autoplay switch in the top bar: on = the next episode starts when this one ends. */
     val autoplayNext: Boolean = true,
     val onAutoplayNext: (Boolean) -> Unit = {},
-    /** Settings > Player and streaming > Hide Next And Previous. */
+    /** Settings > Appearance > Player > Hide next and previous. */
     val hideEpisodeButtons: Boolean = false,
-    /** Settings > Playback > Seek Bar Style. */
+    /** Settings > Appearance > Player > Seek bar style. */
     val seekBarStyle: SeekBarStyle = SeekBarStyle.Classic,
-    /** Settings > Playback > Cast Button, and a Chromecast was found: the cast icon sits between autoplay and lock. */
+    /** Settings > Appearance > Player > Cast button, and a Chromecast was found: the cast icon sits between autoplay and lock. */
     val showCastButton: Boolean = false,
     val castConnected: Boolean = false,
     val onCast: () -> Unit = {},
@@ -687,78 +680,4 @@ fun PlayerSeekBar(
         }
     }
 }
-
-@Composable
-fun SourceSelectSheet(
-    sources: List<PlayableSource>,
-    selected: PlayableSource?,
-    onSelect: (PlayableSource) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    GlassModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Select source",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                BouncyIconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close", modifier = Modifier.size(20.dp))
-                }
-            }
-
-            // Horizontal scrollable sources
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
-            ) {
-                items(sources) { source ->
-                    SourceChip(
-                        label = source.label,
-                        isSelected = source == selected,
-                        onClick = {
-                            onSelect(source)
-                            onDismiss()
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun SourceChip(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .background(
-                color = if (isSelected) AnsuColors.Accent else Color.White.copy(alpha = 0.1f),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (isSelected) AnsuColors.OnAccent else Color.White,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
+

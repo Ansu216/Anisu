@@ -176,6 +176,10 @@ fun StartupAnimation(
                         scaleX = logoScale.value
                         scaleY = logoScale.value
                         if (bread) {
+                            // The toast is wider than this box. While the alpha is below 1 the default (Auto) draws the
+                            // box into an offscreen layer cut to its bounds, which showed the toast as a flat square until
+                            // the fade-in ended. ModulateAlpha applies the alpha per drawing call and clips nothing.
+                            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
                             translationY = (1f - pop.value) * popPx
                             rotationZ = (1f - pop.value) * -7f
                         }

@@ -107,7 +107,7 @@ fun LanguageHubScreen(container: AppContainer, navController: NavHostController)
             GlassGroupLabel("App")
             GlassGroup {
                 GlassRow(
-                    title = "App Language",
+                    title = "App language",
                     description = "The language of menus and buttons",
                     trailing = {
                         GlassRowValue(appLanguageName)
@@ -121,7 +121,7 @@ fun LanguageHubScreen(container: AppContainer, navController: NavHostController)
             GlassGroupLabel("Titles")
             GlassGroup {
                 GlassContentRow(
-                    title = "Title Language",
+                    title = "Title language",
                     description = "Show titles in Romaji or English",
                     showDivider = false,
                 ) {

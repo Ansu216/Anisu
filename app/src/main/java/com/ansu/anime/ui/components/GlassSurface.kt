@@ -32,7 +32,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ansu.anime.ui.theme.AnsuColors
@@ -100,29 +99,6 @@ fun FrostedGlassCard(
         content()
     }
 }
-
-/**
- * Bottom-anchored gradient so overlaid title/button text stays legible on any art.
- */
-@Composable
-fun BottomScrim(modifier: Modifier = Modifier, midAlpha: Float = 0.35f, midStop: Float = 0.55f) {
-    Box(
-        modifier = modifier.background(
-            Brush.verticalGradient(
-                0f to Color.Transparent,
-                midStop to Color.Black.copy(alpha = midAlpha),
-                1f to AnsuColors.Background,
-            ),
-        ),
-    )
-}
-
-/**
- * Driven live by [GlassTuning.cardTintAlpha] so all [HeavyGlassCard] instances across the app
- * display the Pixel OS frosted blur instead of turning 100% solid opaque.
- */
-val GLASS_MIN_TINT: Float
-    get() = GlassTuning.cardTintAlpha
 
 /** The least tint a card in a full-screen panel gets (see the `overlay` flag of [HeavyGlassCard]). */
 const val OVERLAY_MIN_TINT: Float = 0.90f

@@ -1,14 +1,11 @@
 package com.ansu.anime.ui.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -22,17 +19,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.ansu.anime.ui.components.ContinueWatchingActionTarget
 import com.ansu.anime.ui.components.ContinueWatchingActionOverlay
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ansu.anime.data.repository.heroPosterFor
@@ -41,7 +34,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
-import coil.compose.AsyncImage
 import com.ansu.anime.anilist.AniListFeed
 import com.ansu.anime.core.diagnostics.LogCategory
 import com.ansu.anime.core.model.SAnime
@@ -52,12 +44,12 @@ import com.ansu.anime.ui.components.backdropSource
 import com.ansu.anime.ui.components.ContinueWatchingRow
 import com.ansu.anime.ui.components.HeroCarousel
 import com.ansu.anime.ui.components.PagedPosterRow
-import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.components.ShelfHeader
 import com.ansu.anime.ui.navigation.feedRoute
 import com.ansu.anime.ui.navigation.Dest
 import com.ansu.anime.ui.theme.AnsuColors
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 @Composable
 fun HomeScreen(
@@ -70,7 +62,6 @@ fun HomeScreen(
         factory = viewModelFactory {
             initializer {
                 HomeViewModel(
-                    container.catalogRepository,
                     container.continueWatchingRepository,
                     container.aniListRepository,
                     container.appearancePrefs.titleLanguage,
@@ -398,54 +389,5 @@ private fun FeedShelf(
                 onClick = onClick,
             )
         }
-    }
-}
-
-/**
- * A 3-column poster grid. Deliberately not a LazyVerticalGrid: this lives inside
- * the home LazyColumn, and nesting two vertical lazy layouts would need an
- * explicit height (and would break scroll chaining).
- */
-@Composable
-private fun TopPicksGrid(
-    items: List<SAnime>,
-    onClick: (SAnime) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { anime ->
-                    TopPickCard(
-                        anime = anime,
-                        onClick = { onClick(anime) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                repeat(3 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TopPickCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .aspectRatio(2f / 3f)
-            .posterTransitionOrigin(anime.posterUrl, 12.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(AnsuColors.BackgroundElevated)
-            .clickable(onClick = onClick),
-    ) {
-        AsyncImage(
-            model = anime.posterUrl,
-            contentDescription = anime.title,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
     }
 }

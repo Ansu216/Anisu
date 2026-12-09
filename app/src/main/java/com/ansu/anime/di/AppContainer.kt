@@ -181,6 +181,19 @@ class AppContainer(context: Context) {
     /** Shared on-disk media cache, read and written by the player. */
     val mediaCache: com.ansu.anime.data.player.MediaCache = com.ansu.anime.data.player.MediaCache(appContext, streamClient)
 
+    /**
+     * The client the downloader fetches with. [streamClient] speaks HTTP/2, which puts every parallel segment on one
+     * TCP connection to the CDN, so a download is capped by what that single connection can carry (and by any
+     * per-connection limit the CDN applies). HTTP/1.1 gives each of the parallel parts its own connection, which is
+     * what makes a many-segment HLS download use the whole line. Playback keeps [streamClient].
+     */
+    val downloadClient: OkHttpClient = streamClient.newBuilder()
+        .protocols(listOf(okhttp3.Protocol.HTTP_1_1))
+        .connectionPool(okhttp3.ConnectionPool(32, 5, java.util.concurrent.TimeUnit.MINUTES))
+        .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 32 })
+        .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+        .build()
+
     /** Episode downloads for offline viewing (video plus every subtitle file the source offers). */
     val downloads: com.ansu.anime.data.download.DownloadsRepository = com.ansu.anime.data.download.DownloadsRepository(
         appContext,
@@ -189,7 +202,7 @@ class AppContainer(context: Context) {
         playerPrefs,
         okHttpClient,
         diagnostics,
-        streamClient,
+        downloadClient,
     )
 
     init {

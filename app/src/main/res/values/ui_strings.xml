@@ -14,14 +14,14 @@
     <string name="connect">Connect</string>
     <string name="group_personalization">Personalization</string>
     <string name="appearance">Appearance</string>
-    <string name="appearance_sub">Titles, details page, accent and navigation bar</string>
+    <string name="appearance_sub">Theme, navigation bar, layout, app icon, subtitles, player and language</string>
     <string name="home_layout">Home layout</string>
     <string name="home_layout_sub">Order and visibility of home rows</string>
     <string name="language">Language</string>
     <string name="language_sub">Choose the app language</string>
     <string name="group_player">Player</string>
     <string name="playback">Playback</string>
-    <string name="playback_sub">Gestures, PiP, subtitles, sources</string>
+    <string name="playback_sub">Starting playback, sources, gestures, PiP, downloads and privacy</string>
     <string name="group_content">Content &amp; sources</string>
     <string name="extensions">Extensions</string>
     <string name="extensions_sub">Manage anime sources</string>

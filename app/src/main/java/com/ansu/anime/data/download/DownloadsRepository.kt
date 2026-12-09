@@ -1257,7 +1257,7 @@ class DownloadsRepository(
         const val KEY_PAUSED = "paused_all"
 
         /** Threads that fetch the parts (segments) of the downloads in parallel. */
-        const val SEGMENT_THREADS = 10
+        const val SEGMENT_THREADS = 16
 
         /** Media3 tries a failing download this many times itself before it reports the failure. */
         const val MIN_RETRY_COUNT = 6

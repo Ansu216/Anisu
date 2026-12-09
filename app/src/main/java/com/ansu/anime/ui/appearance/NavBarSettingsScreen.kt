@@ -144,7 +144,7 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
 
             GlassGroupLabel("Shape")
             GlassGroup {
-                GlassContentRow(title = "Style Presets", description = "Ready-made corner shapes", showDivider = false) {
+                GlassContentRow(title = "Style presets", description = "Ready-made corner shapes", showDivider = false) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         presets.forEach { value ->
                             val selected = (roundness * 100).roundToInt() == (value * 100).roundToInt()
@@ -190,7 +190,7 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
             GlassGroupLabel("Reset")
             GlassGroup {
                 GlassRow(
-                    title = "Reset Navigation Bar",
+                    title = "Reset navigation bar",
                     description = "Shape, opacity and blur back to default",
                     showDivider = false,
                     onClick = {

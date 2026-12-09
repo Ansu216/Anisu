@@ -142,7 +142,7 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
             GlassGroupLabel("Reset")
             GlassGroup {
                 GlassRow(
-                    title = "Reset Appearance",
+                    title = "Reset appearance",
                     description = "Theme, navigation bar, frosted blur and subtitle look back to default",
                     showDivider = false,
                     onClick = {

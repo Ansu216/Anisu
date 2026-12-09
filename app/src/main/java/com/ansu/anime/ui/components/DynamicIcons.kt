@@ -10,21 +10,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import kotlinx.coroutines.launch
 import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /*
  * Dynamic icons: every icon can play a short one-shot motion (a hop, a wiggle, a flip...) when it is selected or
@@ -125,29 +122,6 @@ fun rememberIconMotion(motion: IconMotion): IconMotionState = remember(motion) {
 /** Draws the element with the motion of [state] applied; read per frame in the graphics layer, never recomposed. */
 fun Modifier.iconMotion(state: IconMotionState): Modifier =
     graphicsLayer { applyIconMotion(state.motion, state.progress.value) }
-
-/** A [BouncyIconButton] whose icon also plays [motion] on every tap. */
-@Composable
-fun MotionIconButton(
-    motion: IconMotion,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    content: @Composable () -> Unit,
-) {
-    val state = rememberIconMotion(motion)
-    val scope = rememberCoroutineScope()
-    BouncyIconButton(
-        onClick = {
-            scope.launch { state.play() }
-            onClick()
-        },
-        modifier = modifier,
-        enabled = enabled,
-    ) {
-        Box(modifier = Modifier.iconMotion(state), contentAlignment = Alignment.Center) { content() }
-    }
-}
 
 /**
  * A navigation icon: outlined while idle, filled once selected (cross-fading between the two), and it plays [motion]

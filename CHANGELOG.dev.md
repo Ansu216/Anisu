@@ -40,6 +40,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Settings names are consistent and correct: sentence case, accurate descriptions, one Language entry.**
+  Every title and group label in the Appearance sub-screens and in Playback is now sentence case ("Seek bar style", "Picture in picture",
+  "Use a different font for subtitles"). English `playback_sub` and `appearance_sub` describe what the screens hold now (subtitles
+  live under Appearance, Playback also has downloads and privacy). The duplicate Settings > Language row is gone: Appearance >
+  Language reaches the same screen. The unlock toast now says Appearance (Player and Layout), and stale "Settings > ..." paths in
+  comments were corrected. **Constraint:** the 14 translated `playback_sub` / `appearance_sub` strings and the now unused
+  `language_sub` still carry the old wording until they are translated; **not build-tested.**
+
+- [APK] **Downloads are faster: each parallel part gets its own connection.**
+  New `AppContainer.downloadClient` (HTTP/1.1 only, 32-connection pool, 30 s read timeout) is handed to `DownloadsRepository`
+  instead of `streamClient`; HTTP/2 had squeezed all parallel segments onto one TCP connection per CDN host. `SEGMENT_THREADS`
+  10 to 16. Playback still uses `streamClient`. **Constraint:** single-file MP4 sources still download on one connection
+  (Media3 `ProgressiveDownloader`); **not build-tested or speed-measured.**
+
 - [APK] **Multi-colour UI options.** `AccentPalette` gets an optional second colour (`end`) and nine blended palettes: Sunset, Ocean, Aurora, Berry, Lava, Neon, Forest, Candy and Galaxy. Theme > UI colour is split into Solid and Multi-colour rows. `AnsuColors` gains `AccentEnd` and `AccentBrush`; the first colour stays `AnsuColors.Accent`, so every existing use is unchanged, and the blend is drawn on progress bars (Continue Watching, downloads, My Space), selected My Space pills, the player seek bar and the theme preview.
 - [APK] **Playback settings are regrouped, and Double Tap To Seek and Hold To Speed have no switch any more.** `PlayerStreamingScreen` now reads Starting playback (Auto Source, Faster Start), Preferred stream (quality, language), Source Priority, Gestures (swipe to seek, swipe controls), Picture in picture, Downloads and Privacy. `PlayerScreen` always passes `doubleTapSeek = true` and `holdSpeed = true` to `PlayerGestureConfig`, so a saved "off" from before can no longer leave them stuck off. `PlayerPrefs.doubleTapSeek` and `holdSpeed` are left in place, unused.
 - [APK] **Settings > Appearance is a menu of tiles, each opening its own screen.** `AppearanceScreen` now only lists Theme, Navigation bar, Frosted blur, Layout, Subtitles, Player and Language, plus Reset Appearance. The old single page is split into `ThemeSettingsScreen` (UI colour, AMOLED Black, Background Animation, App Font, with a live mock-app preview), `NavBarSettingsScreen`, `FrostedBlurScreen` (`GlassFineTuneCard`), `SubtitleSettingsScreen` (preview, colours, size, position, subtitle font), `PlayerAppearanceScreen` (seek bar style with a looping control-bar preview, skip duration, hide next/previous, cast button, orientation lock), `LayoutSettingsScreen` (tablet mode, details page) and `LanguageHubScreen` (app language, title language). Seven new `Dest.APPEARANCE_*` routes in `AnsuNavGraph`.
@@ -51,6 +65,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.** Droplets pour out in about a third of the time (stagger 22 ms instead of 45 ms, stiffer springs), the frost and cookie come in at 170 ms, closing retracts in about 160 ms, and the hover cookie and name highlight react quicker. Not build-tested.
 
 ### Fixed
+
+- [APK] **The Bread opening animation no longer shows the toast as a flat square while it pops up.**
+  In `StartupAnimation` the A box that carries the toast has a `graphicsLayer` alpha below 1 during the fade-in, so Compose
+  rendered it offscreen and clipped the 1.75x wide toast to the box. It now uses `CompositingStrategy.ModulateAlpha` for Bread.
+  **Not build-tested.**
 
 - [APK] **Glass cards are even from top to bottom, and Settings has no divider lines.** `FrostedGlassCard` faded its fill and its rim toward the bottom, which left a thicker, darker band along the top edge of every card (Settings groups, the info panel) even with Top Specular Sheen at 0. The fill and the rim are now one even strength; the sheen slider still adds its highlight when raised. The divider lines between rows in Settings (`SettingsRow`, `GlassRow`, `GlassToggleRow`, `GlassContentRow`) are gone; `showDivider` is kept so callers still compile.
 - [APK] **The app no longer shows through the start of a themed opening animation.** The themed backdrop faded in over a transparent base, so for about 0.3 s the real Home screen and nav bar were visible before the animation. `StartupAnimation` now sits on an opaque black base and the backdrop fades in over it.
@@ -66,6 +85,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The glow behind a character or staff page no longer scrolls away, and its hard edge is gone.** `PersonScreen`'s `FlowingGradient` was translated up with the first list item, so it vanished after one scroll; it now stays behind the page. Its blobs were larger than its 520 dp box and the canvas did not clip, so what spilled below the closing fade showed as a straight line across the page; the canvas is now `clipToBounds()`. Not build-tested.
 - [APK] **Backing out of a character or staff page returns to that same search panel.** `openPerson` closed the panel before navigating, and the Search screen's own state is lost when it leaves composition, so Back landed on the anime results for the typed name. `SearchSession` now carries `reopenPanel`, `people` and `peopleFor`: the screen reopens the panel already expanded on the same chip, with the same typed name and the same results (no refetch). Not build-tested.
 
+### Removed
+
+- [APK] **Dead code removed: unused screens, sheets, helpers and the built-in demo source.**
+  Deleted `DemoSource.kt` and `ExtensionManager.registerBuiltIn`/`builtInSources`, the whole of `ui/player/PlayerSettings.kt`
+  (old subtitle/stream sheets), `SourceSelectSheet`, `SourceChip`, `TrackSheet`, `CharacterStaffSheet`, `PosterRow`, `TopPicksGrid`,
+  `TopPickCard`, `MotionIconButton`, `CatalogRepository.buildHomeShelves` (and the `Shelf` model plus the unused
+  `HomeViewModel` constructor parameter), `findEpisodesAcrossSources`, `ArtworkRepository.prefetch`, and a dozen unused
+  constants, getters and setters. Found by a name-reference scan and re-checked with grep against the original tree; no
+  behaviour changes. **Not build-tested.**
 
 ## [1.2.5] - 2026-12-03
 ### Added

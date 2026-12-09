@@ -26,15 +26,12 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +46,8 @@ import coil.compose.AsyncImage
 import com.ansu.anime.core.model.SEpisode
 import com.ansu.anime.core.util.formatEpisodeNumber
 import com.ansu.anime.ui.theme.AnsuColors
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 private fun airedText(episode: SEpisode): String? =
     episode.airDate?.takeIf { it.isNotBlank() }
@@ -250,7 +249,7 @@ fun EpisodeInfoPane(
                     ?: (currentIndex + 1).takeIf { currentIndex >= 0 }
                 val commentsIsMovie = (state.anime?.format).equals("MOVIE", ignoreCase = true)
                 if (!showEpisodeComments) {
-                    // Switched off in Settings > Appearance (Streaming details layout only).
+                    // Switched off in Settings > Appearance > Layout (Streaming details layout only).
                 } else if (commentsMedia != null && commentsIsMovie) {
                     // A movie has no episode to match a discussion to, so all of the title's discussions show.
                     MovieCommentsSection(
@@ -339,43 +338,6 @@ fun EpisodeListSheet(
                         },
                     )
                 }
-            }
-        }
-    }
-}
-
-/** Audio / subtitle picker. [offSelected] non-null adds an "Off" row (subtitles). */
-@Composable
-fun TrackSheet(
-    title: String,
-    options: List<TrackOption>,
-    offSelected: Boolean?,
-    onSelect: (TrackOption) -> Unit,
-    onOff: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    GlassModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-            if (options.isEmpty() && offSelected == null) {
-                Text(
-                    "No tracks available for this source.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
-            }
-            if (offSelected != null) {
-                SheetRow("Off", selected = offSelected, onClick = { onOff(); onDismiss() })
-            }
-            options.forEach { option ->
-                SheetRow(option.label, selected = option.selected && offSelected != true, onClick = { onSelect(option); onDismiss() })
             }
         }
     }

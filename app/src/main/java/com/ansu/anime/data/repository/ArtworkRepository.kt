@@ -1,7 +1,6 @@
 package com.ansu.anime.data.repository
 
 import com.ansu.anime.core.net.ApiErrorHandler
-import com.ansu.anime.core.net.httpApiException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -11,8 +10,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
@@ -169,7 +166,6 @@ class ArtworkRepository(
     // screen (Home -> details) joins it instead of starting a second one.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val inFlight = ConcurrentHashMap<Int, Deferred<AnimeArtwork>>()
-    private val limiter = Semaphore(6)
     private val dir: File? = cacheDir?.let { File(it, "artwork-cache") }?.also { it.mkdirs() }
 
     @Serializable
@@ -180,13 +176,6 @@ class ArtworkRepository(
         cache.clear()
         aniZip.clear()
         dir?.listFiles()?.forEach { it.delete() }
-    }
-
-    /** Warms the cache for these shows (a few at a time) so their pages and hero slides open with art ready. */
-    fun prefetch(anilistIds: Collection<Int>) {
-        anilistIds.distinct().filter { !cache.containsKey(it) }.forEach { id ->
-            scope.launch { limiter.withPermit { get(id) } }
-        }
     }
 
     suspend fun get(anilistId: Int): AnimeArtwork {

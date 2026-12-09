@@ -108,7 +108,7 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
                 GlassGroupLabel("Tablet")
                 GlassGroup {
                     GlassToggleRow(
-                        title = "Tablet Mode",
+                        title = "Tablet mode",
                         description = "Side navigation rail, wider banner and bigger posters, with 15 titles per row page",
                         checked = tabletMode,
                         onCheckedChange = { prefs.setTabletMode(it) },
@@ -127,7 +127,7 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
             GlassGroupLabel("Details page")
             GlassGroup {
                 GlassContentRow(
-                    title = "Details Layout",
+                    title = "Details layout",
                     description = "Classic is the original page. Streaming has a logo hero, quick actions and tabs",
                     showDivider = false,
                 ) {

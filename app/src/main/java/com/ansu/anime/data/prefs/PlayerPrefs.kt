@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Settings under Settings > Player and streaming. Plain SharedPreferences exposed as StateFlows so the
+ * Settings under Settings > Playback and Settings > Appearance > Player. Plain SharedPreferences exposed as StateFlows so the
  * player and the settings screen stay in sync live.
  */
 class PlayerPrefs(context: Context) {
@@ -16,11 +16,6 @@ class PlayerPrefs(context: Context) {
 
     /** Double-tap the left/right side of the video to skip back/forward. */
     val doubleTapSeek: StateFlow<Boolean> = _doubleTapSeek
-
-    fun setDoubleTapSeek(value: Boolean) {
-        _doubleTapSeek.value = value
-        prefs.edit().putBoolean(KEY_DOUBLE_TAP, value).apply()
-    }
 
     private val _swipeSeek = MutableStateFlow(prefs.getBoolean(KEY_SWIPE_SEEK, false))
 
@@ -34,7 +29,7 @@ class PlayerPrefs(context: Context) {
 
     private val _seekBarStyle = MutableStateFlow(prefs.getString(KEY_SEEK_BAR_STYLE, SEEK_STYLE_CLASSIC) ?: SEEK_STYLE_CLASSIC)
 
-    /** Look of the player's progress bar: "classic", "cookie", "dot" or "outline" (Settings > Playback > Controls). */
+    /** Look of the player's progress bar: "classic", "cookie", "dot" or "outline" (Settings > Appearance > Player > Seek bar style). */
     val seekBarStyle: StateFlow<String> = _seekBarStyle
 
     fun setSeekBarStyle(value: String) {
@@ -46,11 +41,6 @@ class PlayerPrefs(context: Context) {
 
     /** Press and hold the video to play at 2x until the finger lifts. On by default. */
     val holdSpeed: StateFlow<Boolean> = _holdSpeed
-
-    fun setHoldSpeed(value: Boolean) {
-        _holdSpeed.value = value
-        prefs.edit().putBoolean(KEY_HOLD_SPEED, value).apply()
-    }
 
     private val _brightnessGesture = MutableStateFlow(prefs.getBoolean(KEY_BRIGHTNESS, true))
 
@@ -98,7 +88,7 @@ class PlayerPrefs(context: Context) {
     )
 
     /**
-     * Which way the player opens (Settings > Playback > Orientation Lock): [ORIENTATION_LANDSCAPE] (the fullscreen
+     * Which way the player opens (Settings > Appearance > Player > Orientation lock): [ORIENTATION_LANDSCAPE] (the fullscreen
      * layout, the way it always opened), [ORIENTATION_PORTRAIT] (player on top, episodes below) or
      * [ORIENTATION_SYSTEM] (follows the phone's auto-rotate).
      */
@@ -158,7 +148,7 @@ class PlayerPrefs(context: Context) {
     /** Cast stays hidden (no button, no toggle) until it is switched on by tapping the Anisu logo in About seven times. */
     val castUnlocked: StateFlow<Boolean> = _castUnlocked
 
-    /** Unlocks Cast: the toggle shows up in Player and streaming and the player's Cast button is switched on. */
+    /** Unlocks Cast: the toggle shows up in Appearance > Player and the player's Cast button is switched on. */
     fun unlockCast() {
         _castUnlocked.value = true
         _castButton.value = true

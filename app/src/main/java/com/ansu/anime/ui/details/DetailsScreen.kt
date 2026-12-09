@@ -9,7 +9,7 @@ import com.ansu.anime.data.prefs.DetailsLayout
 import com.ansu.anime.di.AppContainer
 
 /**
- * The details page. Which layout draws it is a setting (Settings > Appearance > Details page):
+ * The details page. Which layout draws it is a setting (Settings > Appearance > Layout > Details layout):
  * [ClassicDetailsScreen] (the original) or [StreamingDetailsScreen] (hero logo, action row and tabs).
  */
 @Composable

@@ -37,7 +37,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The looks the player's progress bar can have (Settings > Playback > Controls > Seek Bar Style).
+ * The looks the player's progress bar can have (Settings > Appearance > Player > Seek bar style).
  * [key] is what is stored in the preferences.
  */
 enum class SeekBarStyle(val key: String, val label: String) {

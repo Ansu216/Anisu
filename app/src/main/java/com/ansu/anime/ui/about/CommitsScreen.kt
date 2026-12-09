@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Commit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -33,14 +32,11 @@ import com.ansu.anime.ui.components.backdropSource
 import com.ansu.anime.ui.components.rememberBackdropState
 import com.ansu.anime.ui.components.FadingTopAppBar
 import com.ansu.anime.ui.components.withoutTop
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,8 +56,8 @@ import com.ansu.anime.ui.components.GlassGroupLabel
 import com.ansu.anime.ui.components.GlassRow
 import com.ansu.anime.ui.components.GlassRowValue
 import com.ansu.anime.ui.theme.AnsuColors
-
-private const val REPO_COMMITS_URL = "https://github.com/Ansu216/Anisu/commits/main"
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * The Commits subscreen, rebuilt on vivi-music's `CommitScreen`: the repository's newest commits,

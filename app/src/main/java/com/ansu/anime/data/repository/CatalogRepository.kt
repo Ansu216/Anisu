@@ -6,14 +6,12 @@ import com.ansu.anime.anilist.AniListRepository
 import com.ansu.anime.anilist.AniListSearchFilters
 import com.ansu.anime.core.model.MediaOrigin
 import com.ansu.anime.core.model.SAnime
-import com.ansu.anime.core.model.Shelf
 import com.ansu.anime.core.util.ContentFilter
 import com.ansu.anime.core.util.ageRatingFor
 import com.ansu.anime.core.util.formatLabel
 import com.ansu.anime.extension.ExtensionManager
 import com.ansu.anime.extension.api.AnimeCatalogueSource
 import com.ansu.anime.ui.search.TitleMatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -29,32 +27,6 @@ class CatalogRepository(
     private val extensionManager: ExtensionManager,
     private val aniList: AniListRepository,
 ) {
-    suspend fun buildHomeShelves(): List<Shelf> = coroutineScope {
-        val extensionShelves = async { buildExtensionShelves() }
-        val listShelves = async { buildAniListShelves() }
-
-        listShelves.await() + extensionShelves.await()
-    }
-
-    private suspend fun buildExtensionShelves(): List<Shelf> = coroutineScope {
-        extensionManager.allSources().map { source ->
-            async {
-                val label = if (source.id == 1L) "Trending Now" else "From ${source.name}"
-                val page = runCatching { source.getPopularAnime(1) }.getOrNull()
-                Shelf(title = label, items = page?.animes.orEmpty().filterNot { ContentFilter.isAdultGenres(it.genres) })
-            }
-        }.map { it.await() }.filter { it.items.isNotEmpty() }
-    }
-
-    private suspend fun buildAniListShelves(): List<Shelf> {
-        if (!aniList.isLoggedIn.value) return emptyList()
-        val watching = aniList.getCurrentlyWatching()
-        val planning = aniList.getPlanning()
-        return listOfNotNull(
-            watching.takeIf { it.isNotEmpty() }?.let { Shelf("Continue Your List", it.map { e -> e.toSAnime() }) },
-            planning.takeIf { it.isNotEmpty() }?.let { Shelf("Planning To Watch", it.map { e -> e.toSAnime() }) },
-        )
-    }
 
     /**
      * Searches AniList only. Installed extensions are not searched: every result is an AniList title, and its

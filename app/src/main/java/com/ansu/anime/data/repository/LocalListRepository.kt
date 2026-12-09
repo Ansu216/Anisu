@@ -17,9 +17,6 @@ object ListStatus {
     const val DROPPED = "DROPPED"
     const val REPEATING = "REPEATING"
 
-    /** Every list a show can sit in, in the order they are offered. */
-    val ALL = listOf(CURRENT, PLANNING, COMPLETED, PAUSED, DROPPED, REPEATING)
-
     fun label(status: String?): String = when (status) {
         CURRENT -> "Watching"
         PLANNING -> "Planning"

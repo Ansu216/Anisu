@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Settings names are consistent and correct: sentence case, accurate descriptions, one Language entry.**
+
+- [APK] **Downloads are faster: each parallel part gets its own connection.**
+
 - [APK] **Multi-colour UI options.**
 - [APK] **Playback settings are regrouped, and Double Tap To Seek and Hold To Speed have no switch any more.**
 - [APK] **Settings > Appearance is a menu of tiles, each opening its own screen.**
@@ -43,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.**
 
 ### Fixed
+
+- [APK] **The Bread opening animation no longer shows the toast as a flat square while it pops up.**
 
 - [APK] **Glass cards are even from top to bottom, and Settings has no divider lines.**
 - [APK] **The app no longer shows through the start of a themed opening animation.**
@@ -57,6 +63,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [APK] **The glow behind a character or staff page no longer scrolls away, and its hard edge is gone.**
 - [APK] **Backing out of a character or staff page returns to that same search panel.**
+
+### Removed
+
+- [APK] **Dead code removed: unused screens, sheets, helpers and the built-in demo source.**
 
 ## [1.2.5] - 2026-12-03
 

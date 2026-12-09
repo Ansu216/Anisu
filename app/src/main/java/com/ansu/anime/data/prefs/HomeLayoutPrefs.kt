@@ -31,17 +31,6 @@ class HomeLayoutPrefs(context: Context) {
     private fun loadHidden(): Set<String> =
         prefs.getString(KEY_HIDDEN, null)?.split(",")?.filter { it in DEFAULT_ORDER }?.toSet().orEmpty()
 
-    /** Moves a section one slot earlier ([delta] = -1) or later (+1) in the order. */
-    fun move(key: String, delta: Int) {
-        val current = _order.value.toMutableList()
-        val from = current.indexOf(key)
-        val to = from + delta
-        if (from < 0 || to !in current.indices) return
-        current.add(to, current.removeAt(from))
-        _order.value = current
-        prefs.edit().putString(KEY_ORDER, current.joinToString(",")).apply()
-    }
-
     /** Saves a whole new order at once, as a drag-and-drop reorder produces it. */
     fun setOrder(keys: List<String>) {
         val known = keys.filter { it in DEFAULT_ORDER }.distinct()
@@ -71,9 +60,6 @@ class HomeLayoutPrefs(context: Context) {
 
         const val CONTINUE_WATCHING = "continue_watching"
         const val NEXT_WATCH = "next_watch"
-
-        /** A catalogue row's section key is its [AniListFeed] name. */
-        fun feedKey(feed: AniListFeed): String = feed.name
 
         /** The home's original section order. */
         val DEFAULT_ORDER: List<String> = listOf(

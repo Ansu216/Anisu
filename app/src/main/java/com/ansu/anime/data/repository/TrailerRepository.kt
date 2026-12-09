@@ -22,7 +22,7 @@ data class Trailer(val youtubeId: String, val title: String) {
 
 /**
  * Trailers and promo videos (PVs, teasers) for a show, from Jikan (api.jikan.moe, the free MyAnimeList mirror).
- * Keyed by MyAnimeList id; there is no API key. Playback is the app's own player on a stream taken from YouTube ([resolveStream]), with YouTube's embedded player as the fallback.
+ * Keyed by MyAnimeList id; there is no API key. Playback is the app's own player on a stream taken from YouTube ([resolveStreams]), with YouTube's embedded player as the fallback.
  */
 class TrailerRepository(private val client: OkHttpClient) {
 
@@ -30,9 +30,6 @@ class TrailerRepository(private val client: OkHttpClient) {
     val httpClient: OkHttpClient get() = client
 
     private val resolver = YouTubeStreamResolver(client)
-
-    /** A stream the in-app player can play for a trailer's YouTube id, or null when YouTube gave none (the sheet then falls back to the embedded player). */
-    suspend fun resolveStream(youtubeId: String): TrailerStream? = resolver.resolve(youtubeId)
 
     /** All playable streams for a trailer, best first; the sheet moves to the next one when a stream fails or stalls. */
     suspend fun resolveStreams(youtubeId: String): List<TrailerStream> = resolver.resolveAll(youtubeId)

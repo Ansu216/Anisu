@@ -361,7 +361,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
 
     // The fullscreen layout is the main one, so the player opens in landscape; the rotate button
     // switches to the portrait layout (player on top, episode info and list below).
-    // Settings > Playback > Orientation Lock picks the way it opens: landscape (default), portrait, or the phone's own rotation.
+    // Settings > Appearance > Player > Orientation lock picks the way it opens: landscape (default), portrait, or the phone's own rotation.
     DisposableEffect(Unit) {
         activity?.requestedOrientation = when (container.playerPrefs.orientationLock.value) {
             PlayerPrefs.ORIENTATION_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT

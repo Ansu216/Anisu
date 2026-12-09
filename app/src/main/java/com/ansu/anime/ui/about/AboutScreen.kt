@@ -215,7 +215,7 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                                 } else {
                                     container.playerPrefs.unlockCast()
                                     container.appearancePrefs.unlockTablet()
-                                    showToast("Cast and Tablet mode unlocked. Find them in Player and streaming and Appearance")
+                                    showToast("Cast and Tablet mode unlocked. Find them in Appearance (Player and Layout)")
                                 }
                             }
                             logoTaps >= 4 && !allUnlocked -> showToast("${7 - logoTaps} more taps to unlock hidden options")

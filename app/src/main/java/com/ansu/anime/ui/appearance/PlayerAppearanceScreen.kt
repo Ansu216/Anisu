@@ -117,7 +117,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
     if (showOrientationSheet) {
         GlassModalBottomSheet(onDismissRequest = { showOrientationSheet = false }) {
             Text(
-                "Orientation Lock",
+                "Orientation lock",
                 style = MaterialTheme.typography.titleLarge,
                 color = AnsuColors.TextPrimary,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -171,13 +171,13 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
             GlassGroupLabel("Seek bar")
             GlassGroup {
                 GlassRow(
-                    title = "Seek Bar Style",
+                    title = "Seek bar style",
                     description = "How the progress bar looks in the player",
                     trailing = { GlassRowValue(style.label) },
                     showDivider = false,
                     onClick = { showSeekBarPicker = true },
                 )
-                GlassContentRow(title = "Skip Duration", description = "Jump length for double tap and skip buttons") {
+                GlassContentRow(title = "Skip duration", description = "Jump length for double tap and skip buttons") {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         PlayerPrefs.SKIP_OPTIONS.forEach { seconds ->
                             FilterChip(
@@ -194,7 +194,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
             GlassGroupLabel("Controls")
             GlassGroup {
                 GlassToggleRow(
-                    title = "Hide Next And Previous",
+                    title = "Hide next and previous",
                     description = "Remove the previous and next episode buttons from the player controls",
                     checked = hideEpisodeButtons,
                     onCheckedChange = prefs::setHideEpisodeButtons,
@@ -202,14 +202,14 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                 )
                 if (castUnlocked) {
                     GlassToggleRow(
-                        title = "Cast Button",
+                        title = "Cast button",
                         description = "Show a Chromecast button in the player's top bar, between the autoplay switch and the lock",
                         checked = castButton,
                         onCheckedChange = prefs::setCastButton,
                     )
                 }
                 GlassRow(
-                    title = "Orientation Lock",
+                    title = "Orientation lock",
                     description = "Which way the player opens",
                     onClick = { showOrientationSheet = true },
                     trailing = {

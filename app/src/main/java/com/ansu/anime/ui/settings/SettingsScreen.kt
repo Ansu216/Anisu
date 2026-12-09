@@ -113,12 +113,6 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                     onClick = { navController.navigate(Dest.APPEARANCE) },
                 )
                 SettingsRow(
-                    icon = Icons.Filled.Language,
-                    title = stringResource(com.ansu.anime.R.string.language),
-                    subtitle = stringResource(com.ansu.anime.R.string.language_sub),
-                    onClick = { navController.navigate(Dest.LANGUAGE) },
-                )
-                SettingsRow(
                     icon = Icons.Filled.Home,
                     title = stringResource(com.ansu.anime.R.string.home_layout),
                     subtitle = stringResource(com.ansu.anime.R.string.home_layout_sub),

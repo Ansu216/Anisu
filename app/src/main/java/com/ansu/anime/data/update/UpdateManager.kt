@@ -105,9 +105,6 @@ class UpdateManager(
      */
     fun notifyTest(): Boolean = notifier.notifyTest()
 
-    /** What is stopping a notification right now, or `null` when nothing is. */
-    fun notificationBlockedReason(): String? = notifier.blockedReason()
-
     /** Whether the system would deliver an update notification right now. */
     fun notificationsEnabled(): Boolean = notifier.canNotify()
 

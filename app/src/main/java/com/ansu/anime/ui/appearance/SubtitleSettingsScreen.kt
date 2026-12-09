@@ -133,11 +133,11 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
 
             GlassGroupLabel("Text")
             GlassGroup {
-                GlassContentRow(title = "Text Colour", description = "Colour of the subtitle text", showDivider = false) {
+                GlassContentRow(title = "Text colour", description = "Colour of the subtitle text", showDivider = false) {
                     ColorSwatchRow(SubtitleTextColors, subColor, prefs::setSubtitleColor)
                 }
                 GlassSliderRow(
-                    title = "Text Size",
+                    title = "Text size",
                     description = "Subtitle text size",
                     valueText = "$subSize sp",
                     value = subSize.toFloat(),
@@ -145,7 +145,7 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
                     onValueChange = { prefs.setSubtitleSize(it.roundToInt()) },
                 )
                 GlassSliderRow(
-                    title = "Vertical Position",
+                    title = "Vertical position",
                     description = "Distance from the bottom of the video",
                     valueText = "$subHeight %",
                     value = subHeight.toFloat(),
@@ -156,11 +156,11 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
 
             GlassGroupLabel("Background")
             GlassGroup {
-                GlassContentRow(title = "Background Colour", description = "Box behind the text", showDivider = false) {
+                GlassContentRow(title = "Background colour", description = "Box behind the text", showDivider = false) {
                     ColorSwatchRow(SubtitleBgColors, subBgColor, prefs::setSubtitleBgColor)
                 }
                 GlassSliderRow(
-                    title = "Background Opacity",
+                    title = "Background opacity",
                     description = "0% is clear, 100% is solid",
                     valueText = "$subBgOpacity %",
                     value = subBgOpacity.toFloat(),
@@ -168,7 +168,7 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
                     onValueChange = { prefs.setSubtitleBgOpacity(it.roundToInt()) },
                 )
                 GlassToggleRow(
-                    title = "Rounded Background",
+                    title = "Rounded background",
                     description = "Soft bars behind each line. Off gives a plain box",
                     checked = subRoundedBg,
                     onCheckedChange = prefs::setSubtitleRoundedBg,
@@ -178,14 +178,14 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
             GlassGroupLabel("Font")
             GlassGroup {
                 GlassToggleRow(
-                    title = "Use Different Font For Subtitle",
+                    title = "Use a different font for subtitles",
                     description = "Subtitles get their own font instead of following the app font",
                     checked = subtitleFontSeparate,
                     onCheckedChange = { appearance.setSubtitleFontSeparate(it) },
                     showDivider = false,
                 )
                 if (subtitleFontSeparate) {
-                    GlassContentRow(title = "Subtitle Font", description = "Used for subtitles only") {
+                    GlassContentRow(title = "Subtitle font", description = "Used for subtitles only") {
                         val name = subtitleFontName
                         if (name == null) {
                             FontDropBox(label = "Add your subtitle font", hint = ".ttf or .otf", onClick = { subtitleFontPicker.launch(arrayOf("*/*")) })
@@ -199,7 +199,7 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
             GlassGroupLabel("Reset")
             GlassGroup {
                 GlassRow(
-                    title = "Reset Subtitle Style",
+                    title = "Reset subtitle style",
                     description = "Back to the default look",
                     showDivider = false,
                     onClick = prefs::resetSubtitleStyle,

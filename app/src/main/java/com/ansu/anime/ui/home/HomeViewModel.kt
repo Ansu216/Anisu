@@ -11,7 +11,6 @@ import com.ansu.anime.ui.components.isFinished
 import com.ansu.anime.ui.components.PHONE_FEED_PAGE_SIZE
 import com.ansu.anime.ui.components.TABLET_FEED_PAGE_SIZE
 import com.ansu.anime.data.prefs.TitleLanguage
-import com.ansu.anime.data.repository.CatalogRepository
 import com.ansu.anime.data.repository.ContinueWatchingRepository
 import com.ansu.anime.data.repository.LocalListRepository
 import com.ansu.anime.data.repository.toSAnime
@@ -65,7 +64,6 @@ data class HomeUiState(
     /** For Continue Watching entries whose episode is (almost) over: the next episode, or when it airs. Keyed by AniList id. */
     val nextInfo: Map<Int, com.ansu.anime.ui.components.ResumeCardInfo> = emptyMap(),
     val feeds: List<FeedState> = AniListFeed.entries.map { FeedState(it) },
-    val topPicks: List<SAnime> = emptyList(),
     /** Recommendations built from what the user watches; empty until there is something to base them on. */
     val picks: List<WatchPick> = emptyList(),
     /** Series that premiered recently, today's first, at most seven; the caption says when ("Released today"). */
@@ -81,7 +79,6 @@ private fun HomeUiState.withFeed(feed: AniListFeed, change: (FeedState) -> FeedS
     copy(feeds = feeds.map { if (it.feed == feed) change(it) else it })
 
 class HomeViewModel(
-    private val catalogRepository: CatalogRepository,
     private val continueWatchingRepository: ContinueWatchingRepository,
     private val aniListRepository: AniListRepository,
     titleLanguage: StateFlow<TitleLanguage>,
@@ -409,15 +406,4 @@ private fun AniListNewRelease.toPick(): WatchPick {
     }
     return WatchPick(media.toSAnime(), caption)
 }
-
-/** The AniList season enum value + year for "right now", in the device's local time zone. */
-private fun currentSeason(): Pair<String, Int> {
-    val now = LocalDate.now()
-    val season = when (now.monthValue) {
-        12, 1, 2 -> "WINTER"
-        3, 4, 5 -> "SPRING"
-        6, 7, 8 -> "SUMMER"
-        else -> "FALL"
-    }
-    return season to now.year
-}
+

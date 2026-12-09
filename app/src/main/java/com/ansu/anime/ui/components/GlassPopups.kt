@@ -44,10 +44,8 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
@@ -60,12 +58,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ansu.anime.ui.theme.AnsuColors
-
-/**
- * The look of every menu, sheet and dialog, driven live by [GlassTuning.popupTintAlpha].
- */
-val GlassPopupFill: Color
-    get() = AnsuColors.SurfaceGlassBase.copy(alpha = GlassTuning.popupTintAlpha)
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * Whether the phone is actually allowed to blur between windows right now. Android 12+ only, and phones switch it
