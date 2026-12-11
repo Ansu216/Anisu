@@ -565,7 +565,6 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     // The video view of the portrait layout, read by the ambient glow for the colours under the video.
     var portraitPlayerView by remember { mutableStateOf<PlayerView?>(null) }
     val ambientOn = !isLandscape && !inPip
-    PictureEnhancer(viewModel.player, landscape = isLandscape, hidden = inPip || castState.connected)
     val ambientColors = rememberAmbientColors(portraitPlayerView, ambientOn, state.isPlaying, state.episode?.id)
 
     Box(

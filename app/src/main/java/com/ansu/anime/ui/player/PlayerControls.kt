@@ -3,7 +3,6 @@
 package com.ansu.anime.ui.player
 
 import com.ansu.anime.ui.components.BouncyIconButton
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
@@ -226,9 +225,6 @@ fun PlayerControlsOverlay(
             }
             // The lock and back buttons are 48dp touch targets; the toggle is centred on that same height so it
             // lines up with the lock icon instead of sitting at the top of the row.
-            BouncyIconButton(onClick = { Enhancer.open = !Enhancer.open }) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = "Enhance picture", tint = Color.White, modifier = Modifier.size(26.dp))
-            }
             Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.Center) {
                 AutoplayToggle(
                     checked = actions.autoplayNext,
