@@ -96,6 +96,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -1255,24 +1257,45 @@ private fun SearchGridCard(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
     }
 }
 
-/** List mode: poster on the left; name, episodes and year, genre tags and format on the right. */
+/** List mode: poster on the left; name, episodes, format and year, genre tags and a short synopsis on the right, over a dimmed banner. */
 @Composable
 private fun SearchListItem(anime: SAnime, onClick: () -> Unit, animateOpen: Boolean = true) {
     // A tap anywhere on the row (title, tags, empty space) opens the page out of its poster, not only a tap on the poster.
     val originHandle = remember { PosterOriginHandle() }
-    Row(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(AnsuColors.BackgroundElevated)
             .let { if (animateOpen) it.posterTransitionTrigger(originHandle, anime.posterUrl, 12.dp) else it }
-            .clickable(onClick = onClick)
-            .padding(10.dp),
+            .clickable(onClick = onClick),
+    ) {
+        anime.bannerUrl?.takeIf { it.isNotBlank() }?.let { banner ->
+            // Sized by the row, so the wide picture never changes the card's height.
+            AsyncImage(
+                model = banner,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alpha = 0.22f,
+                modifier = Modifier.matchParentSize(),
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(AnsuColors.BackgroundElevated, AnsuColors.BackgroundElevated.copy(alpha = 0.2f)),
+                        ),
+                    ),
+            )
+        }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
             modifier = Modifier
-                .width(96.dp)
+                .width(72.dp)
                 .aspectRatio(2f / 3f)
                 .let { if (animateOpen) it.posterTransitionAnchor(originHandle) else it }
                 .clip(RoundedCornerShape(12.dp))
@@ -1286,7 +1309,7 @@ private fun SearchListItem(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
             )
             AgeRatingChip(
                 rating = anime.ageRating ?: ageRatingFor(anime.genres, isAdult = false),
-                modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -1294,11 +1317,11 @@ private fun SearchListItem(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
                 text = anime.title,
                 style = MaterialTheme.typography.titleSmall,
                 color = AnsuColors.TextPrimary,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             val episodesText = anime.episodes?.let { if (it == 1) "1 episode" else "$it episodes" }
-            val meta = listOfNotNull(episodesText, anime.releaseYear?.toString()).joinToString(" \u2022 ")
+            val meta = listOfNotNull(episodesText, anime.format, anime.releaseYear?.toString()).joinToString(" \u2022 ")
             if (meta.isNotEmpty()) {
                 Text(
                     text = meta,
@@ -1308,32 +1331,43 @@ private fun SearchListItem(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
                 )
             }
             if (anime.genres.isNotEmpty()) {
+                // One line only: a tag that doesn't fit wraps below this height and is clipped away.
+                val tagHeight = with(LocalDensity.current) { 16.sp.toDp() } + 8.dp
                 FlowRow(
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = 8.dp).height(tagHeight).clipToBounds(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     anime.genres.take(3).forEach { genre -> TagPill(genre) }
                 }
             }
-            anime.format?.let { format ->
+            val synopsis = remember(anime.description) { plainSynopsis(anime.description) }
+            if (synopsis.isNotEmpty()) {
                 Text(
-                    text = format,
+                    text = synopsis,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AnsuColors.TextPrimary,
+                    lineHeight = 16.sp,
+                    color = AnsuColors.TextTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
         }
     }
+    }
 }
+
+/** AniList synopses carry HTML tags and line breaks; the list row wants one clean run of text. */
+private fun plainSynopsis(raw: String?): String =
+    if (raw.isNullOrBlank()) "" else android.text.Html.fromHtml(raw, android.text.Html.FROM_HTML_MODE_COMPACT)
+        .toString().replace(Regex("\\s+"), " ").trim()
 
 @Composable
 private fun TagPill(text: String) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(6.dp))
             .background(AnsuColors.SurfaceGlassBase.copy(alpha = 0.7f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {

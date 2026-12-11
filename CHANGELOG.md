@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **A picture enhancer button in the player.**
+- [APK] **Search list view has smaller posters, a synopsis, squarer tags and a dimmed banner.**
+
 - [APK] **The update screen shows the version code of the build it is updating to.**
 - [APK] **Every supported language now covers all 46 translatable strings.**
 - [APK] **Developer options can turn the start-up animation off.**

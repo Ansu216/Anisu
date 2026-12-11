@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **A picture enhancer button in the player.**
+- [APK] **Search list view has smaller posters, a synopsis, squarer tags and a dimmed banner.**
+
 - [APK] **The update screen shows the version code of the build it is updating to.** `AvailableUpdate.versionCode` (new, nullable) is filled from the nightly manifest in `UpdateChecker`; `UpdateScreen` shows `1.2.10-nightly (2026120804)` after the arrow. Stable releases publish no code, so they show the name only.
 - [APK] **Every supported language now covers all 46 translatable strings.** `app_name`, `app_tagline`, `download_channel_name` and `download_channel_description` existed only in `values/strings.xml`; the 14 `values-*` folders (`ar`, `bn`, `de`, `es`, `fr`, `hi`, `in`, `it`, `ja`, `ko`, `pt-rBR`, `ru`, `tr`, `zh-rCN`) now ship their own copy, so each language has all 46 keys of `strings.xml` and `ui_strings.xml` (checked with a key-parity script, 46/46 in every folder). **Constraint:** only these 46 keys go through Android resources; the rest of the UI text is written directly in Kotlin (`Text("...")`) and stays English until it is extracted, which is a separate, much larger change.
 - [APK] **Developer options can turn the start-up animation off.** `AppearancePrefs.startupAnimation` (key `startup_animation`, default on) and a `Start-up animation` switch in `DeveloperOptionsScreen`; `MainActivity` now takes the first value of `showStartup` from it, so with the switch off the app opens straight on the content and the welcome / Christmas cards come up at once. The App icon screen's own preview still plays the animation.
