@@ -529,13 +529,31 @@ private fun ListItemRow(media: AniListMedia, onDetails: () -> Unit) {
         shape = RoundedCornerShape(16.dp),
         tintAlpha = 0.4f,
     ) {
+        Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
+        // The same dimmed banner as the Search list, sized by the row so it never changes the card's height.
+        media.bannerUrl?.takeIf { it.isNotBlank() }?.let { banner ->
+            AsyncImage(
+                model = banner,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alpha = 0.22f,
+                modifier = Modifier.matchParentSize(),
+            )
+            Box(
+                modifier = Modifier.matchParentSize().background(
+                    Brush.horizontalGradient(
+                        listOf(AnsuColors.BackgroundElevated, AnsuColors.BackgroundElevated.copy(alpha = 0.2f)),
+                    ),
+                ),
+            )
+        }
         Row(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = media.posterUrl,
                 contentDescription = media.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .width(70.dp)
+                    .width(72.dp)
                     .height(104.dp)
                     .posterTransitionAnchor(originHandle)
                     .clip(RoundedCornerShape(10.dp))
@@ -554,26 +572,30 @@ private fun ListItemRow(media: AniListMedia, onDetails: () -> Unit) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                // The release date as AniList reports it (a month and day when known, else just the year).
-                val released = releaseDateLabel(media)
-                if (released != null) {
-                    Text(released, color = AnsuColors.TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
+                // Episodes, type and year, as in the Search list.
+                val details = listOfNotNull(
+                    media.episodes?.takeIf { it > 0 }?.let { if (it == 1) "1 episode" else "$it episodes" },
+                    formatLabel(media.format),
+                    media.year?.toString(),
+                ).joinToString(" • ")
+                if (details.isNotEmpty()) {
+                    Text(details, color = AnsuColors.TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
                 }
               }
                 WatchProgress(watched = media.progress, total = media.episodes, airedSoFar = media.airedEpisodes)
             }
         }
+        }
     }
 }
 
-private val monthNames = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
-/** "Oct 3, 2025" when AniList knows the day, "Oct 2025" with only a month, "2025" with only a year, else null. */
-private fun releaseDateLabel(media: AniListMedia): String? {
-    val year = media.year ?: return null
-    val month = media.startMonth?.takeIf { it in 1..12 } ?: return year.toString()
-    val day = media.startDay?.takeIf { it in 1..31 }
-    return if (day != null) "${monthNames[month - 1]} $day, $year" else "${monthNames[month - 1]} $year"
+/** AniList's format enum as it is read: "TV_SHORT" is "TV Short", "MOVIE" is "Movie". */
+private fun formatLabel(format: String?): String? = when (format) {
+    null -> null
+    "TV", "OVA", "ONA" -> format
+    else -> format.split('_').joinToString(" ") { word ->
+        if (word == "TV") word else word.lowercase().replaceFirstChar { it.uppercase() }
+    }
 }
 
 /**

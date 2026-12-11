@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import com.ansu.anime.ui.components.BlurFadeHeader
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -368,6 +370,9 @@ fun SearchScreen(
         onAnimeSelected(anime)
     }
 
+    val density = LocalDensity.current
+    var chipRowsHeight by remember { mutableStateOf(0.dp) }
+
     Scaffold(containerColor = Color.Transparent, bottomBar = { AppBottomBarReserve() }) { padding ->
         // The results run up under the status bar (blurred and faded there), so the bar row and the lists add its height.
         val topInset = padding.calculateTopPadding()
@@ -384,47 +389,14 @@ fun SearchScreen(
           Column(modifier = Modifier.fillMaxSize()) {
             // The filter sheet's options are AniList's, so they are not offered while a single source is searched.
             val chips = if (sourceId == null) activeFilterChips(filters) else emptyList()
-            // With no chip row, the results list starts at the top of the screen and its own top content padding
-            // puts the first card under the bar; as it scrolls, cards pass behind the bar, which is what the
-            // frosted backdrop blurs. With a chip row, the row takes that space instead.
+            // The results always start at the top of the screen. Their top padding puts the first card under the bar
+            // (and the chips, when there are any), so cards scroll up behind both and are blurred there.
             val chipsRow = sourceId != null || chips.isNotEmpty()
-            if (chipsRow) Spacer(Modifier.height(SearchBarRowHeight + topInset))
-            if (sourceId != null) {
-                // The chosen source stays visible under the bar; its cross switches the search back to everything.
-                LazyRow(
-                    modifier = Modifier.padding(bottom = 6.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    item {
-                        val name = searchableSources.firstOrNull { it.id == sourceId }?.name.orEmpty()
-                        RemovableChip(label = "Source: $name", onRemove = { container.appearancePrefs.setSearchSource(null) })
-                    }
-                }
-            }
-            if (chips.isNotEmpty()) {
-                LazyRow(
-                    modifier = Modifier.padding(bottom = 6.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    items(chips) { chip ->
-                        RemovableChip(label = chip.label, onRemove = { filters = chip.remove(filters) })
-                    }
-                    item {
-                        TextButton(onClick = { filters = AniListSearchFilters() }) {
-                            Text("Clear all", color = AnsuColors.TextSecondary)
-                        }
-                    }
-                }
-            }
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val contentPadding = PaddingValues(
                     start = 12.dp,
-                    top = if (chipsRow) 6.dp else SearchBarRowHeight + topInset + 6.dp,
+                    top = SearchBarRowHeight + topInset + 6.dp + if (chipsRow) chipRowsHeight else 0.dp,
                     end = 12.dp,
                     bottom = 12.dp + padding.calculateBottomPadding(),
                 )
@@ -528,9 +500,53 @@ fun SearchScreen(
           }
           }
 
+          val headerChips = if (sourceId == null) activeFilterChips(filters) else emptyList()
+          if (!panelVisible && (sourceId != null || headerChips.isNotEmpty())) {
+              val chips = headerChips
+              BlurFadeHeader(backdrop = backdrop) {
+                  Column {
+                      Spacer(Modifier.height(SearchBarRowHeight + topInset))
+                      Column(Modifier.onSizeChanged { chipRowsHeight = with(density) { it.height.toDp() } }) {
+                        if (sourceId != null) {
+                            // The chosen source stays visible under the bar; its cross switches the search back to everything.
+                            LazyRow(
+                                modifier = Modifier.padding(bottom = 6.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                item {
+                                    val name = searchableSources.firstOrNull { it.id == sourceId }?.name.orEmpty()
+                                    RemovableChip(label = "Source: $name", onRemove = { container.appearancePrefs.setSearchSource(null) })
+                                }
+                            }
+                        }
+                        if (chips.isNotEmpty()) {
+                            LazyRow(
+                                modifier = Modifier.padding(bottom = 6.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                items(chips) { chip ->
+                                    RemovableChip(label = chip.label, onRemove = { filters = chip.remove(filters) })
+                                }
+                                item {
+                                    TextButton(onClick = { filters = AniListSearchFilters() }) {
+                                        Text("Clear all", color = AnsuColors.TextSecondary)
+                                    }
+                                }
+                            }
+                        }
+                      }
+                  }
+              }
+          }
+
           // Blurred, fading status bar: results scrolling up under it are softened instead of cut off.
           // While the panel is open it covers the status bar itself.
-          if (!panelVisible) {
+          // With chips up, their own header above already covers the status bar.
+          if (!panelVisible && sourceId == null && headerChips.isEmpty()) {
               com.ansu.anime.ui.components.StatusBarBlurFade(backdrop = backdrop, modifier = Modifier.align(Alignment.TopCenter))
           }
 

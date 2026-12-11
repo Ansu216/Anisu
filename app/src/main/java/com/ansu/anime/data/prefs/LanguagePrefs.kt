@@ -48,7 +48,9 @@ object LanguagePrefs {
         if (tag.isEmpty()) return base
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
-        val config = Configuration(base.resources.configuration)
+        // Override only the language. Copying the whole current configuration would pin the screen size and orientation
+        // as they were at launch, and screens would be laid out for the wrong size after a rotation.
+        val config = Configuration().apply { fontScale = 0f }
         config.setLocale(locale)
         config.setLayoutDirection(locale)
         return base.createConfigurationContext(config)
