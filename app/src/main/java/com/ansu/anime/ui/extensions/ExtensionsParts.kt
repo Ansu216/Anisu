@@ -113,6 +113,7 @@ internal data class InstalledSource(
     val hasUpdate: Boolean,
     val error: String?,
     val settings: AniyomiSourceAdapter?,
+    val pluginSettings: ((android.content.Context) -> Unit)? = null,
     /** True for an 18+ extension (only listed while the NSFW checkbox is on); its card carries an "18+" badge. */
     val adult: Boolean = false,
 )
@@ -544,8 +545,8 @@ internal fun ExtensionActionOverlay(
     BackHandler(enabled = true) { close() }
 
     val entries = buildList {
-        if (row.settings != null) add(MenuEntry("Configuration", Icons.Outlined.Settings, AnsuColors.TextPrimary) { close { onConfigure(row) } })
-        if (row.source is AniyomiSourceAdapter && row.source.baseUrl.startsWith("http")) {
+        if (row.settings != null || row.pluginSettings != null) add(MenuEntry("Configuration", Icons.Outlined.Settings, AnsuColors.TextPrimary) { close { onConfigure(row) } })
+        if (row.source.canVerify && row.source?.baseUrl?.startsWith("http") == true) {
             add(MenuEntry("Verify in browser", Icons.Outlined.VerifiedUser, AnsuColors.TextPrimary) { close { onVerify(row) } })
         }
         add(
@@ -651,3 +652,12 @@ internal fun ExtensionActionOverlay(
         }
     }
 }
+
+/** Sources whose requests go through the app's client, so a solved check helps them. */
+internal val com.ansu.anime.extension.api.AnimeCatalogueSource?.canVerify: Boolean
+    get() = this is AniyomiSourceAdapter || this is com.ansu.anime.extension.cloudstream.CloudStreamSourceAdapter
+
+/** The browser string the source's own requests send, which the verification page has to match. */
+internal val com.ansu.anime.extension.api.AnimeCatalogueSource?.verifyAgent: String
+    get() = if (this is com.ansu.anime.extension.cloudstream.CloudStreamSourceAdapter) com.lagradost.cloudstream3.USER_AGENT
+    else eu.kanade.tachiyomi.network.NetworkHelper.DEFAULT_USER_AGENT

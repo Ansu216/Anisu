@@ -362,6 +362,13 @@ that could break existing behaviour, and ask when in doubt.
 written into `CHANGELOG.dev.md`, and the short `CHANGELOG.md` is regenerated from
 it, in the same commit.** A change with no dev entry is an incomplete change.
 
+**The changelog is updated at the end of every chat, always.** Even when the user
+does not ask for it, read what the session actually changed from `git log`,
+`git diff` and the releases, and make sure `CHANGELOG.dev.md` `## [Unreleased]`
+carries an entry for it; then run `python scripts/split_changelog.py` so
+`CHANGELOG.md` is regenerated. A chat that ends with code changed and no
+changelog entry (or with the short file stale) is not finished.
+
 ### 7.1 The two files
 
 The method is the one `PiBOH/vivi-music-de` uses, and it is a generation, not two
@@ -681,6 +688,8 @@ folder, described below:
 
 - `app/` — the whole `:app` module **except its `build/` sub-folder** (never ship
   generated output);
+- `cloudstream/` — the vendored `:cloudstream` library module the app compiles
+  against, **except its `build/` sub-folder** (the app cannot build without it);
 - `gradle/` (the wrapper and `libs.versions.toml`);
 - `scripts/` (the changelog generator and any other tooling);
 - `keystore/` (the committed signing key and its README);

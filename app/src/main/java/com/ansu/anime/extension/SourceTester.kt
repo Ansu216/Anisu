@@ -10,6 +10,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -81,18 +82,27 @@ class SourceTester(
         try {
             // Asked the way the source asks: the app's browser string plus whatever Cloudflare cookie a solved
             // captcha left in the shared store, so a site that was just verified shows as fine.
-            val builder = Request.Builder().url(url).head()
-                .header("User-Agent", eu.kanade.tachiyomi.network.NetworkHelper.DEFAULT_USER_AGENT)
+            val host = url.toHttpUrlOrNull()?.host.orEmpty()
+            val agent = eu.kanade.tachiyomi.network.interceptor.VerifiedAgents.forHost(host)
+                ?: eu.kanade.tachiyomi.network.NetworkHelper.DEFAULT_USER_AGENT
+            val builder = Request.Builder().url(url).head().header("User-Agent", agent)
+            var cleared = false
             builder.build().url.let { httpUrl ->
                 eu.kanade.tachiyomi.network.AndroidCookieJar().get(httpUrl)
                     .takeIf { it.isNotEmpty() }
+                    ?.also { cookies -> cleared = cookies.any { it.name == "cf_clearance" } }
                     ?.let { cookies -> builder.header("Cookie", cookies.joinToString("; ") { "${it.name}=${it.value}" }) }
             }
-            client.newBuilder().callTimeout(10, java.util.concurrent.TimeUnit.SECONDS).build()
+            client.newBuilder()
+                // Only a look: the solver would throw away the cookie the person just earned and ask again.
+                .apply { interceptors().removeAll { it is eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor } }
+                .callTimeout(10, java.util.concurrent.TimeUnit.SECONDS).build()
                 .newCall(builder.build()).execute().use { response ->
                     val ms = (System.nanoTime() - started) / 1_000_000
                     val behindCloudflare = response.header("Server")?.contains("cloudflare", ignoreCase = true) == true
                     when {
+                        // Already verified: Cloudflare may still turn away this bare check, so don't ask again.
+                        cleared && (response.code == 403 || response.code == 503) -> SiteStatus.Online(ms)
                         // Cloudflare marks a challenge page in this header; a bare 403/503 from it is treated the same.
                         response.header("cf-mitigated").equals("challenge", ignoreCase = true) ||
                             (behindCloudflare && (response.code == 403 || response.code == 503)) -> SiteStatus.NeedsVerification(ms)

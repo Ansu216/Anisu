@@ -101,7 +101,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.math.pow
 
-private enum class PlayerSheet { SOURCES, SUBS, AUDIO, EPISODES, SETTINGS, CAST }
+private enum class PlayerSheet { SOURCES, SUBS, AUDIO, EPISODES, SETTINGS, CAST, ENHANCE }
 
 private val FitModes = listOf(
     "Fit" to AspectRatioFrameLayout.RESIZE_MODE_FIT,
@@ -306,8 +306,8 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     // Picking a TV in the Casting panel connects it; once it is connected the panel has done its job.
     LaunchedEffect(castState.connected) {
         if (castState.connected) {
-            if (panel == PlayerPanel.CAST) panel = null
-            if (sheet == PlayerSheet.CAST) sheet = null
+            if (panel == PlayerPanel.CAST || panel == PlayerPanel.ENHANCE) panel = null
+            if (sheet == PlayerSheet.CAST || sheet == PlayerSheet.ENHANCE) sheet = null
         }
     }
 
@@ -550,6 +550,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
         onSources = { if (isLandscape) panel = PlayerPanel.SOURCES else sheet = PlayerSheet.SOURCES },
         onEpisodes = { if (isLandscape) panel = PlayerPanel.EPISODES else sheet = PlayerSheet.EPISODES },
         onSettings = { sheet = PlayerSheet.SETTINGS },
+        onEnhance = { if (isLandscape) panel = PlayerPanel.ENHANCE else sheet = PlayerSheet.ENHANCE },
         onSkipOutro = viewModel::skipCurrentSegment,
         seekSeconds = skipSeconds,
         autoplayNext = autoplayNext,
@@ -565,7 +566,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     // The video view of the portrait layout, read by the ambient glow for the colours under the video.
     var portraitPlayerView by remember { mutableStateOf<PlayerView?>(null) }
     val ambientOn = !isLandscape && !inPip
-    PictureEnhancer(viewModel.player, landscape = isLandscape, hidden = inPip || castState.connected)
+    PictureEnhancer(viewModel.player, open = panel == PlayerPanel.ENHANCE || sheet == PlayerSheet.ENHANCE)
     val ambientColors = rememberAmbientColors(portraitPlayerView, ambientOn, state.isPlaying, state.episode?.id)
 
     Box(
@@ -754,7 +755,11 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
                 PlayerPanel.SOURCES -> SourcesPanel(
                     state = state,
                     progress = progress,
-                    onSelect = viewModel::pickSource,
+                    onSelect = {
+                        // Coming from the error card, the panel has done its job once a stream is chosen.
+                        if (state.error != null) panel = null
+                        viewModel.pickSource(it)
+                    },
                     onRetry = viewModel::retrySources,
                     onClose = close,
                     modifier = panelModifier,
@@ -803,6 +808,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
                     onClose = close,
                     modifier = panelModifier,
                 )
+                PlayerPanel.ENHANCE -> EnhancePanel(progress = progress, onClose = close, modifier = panelModifier)
                 PlayerPanel.CAST -> CastPanel(
                     state = castState,
                     progress = progress,
@@ -861,6 +867,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
                 onPlayEpisode = viewModel::playEpisode,
                 onDismiss = { sheet = null },
             )
+            PlayerSheet.ENHANCE -> EnhancePanel(progress = { 1f }, onClose = { sheet = null }, sheet = true)
             PlayerSheet.CAST -> CastPanel(
                 state = castState,
                 progress = { 1f },

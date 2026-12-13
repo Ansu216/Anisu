@@ -66,7 +66,7 @@ import com.ansu.anime.ui.theme.AnsuColors
 import kotlin.math.roundToInt
 
 /** The three small tabs that slide in from the right of the fullscreen player. */
-internal enum class PlayerPanel { SOURCES, SUBS, AUDIO, EPISODES, CAST }
+internal enum class PlayerPanel { SOURCES, SUBS, AUDIO, EPISODES, CAST, ENHANCE }
 
 /** Share of the screen width the panel takes; the video shrinks into the rest. */
 internal const val PANEL_WIDTH_FRACTION = 0.36f
@@ -617,7 +617,7 @@ internal fun AudioPanel(
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun PanelCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun PanelCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -732,7 +732,7 @@ private fun StepperButton(icon: androidx.compose.ui.graphics.vector.ImageVector,
 }
 
 @Composable
-private fun PanelChip(text: String, selected: Boolean, onClick: () -> Unit) {
+internal fun PanelChip(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))

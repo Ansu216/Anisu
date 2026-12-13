@@ -68,7 +68,7 @@ val tmdbApiKey = (project.findProperty("TMDB_API_KEY") as String?) ?: System.get
 
 android {
     namespace = "com.ansu.anime"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.ansu.anime"
@@ -141,10 +141,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     // Headless Compose screenshots (Robolectric + Roborazzi): the test task needs the merged resources and
     // native graphics, which is what lets it rasterise the real screens without an emulator.
     testOptions {
@@ -170,6 +166,10 @@ android {
             useLegacyPackaging = true
         }
     }
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
 dependencies {
@@ -223,7 +223,7 @@ dependencies {
     implementation(libs.nanohttpd)
 
     // CloudStream (.cs3) plugin runtime: MainAPI, extractors and the HTTP client plugins are compiled against.
-    implementation(libs.cloudstream.library)
+    implementation(project(":cloudstream"))
     // The library's own HTTP client (nicehttp): `implementation` upstream, so compiling against `app.baseClient` needs it here.
     implementation(libs.nicehttp)
 
@@ -238,6 +238,9 @@ dependencies {
     // Chromecast: the Cast framework, its device picker and the Fragment support that picker needs.
     implementation(libs.play.services.cast.framework)
     implementation(libs.androidx.fragment)
+    // CloudStream plugin settings screens are built on these two.
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
 
     // Headless screenshot tests. They only exist in the test source set (and the debug manifest for the
     // ComponentActivity the Compose test rule hosts), so neither APK changes.

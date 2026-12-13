@@ -80,3 +80,20 @@
 -dontwarn javax.script.**
 -dontwarn org.schabi.newpipe.**
 -dontwarn java.beans.**
+
+# Also part of the vendored CloudStream library surface that plugins call.
+-keep class com.fleeksoft.** { *; }
+-keep class dev.whyoleg.cryptography.** { *; }
+-keep class io.ktor.** { *; }
+-keep class kotlinx.datetime.** { *; }
+-keep class kotlinx.io.** { *; }
+-dontwarn com.fleeksoft.**
+-dontwarn dev.whyoleg.**
+-dontwarn io.ktor.**
+
+# CloudStream plugins call these from their settings screens.
+-keep class androidx.appcompat.** { *; }
+-keep class androidx.fragment.** { *; }
+-keep class androidx.recyclerview.** { *; }
+-keep class com.google.android.material.** { *; }
+-keep class com.ansu.anime.extension.cloudstream.PluginSettingsActivity

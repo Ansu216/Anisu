@@ -106,7 +106,7 @@ internal class CloudStreamExtensionLoader(private val context: Context) {
                 ContentFilter.isAdultName(manifest.name)
 
             val sources = apis.filter { api -> api.supportedTypes.any { it in ANIME_TYPES } }
-                .map { CloudStreamSourceAdapter(it) }
+                .map { CloudStreamSourceAdapter(it, (plugin as? Plugin)?.openSettings) }
             InstalledExtension(
                 packageName = manifest.packageName,
                 displayName = manifest.name,

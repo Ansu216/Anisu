@@ -36,7 +36,11 @@ import java.util.concurrent.ConcurrentHashMap
  * `getMainPage` / `search` for listings, `load` for details + episodes, `loadLinks` for streams.
  * Provider code does network I/O of its own, so every call is moved to [Dispatchers.IO].
  */
-class CloudStreamSourceAdapter(private val api: MainAPI) : AnsuSource {
+class CloudStreamSourceAdapter(
+    private val api: MainAPI,
+    /** The plugin's own settings screen, when it has one. */
+    val openSettings: ((android.content.Context) -> Unit)? = null,
+) : AnsuSource {
 
     override val id: Long = stableId(api.name, api.lang)
     override val name: String get() = api.name
@@ -75,10 +79,9 @@ class CloudStreamSourceAdapter(private val api: MainAPI) : AnsuSource {
     }
 
     override suspend fun getSearchAnime(page: Int, query: String, filters: AnsuFilterList): AnsuPage = io {
-        // CloudStream's search(query) has no paging; every page after the first is empty so the list does not repeat.
-        if (page > 1) return@io AnsuPage(emptyList(), false)
-        val results = api.search(query).orEmpty().distinctBy { it.url }
-        AnsuPage(results.map { it.toAnsu() }, false)
+        // The paged form falls back to search(query) for providers that only have that one.
+        val response = api.search(query, page) ?: return@io AnsuPage(emptyList(), false)
+        AnsuPage(response.items.distinctBy { it.url }.map { it.toAnsu() }, response.hasNext)
     }
 
     // ---- details + episodes ---------------------------------------------------------------------------------

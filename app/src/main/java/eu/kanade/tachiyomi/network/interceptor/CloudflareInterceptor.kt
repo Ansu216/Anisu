@@ -34,8 +34,16 @@ class CloudflareInterceptor(
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    init { VerifiedAgents.init(appContext) }
+
+    private fun withVerifiedAgent(request: Request): Request {
+        val agent = VerifiedAgents.forHost(request.url.host) ?: return request
+        if (cookieJar.get(request.url).none { it.name == CLEARANCE }) return request
+        return request.newBuilder().header("User-Agent", agent).build()
+    }
+
     override fun intercept(chain: Interceptor.Chain): Response {
-        val request = chain.request()
+        val request = withVerifiedAgent(chain.request())
         val response = chain.proceed(request)
         if (response.code !in ERROR_CODES || response.header("Server") !in SERVER_CHECK) return response
 
@@ -48,12 +56,13 @@ class CloudflareInterceptor(
             val oldCookie = cookieJar.get(request.url).firstOrNull { it.name == CLEARANCE }
             try {
                 resolveWithWebView(request, oldCookie)
+                VerifiedAgents.remember(request.url.toString(), request.header("User-Agent") ?: defaultUserAgentProvider())
             } catch (e: CloudflareBypassException) {
                 // The hidden page could not get through, so there is a real captcha: ask the person to solve it.
                 val agent = request.header("User-Agent") ?: defaultUserAgentProvider()
                 if (!CaptchaCoordinator.awaitManual(request.url, agent)) throw e
             }
-            chain.proceed(request)
+            chain.proceed(withVerifiedAgent(chain.request()))
         } catch (e: CloudflareBypassException) {
             throw IOException("Cloudflare verification was not completed; use Verify in browser on the source and retry", e)
         } catch (e: IOException) {

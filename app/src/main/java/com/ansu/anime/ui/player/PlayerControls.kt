@@ -99,6 +99,7 @@ class PlayerActions(
     val onSources: () -> Unit,
     val onEpisodes: () -> Unit,
     val onSettings: () -> Unit,
+    val onEnhance: () -> Unit,
     val onSkipOutro: () -> Unit,
     /** Seconds the back/forward buttons jump (Settings > Appearance > Player > Skip duration). */
     val seekSeconds: Int = 15,
@@ -226,7 +227,7 @@ fun PlayerControlsOverlay(
             }
             // The lock and back buttons are 48dp touch targets; the toggle is centred on that same height so it
             // lines up with the lock icon instead of sitting at the top of the row.
-            BouncyIconButton(onClick = { Enhancer.open = !Enhancer.open }) {
+            BouncyIconButton(onClick = actions.onEnhance) {
                 Icon(Icons.Rounded.AutoAwesome, contentDescription = "Enhance picture", tint = Color.White, modifier = Modifier.size(26.dp))
             }
             Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.Center) {

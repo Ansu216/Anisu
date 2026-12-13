@@ -407,6 +407,9 @@ class PlayerViewModel(
     /** True while the stream being opened was picked by hand (Sources panel or picker): a stuck one is reported, not swapped. */
     private var userPicked = false
 
+    /** True from a tap in the Sources panel until that stream is ready: if it fails, say so instead of moving on. */
+    private var awaitingPick = false
+
     /** Set when the person moves to another episode: what the stream that was playing looked like. Read once by [loadSources]. */
     private var continuation: PlaybackTraits? = null
 
@@ -647,6 +650,7 @@ class PlayerViewModel(
                 if (state == Player.STATE_ENDED && playerPrefs?.autoplayNext?.value != false && !backgrounded) {
                     nextEpisode()?.let { playEpisode(it) }
                 }
+                if (state == Player.STATE_READY) awaitingPick = false
                 val stale = state == Player.STATE_READY && _uiState.value.error?.contains("is not responding") == true
                 // Once the stream is ready, list every subtitle track it has now, in case a late one was missed.
                 val readyText = if (state == Player.STATE_READY) player.currentTracks.toOptions(C.TRACK_TYPE_TEXT) else emptyList()
@@ -678,6 +682,17 @@ class PlayerViewModel(
                     val position = player.currentPosition
                     subtitleChoiceApplied = false
                     rebuild(keep, if (position > 0L) position else C.TIME_UNSET)
+                    return
+                }
+                if (awaitingPick) {
+                    awaitingPick = false
+                    val label = _uiState.value.selectedSource?.label ?: "That stream"
+                    player.stop()
+                    _uiState.value = _uiState.value.copy(
+                        isStarting = false,
+                        isBuffering = false,
+                        error = "'$label' could not play (${error.errorCodeName}). Pick another source.",
+                    )
                     return
                 }
                 // Fall through to the next listed source instead of leaving a black screen.
@@ -1134,7 +1149,9 @@ class PlayerViewModel(
         if (playerPrefs?.incognito?.value != true && anilistId != null && sourceId != null) playerPrefs?.setManualPick(anilistId, sourceId, source.serverName, source.label)
         // Chosen inside the player, the video is already on screen: no buffering screen over it.
         userPicked = true
-        selectSource(source, showStartingScreen = false)
+        awaitingPick = true
+        // After a failure there is no picture to keep showing, so the starting screen covers the wait.
+        selectSource(source, showStartingScreen = _uiState.value.error != null)
     }
 
     /**
@@ -1179,6 +1196,7 @@ class PlayerViewModel(
         _uiState.value = _uiState.value.copy(
             selectedSource = source,
             selectedListed = source,
+            error = null,
             isStarting = if (alreadyPlaying) false else (showStartingScreen || _uiState.value.isStarting),
         )
         // Switching source (or falling back to the next one) carries on from where the video is now.
@@ -1223,8 +1241,12 @@ class PlayerViewModel(
             (listOf(source) + rivals.map { it.first }).forEach { StreamFailures.mark(it.sourceId, it.serverName) }
             val list = _uiState.value.sources
             val next = nextAfter(list, list.indexOf(source))
-            if (next != null) { userPicked = false; selectSource(next) }
-            else _uiState.value = _uiState.value.copy(error = "Could not open '${source.label}'")
+            if (next != null && !awaitingPick) { userPicked = false; selectSource(next) }
+            else {
+                awaitingPick = false
+                player.stop()
+                _uiState.value = _uiState.value.copy(isStarting = false, isBuffering = false, error = "Could not open '${source.label}'. Pick another source.")
+            }
             return null
         }
         if (origin !== source) {
@@ -1726,6 +1748,7 @@ class PlayerViewModel(
         playbackJob?.cancel()
         player.stop()
         player.clearMediaItems()
+        awaitingPick = false
         startPositionMs = 0L
         selectionHolder.selectEpisode(target)
         _uiState.value = _uiState.value.copy(

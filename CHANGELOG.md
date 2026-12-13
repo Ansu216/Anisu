@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **CloudStream plugins that use the GM Player extractor or the Cloudflare interceptor now load.**
+
 - [APK] **A picture enhancer button in the player.**
 - [APK] **Search list view has smaller posters, a synopsis, squarer tags and a dimmed banner.**
 
@@ -39,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **CloudStream plugin support is built from the library sources in the repository instead of a JitPack artifact.**
+
 - [APK] **Nightly users are offered stable releases too.**
 
 - [APK] **A stable release shows its version code on the update page, like a nightly.**
@@ -58,6 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.**
 
 ### Fixed
+
+- [APK] **The app compiles again: the vendored CloudStream module was missing its logger and three YouTube extractors.**
 
 - [APK] **The Bread opening animation no longer shows the toast as a flat square while it pops up.**
 

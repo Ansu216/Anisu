@@ -113,7 +113,8 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
     val manager = container.extensionManager
     val repo = container.extensionRepo
     val scope = rememberCoroutineScope()
-    val packageManager = LocalContext.current.packageManager
+    val context = LocalContext.current
+    val packageManager = context.packageManager
     val density = LocalDensity.current
 
     val extensions by manager.extensions.collectAsStateWithLifecycle()
@@ -239,6 +240,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                             source = s, packageName = ext.packageName, sourcesInPackage = ext.sources.size,
                             enabled = s.id !in disabledIds, hasUpdate = ext.packageName in updatePkgs, error = null,
                             settings = (s as? AniyomiSourceAdapter)?.takeIf { it.hasSettings },
+                            pluginSettings = (s as? com.ansu.anime.extension.cloudstream.CloudStreamSourceAdapter)?.openSettings,
                             adult = extAdult || ContentFilter.isAdultName(s.name),
                         ),
                     )
@@ -263,7 +265,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         container.sourceTester.checkSite(url)?.let { status ->
                             siteStatus[row.key] = status
                             // Only sources that can use a solved captcha (Aniyomi-style) are flagged and announced.
-                            if (source is AniyomiSourceAdapter) {
+                            if (source.canVerify) {
                                 val host = url.toHttpUrlOrNull()?.host
                                 if (host != null) {
                                     if (status is SiteStatus.NeedsVerification) container.captchaNotifier.notifyNeeded(row.title, host)
@@ -437,11 +439,11 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                                 resultLine = line,
                                 siteLine = siteStatus[row.key]?.let { it.label to it.good },
                                 progressLine = testProgress[row.key],
-                                needsVerification = row.source is AniyomiSourceAdapter && siteStatus[row.key] is SiteStatus.NeedsVerification,
+                                needsVerification = row.source.canVerify && siteStatus[row.key] is SiteStatus.NeedsVerification,
                                 onVerify = {
                                     row.source?.baseUrl?.takeIf { it.startsWith("http") }?.let {
                                         eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.openManual(
-                                            it, eu.kanade.tachiyomi.network.NetworkHelper.DEFAULT_USER_AGENT,
+                                            it, row.source.verifyAgent,
                                         )
                                     }
                                 },
@@ -667,11 +669,15 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                 ExtensionActionOverlay(
                     target = target,
                     backdrop = backdrop,
-                    onConfigure = { row -> settingsFor = row.settings },
+                    onConfigure = { row ->
+                        val plugin = row.pluginSettings
+                        if (plugin != null) com.ansu.anime.extension.cloudstream.PluginSettingsActivity.open(context, plugin)
+                        else settingsFor = row.settings
+                    },
                     onVerify = { row ->
                         row.source?.baseUrl?.takeIf { it.startsWith("http") }?.let {
                             eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.openManual(
-                                it, eu.kanade.tachiyomi.network.NetworkHelper.DEFAULT_USER_AGENT,
+                                it, row.source.verifyAgent,
                             )
                         }
                     },

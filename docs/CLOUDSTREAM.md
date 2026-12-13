@@ -10,22 +10,22 @@ Anisu loads CloudStream plugins (`.cs3`) next to Aniyomi/Keiyoushi APKs.
 * Code: `extension/cloudstream/` (runtime, loader, `CloudStreamSourceAdapter`), shim
   `com/lagradost/cloudstream3/plugins/Plugin.kt`, repo parsing in `ExtensionRepo.kt`.
 
-## Before the first build
-`gradle/libs.versions.toml` -> `cloudstream` is pinned to `4.5.3` (compileSdk 35, matches this project). `4.5.4` is listed in JitPack's
-`maven-metadata.xml` but was never built there (both `4.5.4` and `v4.5.4` answer 404), so `4.5.3` is the last usable release of
-that line; 4.6+/4.7+ need compileSdk 36+ and a newer AGP, and `master-SNAPSHOT` needs 37. Tag from
-recloudstream/cloudstream that builds, then fix any signature differences in `CloudStreamSourceAdapter`
-(`getMainPage`/`MainPageRequest`, `search`, `loadLinks`, `ExtractorLink`) for that version.
-
-One dependency is deliberately declared twice: the library builds on `com.github.Blatzar:NiceHttp` as an
-`implementation` dependency, so it reaches the runtime classpath but not the compile one. `CloudStreamRuntime`
-installs Anisu's OkHttp client into nicehttp's global `app.baseClient`, so the app declares the same NiceHttp
-version itself (`libs.nicehttp`) — drop it and `compileDebugKotlin` fails with
-"Cannot access class 'com.lagradost.nicehttp.Requests'".
+## The library
+`:cloudstream` holds CloudStream's `library` sources (GPL-3.0). To update, copy commonMain, jvmCommonMain and androidMain over
+`cloudstream/src/main/kotlin`, remove `expect`/`actual` again (move default arguments onto the real declarations) and match the
+dependency versions in upstream `libs.versions.toml`. File names are kept so JVM class names match what plugins were built against.
+`extractors/GMPlayer.kt` and `network/CloudflareKiller.kt` are the exception: they come from CloudStream's `app/` module, not
+from `library/`, and exist only here — keep them when copying a new upstream snapshot.
 
 ## Not supported
 Plugin settings screens, plugin code that reaches into CloudStream's app module (`AcraApplication`, `CommonActivity`,
-UI classes), torrents/magnets, dub-vs-sub choice (subbed episodes are used first), search filters and search paging.
+UI classes), torrents/magnets, dub-vs-sub choice (subbed episodes are used first), search filters.
+
+The two app-module classes plugins reach for most often are shipped anyway, because a plugin that references a missing
+class is dropped whole: `com.lagradost.cloudstream3.extractors.GMPlayer` (SoraStream and the plugins built on its
+`SoraExtractor`) and `com.lagradost.cloudstream3.network.CloudflareKiller` (replays `cf_clearance` cookies from the
+WebView jar; it does not solve a challenge itself). Other app-module classes still fail as "Missing class …" on the
+extension card.
 
 ## Repo names
 The Add extension card shows each repo's name above its link. A CloudStream `repo.json` supplies its own `name`;

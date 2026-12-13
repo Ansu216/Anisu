@@ -20,3 +20,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Anisu"
 include(":app")
+include(":cloudstream")

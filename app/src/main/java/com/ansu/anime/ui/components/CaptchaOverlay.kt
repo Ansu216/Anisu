@@ -59,7 +59,10 @@ fun CaptchaOverlay(modifier: Modifier = Modifier) {
         var opened by remember { mutableStateOf(current.direct) }
         Box(modifier = modifier) {
             if (opened) {
-                CaptchaWebScreen(current) { solved -> CaptchaCoordinator.finish(current.id, solved) }
+                CaptchaWebScreen(current) { solved ->
+                    if (solved) eu.kanade.tachiyomi.network.interceptor.VerifiedAgents.remember(current.url, current.userAgent)
+                    CaptchaCoordinator.finish(current.id, solved)
+                }
             } else {
                 BackHandler { CaptchaCoordinator.finish(current.id, false) }
                 Box(

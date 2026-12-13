@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **CloudStream plugins that use the GM Player extractor or the Cloudflare interceptor now load.**
+  SoraStream — and every plugin built on its `SoraExtractor` — referred to two classes CloudStream keeps in its *app* module, not in the library Anisu vendors: `com.lagradost.cloudstream3.extractors.GMPlayer` and `com.lagradost.cloudstream3.network.CloudflareKiller`. The plugin class then failed verification, `CloudStreamExtensionLoader` reported `Missing class …`, and the whole plugin was dropped. Measured on the 1.3.1 release APK with `SoraStream.cs3` (v228): of the 459 `com.lagradost`/`com.hexated` descriptors that dex references, exactly those two were neither defined in the APK nor by the plugin itself (`dexdump -f` class descriptors diffed with the APK's, then with the plugin's own). Both are now vendored under the same package names — `cloudstream/src/main/kotlin/com/lagradost/cloudstream3/extractors/GMPlayer.kt` (upstream v4.6.0 `GMPlayer.kt`, parsing through this library's `parsedSafe`) and `.../network/CloudflareKiller.kt` (interceptor that replays the `cf_clearance` cookie the WebView jar already holds; the WebView challenge solve is deliberately not ported, since `intercept()` may not run a second client call) — and `GMPlayer()` joined the `extractorApis` list, so a gmplayer link resolves for any provider. **Constraint:** these are the two classes one plugin family needed; other CloudStream app-module classes are still absent and still show up as `Missing class …` on the extension card.
+
 - [APK] **A picture enhancer button in the player.**
 - [APK] **Search list view has smaller posters, a synopsis, squarer tags and a dimmed banner.**
 
@@ -46,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **Swiping to seek shows the time you will land on and how far that skips.** While a horizontal swipe is in progress `PlayerGestureLayer` shows a centred bubble with the target time and a signed skip (for example 12:34 and +0:45), kept on screen for the whole swipe instead of a small "+Ns" that faded after 700 ms; it is clamped to the video's length. `PlayerGestureLayer` takes `positionMs` and `durationMs` for this. The seek bar itself is unchanged. Not build-tested.
 
 ### Changed
+
+- [APK] **CloudStream plugin support is built from the library sources in the repository instead of a JitPack artifact.**
+  `settings.gradle.kts` includes the new `:cloudstream` module (`cloudstream/`, the GPL-3.0 library sources from recloudstream with `commonMain` and `androidMain` merged into `src/main/kotlin`), and `app/build.gradle.kts` depends on it with `implementation(project(":cloudstream"))`; the JitPack artifact and its pin are gone. `gradle/libs.versions.toml` now declares only the libraries that module compiles against (Jackson 2.13.1, ksoup, Ktor HTTP, Rhino, NewPipeExtractor, NiceHttp 0.4.18, cryptography, kotlinx-io and kotlinx-datetime). The toolchain moved with the newer sources: Gradle 8.13, AGP 8.13.0, Kotlin 2.4.0, KSP 2.3.12, and `compileSdk = 36` in both modules. **Constraint:** AGP's bundled R8 prints `kotlin metadata` warnings for the Kotlin 2.4 classes during `assembleRelease`; they are non-fatal and the release APK is produced.
 
 - [APK] **Nightly users are offered stable releases too.**
   `UpdateChecker.check` on `UpdateChannel.NIGHTLY` now runs `checkNightlyAndReleases`: it reads `nightly.json` and the latest GitHub
@@ -87,6 +93,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.** Droplets pour out in about a third of the time (stagger 22 ms instead of 45 ms, stiffer springs), the frost and cookie come in at 170 ms, closing retracts in about 160 ms, and the hover cookie and name highlight react quicker. Not build-tested.
 
 ### Fixed
+
+- [APK] **The app compiles again: the vendored CloudStream module was missing its logger and three YouTube extractors.**
+  `:cloudstream:compileDebugKotlin` stopped on dozens of `Unresolved reference 'Log'` (every extractor imports `com.lagradost.api.Log`) and on `ExtractorApi` not resolving `YoutubeMobileExtractor`, `YoutubeNoCookieExtractor` and `YoutubeShortLinkExtractor`. New `cloudstream/src/main/kotlin/com/lagradost/api/Log.kt` declares the object once (the merged module has no `expect`/`actual`) and forwards `d`/`i`/`w`/`e` to `android.util.Log`; `YoutubeExtractor.jvmCommon.kt` gained the three `: YoutubeExtractor()` subclasses, each overriding `mainUrl` as upstream does. The `D8: Invalid output: …mergeProjectDexDebug\<n>` failure that followed was leftover dex intermediates from an interrupted build; removing `app/build/intermediates/dex` cleared it. `./gradlew assembleDebug` and `./gradlew assembleRelease` both finish green, and `aapt dump badging` still reports `com.ansu.anime` / `Anisu`.
 
 - [APK] **The Bread opening animation no longer shows the toast as a flat square while it pops up.**
   In `StartupAnimation` the A box that carries the toast has a `graphicsLayer` alpha below 1 during the fade-in, so Compose

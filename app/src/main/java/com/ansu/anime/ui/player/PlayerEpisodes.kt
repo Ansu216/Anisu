@@ -366,6 +366,7 @@ fun SettingsMenuSheet(
             SheetRow("Sources", onClick = { onDismiss(); actions.onSources() })
             SheetRow("Playback speed", trailing = speedLabel, onClick = actions.onSpeed)
             SheetRow("Video fit", trailing = fitLabel, onClick = actions.onFit)
+            SheetRow("Enhance picture", onClick = { onDismiss(); actions.onEnhance() })
         }
     }
 }

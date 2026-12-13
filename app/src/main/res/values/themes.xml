@@ -5,4 +5,9 @@
         <item name="android:navigationBarColor">@color/ansu_background</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+    <style name="Theme.Ansu.PluginSettings" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
 </resources>

@@ -63,6 +63,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".extension.cloudstream.PluginSettingsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
+            android:theme="@style/Theme.Ansu.PluginSettings" />
+
         <!-- Launcher icon choices. Exactly one alias is enabled at a time (Settings > Appearance > App icon);
              the launcher entry lives on the aliases, not on MainActivity, so only one icon ever shows. -->
         <activity-alias
