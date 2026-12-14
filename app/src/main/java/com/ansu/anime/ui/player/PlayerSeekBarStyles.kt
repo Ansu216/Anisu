@@ -418,3 +418,38 @@ internal fun StyledSeekVisual(
         }
     }
 }
+
+/**
+ * The Classic bar with the Minimal sketch's floating handle: played part, a small gap, the handle, a small gap,
+ * then the rest of the track. Same sizes as the old Classic bar, so only the gaps are new.
+ */
+@Composable
+internal fun ClassicSeekVisual(
+    fraction: Float,
+    trackHeight: Dp,
+    thumbWidth: Dp,
+    thumbHeight: Dp,
+    showEndDot: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val accent = AnsuColors.Accent
+    Canvas(modifier = modifier) {
+        val h = trackHeight.toPx()
+        val tw = thumbWidth.toPx()
+        val th = thumbHeight.toPx()
+        val gap = tw / 2f + 5.dp.toPx()
+        val cy = size.height / 2f
+        val x = (fraction * size.width).coerceIn(tw / 2f, (size.width - tw / 2f).coerceAtLeast(tw / 2f))
+        val playedW = x - gap
+        if (playedW > 0f) {
+            drawRoundRect(accent.copy(alpha = 0.85f), Offset(0f, cy - h / 2f), Size(playedW, h), CornerRadius(minOf(h, playedW) / 2f))
+        }
+        val restX = x + gap
+        val restW = size.width - restX
+        if (restW > 0f) {
+            drawRoundRect(TrackColor, Offset(restX, cy - h / 2f), Size(restW, h), CornerRadius(minOf(h, restW) / 2f))
+            if (showEndDot && restW > 16.dp.toPx()) drawCircle(accent, 2.5.dp.toPx(), Offset(size.width - 8.dp.toPx() - 2.5.dp.toPx(), cy))
+        }
+        drawRoundRect(accent, Offset(x - tw / 2f, cy - th / 2f), Size(tw, th), CornerRadius(tw / 2f))
+    }
+}

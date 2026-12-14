@@ -44,6 +44,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.compose.ui.res.stringResource
+import com.ansu.anime.R
 import com.ansu.anime.data.prefs.AccentPalette
 import com.ansu.anime.data.prefs.AppearancePrefs
 import com.ansu.anime.data.prefs.BackgroundStyle
@@ -107,6 +109,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
     val castButton by prefs.castButton.collectAsStateWithLifecycle()
     val castUnlocked by prefs.castUnlocked.collectAsStateWithLifecycle()
     val orientationLock by prefs.orientationLock.collectAsStateWithLifecycle()
+    val minimal by prefs.minimalPlayer.collectAsStateWithLifecycle()
     var showSeekBarPicker by rememberSaveable { mutableStateOf(false) }
     var showOrientationSheet by rememberSaveable { mutableStateOf(false) }
     val style = SeekBarStyle.fromKey(seekBarStyleKey)
@@ -161,23 +164,39 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("Live preview")
+            GlassGroupLabel(stringResource(R.string.player_style))
             GlassGroup {
-                GlassContentRow(title = "Preview", description = "The control bar with your seek bar style and buttons", showDivider = false) {
-                    PlayerControlsPreview(style = style, hideEpisodeButtons = hideEpisodeButtons, skipSeconds = skipSeconds)
+                GlassContentRow(title = stringResource(R.string.player_style), description = stringResource(R.string.player_style_desc), showDivider = false) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        listOf(false to R.string.player_style_classic, true to R.string.player_style_minimal).forEach { (value, label) ->
+                            FilterChip(
+                                selected = minimal == value,
+                                onClick = { prefs.setMinimalPlayer(value) },
+                                colors = chipColors,
+                                label = { Text(stringResource(label)) },
+                            )
+                        }
+                    }
                 }
             }
 
-            GlassGroupLabel("Seek bar")
+            GlassGroupLabel("Live preview")
             GlassGroup {
-                GlassRow(
+                GlassContentRow(title = "Preview", description = "The control bar with your seek bar style and buttons", showDivider = false) {
+                    PlayerControlsPreview(style = style, hideEpisodeButtons = hideEpisodeButtons && !minimal, skipSeconds = skipSeconds, minimal = minimal)
+                }
+            }
+
+            GlassGroupLabel(if (minimal) "Skipping" else "Seek bar")
+            GlassGroup {
+                if (!minimal) GlassRow(
                     title = "Seek bar style",
                     description = "How the progress bar looks in the player",
                     trailing = { GlassRowValue(style.label) },
                     showDivider = false,
                     onClick = { showSeekBarPicker = true },
                 )
-                GlassContentRow(title = "Skip duration", description = "Jump length for double tap and skip buttons") {
+                GlassContentRow(title = "Skip duration", description = "Jump length for double tap and skip buttons", showDivider = !minimal) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         PlayerPrefs.SKIP_OPTIONS.forEach { seconds ->
                             FilterChip(
@@ -193,7 +212,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
 
             GlassGroupLabel("Controls")
             GlassGroup {
-                GlassToggleRow(
+                if (!minimal) GlassToggleRow(
                     title = "Hide next and previous",
                     description = "Remove the previous and next episode buttons from the player controls",
                     checked = hideEpisodeButtons,
@@ -224,7 +243,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
 
 /** A stand-in video frame with the real seek bar and the transport buttons, running on a loop. */
 @Composable
-private fun PlayerControlsPreview(style: SeekBarStyle, hideEpisodeButtons: Boolean, skipSeconds: Int) {
+private fun PlayerControlsPreview(style: SeekBarStyle, hideEpisodeButtons: Boolean, skipSeconds: Int, minimal: Boolean) {
     val progress by androidx.compose.animation.core.rememberInfiniteTransition(label = "playerPreview").animateFloat(
         initialValue = 0.12f,
         targetValue = 0.88f,
@@ -270,6 +289,7 @@ private fun PlayerControlsPreview(style: SeekBarStyle, hideEpisodeButtons: Boole
             bufferedMs = ((progress + 0.15f).coerceAtMost(1f) * 100_000f).toLong(),
             markers = emptyList<SeekMarker>(),
             interactive = false,
+            minimal = minimal,
             compact = true,
             modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 10.dp),
         )

@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.myspace
 
+import com.ansu.anime.ui.components.ChristmasProgress
+import com.ansu.anime.ui.components.christmasCard
 import android.widget.Toast
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -280,7 +282,7 @@ fun MySpaceScreen(
                 when {
                     loadingNow -> item(key = "loading", contentType = "message") {
                         Box(modifier = Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.TopCenter) {
-                            CircularProgressIndicator(color = AnsuColors.Accent)
+                            ChristmasProgress(color = AnsuColors.Accent)
                         }
                     }
                     shown.isEmpty() -> item(key = "empty", contentType = "message") {
@@ -487,7 +489,7 @@ private fun SyncButton(syncing: Boolean, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (syncing) {
-                CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             } else {
                 Icon(Icons.Filled.Sync, contentDescription = null, tint = AnsuColors.TextPrimary, modifier = Modifier.size(16.dp))
             }
@@ -529,7 +531,7 @@ private fun ListItemRow(media: AniListMedia, onDetails: () -> Unit) {
         shape = RoundedCornerShape(16.dp),
         tintAlpha = 0.4f,
     ) {
-        Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
+        Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).christmasCard(16.dp)) {
         // The same dimmed banner as the Search list, sized by the row so it never changes the card's height.
         media.bannerUrl?.takeIf { it.isNotBlank() }?.let { banner ->
             AsyncImage(

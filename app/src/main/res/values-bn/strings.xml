@@ -3,4 +3,10 @@
     <string name="app_tagline">আপনার অ্যানিমে, আপনার সোর্স।</string>
     <string name="download_channel_name">ডাউনলোড</string>
     <string name="download_channel_description">অফলাইনে দেখার জন্য ডাউনলোড হওয়া এপিসোডের অগ্রগতি।</string>
+    <string name="player_style">প্লেয়ারের ধরন</string>
+    <string name="player_style_desc">প্লেয়ারের কন্ট্রোল কেমন দেখাবে তা বেছে নিন</string>
+    <string name="player_style_classic">ক্লাসিক</string>
+    <string name="player_style_minimal">মিনিমাল</string>
+    <string name="player_episodes">পর্ব</string>
+    <string name="player_more">আরও অপশন</string>
 </resources>

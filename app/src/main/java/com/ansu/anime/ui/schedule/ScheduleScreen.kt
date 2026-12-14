@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.schedule
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -127,7 +128,7 @@ fun ScheduleScreen(
                     Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
                         ScreenTitle(title)
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = AnsuColors.Accent)
+                            ChristmasProgress(color = AnsuColors.Accent)
                         }
                     }
                 } else {
@@ -334,7 +335,7 @@ private fun NewsList(title: String, articles: List<NewsArticle>, loading: Boolea
             ScreenTitle(title)
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (loading) {
-                    CircularProgressIndicator(color = AnsuColors.Accent)
+                    ChristmasProgress(color = AnsuColors.Accent)
                 } else {
                     EmptyState(text = "Could not load the news. Check your connection and reopen this tab.")
                 }

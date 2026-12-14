@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.extensions
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -151,7 +152,7 @@ internal fun OutlineAction(
         contentAlignment = Alignment.Center,
     ) {
         if (loading) {
-            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = AnsuColors.Accent)
+            ChristmasProgress(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = AnsuColors.Accent)
         } else {
             Text(
                 text,

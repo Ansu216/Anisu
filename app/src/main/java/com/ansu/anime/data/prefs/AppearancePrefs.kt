@@ -333,6 +333,41 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_DEVELOPER_UNLOCKED, false).apply()
         setSeasonalOverride(null)
         setSeasonalDisabled(false)
+        setIceFrame(false)
+        setChristmasListCards(false)
+        _christmasFx.value = emptySet()
+        prefs.edit().remove(KEY_CHRISTMAS_FX).apply()
+    }
+
+    private val _christmasFx = MutableStateFlow(prefs.getStringSet(KEY_CHRISTMAS_FX, emptySet()).orEmpty().toSet())
+
+    /** Developer options: ids of the small Christmas animations that are switched on (see `ChristmasFx.all`). */
+    val christmasFx: StateFlow<Set<String>> = _christmasFx
+
+    fun setChristmasFx(id: String, on: Boolean) {
+        val next = if (on) _christmasFx.value + id else _christmasFx.value - id
+        _christmasFx.value = next
+        prefs.edit().putStringSet(KEY_CHRISTMAS_FX, next).apply()
+    }
+
+    private val _christmasListCards = MutableStateFlow(prefs.getBoolean(KEY_CHRISTMAS_LIST_CARDS, false))
+
+    /** Developer option: the Christmas look (lights, falling snow, a snow drift and a tree) on list-view cards. */
+    val christmasListCards: StateFlow<Boolean> = _christmasListCards
+
+    fun setChristmasListCards(value: Boolean) {
+        _christmasListCards.value = value
+        prefs.edit().putBoolean(KEY_CHRISTMAS_LIST_CARDS, value).apply()
+    }
+
+    private val _iceFrame = MutableStateFlow(prefs.getBoolean(KEY_ICE_FRAME, false))
+
+    /** Developer option: the winter ice frame (thin ice, a snowflake corner and a gift) drawn on vertical posters. */
+    val iceFrame: StateFlow<Boolean> = _iceFrame
+
+    fun setIceFrame(value: Boolean) {
+        _iceFrame.value = value
+        prefs.edit().putBoolean(KEY_ICE_FRAME, value).apply()
     }
 
     private val _startupAnimation = MutableStateFlow(prefs.getBoolean(KEY_STARTUP_ANIMATION, true))
@@ -428,6 +463,9 @@ class AppearancePrefs(context: Context) {
         private const val KEY_SEASONAL_OVERRIDE = "seasonal_theme_override"
         private const val KEY_SEASONAL_DISABLED = "seasonal_theme_disabled"
         private const val KEY_STARTUP_ANIMATION = "startup_animation"
+        private const val KEY_ICE_FRAME = "ice_poster_frame"
+        private const val KEY_CHRISTMAS_LIST_CARDS = "christmas_list_cards"
+        private const val KEY_CHRISTMAS_FX = "christmas_fx"
         private const val KEY_APP_FONT_FILE = "app_font_file"
         private const val KEY_APP_FONT_NAME = "app_font_name"
         private const val KEY_SUB_FONT_FILE = "subtitle_font_file"

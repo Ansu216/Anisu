@@ -3,4 +3,10 @@
     <string name="app_tagline">你的动漫，你的片源。</string>
     <string name="download_channel_name">下载</string>
     <string name="download_channel_description">离线观看剧集的下载进度。</string>
+    <string name="player_style">播放器样式</string>
+    <string name="player_style_desc">选择播放控制的外观</string>
+    <string name="player_style_classic">经典</string>
+    <string name="player_style_minimal">简约</string>
+    <string name="player_episodes">剧集</string>
+    <string name="player_more">更多选项</string>
 </resources>

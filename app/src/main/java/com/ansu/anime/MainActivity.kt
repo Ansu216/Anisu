@@ -110,7 +110,7 @@ class MainActivity : FragmentActivity() {
         }
 
         setContent {
-            AnsuTheme {
+            com.ansu.anime.ui.components.ChristmasAnsuTheme(container) {
                 val navController = rememberNavController()
                 val snackbarHostState = remember { SnackbarHostState() }
                 val updateState by container.updateManager.state.collectAsStateWithLifecycle()

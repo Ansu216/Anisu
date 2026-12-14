@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +52,7 @@ import com.ansu.anime.ui.components.ErrorGlassCard
 import com.ansu.anime.ui.components.FadingTopAppBar
 import com.ansu.anime.ui.components.LocalTabletMode
 import com.ansu.anime.ui.components.backdropSource
+import com.ansu.anime.ui.components.iceFrame
 import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.components.rememberBackdropState
 import com.ansu.anime.ui.navigation.Dest
@@ -173,7 +175,7 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
             } else if (state.loading || state.hasNext) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "loading") {
                     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = AnsuColors.Accent)
+                        ChristmasProgress(color = AnsuColors.Accent)
                     }
                 }
             }
@@ -188,6 +190,7 @@ private fun FeedPageCard(anime: SAnime, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
+                .iceFrame(12.dp)
                 .posterTransitionOrigin(anime.posterUrl, 12.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(AnsuColors.BackgroundElevated),

@@ -267,6 +267,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     val autoplayNext by container.playerPrefs.autoplayNext.collectAsStateWithLifecycle()
     val hideEpisodeButtons by container.playerPrefs.hideEpisodeButtons.collectAsStateWithLifecycle()
     val seekBarStyleKey by container.playerPrefs.seekBarStyle.collectAsStateWithLifecycle()
+    val minimalPlayer by container.playerPrefs.minimalPlayer.collectAsStateWithLifecycle()
     val gestureConfig = PlayerGestureConfig(doubleTapSeek, brightnessGesture, volumeGesture, skipSeconds, enabled = !locked, swipeSeek = swipeSeek, holdSpeed = holdSpeed)
     // Hold to speed: remember the speed before the hold and put it back on release.
     var speedBeforeHold by remember { mutableStateOf<Float?>(null) }
@@ -556,6 +557,7 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
         autoplayNext = autoplayNext,
         onAutoplayNext = container.playerPrefs::setAutoplayNext,
         hideEpisodeButtons = hideEpisodeButtons,
+        minimal = minimalPlayer,
         seekBarStyle = SeekBarStyle.fromKey(seekBarStyleKey),
         showCastButton = castButtonEnabled && castUnlocked,
         castConnected = castState.connected,

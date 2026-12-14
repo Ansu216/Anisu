@@ -3,4 +3,10 @@
     <string name="app_tagline">आपका एनीमे, आपके स्रोत।</string>
     <string name="download_channel_name">डाउनलोड</string>
     <string name="download_channel_description">ऑफ़लाइन देखने के लिए डाउनलोड हो रहे एपिसोड की प्रगति।</string>
+    <string name="player_style">प्लेयर स्टाइल</string>
+    <string name="player_style_desc">चुनें कि प्लेयर कंट्रोल कैसे दिखें</string>
+    <string name="player_style_classic">क्लासिक</string>
+    <string name="player_style_minimal">मिनिमल</string>
+    <string name="player_episodes">एपिसोड</string>
+    <string name="player_more">और विकल्प</string>
 </resources>

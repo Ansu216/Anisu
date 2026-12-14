@@ -3,4 +3,10 @@
     <string name="app_tagline">Senin animen, senin kaynakların.</string>
     <string name="download_channel_name">İndirilenler</string>
     <string name="download_channel_description">Çevrimdışı izlemek için indirilen bölümlerin ilerlemesi.</string>
+    <string name="player_style">Oynatıcı stili</string>
+    <string name="player_style_desc">Oynatıcı kontrollerinin görünümünü seç</string>
+    <string name="player_style_classic">Klasik</string>
+    <string name="player_style_minimal">Minimal</string>
+    <string name="player_episodes">Bölümler</string>
+    <string name="player_more">Diğer seçenekler</string>
 </resources>

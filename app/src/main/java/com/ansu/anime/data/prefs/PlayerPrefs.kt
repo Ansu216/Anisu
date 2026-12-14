@@ -37,6 +37,16 @@ class PlayerPrefs(context: Context) {
         prefs.edit().putString(KEY_SEEK_BAR_STYLE, value).apply()
     }
 
+    private val _minimalPlayer = MutableStateFlow(prefs.getBoolean("minimal_player", false))
+
+    /** The Minimal player design: its own progress bar, no skip buttons, previous/next always shown. */
+    val minimalPlayer: StateFlow<Boolean> = _minimalPlayer
+
+    fun setMinimalPlayer(value: Boolean) {
+        _minimalPlayer.value = value
+        prefs.edit().putBoolean("minimal_player", value).apply()
+    }
+
     private val _holdSpeed = MutableStateFlow(prefs.getBoolean(KEY_HOLD_SPEED, true))
 
     /** Press and hold the video to play at 2x until the finger lifts. On by default. */

@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import android.graphics.Bitmap
@@ -254,7 +255,7 @@ fun CastOverlay(
                     }
                     BouncyIconButton(onClick = onPlayPause, modifier = Modifier.size(if (compact) 44.dp else 52.dp)) {
                         if (state.buffering) {
-                            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                            ChristmasProgress(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
                         } else {
                             Icon(
                                 if (state.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,

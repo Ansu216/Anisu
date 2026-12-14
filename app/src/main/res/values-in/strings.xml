@@ -3,4 +3,10 @@
     <string name="app_tagline">Anime kamu, sumber kamu.</string>
     <string name="download_channel_name">Unduhan</string>
     <string name="download_channel_description">Progres episode yang diunduh untuk ditonton offline.</string>
+    <string name="player_style">Gaya pemutar</string>
+    <string name="player_style_desc">Pilih tampilan kontrol pemutar</string>
+    <string name="player_style_classic">Klasik</string>
+    <string name="player_style_minimal">Minimal</string>
+    <string name="player_episodes">Episode</string>
+    <string name="player_more">Opsi lainnya</string>
 </resources>

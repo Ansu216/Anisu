@@ -3,4 +3,10 @@
     <string name="app_tagline">I tuoi anime, le tue fonti.</string>
     <string name="download_channel_name">Download</string>
     <string name="download_channel_description">Avanzamento degli episodi scaricati per la visione offline.</string>
+    <string name="player_style">Stile del player</string>
+    <string name="player_style_desc">Scegli l’aspetto dei controlli</string>
+    <string name="player_style_classic">Classico</string>
+    <string name="player_style_minimal">Minimale</string>
+    <string name="player_episodes">Episodi</string>
+    <string name="player_more">Altre opzioni</string>
 </resources>

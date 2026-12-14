@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **Four more Christmas animations, each with its own switch in Developer options.**
+
+- [APK] **Four Christmas animations, each with its own switch in Developer options (Christmas animations).**
+
+- [APK] **Developer options can dress list-view cards for Christmas.**
+
+- [APK] **Developer options can dress vertical posters in an ice frame.**
+
 - [APK] **CloudStream plugins that use the GM Player extractor or the Cloudflare interceptor now load.**
 
 - [APK] **A picture enhancer button in the player.**
@@ -41,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **The Classic seek bar floats its handle like the Minimal bar.**
+
 - [APK] **CloudStream plugin support is built from the library sources in the repository instead of a JitPack artifact.**
 
 - [APK] **Nightly users are offered stable releases too.**
@@ -62,6 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.**
 
 ### Fixed
+
+- [APK] **CloudStream plugin settings no longer leave a dimmed empty screen.**
 
 - [APK] **The app compiles again: the vendored CloudStream module was missing its logger and three YouTube extractors.**
 

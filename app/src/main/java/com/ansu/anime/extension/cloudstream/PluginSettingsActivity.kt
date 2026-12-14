@@ -3,6 +3,8 @@ package com.ansu.anime.extension.cloudstream
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -14,6 +16,9 @@ import androidx.fragment.app.FragmentManager
  * screen is not. This see-through activity hosts them and closes with the dialog.
  */
 class PluginSettingsActivity : AppCompatActivity() {
+    private var lostFocus = false
+    private val handler = Handler(Looper.getMainLooper())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(null) // never restore a plugin's fragment: its class is not on the app's class loader
         val open = pending
@@ -28,7 +33,28 @@ class PluginSettingsActivity : AppCompatActivity() {
             CloudStreamRuntime.report("Plugin settings failed to open", it)
             Toast.makeText(this, "This plugin's settings can't be opened in Anisu", Toast.LENGTH_LONG).show()
             finish()
+            return
         }
+        // Safety net: if the plugin showed nothing (no fragment, no dialog taking focus), do not leave an empty
+        // screen behind.
+        handler.postDelayed({
+            if (!isFinishing && !lostFocus && supportFragmentManager.fragments.isEmpty()) {
+                Toast.makeText(this, "This plugin has no settings to show", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        }, 1500)
+    }
+
+    /** A plugin that uses a plain AlertDialog (not a fragment) takes window focus; when it closes, so does this. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) lostFocus = true
+        else if (lostFocus && !isChangingConfigurations && supportFragmentManager.fragments.isEmpty()) finish()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     companion object {

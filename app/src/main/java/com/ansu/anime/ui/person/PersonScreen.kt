@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.person
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
@@ -88,6 +89,7 @@ import com.ansu.anime.data.repository.toSAnime
 import com.ansu.anime.di.AppContainer
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.ErrorGlassCard
+import com.ansu.anime.ui.components.iceFrame
 import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.navigation.Dest
 import com.ansu.anime.ui.theme.AnsuColors
@@ -280,7 +282,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
             when (val s = state) {
                 PageState.Loading -> item(key = "loading") {
                     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 56.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                        ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
                     }
                 }
                 PageState.Failed -> item(key = "failed") {
@@ -437,6 +439,7 @@ private fun ShowCard(show: ShowEntry, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
+                .iceFrame(14.dp)
                 .posterTransitionOrigin(show.media.posterUrl, 14.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(AnsuColors.BackgroundElevated),

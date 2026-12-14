@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.docs
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -120,7 +121,7 @@ fun ProjectDocScreen(doc: ProjectDoc, container: AppContainer, navController: Na
                         modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator(color = AnsuColors.Accent)
+                        ChristmasProgress(color = AnsuColors.Accent)
                     }
                 }
             }

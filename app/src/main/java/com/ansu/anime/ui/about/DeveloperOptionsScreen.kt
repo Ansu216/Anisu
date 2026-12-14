@@ -14,7 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -59,6 +61,9 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
     val seasonalOverride by container.appearancePrefs.seasonalOverride.collectAsStateWithLifecycle()
     val seasonalDisabled by container.appearancePrefs.seasonalDisabled.collectAsStateWithLifecycle()
     val startupAnimation by container.appearancePrefs.startupAnimation.collectAsStateWithLifecycle()
+    val iceFrame by container.appearancePrefs.iceFrame.collectAsStateWithLifecycle()
+    val christmasListCards by container.appearancePrefs.christmasListCards.collectAsStateWithLifecycle()
+    val christmasFx by container.appearancePrefs.christmasFx.collectAsStateWithLifecycle()
     val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
 
     val topBackdrop = rememberBackdropState()
@@ -131,6 +136,62 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                         )
                     },
                 )
+            }
+
+            GlassGroupLabel("Poster frame")
+            GlassGroup {
+                GlassToggleRow(
+                    icon = Icons.Filled.AcUnit,
+                    title = "Ice poster frame",
+                    description = "Thin ice around vertical posters, a snowflake on the top-left corner and a gift on the bottom-left.",
+                    checked = iceFrame,
+                    showDivider = false,
+                    onCheckedChange = { on ->
+                        container.appearancePrefs.setIceFrame(on)
+                        container.diagnostics.log(
+                            LogCategory.CLICK,
+                            "Developer options → ice poster frame ${if (on) "on" else "off"}",
+                        )
+                    },
+                )
+            }
+
+            GlassGroupLabel("List view")
+            GlassGroup {
+                GlassToggleRow(
+                    icon = Icons.Filled.Celebration,
+                    title = "Christmas list cards",
+                    description = "Fairy lights, falling snow, a snow drift and a little tree on list-view cards.",
+                    checked = christmasListCards,
+                    showDivider = false,
+                    onCheckedChange = { on ->
+                        container.appearancePrefs.setChristmasListCards(on)
+                        container.diagnostics.log(
+                            LogCategory.CLICK,
+                            "Developer options → Christmas list cards ${if (on) "on" else "off"}",
+                        )
+                    },
+                )
+            }
+
+            GlassGroupLabel("Christmas animations")
+            GlassGroup {
+                com.ansu.anime.ui.components.ChristmasFx.all.forEachIndexed { index, (id, title, description) ->
+                    GlassToggleRow(
+                        icon = Icons.Filled.AcUnit,
+                        title = title,
+                        description = description,
+                        checked = id in christmasFx,
+                        showDivider = index < com.ansu.anime.ui.components.ChristmasFx.all.size - 1,
+                        onCheckedChange = { on ->
+                            container.appearancePrefs.setChristmasFx(id, on)
+                            container.diagnostics.log(
+                                LogCategory.CLICK,
+                                "Developer options → Christmas animation $id ${if (on) "on" else "off"}",
+                            )
+                        },
+                    )
+                }
             }
 
             GlassGroupLabel("Seasonal theme")

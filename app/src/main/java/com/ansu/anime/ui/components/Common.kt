@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.statusBarsPadding
 import com.ansu.anime.data.notify.NotificationEntry
 import androidx.compose.foundation.Image
@@ -110,10 +113,24 @@ import androidx.compose.runtime.setValue
 fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> Unit)? = null) {
     // With [onSeeAll] an arrow sits at the right end of the header, level with the name; the whole header opens
     // the vertical page of that row.
+    val starOn = christmasFxOn("seestar")
+    var burst by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     androidx.compose.foundation.layout.Row(
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            .fairyLights()
+            .then(
+                if (onSeeAll != null && starOn) {
+                    // A press is only watched, never consumed, so the click below still opens the page.
+                    Modifier.pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            burst++
+                        }
+                    }
+                } else Modifier,
+            )
             .then(if (onSeeAll != null) Modifier.clickable(onClick = onSeeAll) else Modifier)
             .padding(start = tabletDp(20.dp, 32.dp), end = tabletDp(12.dp, 24.dp), top = 26.dp, bottom = 12.dp),
     ) {
@@ -123,7 +140,9 @@ fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> U
             color = AnsuColors.TextPrimary,
             modifier = Modifier.weight(1f),
         )
-        if (onSeeAll != null) {
+        if (onSeeAll != null && starOn) {
+            SeeAllStar(burst = burst)
+        } else if (onSeeAll != null) {
             androidx.compose.material3.Icon(
                 imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = "See all $title",
@@ -187,7 +206,7 @@ fun PagedPosterRow(
                             )
                         }
                     } else {
-                        CircularProgressIndicator(
+                        ChristmasProgress(
                             color = AnsuColors.Accent,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(24.dp),
@@ -206,6 +225,7 @@ fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier)
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
+                .iceFrame(12.dp)
                 .posterTransitionOrigin(anime.posterUrl, 12.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(AnsuColors.BackgroundElevated),

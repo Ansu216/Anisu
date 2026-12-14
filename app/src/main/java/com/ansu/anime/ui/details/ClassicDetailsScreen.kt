@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.ui.components.icicles
+import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.pressGroupMember
 import com.ansu.anime.ui.components.pressGroupWidth
 import com.ansu.anime.ui.components.BouncyIconButton
@@ -100,6 +102,7 @@ import com.ansu.anime.ui.components.PosterGlassLabel
 import com.ansu.anime.ui.components.GlassDropdownMenu
 import com.ansu.anime.ui.components.blurWhile
 import com.ansu.anime.ui.components.LocalPosterSettled
+import com.ansu.anime.ui.components.iceFrame
 import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.components.StatItem
 import com.ansu.anime.ui.components.TitleLogo
@@ -375,7 +378,7 @@ fun ClassicDetailsScreen(
             if (isMovie) {
                 item { DetailsSectionHeader("Movies") }
                 if (state.isLoading) {
-                    item { CircularProgressIndicator(color = AnsuColors.Accent, modifier = Modifier.padding(20.dp)) }
+                    item { ChristmasProgress(color = AnsuColors.Accent, modifier = Modifier.padding(20.dp)) }
                 } else {
                     item(key = "movie-entry") {
                         val movie = episodes.firstOrNull { it.id !in upcomingIds }
@@ -402,7 +405,7 @@ fun ClassicDetailsScreen(
             if (!isMovie) {
                 item { DetailsSectionHeader("Episodes") }
                 if (state.isLoading) {
-                    item { CircularProgressIndicator(color = AnsuColors.Accent, modifier = Modifier.padding(20.dp)) }
+                    item { ChristmasProgress(color = AnsuColors.Accent, modifier = Modifier.padding(20.dp)) }
                 } else if (episodes.isEmpty()) {
                     item {
                         Text(
@@ -678,6 +681,7 @@ private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBa
                 ),
             ),
         )
+        if (com.ansu.anime.ui.components.christmasFxOn("hero")) com.ansu.anime.ui.components.LogoSnow(Modifier.fillMaxSize())
         // Keeps the status-bar icons legible over bright artwork, as on the home hero.
         Box(
             modifier = Modifier
@@ -706,7 +710,7 @@ private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBa
             uppercase = true,
             maxLogoWidth = 320.dp,
             maxLogoHeight = 110.dp,
-            modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 20.dp, vertical = 16.dp).icicles(),
         )
     }
 }
@@ -1226,7 +1230,7 @@ private fun EpisodeBadge(episode: SEpisode) {
 private fun RelatedPoster(media: AniListMedia, onClick: () -> Unit, badge: String? = null) {
     Column(modifier = Modifier.width(120.dp).clickable(onClick = onClick)) {
         Box(
-            modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).posterTransitionOrigin(media.posterUrl, 10.dp).clip(RoundedCornerShape(10.dp)).background(AnsuColors.BackgroundElevated),
+            modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).iceFrame(10.dp).posterTransitionOrigin(media.posterUrl, 10.dp).clip(RoundedCornerShape(10.dp)).background(AnsuColors.BackgroundElevated),
         ) {
             if (media.posterUrl != null) {
                 AsyncImage(model = media.posterUrl, contentDescription = media.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

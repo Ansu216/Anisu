@@ -3,4 +3,10 @@
     <string name="app_tagline">أنميك، مصادرك.</string>
     <string name="download_channel_name">التنزيلات</string>
     <string name="download_channel_description">تقدم الحلقات التي تُنزَّل للمشاهدة دون اتصال.</string>
+    <string name="player_style">نمط المشغّل</string>
+    <string name="player_style_desc">اختر شكل أزرار التحكم في المشغّل</string>
+    <string name="player_style_classic">كلاسيكي</string>
+    <string name="player_style_minimal">بسيط</string>
+    <string name="player_episodes">الحلقات</string>
+    <string name="player_more">خيارات أخرى</string>
 </resources>

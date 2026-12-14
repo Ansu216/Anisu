@@ -3,4 +3,10 @@
     <string name="app_tagline">あなたのアニメ、あなたのソース。</string>
     <string name="download_channel_name">ダウンロード</string>
     <string name="download_channel_description">オフライン視聴用にダウンロード中のエピソードの進行状況。</string>
+    <string name="player_style">プレーヤーのスタイル</string>
+    <string name="player_style_desc">プレーヤーの操作ボタンの見た目を選択</string>
+    <string name="player_style_classic">クラシック</string>
+    <string name="player_style_minimal">ミニマル</string>
+    <string name="player_episodes">エピソード</string>
+    <string name="player_more">その他</string>
 </resources>

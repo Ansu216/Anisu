@@ -3,4 +3,10 @@
     <string name="app_tagline">Your anime, your sources.</string>
     <string name="download_channel_name">Downloads</string>
     <string name="download_channel_description">Progress of episodes being downloaded for offline viewing.</string>
+    <string name="player_style">Player style</string>
+    <string name="player_style_desc">Choose how the player controls look</string>
+    <string name="player_style_classic">Classic</string>
+    <string name="player_style_minimal">Minimal</string>
+    <string name="player_episodes">Episodes</string>
+    <string name="player_more">More options</string>
 </resources>

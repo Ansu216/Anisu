@@ -392,11 +392,19 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         modifier = Modifier.fillMaxSize(),
                         state = pullState,
                         indicator = {
-                            PullToRefreshDefaults.Indicator(
-                                state = pullState,
-                                isRefreshing = refreshing,
-                                modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset),
-                            )
+                            if (com.ansu.anime.ui.components.christmasFxOn("refresh")) {
+                                com.ansu.anime.ui.components.SnowflakeRefreshIndicator(
+                                    state = pullState,
+                                    isRefreshing = refreshing,
+                                    modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset),
+                                )
+                            } else {
+                                PullToRefreshDefaults.Indicator(
+                                    state = pullState,
+                                    isRefreshing = refreshing,
+                                    modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset),
+                                )
+                            }
                         },
                     ) { LazyColumn(
                         state = installedState,

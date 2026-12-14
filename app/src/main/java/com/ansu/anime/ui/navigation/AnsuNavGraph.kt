@@ -185,6 +185,9 @@ private fun tabSlideDirection(fromRoute: String?, toRoute: String?): Int {
 @Composable
 fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rememberNavController()) {
     val navBarRoundness by container.appearancePrefs.navBarRoundness.collectAsStateWithLifecycle()
+    val iceFrame by container.appearancePrefs.iceFrame.collectAsStateWithLifecycle()
+    val christmasListCards by container.appearancePrefs.christmasListCards.collectAsStateWithLifecycle()
+    val developerUnlocked by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
     val navBarFrostiness by container.appearancePrefs.navBarFrostiness.collectAsStateWithLifecycle()
     val navBarBackdropBlur by container.appearancePrefs.navBarBackdropBlur.collectAsStateWithLifecycle()
     val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
@@ -231,6 +234,8 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     CompositionLocalProvider(
         com.ansu.anime.ui.components.LocalGlassBackground provides glassBackground,
         LocalNavBarRoundness provides navBarRoundness,
+        com.ansu.anime.ui.components.LocalIceFrame provides (iceFrame && developerUnlocked),
+        com.ansu.anime.ui.components.LocalChristmasCards provides (christmasListCards && developerUnlocked),
         LocalNavBarFrostiness provides navBarFrostiness,
         LocalNavBarBackdropBlur provides navBarBackdropBlur,
         com.ansu.anime.ui.components.LocalNavBarHide provides barHide,

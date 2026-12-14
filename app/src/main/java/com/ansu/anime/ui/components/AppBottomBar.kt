@@ -279,6 +279,7 @@ fun NavBarSurface(
     onItemClick: ((String) -> Unit)? = null,
 ) {
     val shape = navBarShape(roundness)
+    val snowyBar = com.ansu.anime.ui.components.christmasFxOn("tabbar")
     val slotPx = with(LocalDensity.current) { NavSlotWidth.toPx() }
     val maxLeft = slotPx * (barItems.size - 1)
     // While a full-screen route (Settings, Downloads, details...) is opening over a tab, the bar is still drawn for a
@@ -332,7 +333,7 @@ fun NavBarSurface(
         },
     ) {
         FrostedGlassCard(
-            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur, shape),
+            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur, shape).let { if (snowyBar) it.snowDust() else it },
             shape = shape,
             tintAlpha = tintAlpha,
             sampleBackground = !blurActive,
@@ -472,7 +473,8 @@ fun NavBarSurface(
                                     val scale = if (index == activeIndex) 1f + 0.3f * holdAmount.value + 0.18f * stretch else 1f
                                     scaleX = scale
                                     scaleY = scale
-                                },
+                                }
+                                .let { if (snowyBar && index == activeIndex) it.snowCap() else it },
                         )
                     }
                 }

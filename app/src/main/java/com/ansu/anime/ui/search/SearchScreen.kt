@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.search
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.recordGlassBackground
 import androidx.compose.foundation.background
@@ -134,6 +135,8 @@ import com.ansu.anime.ui.components.pressGroupWidth
 import com.ansu.anime.ui.components.HeavyGlassCard
 import com.ansu.anime.ui.components.PosterOriginHandle
 import com.ansu.anime.ui.components.posterTransitionAnchor
+import com.ansu.anime.ui.components.christmasCard
+import com.ansu.anime.ui.components.iceFrame
 import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.components.posterTransitionTrigger
 import com.ansu.anime.ui.theme.AnsuColors
@@ -381,6 +384,7 @@ fun SearchScreen(
                 .fillMaxSize()
                 .onGloballyPositioned { areaBounds = it.boundsInRoot() },
         ) {
+          com.ansu.anime.ui.components.FrostEdges(active = isLoading || isLoadingMore)
           // Filter chips and results sit under the bar row, which is drawn last so the panel can slide beneath it.
           // Only the results (not the bar itself) are the blur source: the bar samples this layer, so including
           // the bar in it would make the pill blur its own text.
@@ -401,7 +405,7 @@ fun SearchScreen(
                     bottom = 12.dp + padding.calculateBottomPadding(),
                 )
                 when {
-                    isLoading -> CircularProgressIndicator(
+                    isLoading -> ChristmasProgress(
                         color = AnsuColors.Accent,
                         strokeWidth = 2.dp,
                         modifier = Modifier.align(Alignment.Center).size(28.dp),
@@ -1092,7 +1096,7 @@ private fun SuggestionRow(title: String, onOpen: () -> Unit, onFill: () -> Unit)
 @Composable
 private fun PanelSpinner() {
     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+        ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -1238,6 +1242,7 @@ private fun SearchGridCard(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(2f / 3f)
+            .iceFrame(14.dp)
             .let { if (animateOpen) it.posterTransitionOrigin(anime.posterUrl, 14.dp) else it }
             .clip(RoundedCornerShape(14.dp))
             .background(AnsuColors.BackgroundElevated)
@@ -1283,6 +1288,7 @@ private fun SearchListItem(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(AnsuColors.BackgroundElevated)
+            .christmasCard(16.dp)
             .let { if (animateOpen) it.posterTransitionTrigger(originHandle, anime.posterUrl, 12.dp) else it }
             .clickable(onClick = onClick),
     ) {
@@ -1399,7 +1405,7 @@ private fun LoadMoreFooter(failed: Boolean, onRetry: () -> Unit) {
                 Text("Couldn't load more. Tap to retry", color = AnsuColors.TextSecondary)
             }
         } else {
-            CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+            ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,6 +101,7 @@ fun HomeScreen(
 
     var actionTarget by remember { mutableStateOf<ContinueWatchingActionTarget?>(null) }
     Box(modifier = Modifier.fillMaxSize()) {
+        com.ansu.anime.ui.components.FrostEdges(active = state.isLoading)
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             bottomBar = { AppBottomBarReserve() },
@@ -111,7 +113,7 @@ fun HomeScreen(
                         .padding(top = padding.calculateTopPadding()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    CircularProgressIndicator(color = AnsuColors.Accent, modifier = Modifier.padding(top = 80.dp))
+                    ChristmasProgress(color = AnsuColors.Accent, modifier = Modifier.padding(top = 80.dp))
                 }
                 return@Scaffold
             }

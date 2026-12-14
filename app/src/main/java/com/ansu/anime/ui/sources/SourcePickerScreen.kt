@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.sources
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.backdropSource
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -174,7 +175,7 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (state.isLoading) {
-                            CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = AnsuColors.Accent)
+                            ChristmasProgress(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = AnsuColors.Accent)
                             Text("Looking for sources\u2026", color = AnsuColors.TextSecondary, fontSize = 15.sp)
                         } else {
                             Text(state.error ?: "No playable sources found", color = AnsuColors.TextSecondary, fontSize = 15.sp)
@@ -292,7 +293,7 @@ private fun RefreshChip(loading: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         if (loading) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = AnsuColors.TextPrimary)
+            ChristmasProgress(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = AnsuColors.TextPrimary)
         } else {
             Icon(Icons.Rounded.Refresh, contentDescription = "Refresh sources", tint = AnsuColors.TextPrimary, modifier = Modifier.size(22.dp))
         }

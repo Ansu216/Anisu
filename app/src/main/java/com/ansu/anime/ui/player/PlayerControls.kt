@@ -114,11 +114,13 @@ class PlayerActions(
     val showCastButton: Boolean = false,
     val castConnected: Boolean = false,
     val onCast: () -> Unit = {},
+    /** Settings > Appearance > Player > Player style: Minimal. */
+    val minimal: Boolean = false,
 )
 
 /** The Chromecast button of the top bar; it turns accent-coloured while a TV is connected. */
 @Composable
-private fun CastIconButton(actions: PlayerActions, iconSize: Dp) {
+internal fun CastIconButton(actions: PlayerActions, iconSize: Dp) {
     BouncyIconButton(onClick = actions.onCast) {
         Icon(
             if (actions.castConnected) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
@@ -160,7 +162,7 @@ fun AutoplayToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifie
 }
 
 private val SeekTrackColor = Color(0xFF4A4660)
-private val ScrimBrush = Brush.verticalGradient(
+internal val ScrimBrush = Brush.verticalGradient(
     colors = listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent, Color.Black.copy(alpha = 0.7f)),
 )
 
@@ -191,6 +193,10 @@ fun PlayerControlsOverlay(
     panelProgress: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
+    if (actions.minimal) {
+        MinimalControlsOverlay(state, actions, fitLabel, speedLabel, hasPrev, hasNext, showSkipOutro, skipLabel, skipProgress, panelProgress, modifier)
+        return
+    }
     Box(modifier = modifier.fillMaxSize().background(ScrimBrush)) {
         // Top: title / episode / source on the left, lock + back on the right.
         Row(
@@ -308,7 +314,7 @@ fun PlayerControlsOverlay(
 }
 
 /** Shrinks to nothing as [progress] goes 0 -> 1 while sliding down and fading out; the layout below moves down into the freed space. */
-private fun Modifier.dropAway(progress: () -> Float): Modifier = layout { measurable, constraints ->
+internal fun Modifier.dropAway(progress: () -> Float): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     // Read inside the layout block, so every animation frame only re-runs layout, not composition.
     val p = progress().coerceIn(0f, 1f)
@@ -352,9 +358,13 @@ private fun TransportRow(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(((if (actions.hideEpisodeButtons) 64 else 36) * iconScale).dp),
+        horizontalArrangement = Arrangement.spacedBy(((if (actions.hideEpisodeButtons && !actions.minimal) 64 else 36) * iconScale).dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (actions.minimal) {
+            MinimalTransport(isPlaying, isBuffering, actions, hasPrev, hasNext, iconScale)
+            return@Row
+        }
         if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipPrevious, "Previous episode", hasPrev, iconScale, actions.onPrevEpisode)
         SeekGlyph(forward = false, seconds = actions.seekSeconds, scale = iconScale, onClick = { actions.onSeekBy(-actions.seekSeconds * 1000L) })
         PlayPauseGlyph(isPlaying = isPlaying, isBuffering = isBuffering, scale = iconScale, onClick = actions.onPlayPause)
@@ -422,7 +432,7 @@ private fun SeekGlyph(forward: Boolean, seconds: Int, scale: Float, onClick: () 
 
 /** Two rounded bars for pause (as in the reference), a rounded triangle for play. */
 @Composable
-private fun PlayPauseGlyph(isPlaying: Boolean, isBuffering: Boolean, scale: Float, onClick: () -> Unit) {
+internal fun PlayPauseGlyph(isPlaying: Boolean, isBuffering: Boolean, scale: Float, tint: Color = AnsuColors.Accent, onClick: () -> Unit) {
     val morph = rememberBufferingMorph(isBuffering)
     Box(
         modifier = Modifier.size((64 * scale).dp).clip(CircleShape).clickable(onClick = onClick),
@@ -431,10 +441,10 @@ private fun PlayPauseGlyph(isPlaying: Boolean, isBuffering: Boolean, scale: Floa
         // While it buffers the bars squeeze, curl into a spinner and spring back (see BufferingGlyph.kt).
         if (isPlaying || isBuffering || morph.active) {
             Canvas(modifier = Modifier.size((64 * scale).dp)) {
-                drawBufferingMorph(morph, scale, AnsuColors.Accent)
+                drawBufferingMorph(morph, scale, tint)
             }
         } else {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", tint = AnsuColors.Accent, modifier = Modifier.size((64 * scale).dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", tint = tint, modifier = Modifier.size((64 * scale).dp))
         }
     }
 }
@@ -560,6 +570,7 @@ fun PlayerControlsCompact(
                 thumbWidth = 12.dp,
                 thumbHeight = 12.dp,
                 showEndDot = false,
+                minimal = actions.minimal,
                 style = actions.seekBarStyle,
                 bufferedMs = state.bufferedMs,
                 markers = remember(state.skipSegments, state.durationMs) { state.skipSegments.toSeekMarkers(state.durationMs) },
@@ -603,13 +614,15 @@ fun PlayerSeekBar(
     /** False for the small previews in Settings: draws the bar but ignores touches. */
     interactive: Boolean = true,
     compact: Boolean = trackHeight < 8.dp,
+    /** The Minimal player's bar; [style] is ignored. */
+    minimal: Boolean = false,
 ) {
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     var widthPx by remember { mutableStateOf(1f) }
     val fraction = dragFraction ?: if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
     val thumbPx = with(LocalDensity.current) { thumbWidth.toPx() }
     val tallest = if (thumbHeight > trackHeight) thumbHeight else trackHeight
-    val boxHeight = if (style == SeekBarStyle.Classic) tallest + 8.dp else styledSeekHeight(compact)
+    val boxHeight = if (minimal) 28.dp else if (style == SeekBarStyle.Classic) tallest + 8.dp else styledSeekHeight(compact)
 
     Box(
         modifier = modifier
@@ -640,7 +653,9 @@ fun PlayerSeekBar(
             ),
         contentAlignment = Alignment.CenterStart,
     ) {
-        if (style != SeekBarStyle.Classic) {
+        if (minimal) {
+            MinimalSeekVisual(fraction, Modifier.fillMaxSize().seekCuts(markers, compact))
+        } else if (style != SeekBarStyle.Classic) {
             StyledSeekVisual(
                 style = style,
                 fraction = fraction,
@@ -651,37 +666,8 @@ fun PlayerSeekBar(
                 markers = markers,
             )
         } else {
-        Box(modifier = Modifier.fillMaxSize().seekCuts(markers, compact), contentAlignment = Alignment.CenterStart) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(trackHeight)
-                .clip(RoundedCornerShape(trackHeight / 2))
-                .background(SeekTrackColor),
-        ) {
-            Box(modifier = Modifier.fillMaxWidth(fraction).fillMaxHeight().background(AnsuColors.Accent.copy(alpha = 0.85f)))
-            if (showEndDot) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 8.dp)
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(AnsuColors.Accent),
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .offset {
-                    val maxX = (widthPx - thumbPx).toInt().coerceAtLeast(0)
-                    IntOffset((fraction * widthPx - thumbPx / 2).toInt().coerceIn(0, maxX), 0)
-                }
-                .size(thumbWidth, thumbHeight)
-                .clip(RoundedCornerShape(thumbWidth / 2))
-                .background(AnsuColors.Accent),
-        )
-        }
+            // Classic now floats its handle between the played and unplayed parts, like the Minimal bar.
+            ClassicSeekVisual(fraction, trackHeight, thumbWidth, thumbHeight, showEndDot, Modifier.fillMaxSize().seekCuts(markers, compact))
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -159,7 +160,7 @@ fun EpisodeCommentsSection(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when {
-                state.loading -> CircularProgressIndicator(
+                state.loading -> ChristmasProgress(
                     color = AnsuColors.Accent,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(22.dp).align(Alignment.CenterHorizontally),
@@ -359,7 +360,7 @@ fun MovieCommentsSection(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when {
-                state.loading -> CircularProgressIndicator(
+                state.loading -> ChristmasProgress(
                     color = AnsuColors.Accent,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(22.dp).align(Alignment.CenterHorizontally),

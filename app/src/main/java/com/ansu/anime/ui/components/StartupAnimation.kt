@@ -108,6 +108,7 @@ fun StartupAnimation(
     // Kitty only: the cat ears pop onto the top of the A once it is in.
     val earPop = remember { Animatable(0f) }
     val christmas = season == SeasonalTheme.CHRISTMAS
+    val snowFx = christmas && christmasFxOn("startup")
     // Christmas only: the Santa hat drops onto the tip of the A once the A is in (0 = above it, 1 = on it).
     val hatDrop = remember { Animatable(if (christmas) 0f else 1f) }
     val logoAlpha = remember { Animatable(0f) }
@@ -258,8 +259,11 @@ fun StartupAnimation(
                                 val p = hatDrop.value
                                 alpha = (p * 3f).coerceIn(0f, 1f)
                                 translationY = (1f - p) * -hatDropPx
+                                // "Start-up snow" only: the hat wobbles as it lands, the swing dying out as it settles.
+                                if (snowFx) rotationZ = kotlin.math.sin(p * 14f) * (1f - p) * 9f
                             },
                     )
+                    if (snowFx) LogoSnow(Modifier.matchParentSize())
                 }
             }
             WORD.forEachIndexed { index, letter ->

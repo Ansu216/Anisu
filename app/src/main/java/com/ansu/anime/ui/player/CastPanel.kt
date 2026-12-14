@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -135,7 +136,7 @@ private fun CastDeviceCard(device: CastDeviceOption, onClick: () -> Unit) {
             }
         }
         when {
-            device.connecting -> CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+            device.connecting -> ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
             device.selected -> Box(
                 modifier = Modifier.size(22.dp).clip(CircleShape).background(AnsuColors.Accent),
                 contentAlignment = Alignment.Center,

@@ -3,4 +3,10 @@
     <string name="app_tagline">Твоё аниме, твои источники.</string>
     <string name="download_channel_name">Загрузки</string>
     <string name="download_channel_description">Ход загрузки эпизодов для просмотра офлайн.</string>
+    <string name="player_style">Стиль плеера</string>
+    <string name="player_style_desc">Выберите вид элементов управления</string>
+    <string name="player_style_classic">Классический</string>
+    <string name="player_style_minimal">Минимальный</string>
+    <string name="player_episodes">Серии</string>
+    <string name="player_more">Ещё</string>
 </resources>

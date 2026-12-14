@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.about
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import android.content.Intent
@@ -148,7 +149,7 @@ fun CommitsScreen(container: AppContainer, navController: NavHostController) {
                         description = "Reading github.com/Ansu216/Anisu",
                         showDivider = false,
                         trailing = {
-                            CircularProgressIndicator(
+                            ChristmasProgress(
                                 modifier = Modifier.size(18.dp),
                                 color = AnsuColors.Accent,
                                 strokeWidth = 2.dp,

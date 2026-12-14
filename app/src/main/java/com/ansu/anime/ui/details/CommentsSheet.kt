@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.GlassModalBottomSheet
 import androidx.compose.foundation.background
@@ -191,7 +192,7 @@ private fun ThreadList(state: CommentsUiState, signedIn: Boolean, viewModel: Com
                 item(key = "more-threads") {
                     androidx.compose.runtime.LaunchedEffect(threads.size) { viewModel.loadMoreThreads() }
                     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+                        ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
                     }
                 }
             }
@@ -274,7 +275,7 @@ private fun CommentList(state: CommentsUiState, signedIn: Boolean, viewModel: Co
                 item {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         if (state.loadingComments) {
-                            CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+                            ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
                         } else {
                             TextButton(onClick = viewModel::loadMore) { Text("Load more comments") }
                         }
@@ -416,7 +417,7 @@ private fun Composer(
                         modifier = Modifier.weight(1f),
                     )
                     if (state.sending) {
-                        CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.padding(12.dp).size(24.dp))
+                        ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.padding(12.dp).size(24.dp))
                     } else {
                         BouncyIconButton(onClick = onSend, enabled = canSend) {
                             Icon(
@@ -445,7 +446,7 @@ private fun AttachmentPreview(picture: CommentAttachment, onRemove: () -> Unit, 
             )
             if (picture.uploading) {
                 Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+                    ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
                 }
             }
         }
@@ -468,7 +469,7 @@ private fun AttachmentPreview(picture: CommentAttachment, onRemove: () -> Unit, 
 @Composable
 private fun CenteredSpinner() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = AnsuColors.Accent)
+        ChristmasProgress(color = AnsuColors.Accent)
     }
 }
 

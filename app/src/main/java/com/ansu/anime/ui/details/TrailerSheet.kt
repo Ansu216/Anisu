@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.GlassModalBottomSheet
 import android.annotation.SuppressLint
@@ -190,7 +191,7 @@ fun TrailerSheet(trailer: Trailer, trailerRepository: TrailerRepository, onDismi
                         },
                         modifier = Modifier.fillMaxSize(),
                     )
-                    else -> CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 3.dp)
+                    else -> ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 3.dp)
                 }
             }
         }
