@@ -1,5 +1,11 @@
 package com.ansu.anime.ui.player
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import com.ansu.anime.core.model.SEpisode
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -56,6 +62,48 @@ import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.theme.AnsuColors
 
 private val Glass = Color.Black.copy(alpha = 0.4f)
+
+/**
+ * The Episodes pill's picture: the real thumbnails of this episode and the next two, stacked like a pile of cards
+ * with the one playing now in front. An episode with no thumbnail of its own shows the show's banner (or poster), as
+ * the episode list does, and a plain card only when the show has neither.
+ */
+@Composable
+private fun EpisodeStack(episodes: List<SEpisode>, current: SEpisode?, fallbackUrl: String?) {
+    val ordered = remember(episodes) { episodes.sortedBy { it.episodeNumber } }
+    val index = ordered.indexOfFirst { current != null && it.id == current.id && it.episodeNumber == current.episodeNumber }
+    // Front card first: this episode, then the ones after it (the ones before it when it is near the end).
+    val pile = remember(ordered, index, current) {
+        val after = if (index >= 0) ordered.drop(index + 1).take(2) else ordered.take(2)
+        val before = if (index > 0 && after.size < 2) ordered.take(index).takeLast(2 - after.size).reversed() else emptyList()
+        listOfNotNull(current ?: ordered.firstOrNull()) + after + before
+    }.take(3)
+    val fallback = fallbackUrl?.takeIf { it.isNotBlank() }
+    val cardW = 34.dp
+    val cardH = 20.dp
+    Box(modifier = Modifier.size(width = cardW + 12.dp, height = cardH + 6.dp)) {
+        // Draw the back card first so the playing episode ends up on top.
+        for (k in pile.indices.reversed()) {
+            val episode = pile[k]
+            val shape = RoundedCornerShape(4.dp)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .offset(x = 6.dp * k, y = (-3).dp * k)
+                    .size(cardW - 3.dp * k, cardH - 2.dp * k)
+                    .graphicsLayer { alpha = 1f - 0.22f * k }
+                    .clip(shape)
+                    .background(Color.White.copy(alpha = 0.16f))
+                    .border(1.dp, Color.White.copy(alpha = if (k == 0) 0.9f else 0.55f), shape),
+            ) {
+                val url = episode.thumbnailUrl?.takeIf { it.isNotBlank() } ?: fallback
+                if (url != null) {
+                    AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
+            }
+        }
+    }
+}
 
 /** The Minimal landscape player: title block, three round transport buttons, two small pills and a slim seek bar. */
 @Composable
@@ -117,7 +165,12 @@ internal fun MinimalControlsOverlay(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Rounded.VideoLibrary, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        EpisodeStack(
+                            episodes = state.episodes,
+                            current = state.episode,
+                            // The same fallback the episode list uses: the show's banner, else its poster.
+                            fallbackUrl = state.anime?.bannerUrl ?: state.anime?.posterUrl,
+                        )
                         Text(stringResource(R.string.player_episodes), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Box(modifier = Modifier.clip(CircleShape).background(Glass)) {

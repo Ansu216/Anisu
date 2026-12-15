@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.player
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import com.ansu.anime.data.prefs.PlayerPrefs
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.app.Activity
@@ -108,6 +111,9 @@ private val FitModes = listOf(
     "Fill" to AspectRatioFrameLayout.RESIZE_MODE_FILL,
     "Zoom" to AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
 )
+/** What the pill says for each of [FitModes], in the same order: plain words for what the picture now does. */
+private val FitDescriptions = listOf("Fit to screen", "Stretched", "Zoomed to fill")
+
 /** How long the side panel takes to slide in and out; the video, the pill and the seek bar move in step with it. */
 private const val PANEL_ANIMATION_MS = 380
 
@@ -257,6 +263,15 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     val titleLanguage by container.appearancePrefs.titleLanguage.collectAsStateWithLifecycle()
     var locked by remember { mutableStateOf(false) }
     var fitIndex by remember { mutableIntStateOf(0) }
+    // The short pill that names what the Size or Speed button just chose (like "10 seconds" after a double tap).
+    var modeHint by remember { mutableStateOf<String?>(null) }
+    var modeHintTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(modeHintTick) {
+        if (modeHintTick > 0) {
+            delay(1600)
+            modeHint = null
+        }
+    }
     // Double tap to seek and hold to speed up are always on; they no longer have a switch in Settings.
     val doubleTapSeek = true
     val swipeSeek by container.playerPrefs.swipeSeek.collectAsStateWithLifecycle()
@@ -541,10 +556,16 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }
         },
-        onFit = { fitIndex = (fitIndex + 1) % FitModes.size },
+        onFit = {
+            fitIndex = (fitIndex + 1) % FitModes.size
+            modeHint = FitDescriptions[fitIndex]
+            modeHintTick++
+        },
         onSpeed = {
             val next = Speeds[(Speeds.indexOf(state.speed).takeIf { it >= 0 } ?: 1).plus(1) % Speeds.size]
             viewModel.setSpeed(next)
+            modeHint = next.speedLabel()
+            modeHintTick++
         },
         onSubs = { if (isLandscape) panel = PlayerPanel.SUBS else sheet = PlayerSheet.SUBS },
         onAudio = { if (isLandscape) panel = PlayerPanel.AUDIO else sheet = PlayerSheet.AUDIO },
@@ -714,6 +735,8 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
                     }
                 }
                 PausedOverlay(visible = showPauseScreen, info = pausedInfo, onTouch = onPauseScreenTouch, compact = true)
+                if (com.ansu.anime.ui.components.christmasFxOn("player") && showPauseScreen) com.ansu.anime.ui.components.LogoSnow(Modifier.fillMaxSize(), alpha = 0.5f)
+                ModeHintPill(modeHint)
                 StartingScreen(
                     visible = showStarting,
                     backdropUrl = startingBackdrop,
@@ -739,6 +762,8 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
 
         if (isLandscape) {
             PausedOverlay(visible = showPauseScreen, info = pausedInfo, onTouch = onPauseScreenTouch)
+            if (com.ansu.anime.ui.components.christmasFxOn("player") && showPauseScreen) com.ansu.anime.ui.components.LogoSnow(Modifier.fillMaxSize(), alpha = 0.5f)
+            ModeHintPill(modeHint)
             StartingScreen(
                 visible = showStarting,
                 backdropUrl = startingBackdrop,
@@ -1155,4 +1180,31 @@ private fun Modifier.freeWidth(panelWidth: Dp, progress: () -> Float): Modifier 
     val height = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
     val placeable = measurable.measure(Constraints.fixed(width, height))
     layout(width, height) { placeable.placeRelative(0, 0) }
+}
+
+/** A small pill at the top of the picture that says what the last Size or Speed press chose, then fades away. */
+@Composable
+private fun ModeHintPill(text: String?) {
+    // Keep the last words while the pill fades out, so it does not go blank before it disappears.
+    var shown by remember { mutableStateOf("") }
+    if (text != null) shown = text
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        androidx.compose.animation.AnimatedVisibility(
+            visible = text != null,
+            enter = androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.fadeOut(),
+            modifier = Modifier.padding(top = 28.dp),
+        ) {
+            Text(
+                text = shown,
+                color = Color.White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.Black.copy(alpha = 0.6f))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+    }
 }

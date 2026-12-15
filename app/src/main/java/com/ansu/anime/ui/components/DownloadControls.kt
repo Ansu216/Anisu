@@ -43,7 +43,15 @@ import com.ansu.anime.ui.theme.AnsuColors
 fun EpisodeDownloadButton(status: DownloadStatus?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val phase = status?.phase
     BouncyIconButton(onClick = onClick, modifier = modifier.size(40.dp)) {
-        when (phase) {
+        val giftOn = com.ansu.anime.ui.components.christmasFxOn("gift")
+        if (giftOn && (phase == DownloadPhase.Completed || phase == DownloadPhase.Preparing || phase == DownloadPhase.Queued || phase == DownloadPhase.Downloading)) {
+            // "Download gift": red rises in the box with the download, and the lid pops open once it is saved.
+            val percent = status?.percent ?: -1f
+            com.ansu.anime.ui.components.GiftProgress(
+                progress = if (phase == DownloadPhase.Downloading && percent >= 0f) (percent / 100f).coerceIn(0f, 1f) else null,
+                done = phase == DownloadPhase.Completed,
+            )
+        } else when (phase) {
             DownloadPhase.Completed ->
                 Icon(Icons.Filled.DownloadDone, contentDescription = "Downloaded", tint = AnsuColors.Accent, modifier = Modifier.size(22.dp))
             DownloadPhase.Preparing, DownloadPhase.Queued ->

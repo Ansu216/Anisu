@@ -80,6 +80,13 @@ class AppContainer(context: Context) {
     val sourceTester: SourceTester = SourceTester(okHttpClient, sourceHealth, diagnostics)
     val captchaNotifier: com.ansu.anime.extension.CaptchaNotifier = com.ansu.anime.extension.CaptchaNotifier(appContext, diagnostics)
 
+    init {
+        // A source's own requests never open a verification popup: they notify (once per site), and solving it from
+        // Extensions > Verify takes the notification down again.
+        eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.onNeeded = { _, host -> captchaNotifier.notifyNeeded(host, host) }
+        eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.onSolved = { host -> captchaNotifier.clear(host) }
+    }
+
     val apiErrorHandler: ApiErrorHandler = ApiErrorHandler(diagnostics)
 
     val aniListAuthManager: AniListAuthManager = AniListAuthManager(appContext)

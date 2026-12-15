@@ -475,7 +475,14 @@ internal fun SkipOutroButton(label: String, progress: Float = 0f, onClick: () ->
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
-        Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        if (com.ansu.anime.ui.components.christmasFxOn("player")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                com.ansu.anime.ui.components.GiftGlyph()
+                Text("  $label", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+        } else {
+            Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 

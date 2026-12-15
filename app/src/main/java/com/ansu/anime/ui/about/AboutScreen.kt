@@ -208,6 +208,7 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                         lastLogoTap = now
                         val allUnlocked = container.playerPrefs.castUnlocked.value && container.appearancePrefs.tabletUnlocked.value
                         when {
+                            logoTaps == 3 -> com.ansu.anime.ui.components.ChristmasEvents.sleigh.tryEmit(Unit)
                             logoTaps >= 7 -> {
                                 logoTaps = 0
                                 if (allUnlocked) {

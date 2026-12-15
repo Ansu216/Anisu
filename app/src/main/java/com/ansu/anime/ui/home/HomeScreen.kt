@@ -162,6 +162,7 @@ fun HomeScreen(
 
                 // Every section after the hero renders in the order chosen in Settings > Home layout;
                 // a section switched off there is skipped here.
+                item(key = "christmas-countdown") { com.ansu.anime.ui.components.ChristmasCountdownChip() }
                 for (section in layoutOrder) {
                     if (section in hiddenSections) continue
                     when {

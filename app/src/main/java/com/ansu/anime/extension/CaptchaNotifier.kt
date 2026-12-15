@@ -52,6 +52,8 @@ class CaptchaNotifier(
             diagnostics?.log(LogCategory.APP, "Captcha notification for $host not posted: notifications are blocked")
             return false
         }
+        // A request that was stopped inside the network layer only knows the site, not the source's name.
+        val named = sourceName != host
         return runCatching {
             ensureChannel()
             val open = PendingIntent.getActivity(
@@ -63,12 +65,12 @@ class CaptchaNotifier(
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setLargeIcon(NotificationIcons.largeIcon(context))
-                .setContentTitle("$sourceName needs verification")
+                .setContentTitle(if (named) "$sourceName needs verification" else "A source needs verification")
                 .setContentText("Solve the captcha in Extensions > Installed to use it")
                 .setStyle(
                     NotificationCompat.BigTextStyle().bigText(
-                        "$host is asking for a human check. Open Extensions > Installed and tap Verify on $sourceName; " +
-                            "once it is solved the source works again.",
+                        "$host is asking for a human check. Open Extensions > Installed and tap Verify on " +
+                            (if (named) sourceName else "the source that uses it") + "; once it is solved the source works again.",
                     ),
                 )
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)

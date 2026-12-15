@@ -1,6 +1,16 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.launch
+import kotlin.math.PI
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -29,7 +39,27 @@ val LocalIceFrame = staticCompositionLocalOf { false }
  */
 fun Modifier.iceFrame(corner: Dp = 12.dp): Modifier = composed {
     if (!LocalIceFrame.current) return@composed Modifier
-    Modifier.drawWithCache {
+    // "Cracking ice": a long press on the poster cracks the ice. The press is only watched, never consumed.
+    val crackOn = christmasFxOn("crack")
+    val crack = remember { Animatable(0f) }
+    val crackFade = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
+    val watch = if (crackOn) {
+        Modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                if (awaitLongPressOrCancellation(down.id) != null) {
+                    scope.launch {
+                        crackFade.snapTo(0f)
+                        crack.snapTo(0f)
+                        crack.animateTo(1f, tween(650))
+                        crackFade.animateTo(1f, tween(1100))
+                    }
+                }
+            }
+        }
+    } else Modifier
+    watch.drawWithCache {
         val s = size.width / 200f
         val w = size.width
         val h = size.height
@@ -77,6 +107,24 @@ fun Modifier.iceFrame(corner: Dp = 12.dp): Modifier = composed {
         }
         val facets = listOf(46f to 16f, 34f to 28f, 20f to 41f, 11f to 70f)
 
+        // Crack lines: seven jagged branches out of the middle, drawn a little further as the crack grows.
+        val cracks = List(7) { k ->
+            var seed = k * 977 + 13
+            fun r(): Float { seed = (seed * 9301 + 49297) % 233280; return seed / 233280f - 0.5f }
+            val ang = (k * 51f + r() * 30f) * (PI.toFloat() / 180f)
+            val reach = maxOf(w, h) * 0.75f
+            val cx = w / 2f
+            val cy = h / 2f
+            List(9) { j ->
+                val f = j / 8f
+                val jitter = r() * 14f * s * (if (j == 0) 0f else 1f)
+                Offset(
+                    cx + kotlin.math.cos(ang) * reach * f - kotlin.math.sin(ang) * jitter,
+                    cy + kotlin.math.sin(ang) * reach * f + kotlin.math.cos(ang) * jitter,
+                )
+            }
+        }
+
         onDrawWithContent {
             drawContent()
             drawPath(ring, iceBrush, alpha = 0.92f)
@@ -117,6 +165,23 @@ fun Modifier.iceFrame(corner: Dp = 12.dp): Modifier = composed {
             drawPath(bow, gold)
             drawPath(bow, Color(0xFFE0B94C), style = Stroke(width = 0.8f * s))
             drawCircle(Color(0xFFF4C542), 2.4f * s, p(25f, 273f))
+
+            val grow = crack.value
+            val vis = 1f - crackFade.value
+            if (grow > 0f && vis > 0f) {
+                cracks.forEach { line ->
+                    val upTo = grow * (line.size - 1)
+                    for (j in 0 until line.size - 1) {
+                        if (j >= upTo) break
+                        val part = (upTo - j).coerceAtMost(1f)
+                        val a = line[j]
+                        val b = line[j + 1]
+                        val end = Offset(a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part)
+                        drawLine(Color(0xFF3B6FA0).copy(alpha = 0.55f * vis), a, end, 2.2f * s, StrokeCap.Round)
+                        drawLine(Color.White.copy(alpha = 0.95f * vis), a, end, 1.1f * s, StrokeCap.Round)
+                    }
+                }
+            }
         }
     }
 }

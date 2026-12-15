@@ -46,6 +46,10 @@ class CloudflareInterceptor(
         val request = withVerifiedAgent(chain.request())
         val response = chain.proceed(request)
         if (response.code !in ERROR_CODES || response.header("Server") !in SERVER_CHECK) return response
+        // Only a real challenge page is worth solving. Cloudflare also serves plain 403s (a blocked path, hotlink
+        // protection) and 503s (the site is down) that no captcha can fix; those go straight back to the source, and a
+        // valid cf_clearance cookie is left alone instead of being thrown away and asked for again.
+        if (!isChallenge(response)) return response
 
         // Already on the main thread (nothing in Ansu does network I/O there): blocking it would deadlock.
         if (Looper.myLooper() == Looper.getMainLooper()) return response
@@ -58,13 +62,14 @@ class CloudflareInterceptor(
                 resolveWithWebView(request, oldCookie)
                 VerifiedAgents.remember(request.url.toString(), request.header("User-Agent") ?: defaultUserAgentProvider())
             } catch (e: CloudflareBypassException) {
-                // The hidden page could not get through, so there is a real captcha: ask the person to solve it.
+                // The hidden page could not get through, so there is a real captcha. No popup: the person gets a
+                // notification and solves it from Extensions > Verify, so this request fails now.
                 val agent = request.header("User-Agent") ?: defaultUserAgentProvider()
                 if (!CaptchaCoordinator.awaitManual(request.url, agent)) throw e
             }
             chain.proceed(withVerifiedAgent(chain.request()))
         } catch (e: CloudflareBypassException) {
-            throw IOException("Cloudflare verification was not completed; use Verify in browser on the source and retry", e)
+            throw IOException("This source needs verification. Open Extensions > Installed and tap Verify (a notification was sent), then retry", e)
         } catch (e: IOException) {
             throw e
         } catch (e: Exception) {
@@ -99,8 +104,11 @@ class CloudflareInterceptor(
                                 bypassed = true
                                 latch.countDown()
                             }
-                            // The first load did not hit a challenge at all: nothing to wait for.
-                            if (url == origUrl && !challengeFound) latch.countDown()
+                            // The first load did not hit a challenge at all: nothing to solve, so the request just goes again.
+                            if (url == origUrl && !challengeFound) {
+                                bypassed = true
+                                latch.countDown()
+                            }
                         }
 
                         override fun onReceivedError(
@@ -140,6 +148,16 @@ class CloudflareInterceptor(
         if (!bypassed) throw CloudflareBypassException()
     }
 
+    /**
+     * True when [response] is Cloudflare's "verify you are human" page: its `cf-mitigated: challenge` header, or the
+     * page's own wording. A 403 or 503 without either is an ordinary error.
+     */
+    private fun isChallenge(response: Response): Boolean {
+        if (response.header("cf-mitigated").equals("challenge", ignoreCase = true)) return true
+        val body = runCatching { response.peekBody(256L * 1024).string() }.getOrDefault("")
+        return CHALLENGE_MARKERS.any { body.contains(it, ignoreCase = true) }
+    }
+
     /** Headers the WebView accepts; an unsafe one makes it fail with ERR_INVALID_ARGUMENT. */
     private fun safeHeaders(headers: Headers): Map<String, String> = headers
         .filter { (name, value) -> isSafe(name, value) }
@@ -161,6 +179,7 @@ class CloudflareInterceptor(
         val ERROR_CODES = listOf(403, 503)
         val SERVER_CHECK = arrayOf("cloudflare-nginx", "cloudflare")
         val COOKIE_NAMES = listOf(CLEARANCE)
+        val CHALLENGE_MARKERS = listOf("Just a moment", "challenge-platform", "cf-chl", "Checking your browser", "cf-browser-verification")
         val UNSAFE_HEADERS = listOf(
             "content-length", "host", "trailer", "te", "upgrade", "cookie2", "keep-alive", "transfer-encoding",
             "set-cookie",

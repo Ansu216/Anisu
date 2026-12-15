@@ -7,7 +7,12 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +31,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -53,6 +60,11 @@ object ChristmasFx {
         Triple("seestar", "See more star", "The shelf arrow becomes a pulsing gold star that throws sparkles when pressed."),
         Triple("frost", "Frosty edges", "Frost creeps in from the corners of Home and Search while they load."),
         Triple("hero", "Details snow and icicles", "Snow drifts over the details banner and icicles hang under the title."),
+        Triple("player", "Player snow and gift chip", "Faint snow over the paused picture, and a gift on the Skip intro/outro chip."),
+        Triple("gift", "Download gift", "The episode download button fills a gift with red as it downloads and pops the lid when saved."),
+        Triple("sleigh", "Sleigh Easter egg", "Three quick taps on the logo in About send Santa's sleigh across the screen."),
+        Triple("crack", "Cracking ice Easter egg", "Press and hold an ice-framed poster and the ice cracks. Needs the Ice poster frame."),
+        Triple("countdown", "Christmas countdown", "A chip on Home counts the days to Christmas, with confetti on the day."),
     )
 }
 
@@ -65,7 +77,12 @@ fun ChristmasAnsuTheme(container: AppContainer, content: @Composable () -> Unit)
     val fx by container.appearancePrefs.christmasFx.collectAsStateWithLifecycle()
     val developer by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalChristmasFx provides (if (developer) fx else emptySet())) {
-        AnsuTheme(content = content)
+        AnsuTheme {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                content()
+                SleighOverlay()
+            }
+        }
     }
 }
 
@@ -83,7 +100,7 @@ private fun DrawScope.flake(c: Offset, r: Float, color: Color, stroke: Float) {
 
 /** Snow drifting down over the logo while the start-up animation plays. */
 @Composable
-fun LogoSnow(modifier: Modifier = Modifier) {
+fun LogoSnow(modifier: Modifier = Modifier, alpha: Float = 0.9f) {
     val clock = rememberInfiniteTransition(label = "logoSnow")
     val t by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(5000, easing = LinearEasing), RepeatMode.Restart), label = "t")
     Canvas(modifier) {
@@ -94,7 +111,7 @@ fun LogoSnow(modifier: Modifier = Modifier) {
             val ph = ((i * 104729) % 89) / 89f
             val y = (((t * k + ph) % 1f) * (size.height + 12f * d)) - 6f * d
             val x = a * size.width + sin(((t * k + ph) * 2f * PI).toFloat()) * 6f * d
-            drawCircle(Color.White.copy(alpha = 0.9f), (1.2f + (i % 3) * 0.7f) * d, Offset(x, y))
+            drawCircle(Color.White.copy(alpha = alpha), (1.2f + (i % 3) * 0.7f) * d, Offset(x, y))
         }
     }
 }
@@ -367,4 +384,190 @@ private fun DrawScope.drawRoundRectBar(w: Float, y: Float, d: Float) {
         Offset(0f, y - 1.5f * d), androidx.compose.ui.geometry.Size(w, 3f * d),
         androidx.compose.ui.geometry.CornerRadius(1.5f * d),
     )
+}
+
+// ---------------------------------------------------------------- 9 + 10. Gift: skip chip and download progress
+
+/** A small gift, drawn on a 24 x 24 grid. [fill] is how much of the box is red (1 = full, -1 = full), [lift] raises and tips the lid. */
+private fun DrawScope.drawGift(extent: Float, fill: Float, lift: Float) {
+    val u = extent / 24f
+    fun o(x: Float, y: Float) = Offset(x * u, y * u)
+    val red = Color(0xFFE0344B)
+    val gold = Color(0xFFFFE9A8)
+    // Box: an outline, filled red from the bottom up.
+    val body = androidx.compose.ui.geometry.Size(18f * u, 11f * u)
+    drawRect(Color.White.copy(alpha = 0.18f), o(3f, 11f), body)
+    val f = if (fill < 0f) 1f else fill.coerceIn(0f, 1f)
+    if (f > 0f) drawRect(red, o(3f, 22f - 11f * f), androidx.compose.ui.geometry.Size(18f * u, 11f * f * u))
+    drawRect(gold, o(11f, 11f), androidx.compose.ui.geometry.Size(2f * u, 11f * u))
+    drawRect(Color.White.copy(alpha = 0.8f), o(3f, 11f), body, style = Stroke(width = 1.1f * u))
+    // Lid, with its bow: it lifts and tips when the gift is open.
+    val l = lift.coerceAtLeast(0f)
+    withTransform({
+        translate(left = 1.5f * l * u, top = -5f * l * u)
+        rotate(14f * l, pivot = o(21f, 7f))
+    }) {
+        drawRect(Color(0xFFF25A6E), o(2f, 7f), androidx.compose.ui.geometry.Size(20f * u, 4f * u))
+        drawRect(gold, o(11f, 7f), androidx.compose.ui.geometry.Size(2f * u, 4f * u))
+        val bow = Path().apply {
+            moveTo(12f * u, 7f * u); cubicTo(5f * u, 0f * u, 4f * u, 7f * u, 12f * u, 7f * u)
+            moveTo(12f * u, 7f * u); cubicTo(19f * u, 0f * u, 20f * u, 7f * u, 12f * u, 7f * u)
+        }
+        drawPath(bow, gold)
+        drawCircle(Color(0xFFF4C542), 1.4f * u, o(12f, 7f))
+    }
+    if (l > 0.3f) {
+        val a = (l - 0.3f).coerceIn(0f, 1f)
+        for (k in 0 until 3) drawLine(Color.White.copy(alpha = a), o(8f + k * 4f, 5f - l * 2f), o(8f + k * 4f, 3f - l * 2f), 1f * u, StrokeCap.Round)
+    }
+}
+
+/** A small gift to put beside a label, with its lid hopping now and then. [open] tips the lid off for good. */
+@Composable
+fun GiftGlyph(modifier: Modifier = Modifier, open: Boolean = false) {
+    val clock = rememberInfiniteTransition(label = "giftGlyph")
+    val t by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart), label = "t")
+    Canvas(modifier.size(18.dp)) {
+        val hop = if (t > 0.8f) sin(((t - 0.8f) / 0.2f * PI).toFloat()) * 0.45f else 0f
+        drawGift(size.minDimension, -1f, if (open) 1f else hop)
+    }
+}
+
+/** The download button's gift: red rises in the box as the file comes in, and the lid pops open when it is saved. */
+@Composable
+fun GiftProgress(progress: Float?, done: Boolean, modifier: Modifier = Modifier) {
+    val lift by androidx.compose.animation.core.animateFloatAsState(
+        if (done) 1f else 0f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 300f),
+        label = "giftLift",
+    )
+    val clock = rememberInfiniteTransition(label = "giftHop")
+    val hop by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart), label = "hop")
+    Canvas(modifier.size(24.dp)) {
+        val bounce = if (progress == null && !done) -kotlin.math.abs(sin((hop * PI).toFloat())) * 2f * density else 0f
+        translate(top = bounce) {
+            drawGift(size.minDimension, if (done) -1f else (progress ?: 0.35f), lift)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 11. Easter eggs: the sleigh
+
+/** One-shot events the Christmas overlays listen for. */
+object ChristmasEvents {
+    /** Fired by three quick taps on the logo in About. */
+    val sleigh = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+}
+
+/** Santa's sleigh flying across the top of the screen when [ChristmasEvents.sleigh] fires. Shown over the whole app. */
+@Composable
+fun SleighOverlay() {
+    val on = christmasFxOn("sleigh")
+    val fly = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(on) {
+        if (on) ChristmasEvents.sleigh.collect {
+            fly.snapTo(0f)
+            fly.animateTo(1f, tween(4800, easing = LinearEasing))
+        }
+    }
+    if (!on || fly.value >= 1f) return
+    Canvas(Modifier.fillMaxSize()) {
+        val d = density
+        val p = fly.value
+        val x = -150f * d + (size.width + 300f * d) * p
+        val y = 110f * d - 46f * d * sin((p * PI).toFloat()) + 6f * d * sin((p * 14f * PI).toFloat())
+        // Sparkles left behind.
+        for (k in 1..14) {
+            val tx = x - 70f * d - k * 15f * d
+            val ty = y + sin((k + p * 20f).toFloat()) * 7f * d
+            drawCircle(Color.White.copy(alpha = (1f - k / 15f) * 0.85f), (2.4f - k * 0.12f).coerceAtLeast(0.6f) * d, Offset(tx, ty))
+        }
+        withTransform({
+            translate(left = x, top = y)
+            scale(d, d, pivot = Offset.Zero)
+            rotate(-4f * sin((p * 6f * PI).toFloat()), pivot = Offset.Zero)
+        }) {
+            val red = Color(0xFFD62839)
+            val gold = Color(0xFFF4C542)
+            val brown = Color(0xFF8A5A33)
+            // Reins.
+            drawLine(Color(0xFF5A3B1E), Offset(-8f, -6f), Offset(26f, -4f), 1.2f)
+            // Reindeer.
+            drawOval(brown, Offset(24f, -10f), androidx.compose.ui.geometry.Size(36f, 16f))
+            drawCircle(brown, 7f, Offset(62f, -12f))
+            drawLine(brown, Offset(30f, 4f), Offset(27f, 16f), 2.2f, StrokeCap.Round)
+            drawLine(brown, Offset(36f, 4f), Offset(39f, 16f), 2.2f, StrokeCap.Round)
+            drawLine(brown, Offset(50f, 4f), Offset(47f, 16f), 2.2f, StrokeCap.Round)
+            drawLine(brown, Offset(56f, 4f), Offset(59f, 16f), 2.2f, StrokeCap.Round)
+            drawLine(brown, Offset(61f, -18f), Offset(58f, -27f), 1.6f, StrokeCap.Round)
+            drawLine(brown, Offset(64f, -18f), Offset(68f, -27f), 1.6f, StrokeCap.Round)
+            drawCircle(Color(0xFFFF4D4D).copy(alpha = 0.3f), 8f, Offset(68f, -10f))
+            drawCircle(Color(0xFFFF4D4D), 3.4f, Offset(68f, -10f))
+            drawCircle(Color.Black, 1.2f, Offset(64f, -14f))
+            // Sleigh: body, runner, Santa and a sack of gifts.
+            val body = Path().apply {
+                moveTo(-62f, -14f); lineTo(-18f, -14f); quadraticBezierTo(-8f, -6f, -10f, 8f); lineTo(-52f, 10f); close()
+            }
+            drawPath(body, red)
+            val runner = Path().apply { moveTo(-68f, 15f); lineTo(-16f, 15f); quadraticBezierTo(-4f, 14f, -4f, 3f) }
+            drawPath(runner, gold, style = Stroke(width = 2.4f, cap = StrokeCap.Round))
+            drawCircle(brown, 9f, Offset(-54f, -20f))
+            drawCircle(Color(0xFFFFD9B0), 6f, Offset(-34f, -22f))
+            val hat = Path().apply { moveTo(-40f, -25f); lineTo(-28f, -25f); lineTo(-36f, -38f); close() }
+            drawPath(hat, red)
+            drawCircle(Color.White, 2.6f, Offset(-36f, -38f))
+            drawRect(Color.White, Offset(-41f, -26f), androidx.compose.ui.geometry.Size(14f, 3f))
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 12. Days to Christmas
+
+/** A chip counting down to 25 December (1 to 25 December only); on the day itself it throws confetti once. */
+@Composable
+fun ChristmasCountdownChip(modifier: Modifier = Modifier) {
+    if (!christmasFxOn("countdown")) return
+    val today = androidx.compose.runtime.remember { java.time.LocalDate.now() }
+    if (today.monthValue != 12 || today.dayOfMonth > 25) return
+    val days = (25 - today.dayOfMonth)
+    val label = when (days) {
+        0 -> "Merry Christmas!"
+        1 -> "1 day to Christmas"
+        else -> "$days days to Christmas"
+    }
+    val burst = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (days == 0) 0f else 1f) }
+    androidx.compose.runtime.LaunchedEffect(days) { if (days == 0) burst.animateTo(1f, tween(2200, easing = LinearEasing)) }
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    androidx.compose.foundation.layout.Box(modifier.padding(start = 20.dp, top = 8.dp)) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier
+                .clip(shape)
+                .background(Color(0x33FF4D4D))
+                .border(1.dp, Color(0x99FF4D4D), shape)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            GiftGlyph(open = days == 0)
+            androidx.compose.material3.Text(
+                text = "  $label",
+                color = AnsuColors.TextPrimary,
+                fontSize = 13.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            )
+        }
+        if (burst.value < 1f) {
+            Canvas(Modifier.matchParentSize()) {
+                val b = burst.value
+                val c = Offset(size.width / 2f, size.height / 2f)
+                val colors = listOf(Color(0xFFFF4D4D), Color(0xFF4DDB7A), Color(0xFFFFD54A), Color(0xFF5AB8FF), Color.White)
+                for (i in 0 until 46) {
+                    val a = ((i * 7919) % 97) / 97f * 2f * PI.toFloat()
+                    val speed = (0.5f + ((i * 104729) % 89) / 89f) * 160f * density
+                    val px = c.x + kotlin.math.cos(a) * speed * b
+                    val py = c.y + sin(a) * speed * b + 140f * density * b * b
+                    drawCircle(colors[i % colors.size].copy(alpha = 1f - b), (2f + (i % 3)) * density, Offset(px, py))
+                }
+            }
+        }
+    }
 }

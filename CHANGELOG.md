@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **The last Christmas animations, five more switches in Developer options.**
+
 - [APK] **Four more Christmas animations, each with its own switch in Developer options.**
 
 - [APK] **Four Christmas animations, each with its own switch in Developer options (Christmas animations).**
@@ -49,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Size and Speed now say what they chose.**
+- [APK] **The Minimal player's Episodes pill shows real thumbnails.**
 - [APK] **The Classic seek bar floats its handle like the Minimal bar.**
 
 - [APK] **CloudStream plugin support is built from the library sources in the repository instead of a JitPack artifact.**
@@ -72,6 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.**
 
 ### Fixed
+
+- [APK] **Source verification never pops up any more; it sends a notification instead.**
 
 - [APK] **CloudStream plugin settings no longer leave a dimmed empty screen.**
 

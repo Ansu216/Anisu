@@ -17,8 +17,8 @@ import java.util.concurrent.TimeoutException
  * captcha overlay shows it, the person solves the page in a visible WebView, and [finish] wakes the request up so
  * it is repeated with the fresh cookie (the cookie store is shared with the WebView).
  *
- * One request per site is shown at a time, however many calls are waiting on it. A site the person turned away
- * is left alone for [COOLDOWN_MS], so a source that fires ten requests does not ask ten times.
+ * Only a request the person starts themselves (Extensions > Verify) shows the page. A source's own requests never
+ * open anything: they send a notification through [onNeeded] and fail.
  */
 object CaptchaCoordinator {
 
@@ -47,39 +47,23 @@ object CaptchaCoordinator {
         _pending.value = entries.values.firstOrNull()?.request
     }
 
-    /** Blocks the calling (network) thread until the captcha is solved, turned away, or [timeoutSeconds] pass. */
+    /** Called (off the main thread) when a source's request needs a captcha: the app turns it into a notification. */
+    @Volatile
+    var onNeeded: ((url: String, host: String) -> Unit)? = null
+
+    /** Called when the person solved the captcha for a host, so its notification can be taken down. */
+    @Volatile
+    var onSolved: ((host: String) -> Unit)? = null
+
+    /**
+     * A request hit a captcha the hidden page could not pass. There is no popup any more: the person is told with a
+     * notification (once per site, see [onNeeded]) and they solve it from Extensions > Verify, which opens the page
+     * through [openManual]. The blocked request is not held up; it fails right away.
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun awaitManual(url: HttpUrl, userAgent: String, timeoutSeconds: Long = 85): Boolean {
-        val host = url.host
-        val entry = synchronized(lock) {
-            val until = cooldown[host]
-            if (until != null && System.currentTimeMillis() < until) return false
-            val existing = entries[host]
-            if (existing != null) {
-                existing
-            } else {
-                Entry(Request(nextId++, url.toString(), host, userAgent, direct = false), CompletableFuture()).also {
-                    entries[host] = it
-                    publish()
-                }
-            }
-        }
-        val solved = try {
-            entry.result.get(timeoutSeconds, TimeUnit.SECONDS)
-        } catch (_: TimeoutException) {
-            false
-        } catch (_: InterruptedException) {
-            false
-        } catch (_: ExecutionException) {
-            false
-        }
-        synchronized(lock) {
-            if (entries[host] === entry) {
-                entries.remove(host)
-                publish()
-            }
-            if (!solved) cooldown[host] = System.currentTimeMillis() + COOLDOWN_MS
-        }
-        return solved
+        runCatching { onNeeded?.invoke(url.toString(), url.host) }
+        return false
     }
 
     /** Opens the verification page for [url] on the person's request (nothing is waiting on it). */
@@ -102,7 +86,10 @@ object CaptchaCoordinator {
             val entry = entries.values.firstOrNull { it.request.id == id } ?: return
             entries.remove(entry.request.host)
             entry.result.complete(solved)
-            if (solved) _solved.value = _solved.value + 1
+            if (solved) {
+                _solved.value = _solved.value + 1
+                onSolved?.invoke(entry.request.host)
+            }
             publish()
         }
     }

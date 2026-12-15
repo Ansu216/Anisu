@@ -25,11 +25,10 @@ import kotlin.math.sin
 val LocalChristmasCards = staticCompositionLocalOf { false }
 
 private val BulbColors = listOf(Color(0xFFFF4D4D), Color(0xFF4DDB7A), Color(0xFFFFD54A), Color(0xFF5AB8FF))
-private const val FlakeCount = 16
 
 /**
- * The Christmas look for a list-view card: a string of twinkling fairy lights along the top edge, snow falling
- * inside the card, a snow drift that rises toward the right-hand corner with a tiny tree standing on it.
+ * The Christmas look for a list-view card: a string of twinkling fairy lights along the top edge and a snow drift
+ * that rises toward the right-hand corner with a tiny tree standing on it (the falling snow was taken out as too busy).
  * It draws on top of the card's content and does nothing when [LocalChristmasCards] is off. Put it after the
  * card's own `.clip(...)` so the snow stays inside the rounded corners.
  *
@@ -100,23 +99,8 @@ fun Modifier.christmasCard(cornerRadius: Dp = 16.dp): Modifier = composed {
             }
         }
 
-        // Falling flakes: fixed seeds, so every card has the same snowfall but the clock keeps it moving.
-        val seeds = List(FlakeCount) { i ->
-            val a = ((i * 7919) % 97) / 97f
-            val b = ((i * 104729) % 89) / 89f
-            floatArrayOf(a, b, 1f + (i % 3), 1.2f + (i % 4) * 0.7f)
-        }
-
         onDrawWithContent {
             drawContent()
-
-            // Falling snow, drawn under the drift so it lands in it.
-            seeds.forEach { s ->
-                val k = s[2]
-                val y = (((t * k + s[1]) % 1f) * (h + 10f * d)) - 5f * d
-                val x = s[0] * w + sin(((t * k + s[1]) * 2f * PI).toFloat()) * 5f * d
-                drawCircle(Color.White.copy(alpha = 0.85f), s[3] * d, Offset(x, y))
-            }
 
             drawPath(driftPath, driftBrush)
             drawPath(
