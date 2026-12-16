@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.ui.draw.drawBehind
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -107,8 +108,11 @@ fun StartupAnimation(
     val toastOut = remember { Animatable(0f) }
     // Kitty only: the cat ears pop onto the top of the A once it is in.
     val earPop = remember { Animatable(0f) }
-    val christmas = season == SeasonalTheme.CHRISTMAS
-    val snowFx = christmas && christmasFxOn("startup")
+    // On in the season, with the Christmas icon, or from the Developer options switch.
+    val startupFx = christmasFxOn("startup")
+    val christmas = season == SeasonalTheme.CHRISTMAS || appIcon == AppIcon.CHRISTMAS || startupFx
+    val snowFx = christmas && startupFx
+    val treeGrow = remember { Animatable(0f) }
     // Christmas only: the Santa hat drops onto the tip of the A once the A is in (0 = above it, 1 = on it).
     val hatDrop = remember { Animatable(if (christmas) 0f else 1f) }
     val logoAlpha = remember { Animatable(0f) }
@@ -136,7 +140,8 @@ fun StartupAnimation(
         if (bread) launch { toastOut.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
         // ...then the letters follow, which moves the A left because the row stays centred as it grows.
         reveal.animateTo(1f, tween(1000, easing = LinearEasing))
-        delay(450)
+        if (christmas) treeGrow.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
+        delay(if (christmas) 900 else 450)
         fade.animateTo(0f, tween(300))
         onFinished()
     }
@@ -164,7 +169,8 @@ fun StartupAnimation(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (themed) IconBackdrop(appIcon, Modifier.fillMaxSize())
+        if (christmas) AuroraBackdrop(Modifier.fillMaxSize())
+        else if (themed) IconBackdrop(appIcon, Modifier.fillMaxSize())
         Row {
             Box(
                 modifier = Modifier
@@ -275,6 +281,7 @@ fun StartupAnimation(
                     fontSize = letterSize,
                     slidePx = slidePx,
                     rise = bread,
+                    tree = if (christmas && letter == 'i') ({ treeGrow.value }) else null,
                     // A little air between the A and the first letter, inside that letter so the A starts centred.
                     leadingGap = if (index == 0) 6.dp else 0.dp,
                 )
@@ -306,10 +313,15 @@ private fun androidx.compose.foundation.layout.RowScope.RevealLetter(
     leadingGap: androidx.compose.ui.unit.Dp,
     /** Bread: each letter also swells up from the line it stands on, like dough rising. */
     rise: Boolean = false,
+    /** Christmas: draw a tree, grown by this much, in place of the letter. */
+    tree: (() -> Float)? = null,
 ) {
+    val baseline = androidx.compose.runtime.remember { intArrayOf(0) }
+    val em = with(LocalDensity.current) { fontSize.toPx() }
+    val treePad = with(LocalDensity.current) { (em * 0.12f).toDp() }
     Text(
         text = letter.toString(),
-        color = nameColor,
+        color = if (tree != null) Color.Transparent else nameColor,
         fontSize = fontSize,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
@@ -319,6 +331,7 @@ private fun androidx.compose.foundation.layout.RowScope.RevealLetter(
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
                 val p = letterProgress(reveal(), index)
+                baseline[0] = placeable[LastBaseline]
                 val width = (placeable.width * p).roundToInt()
                 // The baseline is passed on, or the row could not stand the letters on the same line as the A.
                 layout(width, placeable.height, mapOf(LastBaseline to placeable[LastBaseline])) {
@@ -334,7 +347,11 @@ private fun androidx.compose.foundation.layout.RowScope.RevealLetter(
                     transformOrigin = TransformOrigin(0.5f, 1f)
                 }
             }
-            .padding(start = leadingGap),
+            .drawBehind {
+                if (tree != null) drawLetterTree(size.width / 2f, baseline[0].toFloat(), em * 0.82f, tree())
+            }
+            // The tree is wider than an "i", so it gets a little more room.
+            .padding(start = if (tree != null) treePad else leadingGap, end = if (tree != null) treePad else 0.dp),
     )
 }
 

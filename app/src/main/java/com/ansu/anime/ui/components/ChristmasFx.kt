@@ -55,7 +55,7 @@ object ChristmasFx {
         Triple("startup", "Start-up snow", "The Santa hat wobbles when it lands and snow falls over the logo."),
         Triple("refresh", "Snowflake refresh", "Pull to refresh turns a snowflake as you pull and spins it while loading."),
         Triple("spinner", "Fairy-light spinner", "Loading spinners become a ring of twinkling fairy lights."),
-        Triple("tabbar", "Snowy tab bar", "A snow cap on the selected tab icon and a dusting along the bar's top edge."),
+        Triple("tabbar", "Christmas navigation bar", "Sketched Christmas tab icons with icicles hanging under the bar."),
         Triple("headerlights", "Header fairy lights", "A twinkling string of lights above each shelf title, like Trending Anime."),
         Triple("seestar", "See more star", "The shelf arrow becomes a pulsing gold star that throws sparkles when pressed."),
         Triple("frost", "Frosty edges", "Frost creeps in from the corners of Home and Search while they load."),

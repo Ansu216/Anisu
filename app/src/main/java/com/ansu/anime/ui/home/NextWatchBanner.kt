@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.ansu.anime.core.model.SAnime
 import com.ansu.anime.ui.components.ShelfHeader
+import com.ansu.anime.ui.components.LocalBannerFrame
+import com.ansu.anime.ui.components.bannerIceFrame
 import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.components.rememberIsResumed
 import com.ansu.anime.ui.theme.AnsuColors
@@ -125,6 +127,8 @@ private fun NextWatchCard(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(20.dp)
+    // With the Christmas banner frame on, the bow takes the top-left and the tree the bottom-right: the texts move over.
+    val framed = LocalBannerFrame.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -151,6 +155,7 @@ private fun NextWatchCard(
             )
             .clip(shape)
             .background(AnsuColors.BackgroundElevated)
+            .bannerIceFrame(20.dp)
             .clickable(onClick = onClick),
     ) {
         val pickImage = pick.anime.bannerUrl
@@ -189,7 +194,7 @@ private fun NextWatchCard(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 16.dp, end = 16.dp, top = 14.dp)
+                .padding(start = if (framed) 40.dp else 16.dp, end = 16.dp, top = 14.dp)
                 .graphicsLayer(lag),
         )
         Text(
@@ -204,7 +209,7 @@ private fun NextWatchCard(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 16.dp, end = 16.dp, bottom = 14.dp)
+                .padding(start = 16.dp, end = if (framed) 64.dp else 16.dp, bottom = 14.dp)
                 .graphicsLayer(lag),
         )
     }

@@ -89,7 +89,8 @@ fun AppIconScreen(container: AppContainer, navController: NavHostController) {
                     showDivider = false,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
-                        AppIcon.entries.chunked(3).forEach { rowIcons ->
+                        // The Christmas icon is picked in Developer options; it only shows here while it is the one in use.
+                        AppIcon.entries.filter { it != AppIcon.CHRISTMAS || selected == it }.chunked(3).forEach { rowIcons ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 rowIcons.forEach { icon ->
                                     IconChoice(

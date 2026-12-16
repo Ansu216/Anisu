@@ -333,7 +333,8 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_DEVELOPER_UNLOCKED, false).apply()
         setSeasonalOverride(null)
         setSeasonalDisabled(false)
-        setIceFrame(false)
+        setPosterFrame(PosterFrameStyle.Off)
+        setBannerFrame(false)
         setChristmasListCards(false)
         _christmasFx.value = emptySet()
         prefs.edit().remove(KEY_CHRISTMAS_FX).apply()
@@ -360,14 +361,31 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_CHRISTMAS_LIST_CARDS, value).apply()
     }
 
-    private val _iceFrame = MutableStateFlow(prefs.getBoolean(KEY_ICE_FRAME, false))
+    /** The saved poster frame; a user who had the old "Ice poster frame" switch on keeps the Ice frame. */
+    private fun storedPosterFrame(): PosterFrameStyle {
+        val key = prefs.getString(KEY_POSTER_FRAME, null)
+        if (key != null) return PosterFrameStyle.fromKey(key)
+        return if (prefs.getBoolean(KEY_ICE_FRAME, false)) PosterFrameStyle.Ice else PosterFrameStyle.Off
+    }
 
-    /** Developer option: the winter ice frame (thin ice, a snowflake corner and a gift) drawn on vertical posters. */
-    val iceFrame: StateFlow<Boolean> = _iceFrame
+    private val _posterFrame = MutableStateFlow(storedPosterFrame())
 
-    fun setIceFrame(value: Boolean) {
-        _iceFrame.value = value
-        prefs.edit().putBoolean(KEY_ICE_FRAME, value).apply()
+    /** Developer option: which Christmas frame (Ice, Candy cane, Icy glass) is drawn on vertical posters. */
+    val posterFrame: StateFlow<PosterFrameStyle> = _posterFrame
+
+    fun setPosterFrame(style: PosterFrameStyle) {
+        _posterFrame.value = style
+        prefs.edit().putString(KEY_POSTER_FRAME, style.key).apply()
+    }
+
+    private val _bannerFrame = MutableStateFlow(prefs.getBoolean(KEY_BANNER_FRAME, false))
+
+    /** Developer option: the icy Christmas frame on the wide banner cards (Your Next Watch, New Anime, New Movies). */
+    val bannerFrame: StateFlow<Boolean> = _bannerFrame
+
+    fun setBannerFrame(value: Boolean) {
+        _bannerFrame.value = value
+        prefs.edit().putBoolean(KEY_BANNER_FRAME, value).apply()
     }
 
     private val _startupAnimation = MutableStateFlow(prefs.getBoolean(KEY_STARTUP_ANIMATION, true))
@@ -464,6 +482,8 @@ class AppearancePrefs(context: Context) {
         private const val KEY_SEASONAL_DISABLED = "seasonal_theme_disabled"
         private const val KEY_STARTUP_ANIMATION = "startup_animation"
         private const val KEY_ICE_FRAME = "ice_poster_frame"
+        private const val KEY_POSTER_FRAME = "poster_frame_style"
+        private const val KEY_BANNER_FRAME = "ice_banner_frame"
         private const val KEY_CHRISTMAS_LIST_CARDS = "christmas_list_cards"
         private const val KEY_CHRISTMAS_FX = "christmas_fx"
         private const val KEY_APP_FONT_FILE = "app_font_file"
@@ -508,6 +528,7 @@ enum class BackgroundStyle(val key: String, val label: String, val seasonal: Boo
     SAKURA("sakura", "Cherry blossom"),
     SNOW("snow", "Snowfall"),
     BREAD("bread", "Cute bread"),
+    CHRISTMAS("christmas", "Christmas"),
     // Hidden seasonal backgrounds: they appear with their season and are not listed in the picker.
     HALLOWEEN("halloween", "Halloween", seasonal = true),
     EASTER("easter", "Easter eggs", seasonal = true);

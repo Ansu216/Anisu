@@ -185,7 +185,8 @@ private fun tabSlideDirection(fromRoute: String?, toRoute: String?): Int {
 @Composable
 fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rememberNavController()) {
     val navBarRoundness by container.appearancePrefs.navBarRoundness.collectAsStateWithLifecycle()
-    val iceFrame by container.appearancePrefs.iceFrame.collectAsStateWithLifecycle()
+    val posterFrame by container.appearancePrefs.posterFrame.collectAsStateWithLifecycle()
+    val bannerFrame by container.appearancePrefs.bannerFrame.collectAsStateWithLifecycle()
     val christmasListCards by container.appearancePrefs.christmasListCards.collectAsStateWithLifecycle()
     val developerUnlocked by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
     val navBarFrostiness by container.appearancePrefs.navBarFrostiness.collectAsStateWithLifecycle()
@@ -234,7 +235,8 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     CompositionLocalProvider(
         com.ansu.anime.ui.components.LocalGlassBackground provides glassBackground,
         LocalNavBarRoundness provides navBarRoundness,
-        com.ansu.anime.ui.components.LocalIceFrame provides (iceFrame && developerUnlocked),
+        com.ansu.anime.ui.components.LocalPosterFrame provides (if (developerUnlocked) posterFrame else com.ansu.anime.data.prefs.PosterFrameStyle.Off),
+        com.ansu.anime.ui.components.LocalBannerFrame provides (bannerFrame && developerUnlocked),
         com.ansu.anime.ui.components.LocalChristmasCards provides (christmasListCards && developerUnlocked),
         LocalNavBarFrostiness provides navBarFrostiness,
         LocalNavBarBackdropBlur provides navBarBackdropBlur,
@@ -245,8 +247,13 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     Box(modifier = Modifier.fillMaxSize().background(com.ansu.anime.ui.theme.AnsuColors.Background).nestedScroll(barHideConnection)) {
     // The animated background sits at the very back; the screens above it are see-through where they have no
     // content, while posters, cards and every opaque surface hide it completely.
+    // No falling snow behind the Christmas list cards (Search and My Space).
+    val cardRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val quietSnow = christmasListCards && developerUnlocked &&
+        (backgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.SNOW || backgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.CHRISTMAS) &&
+        (cardRoute == Dest.SEARCH || cardRoute == Dest.MY_SPACE)
     com.ansu.anime.ui.components.BackgroundAnimation(
-        style = backgroundStyle,
+        style = if (quietSnow) com.ansu.anime.data.prefs.BackgroundStyle.NONE else backgroundStyle,
         modifier = Modifier.recordGlassBackground(glassBackground, com.ansu.anime.ui.theme.AnsuColors.Background),
     )
     // Screen transitions are about half the platform default, which makes the whole app feel snappier.

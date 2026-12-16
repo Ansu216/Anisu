@@ -134,8 +134,21 @@ fun BackgroundAnimation(
                     BackgroundStyle.BREAD -> drawBread(paths[0], r, item, t)
                     BackgroundStyle.HALLOWEEN -> drawPumpkin(paths[0], r, item, t)
                     BackgroundStyle.EASTER -> drawEgg(paths[0], r, item)
+                    BackgroundStyle.CHRISTMAS -> when (item.kind) {
+                        0, 1 -> drawSnow(r, item, angle, density)
+                        else -> rotate(sin(t * 0.8f + item.phase) * 10f, Offset.Zero) {
+                            drawChristmasItem(item.kind, r, item.alpha)
+                        }
+                    }
                     BackgroundStyle.NONE -> Unit
                 }
+            }
+        }
+        if (style == BackgroundStyle.CHRISTMAS) {
+            // The sleigh crosses on its own path, starting and ending well off screen.
+            val across = (t * 0.06f + 0.25f) % 1.8f - 0.4f
+            translate(across * size.width, size.height * (0.16f + 0.02f * sin(t * 0.9f))) {
+                drawSleigh(density * sizeScale, t, 0.85f)
             }
         }
     }
@@ -254,6 +267,26 @@ private fun makeItems(style: BackgroundStyle): List<Item> {
                 sizeDp = between(34f, 62f), rot = between(0f, 360f), spin = between(4f, 12f) * sign(),
                 phase = between(0f, 6.28f), alpha = between(0.55f, 0.85f), kind = i % EggColors.size,
                 sway = 0.018f,
+            )
+        }
+        // Mostly snow, with gifts, cherries, stars and a few elves drifting between the flakes.
+        BackgroundStyle.CHRISTMAS -> List(40) { i ->
+            val kind = when {
+                i < 3 -> 6
+                i < 7 -> 2
+                i < 10 -> 3
+                i < 15 -> 4
+                i < 22 -> 1
+                else -> 0
+            }
+            val flake = kind < 2
+            Item(
+                x = rnd.nextFloat(), y = rnd.nextFloat(),
+                vx = between(-0.004f, 0.004f), vy = if (kind == 6) between(-0.012f, -0.006f) else between(0.012f, 0.035f),
+                sizeDp = when (kind) { 0 -> between(4f, 9f); 1 -> between(16f, 30f); 4 -> between(14f, 24f); 6 -> between(52f, 70f); else -> between(30f, 44f) },
+                rot = between(0f, 360f), spin = if (kind == 1) between(5f, 18f) * sign() else 0f,
+                phase = between(0f, 6.28f), alpha = if (flake) between(0.35f, 0.6f) else between(0.7f, 0.9f),
+                kind = kind, sway = 0.02f,
             )
         }
         else -> List(14) { i ->

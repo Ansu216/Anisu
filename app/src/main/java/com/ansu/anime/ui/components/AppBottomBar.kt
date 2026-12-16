@@ -330,10 +330,10 @@ fun NavBarSurface(
             translationX = lean * shiftPx * hold
             scaleX = 1f + 0.04f * hold
             scaleY = 1f + 0.06f * hold
-        },
+        }.let { if (snowyBar) it.navBarIcicles(roundness) else it },
     ) {
         FrostedGlassCard(
-            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur, shape).let { if (snowyBar) it.snowDust() else it },
+            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur, shape),
             shape = shape,
             tintAlpha = tintAlpha,
             sampleBackground = !blurActive,
@@ -456,15 +456,7 @@ fun NavBarSurface(
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        DynamicNavIcon(
-                            filled = item.icon,
-                            outlined = item.outlined,
-                            motion = item.motion,
-                            selected = index == activeIndex,
-                            contentDescription = androidx.compose.ui.res.stringResource(item.label),
-                            tint = if (index == activeIndex) AnsuColors.Accent else AnsuColors.TextTertiary,
-                            modifier = Modifier
-                                .size(24.dp)
+                        val iconModifier = Modifier
                                 .graphicsLayer {
                                     // The icon under the pill is magnified, like the lens is enlarging it.
                                     val left = pill.left
@@ -474,8 +466,21 @@ fun NavBarSurface(
                                     scaleX = scale
                                     scaleY = scale
                                 }
-                                .let { if (snowyBar && index == activeIndex) it.snowCap() else it },
-                        )
+                        val iconTint = if (index == activeIndex) AnsuColors.Accent else AnsuColors.TextTertiary
+                        val label = androidx.compose.ui.res.stringResource(item.label)
+                        if (snowyBar) {
+                            ChristmasNavIcon(index, iconTint, label, iconModifier.size(28.dp))
+                        } else {
+                            DynamicNavIcon(
+                                filled = item.icon,
+                                outlined = item.outlined,
+                                motion = item.motion,
+                                selected = index == activeIndex,
+                                contentDescription = label,
+                                tint = iconTint,
+                                modifier = iconModifier.size(24.dp),
+                            )
+                        }
                     }
                 }
             }

@@ -12,9 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -28,7 +31,7 @@ private val BulbColors = listOf(Color(0xFFFF4D4D), Color(0xFF4DDB7A), Color(0xFF
 
 /**
  * The Christmas look for a list-view card: a string of twinkling fairy lights along the top edge and a snow drift
- * that rises toward the right-hand corner with a tiny tree standing on it (the falling snow was taken out as too busy).
+ * that rises toward the right-hand corner with a pine and two candy canes standing on it (the falling snow was taken out as too busy).
  * It draws on top of the card's content and does nothing when [LocalChristmasCards] is off. Put it after the
  * card's own `.clip(...)` so the snow stays inside the rounded corners.
  *
@@ -82,22 +85,54 @@ fun Modifier.christmasCard(cornerRadius: Dp = 16.dp): Modifier = composed {
             }
         }
 
-        // A tiny tree on the drift's high end.
-        val treeX = w - 20f * d
+        // A pine on the drift's high end: ragged, drooping boughs, built once per size.
+        val treeX = w - 24f * d
         val treeBase = driftTop(treeX) + 1f * d
-        val treeH = 22f * d
-        val tree = Path().apply {
-            val tiers = 3
-            for (k in 0 until tiers) {
-                val top = treeBase - treeH + treeH * 0.62f * k / tiers
-                val bottom = treeBase - treeH * 0.2f + treeH * 0.2f * k / tiers - treeH * 0.1f * (tiers - 1 - k) / tiers
-                val half = (5f + 3.2f * k) * d
+        val treeH = 40f * d
+        val treeTop = treeBase - treeH
+        val tiers = 5
+        val boughs = (0 until tiers).map { k ->
+            val top = treeTop + treeH * 0.15f * k
+            val bottom = treeTop + treeH * (0.30f + 0.145f * k)
+            val half = (4.5f + 2.4f * k) * d
+            Path().apply {
                 moveTo(treeX, top)
-                lineTo(treeX + half, bottom + 2f * d)
-                lineTo(treeX - half, bottom + 2f * d)
+                quadraticBezierTo(treeX + half * 0.35f, bottom - 4f * d, treeX + half, bottom)
+                // Jagged needle tips along the underside, right to left.
+                val teeth = 4 + k * 2
+                for (i in 1..teeth) {
+                    val x = treeX + half - 2f * half * i / teeth
+                    lineTo(x + half / teeth, bottom - (2.6f + i % 2) * d)
+                    lineTo(x, bottom + (if (i % 2 == 0) 1.2f else -0.2f) * d)
+                }
+                quadraticBezierTo(treeX - half * 0.35f, bottom - 4f * d, treeX, top)
                 close()
             }
         }
+        val needleBrush = Brush.horizontalGradient(
+            listOf(Color(0xFF2F6B45), Color(0xFF1D4D33), Color(0xFF0F3022)),
+            startX = treeX - 14f * d, endX = treeX + 14f * d,
+        )
+
+        // Candy canes standing in the snow: white hooked stick with red stripes. [dir] is the way the hook turns.
+        fun cane(x: Float, height: Float, dir: Float): Pair<Path, Path> {
+            val base = driftTop(x) + 3f * d
+            val r = 4f * d
+            val stick = Path().apply {
+                moveTo(x, base)
+                lineTo(x, base - height + r)
+                cubicTo(x, base - height - r * 0.35f, x + dir * r * 2f, base - height - r * 0.35f, x + dir * r * 2f, base - height + r * 1.3f)
+            }
+            val measure = PathMeasure().apply { setPath(stick, false) }
+            val stripes = Path()
+            var at = 2f * d
+            while (at < measure.length) {
+                measure.getSegment(at, (at + 2.6f * d).coerceAtMost(measure.length), stripes, true)
+                at += 5.4f * d
+            }
+            return stick to stripes
+        }
+        val canes = listOf(cane(w - 52f * d, 22f * d, -1f), cane(w - 43f * d, 15f * d, 1f))
 
         onDrawWithContent {
             drawContent()
@@ -112,11 +147,30 @@ fun Modifier.christmasCard(cornerRadius: Dp = 16.dp): Modifier = composed {
                 Color.White.copy(alpha = 0.9f), style = Stroke(width = 1.2f * d),
             )
 
-            // Tree: green tiers, a gold star and a couple of baubles.
-            drawPath(tree, Color(0xFF2E9E5B))
-            drawCircle(Color(0xFFFFD54A), 2.2f * d, Offset(treeX, treeBase - treeH - 1f * d))
-            drawCircle(Color(0xFFFF4D4D), 1.2f * d, Offset(treeX - 2.5f * d, treeBase - treeH * 0.45f))
-            drawCircle(Color(0xFF5AB8FF), 1.2f * d, Offset(treeX + 3f * d, treeBase - treeH * 0.25f))
+            // Candy canes, then the pine.
+            canes.forEach { (stick, stripes) ->
+                drawPath(stick, Color(0xFFF4F4F4), style = Stroke(width = 3f * d, cap = StrokeCap.Round))
+                drawPath(stripes, Color(0xFFC62836), style = Stroke(width = 3f * d))
+            }
+            drawRect(Color(0xFF5A3A26), Offset(treeX - 2f * d, treeBase - 6f * d), Size(4f * d, 7f * d))
+            // Bottom bough first, so each one above overlaps it.
+            for (k in boughs.indices.reversed()) {
+                drawPath(boughs[k], needleBrush)
+                val y = treeTop + treeH * (0.30f + 0.145f * k)
+                val half = (4.5f + 2.4f * k) * d
+                // A little settled snow on the outer tips.
+                val frost = Color.White.copy(alpha = 0.75f)
+                drawLine(frost, Offset(treeX - half + d, y - d), Offset(treeX - half * 0.55f, y - 3.5f * d), 1.1f * d, StrokeCap.Round)
+                drawLine(frost, Offset(treeX + half - d, y - d), Offset(treeX + half * 0.55f, y - 3.5f * d), 1.1f * d, StrokeCap.Round)
+            }
+            // Small warm lights and a slim star.
+            listOf(-1f to 0.34f, 3f to 0.47f, -5f to 0.62f, 2f to 0.68f, 8f to 0.78f, -2f to 0.82f).forEach { (dx, dy) ->
+                val c = Offset(treeX + dx * d, treeTop + treeH * dy)
+                drawCircle(Color(0xFFFFC866).copy(alpha = 0.3f), 2.4f * d, c)
+                drawCircle(Color(0xFFFFE2A8), 0.9f * d, c)
+            }
+            drawLine(Color(0xFFFFD873), Offset(treeX, treeTop - 4f * d), Offset(treeX, treeTop + 2f * d), 1.2f * d, StrokeCap.Round)
+            drawLine(Color(0xFFFFD873), Offset(treeX - 2.8f * d, treeTop - 1f * d), Offset(treeX + 2.8f * d, treeTop - 1f * d), 1.2f * d, StrokeCap.Round)
 
             // Lights last, so they sit on top of the banner.
             drawPath(wire, Color.Black.copy(alpha = 0.55f), style = Stroke(width = 1f * d))

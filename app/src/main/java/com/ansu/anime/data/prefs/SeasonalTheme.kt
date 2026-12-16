@@ -27,7 +27,7 @@ enum class SeasonalTheme(
      */
     @DrawableRes val emblemRes: Int,
 ) {
-    CHRISTMAS("christmas", "Christmas", AccentPalette.RED, BackgroundStyle.SNOW, R.drawable.ic_emblem_christmas),
+    CHRISTMAS("christmas", "Christmas", AccentPalette.RED, BackgroundStyle.CHRISTMAS, R.drawable.ic_emblem_christmas),
     HALLOWEEN("halloween", "Halloween", AccentPalette.ORANGE, BackgroundStyle.HALLOWEEN, R.drawable.ic_emblem_halloween),
     EASTER("easter", "Easter", AccentPalette.SAKURA, BackgroundStyle.EASTER, R.drawable.ic_emblem_easter);
 
