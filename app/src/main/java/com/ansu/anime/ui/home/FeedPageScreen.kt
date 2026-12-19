@@ -117,7 +117,7 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
     val state by viewModel.state.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
     val backdrop = rememberBackdropState()
-    val columns = if (LocalTabletMode.current) 6 else 3
+    val columns = if (LocalTabletMode.current) com.ansu.anime.ui.components.TABLET_POSTERS_PER_ROW else 3
 
     // Keep fetching while the last few posters are on screen, so the page never runs dry.
     LaunchedEffect(gridState, state.items.size, state.hasNext) {

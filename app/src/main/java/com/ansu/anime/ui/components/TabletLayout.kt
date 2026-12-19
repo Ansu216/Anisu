@@ -10,6 +10,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,21 @@ object TabletRailMotion {
 /** Titles per page of an endless Home row: 10 on a phone, 15 in Tablet mode (wider rows show more at once). */
 const val PHONE_FEED_PAGE_SIZE = 10
 const val TABLET_FEED_PAGE_SIZE = 15
+
+/** Most vertical posters that may be visible side by side in one row in Tablet mode. */
+const val TABLET_POSTERS_PER_ROW = 5
+
+/**
+ * Width of one vertical poster in Tablet mode: the screen (minus the rail and the row's padding and gaps) shared by
+ * five, so a row never shows more than five posters and the posters grow with the screen. A narrow tablet in
+ * portrait keeps a readable minimum, which means fewer than five fit and the row scrolls.
+ */
+@Composable
+fun tabletPosterWidth(): Dp {
+    val screen = LocalConfiguration.current.screenWidthDp.dp
+    val room = screen - TabletRailWidth - 32.dp * 2 - 16.dp * (TABLET_POSTERS_PER_ROW - 1)
+    return (room / TABLET_POSTERS_PER_ROW).coerceIn(150.dp, 260.dp)
+}
 
 /** [phone] normally, [tablet] in Tablet mode. */
 @Composable

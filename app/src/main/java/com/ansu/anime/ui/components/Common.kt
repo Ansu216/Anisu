@@ -194,7 +194,7 @@ fun PagedPosterRow(
         if (hasMore) {
             item(key = "paged-row-footer") {
                 Box(
-                    modifier = Modifier.width(56.dp).height(tabletDp(195.dp, 240.dp)),
+                    modifier = Modifier.width(56.dp).height(if (LocalTabletMode.current) tabletPosterWidth() * 1.5f else 195.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (loadFailed) {
@@ -220,7 +220,7 @@ fun PagedPosterRow(
 
 @Composable
 fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(tabletDp(130.dp, 160.dp)).clickable(onClick = onClick)) {
+    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()

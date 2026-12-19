@@ -429,12 +429,12 @@ fun SearchScreen(
                         state = gridState,
                         columns = when {
                             !com.ansu.anime.ui.components.LocalTabletMode.current -> GridCells.Fixed(3)
-                            isGrid -> GridCells.Adaptive(minSize = 150.dp)
+                            isGrid -> GridCells.Fixed(com.ansu.anime.ui.components.TABLET_POSTERS_PER_ROW)
                             else -> GridCells.Fixed(2)
                         },
                         contentPadding = contentPadding,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (isGrid) 10.dp else 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (isGrid) 12.dp else 20.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
@@ -444,7 +444,8 @@ fun SearchScreen(
                             if (isGrid) {
                                 SearchGridCard(anime = anime, onClick = { openResult(anime) })
                             } else {
-                                SearchListItem(anime = anime, onClick = { openResult(anime) })
+                                // Tablet list: a wide banner with the details beside it, no box around the row.
+                                SearchTabletListItem(anime = anime, onClick = { openResult(anime) })
                             }
                         }
                         if (hasNext || moreFailed) {
@@ -1379,6 +1380,86 @@ private fun SearchListItem(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
             }
         }
     }
+    }
+}
+
+/**
+ * Tablet list mode (from the sketch): a big horizontal banner on the left, and the same details the phone list shows
+ * (name, episodes / format / year, genre tags, synopsis) on its right, with no box or background around the row.
+ */
+@Composable
+private fun SearchTabletListItem(anime: SAnime, onClick: () -> Unit, animateOpen: Boolean = true) {
+    val originHandle = remember { PosterOriginHandle() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .let { if (animateOpen) it.posterTransitionTrigger(originHandle, anime.posterUrl, 14.dp) else it }
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(0.52f)
+                .aspectRatio(16f / 9f)
+                .let { if (animateOpen) it.posterTransitionAnchor(originHandle) else it }
+                .clip(RoundedCornerShape(14.dp))
+                .background(AnsuColors.BackgroundElevated),
+        ) {
+            // The wide banner when the title has one; its cover, cropped, stands in otherwise.
+            AsyncImage(
+                model = anime.bannerUrl?.takeIf { it.isNotBlank() } ?: anime.posterUrl,
+                contentDescription = anime.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            AgeRatingChip(
+                rating = anime.ageRating ?: ageRatingFor(anime.genres, isAdult = false),
+                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+            )
+        }
+        Column(modifier = Modifier.weight(0.48f).padding(top = 2.dp)) {
+            Text(
+                text = anime.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = AnsuColors.TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val episodesText = anime.episodes?.let { if (it == 1) "1 episode" else "$it episodes" }
+            val meta = listOfNotNull(episodesText, anime.format, anime.releaseYear?.toString()).joinToString(" \u2022 ")
+            if (meta.isNotEmpty()) {
+                Text(
+                    text = meta,
+                    fontSize = 13.sp,
+                    color = AnsuColors.TextSecondary,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            if (anime.genres.isNotEmpty()) {
+                val tagHeight = with(LocalDensity.current) { 16.sp.toDp() } + 8.dp
+                FlowRow(
+                    modifier = Modifier.padding(top = 8.dp).height(tagHeight).clipToBounds(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    anime.genres.take(3).forEach { genre -> TagPill(genre) }
+                }
+            }
+            val synopsis = remember(anime.description) { plainSynopsis(anime.description) }
+            if (synopsis.isNotEmpty()) {
+                Text(
+                    text = synopsis,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    color = AnsuColors.TextTertiary,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
     }
 }
 

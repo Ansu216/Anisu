@@ -371,7 +371,7 @@ private fun FeedShelf(
                     modifier = Modifier.padding(horizontal = com.ansu.anime.ui.components.tabletDp(20.dp, 32.dp)),
                     horizontalArrangement = Arrangement.spacedBy(com.ansu.anime.ui.components.tabletDp(12.dp, 16.dp)),
                 ) {
-                    repeat(if (com.ansu.anime.ui.components.LocalTabletMode.current) 6 else 3) {
+                    repeat(if (com.ansu.anime.ui.components.LocalTabletMode.current) com.ansu.anime.ui.components.TABLET_POSTERS_PER_ROW else 3) {
                         Box(
                             modifier = Modifier
                                 .weight(1f)

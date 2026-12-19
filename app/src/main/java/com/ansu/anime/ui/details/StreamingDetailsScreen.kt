@@ -1,5 +1,10 @@
 package com.ansu.anime.ui.details
 
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.unit.Dp
+import com.ansu.anime.ui.components.LocalTabletMode
+
 import com.ansu.anime.ui.components.icicles
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.pressGroupMember
@@ -19,6 +24,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -172,6 +178,14 @@ fun StreamingDetailsScreen(
     // The tab under the action row: 0 = Overview, 1 = Episodes (or Movie). Comments is a button that opens the sheet.
     var selectedTab by remember(anime?.id) { mutableIntStateOf(0) }
     val usingAuto by container.playerPrefs.autoSourcePick.collectAsStateWithLifecycle()
+    // Tablet mode: two panes (the show on the left, its episodes on the right) instead of one long column.
+    val tablet = LocalTabletMode.current
+    // The "more like this" posters grow with the screen in Tablet mode: five fit across the left pane.
+    val relatedWidth = if (tablet) {
+        ((androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp * 0.6f - 40f - 48f) / 5f).coerceAtLeast(120f).dp
+    } else {
+        120.dp
+    }
     val details = state.aniListDetails
     // Episodes that have not aired yet: shown as compact rows and not playable.
     // The source/extension list can run past what the show really has (a movie returned with 12 "episodes",
@@ -243,11 +257,64 @@ fun StreamingDetailsScreen(
             settledOnly = true,
             modifier = Modifier.recordGlassBackground(glassBackground, AnsuColors.Background),
         )
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().blurWhile(listPicker.active),
-            contentPadding = PaddingValues(bottom = 40.dp),
-        ) {
-            item {
+        // pane: 0 = the phone's single column, 1 = the tablet's left pane (the show), 2 = its right pane (episodes).
+        fun LazyListScope.detailsItems(pane: Int) {
+            val paneTab = when (pane) { 1 -> 0; 2 -> 1; else -> selectedTab }
+            val toggleNotify: () -> Unit = {
+                anime?.anilistId?.let { id ->
+                    val following = container.toggleFollow(id, details?.status)
+                    container.diagnostics.log(LogCategory.CLICK, "Notify me ${if (following) "on" else "off"}: ${anime?.title}")
+                    android.widget.Toast.makeText(
+                        appContext,
+                        if (following) "We'll notify you when it releases" else "Notification turned off",
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+            val shownTitle = details?.title ?: anime?.title.orEmpty()
+            val heroImage = if (pane != 1) null else pickHeroImage(
+                title = shownTitle,
+                format = details?.format ?: anime?.format,
+                hasPrequel = details?.hasPrequel == true,
+                entryBanner = details?.bannerUrl ?: anime?.bannerUrl,
+                poster = details?.posterUrl ?: anime?.posterUrl,
+                artwork = state.artwork,
+            )
+            if (pane == 1) item {
+                TabletDetailsHero(
+                    title = shownTitle,
+                    imageUrl = heroImage,
+                    logoUrl = state.artwork.logoFor(titleLanguage),
+                    genres = (details?.genres?.takeIf { it.isNotEmpty() } ?: anime?.genres).orEmpty(),
+                    season = seasonLabel(
+                        title = shownTitle,
+                        format = details?.format ?: anime?.format,
+                        hasPrequel = details?.hasPrequel == true,
+                        aniZipSeason = state.artwork.season,
+                    ),
+                    playLabel = playTarget?.label ?: if (isMovie) "Movie not available yet" else "No episodes yet",
+                    playEnabled = playTarget != null,
+                    notifyMode = notifyMode,
+                    notifyOn = notifyOn,
+                    onNotify = toggleNotify,
+                    onPlay = {
+                        playTarget?.episode?.let { episode ->
+                            container.diagnostics.log(LogCategory.CLICK, "Play pressed: ${anime?.title} E${episode.episodeNumber}")
+                            onEpisodeSelected(episode)
+                        }
+                    },
+                    showDownload = !notifyMode,
+                    onDownload = {
+                        if (isMovie) playTarget?.episode?.let { startEpisodeDownload(it) }
+                        else downloadDialog = DownloadDialogTarget(null)
+                    },
+                    showSave = anime?.anilistId != null,
+                    listPicker = listPicker,
+                    listStatus = state.shownListStatus,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            if (pane == 0) item {
                 // Art of this exact entry: a first season keeps the series backdrop, while later seasons,
                 // movies and specials use their own banner/cover so they no longer all look the same.
                 // The title comes from AniList's details in the chosen language once they have loaded.
@@ -275,7 +342,7 @@ fun StreamingDetailsScreen(
             val genres = (details?.genres?.takeIf { it.isNotEmpty() } ?: anime?.genres).orEmpty()
 
             // The genre line sits right under the hero's logo, like the reference layout.
-            if (genres.isNotEmpty()) {
+            if (pane == 0 && genres.isNotEmpty()) {
                 item {
                     Text(
                         text = genres.joinToString(" · "),
@@ -295,25 +362,13 @@ fun StreamingDetailsScreen(
                 format = details?.format ?: anime?.format,
                 hasPrequel = details?.hasPrequel == true,
                 aniZipSeason = state.artwork.season,
-            )?.let { label ->
+            )?.takeIf { pane == 0 }?.let { label ->
                 item {
                     Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) { GenreChip(label) }
                 }
             }
 
-            val toggleNotify: () -> Unit = {
-                anime?.anilistId?.let { id ->
-                    val following = container.toggleFollow(id, details?.status)
-                    container.diagnostics.log(LogCategory.CLICK, "Notify me ${if (following) "on" else "off"}: ${anime?.title}")
-                    android.widget.Toast.makeText(
-                        appContext,
-                        if (following) "We'll notify you when it releases" else "Notification turned off",
-                        android.widget.Toast.LENGTH_SHORT,
-                    ).show()
-                }
-            }
-
-            item {
+            if (pane == 0) item {
                 PlayDownloadRow(
                     playLabel = playTarget?.label ?: if (isMovie) "Movie not available yet" else "No episodes yet",
                     playEnabled = playTarget != null,
@@ -334,7 +389,7 @@ fun StreamingDetailsScreen(
                 )
             }
 
-            item {
+            val actionRowItem: LazyListScope.() -> Unit = { item {
                 DetailsActionRow(
                     isLiked = state.liked,
                     onToggleLike = {
@@ -342,7 +397,8 @@ fun StreamingDetailsScreen(
                         viewModel.toggleFavourite()
                     },
                     // Signed in it edits the AniList list; signed out it edits the on-device list.
-                    showListButton = anime?.anilistId != null,
+                    // The tablet's save button lives on the banner next to Play, so its row keeps the other four.
+                    showListButton = pane == 0 && anime?.anilistId != null,
                     listStatus = state.shownListStatus,
                     listPicker = listPicker,
                     notifyOn = notifyOn || anime?.anilistId?.let { it in followedIds } == true,
@@ -368,9 +424,10 @@ fun StreamingDetailsScreen(
                         }
                     },
                 )
-            }
+            } }
+            if (pane == 0) actionRowItem()
 
-            item {
+            if (pane == 0) item {
                 DetailsTabs(
                     selected = selectedTab,
                     episodesLabel = if (isMovie) "Movie" else "Episodes",
@@ -380,8 +437,8 @@ fun StreamingDetailsScreen(
                 )
             }
 
-            if (selectedTab == 0) {
-                item {
+            if (paneTab == 0) {
+                val metaLineItem: LazyListScope.() -> Unit = { item {
                     DetailsMetaLine(
                         year = details?.year ?: anime?.releaseYear,
                         format = details?.format ?: "TV",
@@ -389,7 +446,9 @@ fun StreamingDetailsScreen(
                         duration = if (isMovie) formatMovieDuration(details?.durationMinutes) else null,
                         episodeCount = if (isMovie) null else details?.episodes ?: episodes.size.takeIf { it > 0 },
                     )
-                }
+                } }
+                // The tablet sketch reads: banner, synopsis, then the year / type / episodes / rating line.
+                metaLineItem()
 
                 val director = details?.staff?.firstOrNull { it.role.equals("Director", ignoreCase = true) }
                     ?: details?.staff?.firstOrNull { it.role.contains("Director", ignoreCase = true) }
@@ -418,7 +477,7 @@ fun StreamingDetailsScreen(
                     }
                 }
 
-                if (genres.isNotEmpty()) {
+                if (pane == 0 && genres.isNotEmpty()) {
                     item {
                         LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(genres) { genre -> GenreChip(genre) }
@@ -434,21 +493,75 @@ fun StreamingDetailsScreen(
                 ).distinctBy { it.youtubeId }
             // Overview order after the description: tags, trailer, ratings, popularity, more from this show,
             // more like this, characters, staff, studio.
-            if (selectedTab == 0 && !details?.tags.isNullOrEmpty()) {
-                item {
-                    DetailsTagsHeader(
-                        hasSpoilers = details?.tags.orEmpty().any { it.isSpoiler },
-                        showSpoilers = showSpoilerTags,
-                        onToggle = { showSpoilerTags = !showSpoilerTags },
-                    )
+            val tagItems: LazyListScope.() -> Unit = {
+                if (paneTab == 0 && !details?.tags.isNullOrEmpty()) {
+                    item {
+                        DetailsTagsHeader(
+                            hasSpoilers = details?.tags.orEmpty().any { it.isSpoiler },
+                            showSpoilers = showSpoilerTags,
+                            onToggle = { showSpoilerTags = !showSpoilerTags },
+                        )
+                    }
+                    item { DetailsTagsSection(tags = details?.tags.orEmpty(), showSpoilers = showSpoilerTags) }
                 }
-                item { DetailsTagsSection(tags = details?.tags.orEmpty(), showSpoilers = showSpoilerTags) }
             }
-            if (selectedTab == 0 && trailers.isNotEmpty()) {
-                item { DetailsSectionHeader("Trailers") }
-                item { TrailersRow(trailers = trailers, onPlay = { playingTrailer = it }) }
+            val trailerItems: LazyListScope.() -> Unit = {
+                if (paneTab == 0 && trailers.isNotEmpty()) {
+                    item { DetailsSectionHeader("Trailers") }
+                    item { TrailersRow(trailers = trailers, onPlay = { playingTrailer = it }) }
+                }
             }
-            if (selectedTab == 0 && details != null && details.status != "NOT_YET_RELEASED") {
+            val characterStaffItems: LazyListScope.() -> Unit = {
+            details?.characters?.takeIf { it.isNotEmpty() }?.let { characters ->
+                item { DetailsSectionHeader("Characters") }
+                item {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        itemsIndexed(characters, key = { index, character -> "ch:${character.id}#$index" }) { _, character ->
+                            CastCircle(
+                                character = character,
+                                onClick = {
+                                    navController.navigate(
+                                        container.selectionHolder.openPerson(
+                                            com.ansu.anime.core.util.PersonPreview(
+                                                com.ansu.anime.core.util.PersonKind.CHARACTER, character.id, character.name, character.imageUrl,
+                                                character.role.lowercase().replaceFirstChar { it.uppercase() },
+                                            ),
+                                        ),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            details?.staff?.takeIf { it.isNotEmpty() }?.let { staff ->
+                item { DetailsSectionHeader("Staff") }
+                item {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        itemsIndexed(staff, key = { index, member -> "st:${member.id}#$index" }) { _, member ->
+                            PersonCard(
+                                imageUrl = member.imageUrl,
+                                name = member.name,
+                                role = member.role,
+                                onClick = {
+                                    navController.navigate(
+                                        container.selectionHolder.openPerson(
+                                            com.ansu.anime.core.util.PersonPreview(
+                                                com.ansu.anime.core.util.PersonKind.STAFF, member.id, member.name, member.imageUrl, member.role,
+                                            ),
+                                        ),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+            }
+            tagItems()
+            trailerItems()
+            if (paneTab == 0 && details != null && details.status != "NOT_YET_RELEASED") {
                 item { DetailsSectionHeader("Ratings") }
                 item {
                     DetailsRatingsSection(
@@ -465,14 +578,14 @@ fun StreamingDetailsScreen(
                     )
                 }
             }
-            if (selectedTab == 0 && details != null && details.rankings.isNotEmpty()) {
+            if (paneTab == 0 && details != null && details.rankings.isNotEmpty()) {
                 item { DetailsSectionHeader("Popularity") }
                 item { DetailsPopularitySection(rankings = details.rankings) }
             }
 
             // A movie has no episode list: its one entry sits on the Movie tab, the same way episodes do.
-            if (isMovie && selectedTab == 1) {
-                item { DetailsSectionHeader("Movies") }
+            if (isMovie && paneTab == 1) {
+                item { if (pane == 2) TabletEpisodesHeader("Movie", anime?.anilistId != null) { showComments = true } else DetailsSectionHeader("Movies") }
                 if (state.isLoading) {
                     item { ChristmasProgress(color = AnsuColors.Accent, modifier = Modifier.padding(20.dp)) }
                 } else {
@@ -498,8 +611,8 @@ fun StreamingDetailsScreen(
                 }
             }
 
-            if (!isMovie && selectedTab == 1) {
-                item { DetailsSectionHeader("Episodes") }
+            if (!isMovie && paneTab == 1) {
+                item { if (pane == 2) TabletEpisodesHeader("Episodes", anime?.anilistId != null) { showComments = true } else DetailsSectionHeader("Episodes") }
                 if (state.isLoading) {
                     item { ChristmasProgress(color = AnsuColors.Accent, modifier = Modifier.padding(20.dp)) }
                 } else if (episodes.isEmpty()) {
@@ -552,7 +665,7 @@ fun StreamingDetailsScreen(
                 }
             }
 
-            if (selectedTab != 0) return@LazyColumn
+            if (paneTab != 0) return
 
             details?.franchise?.takeIf { it.isNotEmpty() }?.let { franchise ->
                 item { DetailsSectionHeader("More from this Show") }
@@ -560,6 +673,7 @@ fun StreamingDetailsScreen(
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         itemsIndexed(franchise, key = { index, relation -> "fr:${relation.media.id}#$index" }) { _, relation ->
                             RelatedPoster(
+                                width = relatedWidth,
                                 media = relation.media,
                                 badge = relation.label,
                                 onClick = {
@@ -572,52 +686,7 @@ fun StreamingDetailsScreen(
                 }
             }
 
-            details?.characters?.takeIf { it.isNotEmpty() }?.let { characters ->
-                item { DetailsSectionHeader("Characters") }
-                item {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        itemsIndexed(characters, key = { index, character -> "ch:${character.id}#$index" }) { _, character ->
-                            CastCircle(
-                                character = character,
-                                onClick = {
-                                    navController.navigate(
-                                        container.selectionHolder.openPerson(
-                                            com.ansu.anime.core.util.PersonPreview(
-                                                com.ansu.anime.core.util.PersonKind.CHARACTER, character.id, character.name, character.imageUrl,
-                                                character.role.lowercase().replaceFirstChar { it.uppercase() },
-                                            ),
-                                        ),
-                                    )
-                                },
-                            )
-                        }
-                    }
-                }
-            }
-
-            details?.staff?.takeIf { it.isNotEmpty() }?.let { staff ->
-                item { DetailsSectionHeader("Staff") }
-                item {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        itemsIndexed(staff, key = { index, member -> "st:${member.id}#$index" }) { _, member ->
-                            PersonCard(
-                                imageUrl = member.imageUrl,
-                                name = member.name,
-                                role = member.role,
-                                onClick = {
-                                    navController.navigate(
-                                        container.selectionHolder.openPerson(
-                                            com.ansu.anime.core.util.PersonPreview(
-                                                com.ansu.anime.core.util.PersonKind.STAFF, member.id, member.name, member.imageUrl, member.role,
-                                            ),
-                                        ),
-                                    )
-                                },
-                            )
-                        }
-                    }
-                }
-            }
+            characterStaffItems()
 
             details?.related?.takeIf { it.isNotEmpty() }?.let { related ->
                 item { DetailsSectionHeader("More Like This") }
@@ -625,6 +694,7 @@ fun StreamingDetailsScreen(
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         itemsIndexed(related, key = { index, media -> "rl:${media.id}#$index" }) { _, media ->
                             RelatedPoster(
+                                width = relatedWidth,
                                 media = media,
                                 onClick = {
                                     container.selectionHolder.selectAnime(media.toSAnime())
@@ -641,6 +711,24 @@ fun StreamingDetailsScreen(
                 item { DetailsStudiosSection(studios = studios) }
             }
 
+        }
+        if (tablet) {
+            Row(modifier = Modifier.fillMaxSize().blurWhile(listPicker.active)) {
+                LazyColumn(
+                    modifier = Modifier.weight(0.6f).fillMaxHeight(),
+                    contentPadding = PaddingValues(bottom = 40.dp),
+                ) { detailsItems(1) }
+                Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(Color.White.copy(alpha = 0.08f)))
+                LazyColumn(
+                    modifier = Modifier.weight(0.4f).fillMaxHeight().statusBarsPadding(),
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 40.dp),
+                ) { detailsItems(2) }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().blurWhile(listPicker.active),
+                contentPadding = PaddingValues(bottom = 40.dp),
+            ) { detailsItems(0) }
         }
         // Hold the save button: the page frosts over and the list droplets pour out of it.
         if (listPicker.shown) {
@@ -819,6 +907,174 @@ private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBa
             maxLogoHeight = 110.dp,
             modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp, vertical = 16.dp).icicles(),
         )
+    }
+}
+
+/**
+ * Tablet mode's banner (hand sketch): the art across the left pane, the back button top left, and the name, genre
+ * line and the Play, Save and Download buttons bottom left, fading into the page below.
+ */
+@Composable
+private fun TabletDetailsHero(
+    title: String,
+    imageUrl: String?,
+    logoUrl: String?,
+    genres: List<String>,
+    season: String?,
+    playLabel: String,
+    playEnabled: Boolean,
+    notifyMode: Boolean,
+    notifyOn: Boolean,
+    onNotify: () -> Unit,
+    onPlay: () -> Unit,
+    showDownload: Boolean,
+    onDownload: () -> Unit,
+    showSave: Boolean,
+    listPicker: ListPickerController,
+    listStatus: String?,
+    onBack: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+        if (imageUrl.isNullOrBlank()) {
+            com.ansu.anime.ui.components.NoImageBanner()
+        } else {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().background(AnsuColors.BackgroundElevated),
+            )
+        }
+        // Dark at the bottom for the text and buttons, melting into the page background (no hard edge).
+        Box(
+            modifier = Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.3f to Color.Black.copy(alpha = 0.10f),
+                    0.55f to AnsuColors.Background.copy(alpha = 0.55f),
+                    0.8f to AnsuColors.Background.copy(alpha = 0.92f),
+                    1f to AnsuColors.Background,
+                ),
+            ),
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(96.dp)
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.4f), Color.Transparent))),
+        )
+        BouncyIconButton(
+            onClick = onBack,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(12.dp)
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.35f)),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AnsuColors.TextPrimary)
+        }
+        Column(
+            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.8f).padding(start = 28.dp, end = 12.dp, bottom = 18.dp),
+            horizontalAlignment = Alignment.Start,
+        ) {
+            TitleLogo(
+                title = title,
+                logoUrl = logoUrl,
+                alignment = Alignment.CenterStart,
+                textAlign = TextAlign.Start,
+                fontSize = 30.sp,
+                uppercase = false,
+                maxLogoWidth = 360.dp,
+                maxLogoHeight = 110.dp,
+                modifier = Modifier.icicles(),
+            )
+            val genreLine = (listOfNotNull(season) + genres.take(4)).joinToString(" · ")
+            if (genreLine.isNotEmpty()) {
+                Text(
+                    text = genreLine,
+                    color = AnsuColors.TextSecondary,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 14.dp),
+            ) {
+                Button(
+                    onClick = if (notifyMode) onNotify else onPlay,
+                    enabled = notifyMode || playEnabled,
+                    modifier = Modifier.height(48.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AnsuColors.Accent, contentColor = AnsuColors.OnAccent),
+                    shape = RoundedCornerShape(24.dp),
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                ) {
+                    Icon(
+                        imageVector = when {
+                            !notifyMode -> Icons.Filled.PlayArrow
+                            notifyOn -> Icons.Filled.NotificationsActive
+                            else -> Icons.Outlined.NotificationsNone
+                        },
+                        contentDescription = null,
+                        tint = AnsuColors.OnAccent,
+                    )
+                    Text(
+                        text = when {
+                            !notifyMode -> playLabel
+                            notifyOn -> "Notifying you"
+                            else -> "Notify me"
+                        },
+                        color = AnsuColors.OnAccent,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+                // Save: tap opens the list menu, hold pours the list droplets (same button as the phone's).
+                if (showSave) SaveListButton(controller = listPicker, listStatus = listStatus, modifier = Modifier.size(48.dp))
+                if (showDownload) {
+                    HeavyGlassCard(modifier = Modifier.size(48.dp), shape = CircleShape, tintAlpha = 0.5f) {
+                        BouncyIconButton(onClick = onDownload, enabled = playEnabled, modifier = Modifier.fillMaxSize()) {
+                            Icon(
+                                imageVector = Icons.Filled.Download,
+                                contentDescription = "Download",
+                                tint = if (playEnabled) AnsuColors.TextPrimary else AnsuColors.TextTertiary,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The right pane's heading on a tablet: "Episodes" (or "Movie") with the Comments button beside it. */
+@Composable
+private fun TabletEpisodesHeader(label: String, commentsEnabled: Boolean, onComments: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, color = AnsuColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        if (commentsEnabled) {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(AnsuColors.BackgroundElevated)
+                    .clickable(onClick = onComments)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null, tint = AnsuColors.TextPrimary, modifier = Modifier.size(18.dp))
+                Text("Comments", color = AnsuColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
     }
 }
 
@@ -1226,7 +1482,7 @@ private fun EpisodeRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier.width(120.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(AnsuColors.BackgroundElevated),
+            modifier = Modifier.width(if (LocalTabletMode.current) 168.dp else 120.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(AnsuColors.BackgroundElevated),
         ) {
             // No episode still: the show's own art stands in, so no row is ever an empty box.
             val rowImage = episode.thumbnailUrl ?: fallbackImageUrl
@@ -1320,7 +1576,7 @@ private fun MovieRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            modifier = Modifier.width(120.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(AnsuColors.BackgroundElevated),
+            modifier = Modifier.width(if (LocalTabletMode.current) 168.dp else 120.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(AnsuColors.BackgroundElevated),
         ) {
             if (imageUrl.isNullOrBlank()) {
                 com.ansu.anime.ui.components.NoImageBanner(scale = 0.7f)
@@ -1509,8 +1765,8 @@ private fun EpisodeBadge(episode: SEpisode) {
 }
 
 @Composable
-private fun RelatedPoster(media: AniListMedia, onClick: () -> Unit, badge: String? = null) {
-    Column(modifier = Modifier.width(120.dp).clickable(onClick = onClick)) {
+private fun RelatedPoster(media: AniListMedia, onClick: () -> Unit, badge: String? = null, width: Dp = 120.dp) {
+    Column(modifier = Modifier.width(width).clickable(onClick = onClick)) {
         Box(
             modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).iceFrame(10.dp).posterTransitionOrigin(media.posterUrl, 10.dp).clip(RoundedCornerShape(10.dp)).background(AnsuColors.BackgroundElevated),
         ) {

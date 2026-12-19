@@ -104,7 +104,7 @@ fun NextWatchBanner(
             state = pagerState,
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = bannerSidePadding()),
-            pageSpacing = 12.dp,
+            pageSpacing = if (com.ansu.anime.ui.components.LocalTabletMode.current) 20.dp else 12.dp,
         ) { page ->
             val pick = picks[page % picks.size]
             // 0 on the centred card; -1 / +1 when a card is a whole page to the right / left.
@@ -129,10 +129,11 @@ private fun NextWatchCard(
     val shape = RoundedCornerShape(20.dp)
     // With the Christmas banner frame on, the bow takes the top-left and the tree the bottom-right: the texts move over.
     val framed = LocalBannerFrame.current
+    val tablet = com.ansu.anime.ui.components.LocalTabletMode.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(176.dp)
+            .height(if (tablet) 280.dp else 176.dp)
             .graphicsLayer {
                 val distance = abs(offset()).coerceIn(0f, 1f)
                 val scale = 1f - 0.08f * distance
@@ -188,13 +189,13 @@ private fun NextWatchCard(
         Text(
             text = pick.anime.title,
             color = Color.White,
-            fontSize = 18.sp,
+            fontSize = if (tablet) 26.sp else 18.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = if (framed) 40.dp else 16.dp, end = 16.dp, top = 14.dp)
+                .padding(start = if (framed) 40.dp else if (tablet) 24.dp else 16.dp, end = 16.dp, top = if (tablet) 20.dp else 14.dp)
                 .graphicsLayer(lag),
         )
         Text(
@@ -204,24 +205,24 @@ private fun NextWatchCard(
                 }
                 withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.SemiBold)) { append(pick.becauseOf) }
             },
-            fontSize = 12.sp,
+            fontSize = if (tablet) 16.sp else 12.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 16.dp, end = if (framed) 64.dp else 16.dp, bottom = 14.dp)
+                .padding(start = if (tablet) 24.dp else 16.dp, end = if (framed) 64.dp else 16.dp, bottom = if (tablet) 20.dp else 14.dp)
                 .graphicsLayer(lag),
         )
     }
 }
 
 /**
- * Side padding of the banner pager: 28 dp on a phone. In Tablet mode the centred card is held to about 640 dp wide
+ * Side padding of the banner pager: 28 dp on a phone. In Tablet mode the centred card is held to about 760 dp wide
  * (the neighbours peek in on both sides), instead of one very wide, flat card across the tablet.
  */
 @androidx.compose.runtime.Composable
 private fun bannerSidePadding(): androidx.compose.ui.unit.Dp {
     if (!com.ansu.anime.ui.components.LocalTabletMode.current) return 28.dp
     val available = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - com.ansu.anime.ui.components.TabletRailWidth
-    return ((available - 640.dp) / 2).coerceAtLeast(28.dp)
+    return ((available - 760.dp) / 2).coerceAtLeast(28.dp)
 }
