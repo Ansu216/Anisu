@@ -365,7 +365,7 @@ class AppearancePrefs(context: Context) {
     private fun storedPosterFrame(): PosterFrameStyle {
         val key = prefs.getString(KEY_POSTER_FRAME, null)
         if (key != null) return PosterFrameStyle.fromKey(key)
-        return if (prefs.getBoolean(KEY_ICE_FRAME, false)) PosterFrameStyle.Ice else PosterFrameStyle.Off
+        return PosterFrameStyle.Off
     }
 
     private val _posterFrame = MutableStateFlow(storedPosterFrame())

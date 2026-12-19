@@ -145,7 +145,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
             GlassGroup {
                 GlassContentRow(
                     title = "Poster frame",
-                    description = "A Christmas frame round vertical posters. Ice: thin ice with a snowflake and a gift. " +
+                    description = "A Christmas frame round vertical posters. " +
                         "Candy cane: striped band with holly. Icy glass: thin icy-blue glass with icicles.",
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1266,7 +1266,7 @@ private fun SearchGridCard(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
         )
         AgeRatingChip(
             rating = anime.ageRating ?: ageRatingFor(anime.genres, isAdult = false),
-            modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+            modifier = Modifier.align(if (com.ansu.anime.ui.components.LocalPosterFrame.current != com.ansu.anime.data.prefs.PosterFrameStyle.Off) Alignment.TopEnd else Alignment.TopStart).padding(6.dp),
         )
         Text(
             text = anime.title,

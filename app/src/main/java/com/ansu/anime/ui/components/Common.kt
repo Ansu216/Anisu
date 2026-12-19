@@ -113,24 +113,11 @@ import androidx.compose.runtime.setValue
 fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> Unit)? = null) {
     // With [onSeeAll] an arrow sits at the right end of the header, level with the name; the whole header opens
     // the vertical page of that row.
-    val starOn = christmasFxOn("seestar")
-    var burst by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     androidx.compose.foundation.layout.Row(
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .fairyLights()
-            .then(
-                if (onSeeAll != null && starOn) {
-                    // A press is only watched, never consumed, so the click below still opens the page.
-                    Modifier.pointerInput(Unit) {
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false)
-                            burst++
-                        }
-                    }
-                } else Modifier,
-            )
             .then(if (onSeeAll != null) Modifier.clickable(onClick = onSeeAll) else Modifier)
             .padding(start = tabletDp(20.dp, 32.dp), end = tabletDp(12.dp, 24.dp), top = 26.dp, bottom = 12.dp),
     ) {
@@ -140,9 +127,7 @@ fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> U
             color = AnsuColors.TextPrimary,
             modifier = Modifier.weight(1f),
         )
-        if (onSeeAll != null && starOn) {
-            SeeAllStar(burst = burst)
-        } else if (onSeeAll != null) {
+        if (onSeeAll != null) {
             androidx.compose.material3.Icon(
                 imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = "See all $title",
@@ -238,7 +223,7 @@ fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier)
             )
             AgeRatingChip(
                 rating = anime.ageRating ?: ageRatingFor(anime.genres, isAdult = false),
-                modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                modifier = Modifier.align(if (LocalPosterFrame.current != com.ansu.anime.data.prefs.PosterFrameStyle.Off) Alignment.TopEnd else Alignment.TopStart).padding(6.dp),
             )
         }
         Text(

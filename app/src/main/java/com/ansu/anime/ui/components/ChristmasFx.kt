@@ -54,16 +54,13 @@ object ChristmasFx {
     val all: List<Triple<String, String, String>> = listOf(
         Triple("startup", "Start-up snow", "The Santa hat wobbles when it lands and snow falls over the logo."),
         Triple("refresh", "Snowflake refresh", "Pull to refresh turns a snowflake as you pull and spins it while loading."),
-        Triple("spinner", "Fairy-light spinner", "Loading spinners become a ring of twinkling fairy lights."),
         Triple("tabbar", "Christmas navigation bar", "Sketched Christmas tab icons with icicles hanging under the bar."),
         Triple("headerlights", "Header fairy lights", "A twinkling string of lights above each shelf title, like Trending Anime."),
-        Triple("seestar", "See more star", "The shelf arrow becomes a pulsing gold star that throws sparkles when pressed."),
         Triple("frost", "Frosty edges", "Frost creeps in from the corners of Home and Search while they load."),
         Triple("hero", "Details snow and icicles", "Snow drifts over the details banner and icicles hang under the title."),
         Triple("player", "Player snow and gift chip", "Faint snow over the paused picture, and a gift on the Skip intro/outro chip."),
         Triple("gift", "Download gift", "The episode download button fills a gift with red as it downloads and pops the lid when saved."),
         Triple("sleigh", "Sleigh Easter egg", "Three quick taps on the logo in About send Santa's sleigh across the screen."),
-        Triple("crack", "Cracking ice Easter egg", "Press and hold an ice-framed poster and the ice cracks. Needs the Ice poster frame."),
         Triple("countdown", "Christmas countdown", "A chip on Home counts the days to Christmas, with confetti on the day."),
     )
 }
@@ -150,9 +147,7 @@ fun SnowflakeRefreshIndicator(state: PullToRefreshState, isRefreshing: Boolean, 
 private val BulbPalette = listOf(Color(0xFFFF4D4D), Color(0xFF4DDB7A), Color(0xFFFFD54A), Color(0xFF5AB8FF))
 
 /**
- * Drop-in for the indeterminate [CircularProgressIndicator]: the same size rules (the caller's size wins, 48 dp
- * otherwise), but while "Fairy-light spinner" is on it draws a ring of coloured lights that chase each other.
- * Calls with a `progress` stay on the real indicator; they are not used through here.
+ * Drop-in for the indeterminate [CircularProgressIndicator] (the fairy-light version was removed).
  */
 @Composable
 fun ChristmasProgress(
@@ -160,28 +155,7 @@ fun ChristmasProgress(
     color: Color = AnsuColors.Accent,
     strokeWidth: Dp = 4.dp,
 ) {
-    if (!christmasFxOn("spinner")) {
-        CircularProgressIndicator(modifier = modifier, color = color, strokeWidth = strokeWidth)
-        return
-    }
-    val clock = rememberInfiniteTransition(label = "lights")
-    val t by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart), label = "t")
-    Canvas(modifier.size(48.dp)) {
-        val n = 8
-        val r = size.minDimension / 2f - strokeWidth.toPx()
-        val c = Offset(size.width / 2f, size.height / 2f)
-        for (i in 0 until n) {
-            val ang = (2f * PI * i / n - PI / 2).toFloat()
-            // The light "at the head" is biggest and brightest; the ones behind it fade like a comet tail.
-            val behind = (((t * n) - i) % n + n) % n / n
-            val glow = 1f - behind
-            val col = BulbPalette[i % BulbPalette.size]
-            val p = Offset(c.x + r * kotlin.math.cos(ang), c.y + r * sin(ang))
-            val base = strokeWidth.toPx() * (0.5f + 0.5f * glow)
-            drawCircle(col.copy(alpha = 0.25f * glow), base * 2.2f, p)
-            drawCircle(col.copy(alpha = 0.35f + 0.65f * glow), base, p)
-        }
-    }
+    CircularProgressIndicator(modifier = modifier, color = color, strokeWidth = strokeWidth)
 }
 
 // ---------------------------------------------------------------- 4. Snowy tab bar
@@ -249,63 +223,6 @@ fun Modifier.fairyLights(): Modifier = composed {
             val c = BulbPalette[i % BulbPalette.size]
             drawCircle(c.copy(alpha = 0.22f * glow), 5.5f * d, Offset(cx, y0 + sag + 2.5f * d))
             drawCircle(c.copy(alpha = glow), 2.3f * d, Offset(cx, y0 + sag + 2.5f * d))
-        }
-    }
-}
-
-// ---------------------------------------------------------------- 6. "See more" star
-
-/**
- * The arrow at the end of a shelf header, as a starburst that gently pulses. Each change of [burst] (a press on the
- * header) sends a ring of sparkles out of it.
- */
-@Composable
-fun SeeAllStar(burst: Int, modifier: Modifier = Modifier) {
-    val clock = rememberInfiniteTransition(label = "seeStar")
-    val pulse by clock.animateFloat(
-        1f, 1.12f, infiniteRepeatable(tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse), label = "pulse",
-    )
-    val spark = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
-    androidx.compose.runtime.LaunchedEffect(burst) {
-        if (burst > 0) {
-            spark.snapTo(0f)
-            spark.animateTo(1f, tween(550, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-        }
-    }
-    Canvas(modifier.size(28.dp)) {
-        val c = Offset(size.width / 2f, size.height / 2f)
-        val d = density
-        val star = Path().apply {
-            val pts = 10
-            for (i in 0 until pts * 2) {
-                val r = (if (i % 2 == 0) 13.5f else 9.5f) * d * pulse
-                val a = (PI * i / pts - PI / 2).toFloat()
-                val p = Offset(c.x + r * kotlin.math.cos(a), c.y + r * sin(a))
-                if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
-            }
-            close()
-        }
-        drawPath(star, Color(0xFFFFD54A))
-        drawPath(star, Color(0xFFE0A41C), style = Stroke(width = 0.8f * d))
-        // The arrow, in the star's middle.
-        val dark = Color(0xFF5A3B00)
-        drawLine(dark, Offset(c.x - 4.5f * d, c.y), Offset(c.x + 4.5f * d, c.y), 1.8f * d, StrokeCap.Round)
-        drawLine(dark, Offset(c.x + 1.2f * d, c.y - 3.4f * d), Offset(c.x + 4.5f * d, c.y), 1.8f * d, StrokeCap.Round)
-        drawLine(dark, Offset(c.x + 1.2f * d, c.y + 3.4f * d), Offset(c.x + 4.5f * d, c.y), 1.8f * d, StrokeCap.Round)
-        // Sparkles: eight short rays flying outward and fading.
-        val s = spark.value
-        if (s < 1f) {
-            for (k in 0 until 8) {
-                val a = (2f * PI * k / 8).toFloat()
-                val r0 = (13f + 12f * s) * d
-                val r1 = r0 + 4f * d * (1f - s)
-                drawLine(
-                    Color.White.copy(alpha = 1f - s),
-                    Offset(c.x + r0 * kotlin.math.cos(a), c.y + r0 * sin(a)),
-                    Offset(c.x + r1 * kotlin.math.cos(a), c.y + r1 * sin(a)),
-                    1.6f * d, StrokeCap.Round,
-                )
-            }
         }
     }
 }
