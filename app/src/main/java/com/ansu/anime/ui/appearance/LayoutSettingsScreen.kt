@@ -86,7 +86,7 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
             FadingTopAppBar(
                 backdrop = topBackdrop,
                 title = { Text("Layout") },
-                navigationIcon = {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }

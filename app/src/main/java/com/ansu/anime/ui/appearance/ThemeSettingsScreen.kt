@@ -108,7 +108,7 @@ fun ThemeSettingsScreen(container: AppContainer, navController: NavHostControlle
             FadingTopAppBar(
                 backdrop = topBackdrop,
                 title = { Text("Theme") },
-                navigationIcon = {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }

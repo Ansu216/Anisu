@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.settings
 
+import com.ansu.anime.ui.components.pressBounce
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,6 +68,12 @@ import com.ansu.anime.ui.theme.AnsuColors
  */
 @Composable
 fun SettingsScreen(container: AppContainer, navController: NavHostController) {
+    // Two panes: back leaves Settings altogether, not just the category open on the right.
+    val twoPane = com.ansu.anime.ui.components.LocalTabletMode.current && !com.ansu.anime.ui.components.isTabletPortrait()
+    val leave: () -> Unit = {
+        if (!(twoPane && navController.popBackStack(Dest.SETTINGS, true))) navController.popBackStack()
+    }
+    androidx.activity.compose.BackHandler(enabled = twoPane) { leave() }
     // Opening from the list replaces the page beside it, so Back always returns to Settings itself.
     // Beside a detail pane (landscape tablet) the row whose page is open is highlighted.
     val split = com.ansu.anime.ui.components.LocalTabletMode.current && !com.ansu.anime.ui.components.isTabletPortrait()
@@ -91,7 +98,7 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                 backdrop = topBackdrop,
                 title = { Text(stringResource(com.ansu.anime.R.string.settings)) },
                 navigationIcon = {
-                    BouncyIconButton(onClick = { navController.popBackStack() }) {
+                    BouncyIconButton(onClick = leave) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(com.ansu.anime.R.string.back))
                     }
                 },
@@ -291,8 +298,8 @@ private fun SettingsRow(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(4.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                .background(if (selected) AnsuColors.AccentSoft else androidx.compose.ui.graphics.Color.Transparent)
+            modifier = Modifier.fillMaxWidth().padding(4.dp).pressBounce(0.97f).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .background(androidx.compose.animation.animateColorAsState(if (selected) AnsuColors.AccentSoft else androidx.compose.ui.graphics.Color.Transparent, label = "settingsSelected").value)
                 .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = com.ansu.anime.ui.components.SettingsRowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {

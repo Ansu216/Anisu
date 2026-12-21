@@ -405,28 +405,28 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
             com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { AppearanceScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_THEME) {
-            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.ThemeSettingsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.ThemeSettingsScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_SUBTITLES) {
-            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.SubtitleSettingsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.SubtitleSettingsScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_NAV_BAR) {
-            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.NavBarSettingsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.NavBarSettingsScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_FROSTED) {
-            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.FrostedBlurScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.FrostedBlurScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_PLAYER) {
-            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.PlayerAppearanceScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.PlayerAppearanceScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_LAYOUT) {
-            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.LayoutSettingsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.LayoutSettingsScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_ICON) {
-            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.AppIconScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.AppIconScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_LANGUAGE) {
-            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.LanguageHubScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.LanguageHubScreen(container = container, navController = navController) }
         }
         composable(Dest.HOME_LAYOUT) {
             com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.settings.HomeLayoutScreen(container = container, navController = navController) }

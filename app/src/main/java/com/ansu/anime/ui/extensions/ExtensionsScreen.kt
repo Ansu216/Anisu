@@ -493,7 +493,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                     modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    BouncyIconButton(onClick = { navController.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                    if (!com.ansu.anime.ui.components.LocalHideBack.current) BouncyIconButton(onClick = { navController.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
                     Text(
                         "Extensions",
                         style = MaterialTheme.typography.titleLarge,

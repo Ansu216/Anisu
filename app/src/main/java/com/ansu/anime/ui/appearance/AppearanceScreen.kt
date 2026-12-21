@@ -96,13 +96,14 @@ import kotlin.math.roundToInt
 fun AppearanceScreen(container: AppContainer, navController: NavHostController) {
     val context = LocalContext.current
     val topBackdrop = rememberBackdropState()
+    val paneBack = com.ansu.anime.ui.components.LocalPaneBack.current
     Scaffold(
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
                 title = { Text("Appearance") },
-                navigationIcon = {
-                    BouncyIconButton(onClick = { navController.popBackStack() }) {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
+                    BouncyIconButton(onClick = paneBack ?: { navController.popBackStack(); Unit }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -121,22 +122,22 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
         ) {
             GlassGroupLabel("Look")
             GlassGroup {
-                AppearanceTile(Icons.Filled.Palette, "Theme", "Colours, AMOLED black, background animation and fonts", showDivider = false) { navController.navigate(Dest.APPEARANCE_THEME) }
-                AppearanceTile(Icons.Filled.LinearScale, "Navigation bar", "Roundness, opacity and blur of the bottom bar") { navController.navigate(Dest.APPEARANCE_NAV_BAR) }
-                AppearanceTile(Icons.Filled.BlurOn, "Frosted blur", "Fine tune the glass used across the app") { navController.navigate(Dest.APPEARANCE_FROSTED) }
-                AppearanceTile(Icons.Filled.Dashboard, "Layout", "Tablet mode and the details page") { navController.navigate(Dest.APPEARANCE_LAYOUT) }
-                AppearanceTile(Icons.Filled.Apps, "App icon", "Pick the icon on your home screen") { navController.navigate(Dest.APPEARANCE_ICON) }
+                AppearanceTile(Icons.Filled.Palette, "Theme", "Colours, AMOLED black, background animation and fonts", showDivider = false) { navController.navigate(Dest.APPEARANCE_THEME) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.LinearScale, "Navigation bar", "Roundness, opacity and blur of the bottom bar") { navController.navigate(Dest.APPEARANCE_NAV_BAR) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.BlurOn, "Frosted blur", "Fine tune the glass used across the app") { navController.navigate(Dest.APPEARANCE_FROSTED) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.Dashboard, "Layout", "Tablet mode and the details page") { navController.navigate(Dest.APPEARANCE_LAYOUT) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.Apps, "App icon", "Pick the icon on your home screen") { navController.navigate(Dest.APPEARANCE_ICON) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
             }
 
             GlassGroupLabel("Watching")
             GlassGroup {
-                AppearanceTile(Icons.Filled.Subtitles, "Subtitles", "Font, colours, size and position", showDivider = false) { navController.navigate(Dest.APPEARANCE_SUBTITLES) }
-                AppearanceTile(Icons.Filled.PlayCircle, "Player", "Seek bar, controls and how the player opens") { navController.navigate(Dest.APPEARANCE_PLAYER) }
+                AppearanceTile(Icons.Filled.Subtitles, "Subtitles", "Font, colours, size and position", showDivider = false) { navController.navigate(Dest.APPEARANCE_SUBTITLES) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.PlayCircle, "Player", "Seek bar, controls and how the player opens") { navController.navigate(Dest.APPEARANCE_PLAYER) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
             }
 
             GlassGroupLabel("Text")
             GlassGroup {
-                AppearanceTile(Icons.Filled.Language, "Language", "App language and title language", showDivider = false) { navController.navigate(Dest.APPEARANCE_LANGUAGE) }
+                AppearanceTile(Icons.Filled.Language, "Language", "App language and title language", showDivider = false) { navController.navigate(Dest.APPEARANCE_LANGUAGE) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
             }
 
             GlassGroupLabel("Reset")

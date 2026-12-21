@@ -181,7 +181,7 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                 FadingTopAppBar(
                     backdrop = topBackdrop,
                     title = { Text("About") },
-                    navigationIcon = {
+                    navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                         BouncyIconButton(onClick = { navController.popBackStack() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }

@@ -35,10 +35,10 @@ private const val PRESSED_SCALE = 0.86f
  * A small bounce on press: the element dips while a finger is down and springs back with a slight overshoot when it
  * lifts. The touch is only watched (never consumed), so the element's own click handling is untouched.
  */
-fun Modifier.pressBounce(): Modifier = composed {
+fun Modifier.pressBounce(pressedScale: Float = PRESSED_SCALE): Modifier = composed {
     var pressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (pressed) PRESSED_SCALE else 1f,
+        targetValue = if (pressed) pressedScale else 1f,
         animationSpec = spring(dampingRatio = 0.38f, stiffness = Spring.StiffnessMedium),
         label = "pressBounce",
     )

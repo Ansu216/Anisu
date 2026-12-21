@@ -146,7 +146,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
             FadingTopAppBar(
                 backdrop = topBackdrop,
                 title = { Text("Player") },
-                navigationIcon = {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }

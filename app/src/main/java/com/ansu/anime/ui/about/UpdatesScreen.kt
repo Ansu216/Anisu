@@ -125,7 +125,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
             FadingTopAppBar(
                 backdrop = topBackdrop,
                 title = { Text("Updates") },
-                navigationIcon = {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }

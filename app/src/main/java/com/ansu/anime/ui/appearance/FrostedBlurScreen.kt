@@ -80,7 +80,7 @@ fun FrostedBlurScreen(container: AppContainer, navController: NavHostController)
             FadingTopAppBar(
                 backdrop = topBackdrop,
                 title = { Text("Frosted blur") },
-                navigationIcon = {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }

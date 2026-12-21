@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.search
 
+import com.ansu.anime.ui.components.tabletEnter
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.recordGlassBackground
@@ -443,7 +444,7 @@ fun SearchScreen(
                         }
                         items(results, key = { it.resultKey() }) { anime ->
                             if (isGrid) {
-                                SearchGridCard(anime = anime, onClick = { openResult(anime) })
+                                Box(Modifier.tabletEnter()) { SearchGridCard(anime = anime, onClick = { openResult(anime) }) }
                             } else {
                                 // Tablet list: a wide banner with the details beside it, no box around the row.
                                 SearchTabletListItem(anime = anime, onClick = { openResult(anime) })

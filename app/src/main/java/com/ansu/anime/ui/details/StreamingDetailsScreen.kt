@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.ui.components.pressBounce
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.Dp
@@ -1473,6 +1474,7 @@ private fun EpisodeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .pressBounce(0.97f)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

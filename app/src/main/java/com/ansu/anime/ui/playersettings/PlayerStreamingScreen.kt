@@ -117,7 +117,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
             FadingTopAppBar(
                 backdrop = topBackdrop,
                 title = { Text("Playback") },
-                navigationIcon = {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }

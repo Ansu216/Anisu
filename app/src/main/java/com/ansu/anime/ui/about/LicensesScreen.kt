@@ -182,7 +182,7 @@ fun LicensesScreen(container: AppContainer, navController: NavHostController) {
                         color = AnsuColors.TextPrimary,
                     )
                 },
-                navigationIcon = {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }

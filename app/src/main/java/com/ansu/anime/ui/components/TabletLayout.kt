@@ -1,5 +1,14 @@
 package com.ansu.anime.ui.components
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.zIndex
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -123,14 +132,42 @@ fun TabletCentered(maxWidth: Dp = 720.dp, content: @Composable () -> Unit) {
  * centred at a readable width.
  */
 @Composable
-fun TabletListDetail(list: @Composable () -> Unit, detail: @Composable () -> Unit) {
+fun TabletListDetail(list: @Composable () -> Unit, deeper: Boolean = false, onBack: () -> Unit = {}, detail: @Composable () -> Unit) {
     if (!LocalTabletMode.current || isTabletPortrait()) {
         TabletCentered(content = detail)
         return
     }
     Row(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.width(360.dp).fillMaxHeight()) { list() }
-        Box(modifier = Modifier.weight(1f).fillMaxHeight()) { TabletCentered(content = detail) }
+        // A share of the screen for the list; the page fills the rest, so there is no empty strip between them.
+        val listWidth = (LocalConfiguration.current.screenWidthDp * 0.32f).coerceIn(340f, 460f).dp
+        // One step deeper (Appearance > App icon): the old right page slides over to the left.
+        val sideways = androidx.compose.runtime.saveable.rememberSaveable { PaneSwitch.sideways.also { PaneSwitch.sideways = false } }
+        val listMotion = if (deeper && !sideways) Modifier.tabletEnter(slide = listWidth, fade = false) else Modifier
+        // Back plays the opening in reverse: the left page slides back to the right while the right page fades out.
+        val exit = androidx.compose.runtime.remember { Animatable(0f) }
+        var leaving by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val back: () -> Unit = {
+            if (!leaving) {
+                leaving = true
+                scope.launch {
+                    exit.animateTo(1f, androidx.compose.animation.core.tween(320))
+                    onBack()
+                }
+            }
+        }
+        androidx.activity.compose.BackHandler(enabled = deeper) { back() }
+        Box(
+            modifier = Modifier.width(listWidth).fillMaxHeight().zIndex(1f)
+                .graphicsLayer { translationX = exit.value * listWidth.toPx() }
+                .then(listMotion),
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalPaneBack provides if (deeper) back else null) { list() }
+        }
+        Box(modifier = Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = 1f - exit.value }.tabletEnter(slide = if (deeper) 0.dp else 40.dp)) {
+            // Only the left pane keeps a back button.
+            androidx.compose.runtime.CompositionLocalProvider(LocalHideBack provides true) { detail() }
+        }
     }
 }
 
@@ -139,9 +176,57 @@ fun TabletListDetail(list: @Composable () -> Unit, detail: @Composable () -> Uni
 fun Modifier.hoverLift(): Modifier {
     val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val hovered = source.collectIsHoveredAsState()
-    val scale = androidx.compose.animation.core.animateFloatAsState(if (hovered.value) 1.05f else 1f, label = "hoverLift")
-    return this.hoverable(source).graphicsLayer {
+    val focused = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val pressed = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val tablet = LocalTabletMode.current
+    // Press shrinks (touch), remote or keyboard focus lifts more (ready for TV), mouse hover lifts a little.
+    val scale = androidx.compose.animation.core.animateFloatAsState(
+        when {
+            tablet && pressed.value -> 0.96f
+            focused.value -> 1.08f
+            hovered.value -> 1.05f
+            else -> 1f
+        },
+        label = "hoverLift",
+    )
+    return this.onFocusChanged { focused.value = it.hasFocus }
+        .pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                pressed.value = true
+                waitForUpOrCancellation()
+                pressed.value = false
+            }
+        }
+        .hoverable(source).graphicsLayer {
         scaleX = scale.value
         scaleY = scale.value
     }
+}
+
+/** Tablet mode: fades and slides the content in the first time it is shown. */
+@Composable
+fun Modifier.tabletEnter(slide: Dp = 40.dp, fade: Boolean = true): Modifier {
+    if (!LocalTabletMode.current) return this
+    val shown = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val progress = androidx.compose.runtime.remember { Animatable(if (shown.value) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        progress.animateTo(1f, androidx.compose.animation.core.tween(320))
+        shown.value = true
+    }
+    return this.graphicsLayer {
+        alpha = if (fade) progress.value else 1f
+        translationX = (1f - progress.value) * slide.toPx()
+    }
+}
+
+/** True in the right pane of the two-pane layout, where pages show no back button. */
+val LocalHideBack = staticCompositionLocalOf { false }
+
+/** Set in the left pane one step deep: its back button plays the reverse animation first. */
+val LocalPaneBack = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** Set just before one right-hand page is swapped for another, so the left pane stays still. */
+object PaneSwitch {
+    var sideways = false
 }

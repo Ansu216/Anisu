@@ -106,7 +106,7 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
             FadingTopAppBar(
                 backdrop = topBackdrop,
                 title = { Text("Subtitles") },
-                navigationIcon = {
+                navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
