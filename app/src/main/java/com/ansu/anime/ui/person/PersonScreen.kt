@@ -200,6 +200,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                 .fillMaxWidth()
                 .height(520.dp),
         )
+        val columns = if (com.ansu.anime.ui.components.LocalTabletMode.current) com.ansu.anime.ui.components.tabletPostersPerRow() else 3
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item(key = "bar") {
                 Row(
@@ -314,11 +315,11 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                     if (s.page.shows.isNotEmpty()) {
                         item(key = "shows-title") { SectionTitle("Shows") }
                         // Three posters a row; built from rows so no lazy grid sits inside the scrolling list.
-                        val rows = s.page.shows.chunked(3)
+                        val rows = s.page.shows.chunked(columns)
                         itemsIndexed(rows, key = { index, _ -> "shows#$index" }) { _, rowItems ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 14.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(com.ansu.anime.ui.components.tabletDp(12.dp, com.ansu.anime.ui.components.TabletPosterGap)),
                             ) {
                                 rowItems.forEach { show ->
                                     Box(modifier = Modifier.weight(1f)) {
@@ -331,7 +332,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                                         )
                                     }
                                 }
-                                repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                                repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
                     }
@@ -438,7 +439,7 @@ private fun ShowCard(show: ShowEntry, onClick: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(2f / 3f)
+                .aspectRatio(com.ansu.anime.ui.components.posterRatio())
                 .iceFrame(14.dp)
                 .posterTransitionOrigin(show.media.posterUrl, 14.dp)
                 .clip(RoundedCornerShape(14.dp))

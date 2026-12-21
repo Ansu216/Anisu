@@ -67,6 +67,19 @@ import com.ansu.anime.ui.theme.AnsuColors
  */
 @Composable
 fun SettingsScreen(container: AppContainer, navController: NavHostController) {
+    // Opening from the list replaces the page beside it, so Back always returns to Settings itself.
+    // Beside a detail pane (landscape tablet) the row whose page is open is highlighted.
+    val split = com.ansu.anime.ui.components.LocalTabletMode.current && !com.ansu.anime.ui.components.isTabletPortrait()
+    val entry by navController.currentBackStackEntryFlow.collectAsStateWithLifecycle(navController.currentBackStackEntry)
+    val route = entry?.destination?.route
+    val openRoute = when {
+        !split || route == null -> null
+        route == Dest.SETTINGS || route.startsWith(Dest.APPEARANCE) -> Dest.APPEARANCE
+        else -> route
+    }
+    fun open(route: String) {
+        navController.navigate(route) { popUpTo(Dest.SETTINGS) }
+    }
     val viewer by container.aniListRepository.viewer.collectAsStateWithLifecycle()
     val isLoggedIn by container.aniListRepository.isLoggedIn.collectAsStateWithLifecycle()
     val developerUnlocked by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
@@ -110,14 +123,16 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                     icon = Icons.Filled.Palette,
                     title = stringResource(com.ansu.anime.R.string.appearance),
                     subtitle = stringResource(com.ansu.anime.R.string.appearance_sub),
-                    onClick = { navController.navigate(Dest.APPEARANCE) },
+                    onClick = { open(Dest.APPEARANCE) },
+                    selected = openRoute == Dest.APPEARANCE,
                 )
                 SettingsRow(
                     icon = Icons.Filled.Home,
                     title = stringResource(com.ansu.anime.R.string.home_layout),
                     subtitle = stringResource(com.ansu.anime.R.string.home_layout_sub),
                     showDivider = false,
-                    onClick = { navController.navigate(Dest.HOME_LAYOUT) },
+                    onClick = { open(Dest.HOME_LAYOUT) },
+                    selected = openRoute == Dest.HOME_LAYOUT,
                 )
             }
 
@@ -127,7 +142,8 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                     title = stringResource(com.ansu.anime.R.string.playback),
                     subtitle = stringResource(com.ansu.anime.R.string.playback_sub),
                     showDivider = false,
-                    onClick = { navController.navigate(Dest.PLAYER_STREAMING) },
+                    onClick = { open(Dest.PLAYER_STREAMING) },
+                    selected = openRoute == Dest.PLAYER_STREAMING,
                 )
             }
 
@@ -137,7 +153,8 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                     title = stringResource(com.ansu.anime.R.string.extensions),
                     subtitle = stringResource(com.ansu.anime.R.string.extensions_sub),
                     showDivider = false,
-                    onClick = { navController.navigate(Dest.EXTENSIONS) },
+                    onClick = { open(Dest.EXTENSIONS) },
+                    selected = openRoute == Dest.EXTENSIONS,
                 )
             }
 
@@ -147,19 +164,22 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                     title = stringResource(com.ansu.anime.R.string.updates),
                     subtitle = stringResource(com.ansu.anime.R.string.updates_sub),
                     showDivider = false,
-                    onClick = { navController.navigate(Dest.UPDATES) },
+                    onClick = { open(Dest.UPDATES) },
+                    selected = openRoute == Dest.UPDATES,
                 )
                 SettingsRow(
                     icon = Icons.Filled.BugReport,
                     title = stringResource(com.ansu.anime.R.string.system),
                     subtitle = stringResource(com.ansu.anime.R.string.system_sub),
-                    onClick = { navController.navigate(Dest.SYSTEM) },
+                    onClick = { open(Dest.SYSTEM) },
+                    selected = openRoute == Dest.SYSTEM,
                 )
                 SettingsRow(
                     icon = Icons.Filled.Backup,
                     title = stringResource(com.ansu.anime.R.string.backup),
                     subtitle = stringResource(com.ansu.anime.R.string.backup_sub),
-                    onClick = { navController.navigate(Dest.BACKUP) },
+                    onClick = { open(Dest.BACKUP) },
+                    selected = openRoute == Dest.BACKUP,
                 )
             }
 
@@ -168,14 +188,16 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                     icon = Icons.Filled.Description,
                     title = stringResource(com.ansu.anime.R.string.license),
                     subtitle = stringResource(com.ansu.anime.R.string.license_sub),
-                    onClick = { navController.navigate(Dest.LICENSES) },
+                    onClick = { open(Dest.LICENSES) },
+                    selected = openRoute == Dest.LICENSES,
                 )
                 SettingsRow(
                     icon = Icons.Filled.Info,
                     title = stringResource(com.ansu.anime.R.string.about),
                     subtitle = stringResource(com.ansu.anime.R.string.about_sub),
                     showDivider = false,
-                    onClick = { navController.navigate(Dest.ABOUT) },
+                    onClick = { open(Dest.ABOUT) },
+                    selected = openRoute == Dest.ABOUT,
                 )
             }
 
@@ -187,7 +209,8 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                         title = stringResource(com.ansu.anime.R.string.developer_options),
                         subtitle = stringResource(com.ansu.anime.R.string.developer_options_sub),
                         showDivider = false,
-                        onClick = { navController.navigate(Dest.DEVELOPER_OPTIONS) },
+                        onClick = { open(Dest.DEVELOPER_OPTIONS) },
+                        selected = openRoute == Dest.DEVELOPER_OPTIONS,
                     )
                 }
             }
@@ -264,10 +287,13 @@ private fun SettingsRow(
     subtitle: String,
     onClick: () -> Unit,
     showDivider: Boolean = true,
+    selected: Boolean = false,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = com.ansu.anime.ui.components.SettingsRowVerticalPadding),
+            modifier = Modifier.fillMaxWidth().padding(4.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .background(if (selected) AnsuColors.AccentSoft else androidx.compose.ui.graphics.Color.Transparent)
+                .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = com.ansu.anime.ui.components.SettingsRowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(

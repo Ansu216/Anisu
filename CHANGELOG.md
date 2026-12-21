@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **Tablet mode has its own layouts and turns on by itself on large screens.**
+
 - [APK] **The last Christmas animations, five more switches in Developer options.**
 
 - [APK] **Four more Christmas animations, each with its own switch in Developer options.**

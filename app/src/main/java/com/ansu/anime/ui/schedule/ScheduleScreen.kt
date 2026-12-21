@@ -343,14 +343,19 @@ private fun NewsList(title: String, articles: List<NewsArticle>, loading: Boolea
         }
         return
     }
+    val columns = if (com.ansu.anime.ui.components.LocalTabletMode.current && !com.ansu.anime.ui.components.isTabletPortrait()) 2 else 1
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = topInset, bottom = bottomInset + 72.dp),
     ) {
         item(key = "title", contentType = "title") { ScreenTitle(title) }
-        items(articles, key = { it.id }, contentType = { "article" }) { article ->
-            Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
-                NewsCard(article = article)
+        items(articles.chunked(columns), key = { it.first().id }, contentType = { "article" }) { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                pair.forEach { article -> Box(Modifier.weight(1f)) { NewsCard(article = article) } }
+                repeat(columns - pair.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -422,6 +427,7 @@ private fun ScheduleList(
     bottomInset: Dp,
 ) {
     val dayEntries = remember(entries, selectedDate) { entries.filter { it.date == selectedDate } }
+    val columns = if (com.ansu.anime.ui.components.LocalTabletMode.current && !com.ansu.anime.ui.components.isTabletPortrait()) 2 else 1
     // The title and the day pills are the first items, so they scroll away with the episodes instead of
     // keeping a third of the screen for themselves.
     LazyColumn(
@@ -437,9 +443,13 @@ private fun ScheduleList(
                 }
             }
         } else {
-            items(dayEntries, key = { "${it.animeId}-${it.episodeNumber}" }, contentType = { "episode" }) { entry ->
-                Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)) {
-                    ScheduleCard(entry = entry, onClick = { onClick(entry) })
+            items(dayEntries.chunked(columns), key = { "${it.first().animeId}-${it.first().episodeNumber}" }, contentType = { "episode" }) { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    pair.forEach { entry -> Box(Modifier.weight(1f)) { ScheduleCard(entry = entry, onClick = { onClick(entry) }) } }
+                    repeat(columns - pair.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -461,8 +471,9 @@ private fun DayPillBar(selectedDate: LocalDate, onSelectDate: (LocalDate) -> Uni
 
     Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            // In Tablet mode the pill is only as wide as its days.
+            .then(if (com.ansu.anime.ui.components.LocalTabletMode.current) Modifier else Modifier.fillMaxWidth())
+            .padding(horizontal = com.ansu.anime.ui.components.tabletDp(16.dp, 20.dp), vertical = 12.dp)
             .clip(pillShape)
             .background(AnsuColors.BackgroundElevated)
             .border(1.dp, AnsuColors.StrokeGlass, pillShape),
@@ -519,7 +530,7 @@ private fun ScheduleCard(entry: ScheduleEntry, onClick: () -> Unit) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(com.ansu.anime.ui.components.tabletDp(56.dp, 80.dp))
                     .posterTransitionOrigin(entry.imageUrl, 10.dp)
                     .clip(RoundedCornerShape(10.dp)),
             ) {

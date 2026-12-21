@@ -242,6 +242,7 @@ fun MySpaceScreen(
     }
     val loadingNow = isLoggedIn && isLoading
     val tablet = com.ansu.anime.ui.components.LocalTabletMode.current
+    val listColumns = if (com.ansu.anime.ui.components.isTabletPortrait()) 2 else 3
 
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -255,7 +256,7 @@ fun MySpaceScreen(
         if (tablet && !loadingNow && shown.isNotEmpty()) {
             // Tablet mode: the list cards sit in two columns instead of one stretched row each.
             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+                columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(listColumns),
                 modifier = Modifier.fillMaxSize().backdropSource(backdrop),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -320,13 +321,19 @@ private fun MySpaceHeader(
     Column(modifier = Modifier.fillMaxWidth()) {
         ProfileBanner(name = name, avatarUrl = avatarUrl, bannerUrl = bannerUrl, isLoggedIn = isLoggedIn, onConnect = onConnect)
 
-        // The two shortcuts from the sketch: the settings (unchanged) and the downloaded episodes.
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            ShortcutBox(icon = Icons.Filled.Settings, label = "Settings", onClick = onSettings)
-            ShortcutBox(icon = Icons.Filled.Download, label = "Your downloads", onClick = onDownloads)
+        // The two shortcuts from the sketch: side by side on a landscape tablet, stacked otherwise.
+        val sideBySide = com.ansu.anime.ui.components.LocalTabletMode.current && !com.ansu.anime.ui.components.isTabletPortrait()
+        val shortcuts = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp)
+        if (sideBySide) {
+            Row(modifier = shortcuts, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Settings, label = "Settings", onClick = onSettings) }
+                Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Download, label = "Your downloads", onClick = onDownloads) }
+            }
+        } else {
+            Column(modifier = shortcuts, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ShortcutBox(icon = Icons.Filled.Settings, label = "Settings", onClick = onSettings)
+                ShortcutBox(icon = Icons.Filled.Download, label = "Your downloads", onClick = onDownloads)
+            }
         }
 
         Row(

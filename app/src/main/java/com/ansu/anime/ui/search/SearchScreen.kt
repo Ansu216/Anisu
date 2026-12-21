@@ -60,6 +60,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import com.ansu.anime.ui.components.hoverLift
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -429,11 +430,11 @@ fun SearchScreen(
                         state = gridState,
                         columns = when {
                             !com.ansu.anime.ui.components.LocalTabletMode.current -> GridCells.Fixed(3)
-                            isGrid -> GridCells.Fixed(com.ansu.anime.ui.components.TABLET_POSTERS_PER_ROW)
-                            else -> GridCells.Fixed(2)
+                            isGrid -> GridCells.Fixed(com.ansu.anime.ui.components.tabletPostersPerRow())
+                            else -> GridCells.Fixed(if (com.ansu.anime.ui.components.isTabletPortrait()) 1 else 2)
                         },
                         contentPadding = contentPadding,
-                        horizontalArrangement = Arrangement.spacedBy(if (isGrid) 10.dp else 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (isGrid) com.ansu.anime.ui.components.tabletDp(10.dp, com.ansu.anime.ui.components.TabletPosterGap) else 24.dp),
                         verticalArrangement = Arrangement.spacedBy(if (isGrid) 12.dp else 20.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {
@@ -1036,14 +1037,15 @@ private fun PanelGrid(animes: List<SAnime>, onOpen: (SAnime) -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        animes.chunked(3).forEach { rowItems ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        val columns = if (com.ansu.anime.ui.components.LocalTabletMode.current) com.ansu.anime.ui.components.tabletPostersPerRow() else 3
+        animes.chunked(columns).forEach { rowItems ->
+            Row(horizontalArrangement = Arrangement.spacedBy(com.ansu.anime.ui.components.tabletDp(10.dp, com.ansu.anime.ui.components.TabletPosterGap))) {
                 rowItems.forEach { anime ->
                     Box(modifier = Modifier.weight(1f)) {
                         SearchGridCard(anime = anime, onClick = { onOpen(anime) }, animateOpen = true)
                     }
                 }
-                repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -1244,7 +1246,8 @@ private fun SearchGridCard(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(2f / 3f)
+            .hoverLift()
+            .aspectRatio(com.ansu.anime.ui.components.posterRatio())
             .iceFrame(14.dp)
             .let { if (animateOpen) it.posterTransitionOrigin(anime.posterUrl, 14.dp) else it }
             .clip(RoundedCornerShape(14.dp))

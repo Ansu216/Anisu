@@ -171,7 +171,7 @@ fun PagedPosterRow(
         state = listState,
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = tabletDp(20.dp, 32.dp)),
-        horizontalArrangement = Arrangement.spacedBy(tabletDp(12.dp, 16.dp)),
+        horizontalArrangement = Arrangement.spacedBy(tabletDp(12.dp, TabletPosterGap)),
     ) {
         items(items, key = { it.id }) { anime ->
             AnimeCard(anime = anime, onClick = { onClick(anime) })
@@ -179,7 +179,7 @@ fun PagedPosterRow(
         if (hasMore) {
             item(key = "paged-row-footer") {
                 Box(
-                    modifier = Modifier.width(56.dp).height(if (LocalTabletMode.current) tabletPosterWidth() * 1.5f else 195.dp),
+                    modifier = Modifier.width(56.dp).height(if (LocalTabletMode.current) tabletPosterWidth() / posterRatio() else 195.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (loadFailed) {
@@ -205,11 +205,11 @@ fun PagedPosterRow(
 
 @Composable
 fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).clickable(onClick = onClick)) {
+    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).hoverLift().clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(2f / 3f)
+                .aspectRatio(com.ansu.anime.ui.components.posterRatio())
                 .iceFrame(12.dp)
                 .posterTransitionOrigin(anime.posterUrl, 12.dp)
                 .clip(RoundedCornerShape(12.dp))
@@ -570,7 +570,16 @@ fun HeroCarousel(
     val screenHeight = LocalConfiguration.current.screenHeightDp
     val tablet = LocalTabletMode.current
     // Tablet mode: a wide, shorter banner (the sketch's layout) instead of the tall phone poster.
-    val heroHeight = if (tablet) (screenHeight * 0.6f).dp.coerceIn(340.dp, 540.dp) else (screenHeight * 0.68f).dp.coerceIn(460.dp, 620.dp)
+    val portrait = isTabletPortrait()
+    val wide = tablet && !portrait
+    val screenWidth = LocalConfiguration.current.screenWidthDp
+    // Upright tablet: a tall poster banner, like the phone's. Landscape: a wide one.
+    val heroHeight = if (portrait) {
+        ((screenWidth - TabletRailWidth.value) * 1.25f).coerceAtMost(screenHeight * 0.66f).dp
+    } else if (tablet) {
+        // 16:9 beside the rail, but never so tall that the first row is pushed off the screen.
+        ((screenWidth - TabletRailWidth.value) * 9f / 16f).coerceAtMost(screenHeight * 0.75f).dp
+    } else (screenHeight * 0.68f).dp.coerceIn(460.dp, 620.dp)
 
     Column(modifier = modifier.fillMaxWidth()) {
         // Draws from the very top of the window, behind the status bar (no inset padding above it).
@@ -585,8 +594,8 @@ fun HeroCarousel(
                 val isLiked = anime.anilistId?.let { it in favouriteIds } == true
                 val isSaved = anime.anilistId?.let { it in savedIds } == true
                 // A wide banner wants the landscape banner picture; a portrait poster would be cropped to a strip.
-                val heroImage = if (tablet) {
-                    anime.bannerUrl ?: anime.anilistId?.let { posters[it] } ?: anime.posterUrl
+                val heroImage = if (wide) {
+                    anime.anilistId?.let { posters[it] } ?: anime.bannerUrl ?: anime.posterUrl
                 } else {
                     anime.anilistId?.let { posters[it] } ?: anime.posterUrl ?: anime.bannerUrl
                 }
@@ -769,7 +778,7 @@ private fun HeroSlide(
                     .background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))),
             )
         }
-        if (tablet) {
+        if (tablet && !isTabletPortrait()) {
             // Wide banner: the picture melts into the page colour along its left edge (towards the rail), which also
             // keeps the text on that side readable. The bottom edge already fades by the gradient above.
             // Both fades are always there; one fades out as the other fades in while the rail changes sides.
@@ -833,8 +842,8 @@ private fun HeroSlide(
                 textAlign = TextAlign.Center,
                 fontSize = 27.sp,
                 uppercase = false,
-                maxLogoWidth = 320.dp,
-                maxLogoHeight = 130.dp,
+                maxLogoWidth = if (tablet) 440.dp else 320.dp,
+                maxLogoHeight = if (tablet) 180.dp else 130.dp,
             )
             anime.genres.take(3).takeIf { it.isNotEmpty() }?.let { genres ->
                 Text(
@@ -1175,6 +1184,7 @@ fun TitleLogo(
             text = if (uppercase) title.uppercase() else title,
             color = AnsuColors.TextPrimary,
             fontSize = fontSize,
+            lineHeight = fontSize * 1.15f,
             fontWeight = FontWeight.ExtraBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

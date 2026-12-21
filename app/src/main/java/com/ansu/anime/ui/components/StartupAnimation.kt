@@ -97,11 +97,6 @@ fun StartupAnimation(
     val appIcon = icon ?: remember { AppIcons.current(context) }
     val themed = iconBackdropColors(appIcon) != null
     val bread = appIcon == AppIcon.BREAD
-    val nameColor = when (appIcon) {
-        AppIcon.MIDNIGHT -> MidnightGold
-        AppIcon.BREAD -> BreadCream
-        else -> Color.White
-    }
     // Bread only: the A pops up out of a toaster like a slice of toast (0 = down in the slot, past 1 = the overshoot),
     // then the toast slides away (0 = on the A, 1 = gone) and the letters rise like dough.
     val pop = remember { Animatable(if (bread) 0f else 1f) }
@@ -112,6 +107,13 @@ fun StartupAnimation(
     val startupFx = christmasFxOn("startup")
     val christmas = season == SeasonalTheme.CHRISTMAS || appIcon == AppIcon.CHRISTMAS || startupFx
     val snowFx = christmas && startupFx
+    // The Christmas start-up is always white, whichever launcher icon is on (Midnight's gold would clash with it).
+    val nameColor = when {
+        christmas -> Color.White
+        appIcon == AppIcon.MIDNIGHT -> MidnightGold
+        appIcon == AppIcon.BREAD -> BreadCream
+        else -> Color.White
+    }
     val treeGrow = remember { Animatable(0f) }
     // Christmas only: the Santa hat drops onto the tip of the A once the A is in (0 = above it, 1 = on it).
     val hatDrop = remember { Animatable(if (christmas) 0f else 1f) }
@@ -223,7 +225,7 @@ fun StartupAnimation(
                         painter = painterResource(R.drawable.splash_logo_a),
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
-                        colorFilter = if (appIcon == AppIcon.MIDNIGHT) ColorFilter.tint(MidnightGold) else null,
+                        colorFilter = if (appIcon == AppIcon.MIDNIGHT && !christmas) ColorFilter.tint(MidnightGold) else null,
                     )
                 }
                 if (appIcon == AppIcon.KITTY) {

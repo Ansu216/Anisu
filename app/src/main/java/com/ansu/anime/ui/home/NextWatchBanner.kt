@@ -133,7 +133,7 @@ private fun NextWatchCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (tablet) 280.dp else 176.dp)
+            .height(if (com.ansu.anime.ui.components.isTabletPortrait()) 240.dp else if (tablet) 280.dp else 176.dp)
             .graphicsLayer {
                 val distance = abs(offset()).coerceIn(0f, 1f)
                 val scale = 1f - 0.08f * distance

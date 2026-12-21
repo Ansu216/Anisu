@@ -85,9 +85,18 @@ fun HomeScreen(
         { id -> container.artworkRepository.get(id).logoFor(titleLanguage) }
     }
     // TMDB's portrait poster for a slide when there is one (it needs the TMDB key); AniList's cover otherwise.
-    val posterLookup: suspend (SAnime) -> String? = remember {
+    // A landscape tablet's wide banner asks for a 16:9 picture instead; AniList's banner strip is the last resort.
+    val wideHero = com.ansu.anime.ui.components.LocalTabletMode.current && !com.ansu.anime.ui.components.isTabletPortrait()
+    val posterLookup: suspend (SAnime) -> String? = remember(wideHero) {
         { anime ->
-            anime.anilistId?.let { id -> container.artworkRepository.get(id).heroPosterFor(anime.title, anime.format) }
+            anime.anilistId?.let { id ->
+                val artwork = container.artworkRepository.get(id)
+                if (wideHero) {
+                    com.ansu.anime.data.repository.pickHeroImage(anime.title, anime.format, false, null, null, artwork)
+                } else {
+                    artwork.heroPosterFor(anime.title, anime.format)
+                }
+            }
         }
     }
     val trending = state.feed(AniListFeed.TRENDING_NOW).items
@@ -369,13 +378,13 @@ private fun FeedShelf(
             } else {
                 Row(
                     modifier = Modifier.padding(horizontal = com.ansu.anime.ui.components.tabletDp(20.dp, 32.dp)),
-                    horizontalArrangement = Arrangement.spacedBy(com.ansu.anime.ui.components.tabletDp(12.dp, 16.dp)),
+                    horizontalArrangement = Arrangement.spacedBy(com.ansu.anime.ui.components.tabletDp(12.dp, com.ansu.anime.ui.components.TabletPosterGap)),
                 ) {
-                    repeat(if (com.ansu.anime.ui.components.LocalTabletMode.current) com.ansu.anime.ui.components.TABLET_POSTERS_PER_ROW else 3) {
+                    repeat(if (com.ansu.anime.ui.components.LocalTabletMode.current) com.ansu.anime.ui.components.tabletPostersPerRow() else 3) {
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(2f / 3f)
+                                .aspectRatio(com.ansu.anime.ui.components.posterRatio())
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(AnsuColors.BackgroundElevated),
                         )

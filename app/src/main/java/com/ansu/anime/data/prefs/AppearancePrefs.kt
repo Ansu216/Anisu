@@ -142,7 +142,7 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_VERTICAL_HERO, value).apply()
     }
 
-    private val _tabletUnlocked = MutableStateFlow(prefs.getBoolean(KEY_TABLET_UNLOCKED, false))
+    private val _tabletUnlocked = MutableStateFlow(prefs.getBoolean(KEY_TABLET_UNLOCKED, false) || android.content.res.Resources.getSystem().configuration.smallestScreenWidthDp >= 600)
 
     /** Tablet mode stays hidden (no toggle) until it is unlocked by tapping the Anisu logo in About seven times. */
     val tabletUnlocked: StateFlow<Boolean> = _tabletUnlocked
@@ -153,7 +153,7 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_TABLET_UNLOCKED, true).apply()
     }
 
-    private val _tabletMode = MutableStateFlow(prefs.getBoolean(KEY_TABLET_MODE, false))
+    private val _tabletMode = MutableStateFlow(prefs.getBoolean(KEY_TABLET_MODE, android.content.res.Resources.getSystem().configuration.smallestScreenWidthDp >= 600))
 
     /** Tablet layout: side rail instead of the bottom bar, wider banner, bigger posters, 15 titles per page. */
     val tabletMode: StateFlow<Boolean> = _tabletMode

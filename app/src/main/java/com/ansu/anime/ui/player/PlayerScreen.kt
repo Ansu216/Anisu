@@ -541,6 +541,23 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     val fitLabel = FitModes[fitIndex].first
     val speedLabel = state.speed.speedLabel()
 
+    // Hardware keyboard: Space plays or pauses, Left and Right skip. Only keys nothing else used arrive here.
+    val keyView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(keyView, viewModel) {
+        val listener = androidx.core.view.ViewCompat.OnUnhandledKeyEventListenerCompat { _, event ->
+            val action: (() -> Unit)? = when (event.keyCode) {
+                android.view.KeyEvent.KEYCODE_SPACE -> ({ viewModel.togglePlayPause() })
+                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> ({ viewModel.seekBy(-10_000L) })
+                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> ({ viewModel.seekBy(10_000L) })
+                else -> null
+            }
+            if (action != null && event.action == android.view.KeyEvent.ACTION_DOWN) action()
+            action != null
+        }
+        androidx.core.view.ViewCompat.addOnUnhandledKeyEventListener(keyView, listener)
+        onDispose { androidx.core.view.ViewCompat.removeOnUnhandledKeyEventListener(keyView, listener) }
+    }
+
     val actions = PlayerActions(
         onPlayPause = viewModel::togglePlayPause,
         onSeekBy = viewModel::seekBy,

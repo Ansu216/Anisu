@@ -51,6 +51,7 @@ import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.ErrorGlassCard
 import com.ansu.anime.ui.components.FadingTopAppBar
 import com.ansu.anime.ui.components.LocalTabletMode
+import com.ansu.anime.ui.components.hoverLift
 import com.ansu.anime.ui.components.backdropSource
 import com.ansu.anime.ui.components.iceFrame
 import com.ansu.anime.ui.components.posterTransitionOrigin
@@ -117,7 +118,7 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
     val state by viewModel.state.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
     val backdrop = rememberBackdropState()
-    val columns = if (LocalTabletMode.current) com.ansu.anime.ui.components.TABLET_POSTERS_PER_ROW else 3
+    val columns = if (LocalTabletMode.current) com.ansu.anime.ui.components.tabletPostersPerRow() else 3
 
     // Keep fetching while the last few posters are on screen, so the page never runs dry.
     LaunchedEffect(gridState, state.items.size, state.hasNext) {
@@ -151,7 +152,7 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
                 top = padding.calculateTopPadding() + 8.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp,
             ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(com.ansu.anime.ui.components.tabletDp(12.dp, com.ansu.anime.ui.components.TabletPosterGap)),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             items(state.items, key = { it.id }, contentType = { "poster" }) { anime ->
@@ -185,11 +186,11 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
 
 @Composable
 private fun FeedPageCard(anime: SAnime, onClick: () -> Unit) {
-    Column(modifier = Modifier.clickable(onClick = onClick)) {
+    Column(modifier = Modifier.hoverLift().clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(2f / 3f)
+                .aspectRatio(com.ansu.anime.ui.components.posterRatio())
                 .iceFrame(12.dp)
                 .posterTransitionOrigin(anime.posterUrl, 12.dp)
                 .clip(RoundedCornerShape(12.dp))

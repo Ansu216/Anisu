@@ -227,7 +227,9 @@ fun Modifier.candyFrame(corner: Dp): Modifier = drawWithCache {
         snowMound(26f * s, 1.5f * s, 24f * s, 11f * s)
         snowMound(42f * s, 0f, 30f * s, 12f * s)
         snowMound(62f * s, 2.5f * s, 22f * s, 9f * s)
-        holly(Offset(17f * s, 17f * s), s)
+        // Pinned right on the band's corner (the middle of its curve), its leaves running along both edges.
+        val pin = cr - (cr - half) * 0.7071f
+        holly(Offset(pin + 1.5f * s, pin + 1.5f * s), s)
     }
 }
 
@@ -416,7 +418,8 @@ private fun Modifier.drawBannerFrame(corner: Dp): Modifier = drawWithCache {
     }
 
     // The red bow, hanging on the top-left corner.
-    val k = Offset(20f * u, 15f * u)
+    // Tied over the corner: its loops overlap both the top and the left band so it reads as attached.
+    val k = Offset(16f * u, 11f * u)
     val b = 0.72f * u
     fun bx(dx: Float) = k.x + dx * b
     fun by(dy: Float) = k.y + dy * b

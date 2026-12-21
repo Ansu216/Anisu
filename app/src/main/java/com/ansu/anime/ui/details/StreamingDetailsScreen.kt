@@ -180,12 +180,8 @@ fun StreamingDetailsScreen(
     val usingAuto by container.playerPrefs.autoSourcePick.collectAsStateWithLifecycle()
     // Tablet mode: two panes (the show on the left, its episodes on the right) instead of one long column.
     val tablet = LocalTabletMode.current
-    // The "more like this" posters grow with the screen in Tablet mode: five fit across the left pane.
-    val relatedWidth = if (tablet) {
-        ((androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp * 0.6f - 40f - 48f) / 5f).coerceAtLeast(120f).dp
-    } else {
-        120.dp
-    }
+    // The "more like this" posters are the same size as the Home rows in Tablet mode.
+    val relatedWidth = if (tablet) com.ansu.anime.ui.components.tabletPosterWidth() else 120.dp
     val details = state.aniListDetails
     // Episodes that have not aired yet: shown as compact rows and not playable.
     // The source/extension list can run past what the show really has (a movie returned with 12 "episodes",
@@ -712,7 +708,8 @@ fun StreamingDetailsScreen(
             }
 
         }
-        if (tablet) {
+        // Upright there is no room for two panes: one column, like the phone.
+        if (tablet && !com.ansu.anime.ui.components.isTabletPortrait()) {
             Row(modifier = Modifier.fillMaxSize().blurWhile(listPicker.active)) {
                 LazyColumn(
                     modifier = Modifier.weight(0.6f).fillMaxHeight(),
@@ -1768,7 +1765,7 @@ private fun EpisodeBadge(episode: SEpisode) {
 private fun RelatedPoster(media: AniListMedia, onClick: () -> Unit, badge: String? = null, width: Dp = 120.dp) {
     Column(modifier = Modifier.width(width).clickable(onClick = onClick)) {
         Box(
-            modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).iceFrame(10.dp).posterTransitionOrigin(media.posterUrl, 10.dp).clip(RoundedCornerShape(10.dp)).background(AnsuColors.BackgroundElevated),
+            modifier = Modifier.fillMaxWidth().aspectRatio(com.ansu.anime.ui.components.posterRatio()).iceFrame(10.dp).posterTransitionOrigin(media.posterUrl, 10.dp).clip(RoundedCornerShape(10.dp)).background(AnsuColors.BackgroundElevated),
         ) {
             if (media.posterUrl != null) {
                 AsyncImage(model = media.posterUrl, contentDescription = media.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

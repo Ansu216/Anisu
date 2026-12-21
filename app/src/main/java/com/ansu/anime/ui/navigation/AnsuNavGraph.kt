@@ -189,10 +189,17 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     val bannerFrame by container.appearancePrefs.bannerFrame.collectAsStateWithLifecycle()
     val christmasListCards by container.appearancePrefs.christmasListCards.collectAsStateWithLifecycle()
     val developerUnlocked by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
+    // From 25 December everybody gets the frames and festive cards; developers keep their own switches.
+    val christmasDay = com.ansu.anime.ui.components.rememberChristmasDay()
+    val posterFrameOn = if (developerUnlocked) posterFrame else if (christmasDay) com.ansu.anime.data.prefs.PosterFrameStyle.Candy else com.ansu.anime.data.prefs.PosterFrameStyle.Off
+    val bannerFrameOn = if (developerUnlocked) bannerFrame else christmasDay
+    val christmasCardsOn = if (developerUnlocked) christmasListCards else christmasDay
     val navBarFrostiness by container.appearancePrefs.navBarFrostiness.collectAsStateWithLifecycle()
     val navBarBackdropBlur by container.appearancePrefs.navBarBackdropBlur.collectAsStateWithLifecycle()
     val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
-    val tabletMode by container.appearancePrefs.tabletMode.collectAsStateWithLifecycle()
+    val tabletSetting by container.appearancePrefs.tabletMode.collectAsStateWithLifecycle()
+    // A narrow window (split screen) gets the phone layout even with Tablet mode on.
+    val tabletMode = tabletSetting && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val railRight by container.appearancePrefs.tabletRailRight.collectAsStateWithLifecycle()
 
     // Every route change is written to the diagnostics log, so an exported report shows where the
@@ -235,9 +242,9 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     CompositionLocalProvider(
         com.ansu.anime.ui.components.LocalGlassBackground provides glassBackground,
         LocalNavBarRoundness provides navBarRoundness,
-        com.ansu.anime.ui.components.LocalPosterFrame provides (if (developerUnlocked) posterFrame else com.ansu.anime.data.prefs.PosterFrameStyle.Off),
-        com.ansu.anime.ui.components.LocalBannerFrame provides (bannerFrame && developerUnlocked),
-        com.ansu.anime.ui.components.LocalChristmasCards provides (christmasListCards && developerUnlocked),
+        com.ansu.anime.ui.components.LocalPosterFrame provides posterFrameOn,
+        com.ansu.anime.ui.components.LocalBannerFrame provides bannerFrameOn,
+        com.ansu.anime.ui.components.LocalChristmasCards provides christmasCardsOn,
         LocalNavBarFrostiness provides navBarFrostiness,
         LocalNavBarBackdropBlur provides navBarBackdropBlur,
         com.ansu.anime.ui.components.LocalNavBarHide provides barHide,
@@ -249,7 +256,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     // content, while posters, cards and every opaque surface hide it completely.
     // No falling snow behind the Christmas list cards (Search and My Space).
     val cardRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-    val quietSnow = christmasListCards && developerUnlocked &&
+    val quietSnow = christmasCardsOn &&
         (backgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.SNOW || backgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.CHRISTMAS) &&
         (cardRoute == Dest.SEARCH || cardRoute == Dest.MY_SPACE)
     com.ansu.anime.ui.components.BackgroundAnimation(
@@ -382,49 +389,56 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
             }
         }
         composable(Dest.SETTINGS) {
-            TabletCentered(720.dp) { SettingsScreen(container = container, navController = navController) }
+            if (tabletMode && !com.ansu.anime.ui.components.isTabletPortrait()) {
+                com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) {
+                    // Appearance is open to begin with, so the right side is never blank.
+                    AppearanceScreen(container = container, navController = navController)
+                }
+            } else {
+                TabletCentered(720.dp) { SettingsScreen(container = container, navController = navController) }
+            }
         }
         composable(Dest.LANGUAGE) {
             TabletCentered(720.dp) { com.ansu.anime.ui.settings.LanguageScreen(navController = navController) }
         }
         composable(Dest.APPEARANCE) {
-            TabletCentered(720.dp) { AppearanceScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { AppearanceScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_THEME) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.ThemeSettingsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.ThemeSettingsScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_SUBTITLES) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.SubtitleSettingsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.SubtitleSettingsScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_NAV_BAR) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.NavBarSettingsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.NavBarSettingsScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_FROSTED) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.FrostedBlurScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.FrostedBlurScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_PLAYER) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.PlayerAppearanceScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.PlayerAppearanceScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_LAYOUT) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.LayoutSettingsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.LayoutSettingsScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_ICON) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.AppIconScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.AppIconScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_LANGUAGE) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.appearance.LanguageHubScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.appearance.LanguageHubScreen(container = container, navController = navController) }
         }
         composable(Dest.HOME_LAYOUT) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.settings.HomeLayoutScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.settings.HomeLayoutScreen(container = container, navController = navController) }
         }
         composable(Dest.PLAYER_STREAMING) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.playersettings.PlayerStreamingScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.playersettings.PlayerStreamingScreen(container = container, navController = navController) }
         }
         composable(Dest.ABOUT) {
-            TabletCentered(720.dp) { AboutScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { AboutScreen(container = container, navController = navController) }
         }
         composable(Dest.DEVELOPER_OPTIONS) {
-            TabletCentered(720.dp) {
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) {
                 com.ansu.anime.ui.about.DeveloperOptionsScreen(container = container, navController = navController)
             }
         }
@@ -432,10 +446,10 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
             TabletCentered(720.dp) { com.ansu.anime.ui.downloads.DownloadsScreen(container = container, navController = navController) }
         }
         composable(Dest.LICENSES) {
-            TabletCentered(720.dp) { com.ansu.anime.ui.about.LicensesScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { com.ansu.anime.ui.about.LicensesScreen(container = container, navController = navController) }
         }
         composable(Dest.UPDATES) {
-            TabletCentered(720.dp) { UpdatesScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { UpdatesScreen(container = container, navController = navController) }
         }
         composable(Dest.UPDATE) {
             TabletCentered(720.dp) { UpdateScreen(container = container, navController = navController) }
@@ -472,10 +486,10 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
             }
         }
         composable(Dest.SYSTEM) {
-            TabletCentered(720.dp) { SystemScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { SystemScreen(container = container, navController = navController) }
         }
         composable(Dest.BACKUP) {
-            TabletCentered(720.dp) { BackupScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { BackupScreen(container = container, navController = navController) }
         }
         composable(Dest.MY_SPACE) { entry ->
             // The page under a details page softens while the details page opens out of a poster.
@@ -493,7 +507,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
             }
         }
         composable(Dest.EXTENSIONS) {
-            TabletCentered(840.dp) { ExtensionsScreen(container = container, navController = navController) }
+            com.ansu.anime.ui.components.TabletListDetail({ SettingsScreen(container = container, navController = navController) }) { ExtensionsScreen(container = container, navController = navController) }
         }
         composable(Dest.ANILIST_LOGIN) {
             TabletCentered(720.dp) { AniListLoginScreen(container = container, navController = navController) }
@@ -541,7 +555,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         ) { entry ->
             val feed = com.ansu.anime.anilist.AniListFeed.entries.firstOrNull { it.name == entry.arguments?.getString("name") }
                 ?: com.ansu.anime.anilist.AniListFeed.TRENDING_NOW
-            TabletCentered(840.dp) {
+            TabletCentered(1100.dp) {
                 com.ansu.anime.ui.home.FeedPageScreen(container = container, navController = navController, feed = feed)
             }
         }
@@ -555,7 +569,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
             val kind = runCatching { com.ansu.anime.core.util.PersonKind.valueOf(entry.arguments?.getString("kind").orEmpty()) }
                 .getOrDefault(com.ansu.anime.core.util.PersonKind.CHARACTER)
             val personId = entry.arguments?.getInt("id") ?: 0
-            TabletCentered(840.dp) {
+            TabletCentered(1100.dp) {
                 com.ansu.anime.ui.person.PersonScreen(container = container, navController = navController, kind = kind, id = personId)
             }
         }

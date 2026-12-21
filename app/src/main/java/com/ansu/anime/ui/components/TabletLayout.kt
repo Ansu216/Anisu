@@ -1,7 +1,12 @@
 package com.ansu.anime.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
@@ -43,20 +48,35 @@ object TabletRailMotion {
 const val PHONE_FEED_PAGE_SIZE = 10
 const val TABLET_FEED_PAGE_SIZE = 15
 
-/** Most vertical posters that may be visible side by side in one row in Tablet mode. */
-const val TABLET_POSTERS_PER_ROW = 5
+/** Tablet mode with the screen held upright. */
+@Composable
+fun isTabletPortrait(): Boolean {
+    val configuration = LocalConfiguration.current
+    return LocalTabletMode.current && configuration.screenHeightDp > configuration.screenWidthDp
+}
+
+/** Vertical posters per grid row in Tablet mode: six across in landscape, four upright. */
+@Composable
+fun tabletPostersPerRow(): Int = if (isTabletPortrait()) 4 else 6
+
+/** Gap between vertical posters in Tablet mode, in rows and grids alike. */
+val TabletPosterGap = 8.dp
 
 /**
- * Width of one vertical poster in Tablet mode: the screen (minus the rail and the row's padding and gaps) shared by
- * five, so a row never shows more than five posters and the posters grow with the screen. A narrow tablet in
- * portrait keeps a readable minimum, which means fewer than five fit and the row scrolls.
+ * Width of one vertical poster in a Tablet mode row: a full set of posters and the edge of the next, so the row
+ * visibly scrolls.
  */
 @Composable
 fun tabletPosterWidth(): Dp {
     val screen = LocalConfiguration.current.screenWidthDp.dp
-    val room = screen - TabletRailWidth - 32.dp * 2 - 16.dp * (TABLET_POSTERS_PER_ROW - 1)
-    return (room / TABLET_POSTERS_PER_ROW).coerceIn(150.dp, 260.dp)
+    val count = tabletPostersPerRow()
+    val room = screen - TabletRailWidth - 32.dp - TabletPosterGap * count
+    return (room / (count + 0.25f)).coerceIn(120.dp, 240.dp)
 }
+
+/** Width over height of a vertical poster: 5:7 in Tablet mode, 2:3 on a phone. */
+@Composable
+fun posterRatio(): Float = if (LocalTabletMode.current) 5f / 7f else 2f / 3f
 
 /** [phone] normally, [tablet] in Tablet mode. */
 @Composable
@@ -95,5 +115,33 @@ fun TabletCentered(maxWidth: Dp = 720.dp, content: @Composable () -> Unit) {
     }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Box(modifier = Modifier.widthIn(max = maxWidth).fillMaxHeight()) { content() }
+    }
+}
+
+/**
+ * Tablet mode held sideways: [list] stays on the left and [detail] shows beside it. Otherwise only [detail] is drawn,
+ * centred at a readable width.
+ */
+@Composable
+fun TabletListDetail(list: @Composable () -> Unit, detail: @Composable () -> Unit) {
+    if (!LocalTabletMode.current || isTabletPortrait()) {
+        TabletCentered(content = detail)
+        return
+    }
+    Row(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.width(360.dp).fillMaxHeight()) { list() }
+        Box(modifier = Modifier.weight(1f).fillMaxHeight()) { TabletCentered(content = detail) }
+    }
+}
+
+/** Lifts a card a little while a mouse or stylus hovers over it. Touch never triggers it. */
+@Composable
+fun Modifier.hoverLift(): Modifier {
+    val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val hovered = source.collectIsHoveredAsState()
+    val scale = androidx.compose.animation.core.animateFloatAsState(if (hovered.value) 1.05f else 1f, label = "hoverLift")
+    return this.hoverable(source).graphicsLayer {
+        scaleX = scale.value
+        scaleY = scale.value
     }
 }

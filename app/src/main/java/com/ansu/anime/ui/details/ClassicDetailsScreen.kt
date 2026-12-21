@@ -1228,9 +1228,9 @@ private fun EpisodeBadge(episode: SEpisode) {
 
 @Composable
 private fun RelatedPoster(media: AniListMedia, onClick: () -> Unit, badge: String? = null) {
-    Column(modifier = Modifier.width(120.dp).clickable(onClick = onClick)) {
+    Column(modifier = Modifier.width(if (com.ansu.anime.ui.components.LocalTabletMode.current) com.ansu.anime.ui.components.tabletPosterWidth() else 120.dp).clickable(onClick = onClick)) {
         Box(
-            modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).iceFrame(10.dp).posterTransitionOrigin(media.posterUrl, 10.dp).clip(RoundedCornerShape(10.dp)).background(AnsuColors.BackgroundElevated),
+            modifier = Modifier.fillMaxWidth().aspectRatio(com.ansu.anime.ui.components.posterRatio()).iceFrame(10.dp).posterTransitionOrigin(media.posterUrl, 10.dp).clip(RoundedCornerShape(10.dp)).background(AnsuColors.BackgroundElevated),
         ) {
             if (media.posterUrl != null) {
                 AsyncImage(model = media.posterUrl, contentDescription = media.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
