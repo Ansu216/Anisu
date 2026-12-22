@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
@@ -113,14 +114,28 @@ import androidx.compose.runtime.setValue
 fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> Unit)? = null) {
     // With [onSeeAll] an arrow sits at the right end of the header, level with the name; the whole header opens
     // the vertical page of that row.
+    val press = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by press.collectIsPressedAsState()
+    val turn by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (pressed) 45f else 0f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 300f),
+        label = "seeAllTurn",
+    )
     androidx.compose.foundation.layout.Row(
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .fairyLights()
-            .then(if (onSeeAll != null) Modifier.clickable(onClick = onSeeAll) else Modifier)
+            .then(if (onSeeAll != null) Modifier.clickable(interactionSource = press, indication = androidx.compose.material3.ripple(), onClick = onSeeAll) else Modifier)
             .padding(start = tabletDp(20.dp, 32.dp), end = tabletDp(12.dp, 24.dp), top = 26.dp, bottom = 12.dp),
     ) {
+        // The short accent bar in front of every row name.
+        androidx.compose.foundation.layout.Box(
+            Modifier
+                .padding(end = 10.dp)
+                .size(width = 3.dp, height = 18.dp)
+                .background(MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)),
+        )
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -128,12 +143,25 @@ fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> U
             modifier = Modifier.weight(1f),
         )
         if (onSeeAll != null) {
-            androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "See all $title",
-                tint = AnsuColors.TextSecondary,
-                modifier = Modifier.size(24.dp),
-            )
+            // Each row keeps its own shape, picked from its name.
+            androidx.compose.foundation.layout.Box(
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+                modifier = Modifier.size(32.dp),
+            ) {
+                // Only the shape turns; the arrow stays level.
+                androidx.compose.foundation.layout.Box(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer { rotationZ = turn }
+                        .background(AnsuColors.AccentSoft, SeeAllShapes[title.hashCode().mod(SeeAllShapes.size)]),
+                )
+                androidx.compose.material3.Icon(
+                    imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "See all $title",
+                    tint = AnsuColors.Accent,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }
@@ -216,7 +244,7 @@ fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier)
                 .background(AnsuColors.BackgroundElevated),
         ) {
             AsyncImage(
-                model = anime.posterUrl,
+                model = fadingImage(anime.posterUrl),
                 contentDescription = anime.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -353,18 +381,15 @@ fun ContinueWatchingThumbnail(
             else -> null
         }
         if (chipText != null) {
-            Text(
+            RollingText(
                 text = chipText,
-                color = AnsuColors.TextPrimary,
-                fontSize = 11.sp * scale,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                style = androidx.compose.ui.text.TextStyle(color = AnsuColors.TextPrimary, fontSize = 10.sp * scale, fontWeight = FontWeight.Bold),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(8.dp * scale)
                     .background(AnsuColors.SurfaceGlassBase.copy(alpha = 0.78f), RoundedCornerShape(6.dp * scale))
                     .border(1.dp * scale, AnsuColors.StrokeGlass, RoundedCornerShape(6.dp * scale))
-                    .padding(horizontal = 10.dp * scale, vertical = 5.dp * scale),
+                    .padding(horizontal = 8.dp * scale, vertical = 3.dp * scale),
             )
         }
 
@@ -869,9 +894,10 @@ private fun HeroSlide(
                 }
                 HeavyGlassCard(modifier = Modifier.size(48.dp), shape = CircleShape, tintAlpha = 0.5f) {
                     BouncyIconButton(onClick = { onToggleFavourite() }, modifier = Modifier.fillMaxSize()) {
-                        Icon(
-                            imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = if (isLiked) "Unlike" else "Like",
+                        com.ansu.anime.ui.components.PopHeart(
+                            liked = isLiked,
+                            icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            description = if (isLiked) "Unlike" else "Like",
                             tint = AnsuColors.TextPrimary,
                         )
                     }
@@ -972,9 +998,10 @@ private fun TabletHeroInfo(
             }
             HeavyGlassCard(modifier = Modifier.size(48.dp), shape = CircleShape, tintAlpha = 0.5f) {
                 BouncyIconButton(onClick = { onToggleFavourite() }, modifier = Modifier.fillMaxSize()) {
-                    Icon(
-                        imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = if (isLiked) "Unlike" else "Like",
+                    com.ansu.anime.ui.components.PopHeart(
+                        liked = isLiked,
+                        icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        description = if (isLiked) "Unlike" else "Like",
                         tint = AnsuColors.TextPrimary,
                     )
                 }
@@ -1253,5 +1280,62 @@ fun PersonCard(imageUrl: String?, name: String, role: String, onClick: () -> Uni
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+/** A round shape with [lobes] soft bumps, in the style of Material's cookie and clover shapes. */
+private fun scallopShape(lobes: Int, depth: Float) = androidx.compose.foundation.shape.GenericShape { size, _ ->
+    val steps = 180
+    for (step in 0..steps) {
+        val angle = 2.0 * Math.PI * step / steps
+        val radius = 1.0 - depth * (1.0 - kotlin.math.cos(lobes * angle)) / 2.0
+        val x = (size.width / 2 * (1 + radius * kotlin.math.cos(angle))).toFloat()
+        val y = (size.height / 2 * (1 + radius * kotlin.math.sin(angle))).toFloat()
+        if (step == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
+}
+
+/** Clover, flower, cookie and sunny. */
+private val SeeAllShapes = listOf(
+    scallopShape(4, 0.22f),
+    scallopShape(6, 0.16f),
+    scallopShape(9, 0.12f),
+    scallopShape(12, 0.14f),
+)
+
+/** A soft band of light that sweeps across a loading placeholder. */
+@Composable
+fun Modifier.shimmer(): Modifier {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer")
+    val progress = transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 2f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.LinearEasing),
+        ),
+        label = "shimmerProgress",
+    )
+    val glow = AnsuColors.TextPrimary.copy(alpha = 0.08f)
+    // The value is read while drawing, so the sweep does not recompose the screen on every frame.
+    return this.drawWithContent {
+        drawContent()
+        val x = size.width * progress.value
+        drawRect(
+            androidx.compose.ui.graphics.Brush.linearGradient(
+                listOf(androidx.compose.ui.graphics.Color.Transparent, glow, androidx.compose.ui.graphics.Color.Transparent),
+                start = androidx.compose.ui.geometry.Offset(x - size.width / 2, 0f),
+                end = androidx.compose.ui.geometry.Offset(x + size.width / 2, size.height / 2),
+            ),
+        )
+    }
+}
+
+/** An image request that fades the picture in; one already in memory still appears at once. */
+@Composable
+fun fadingImage(url: String?): coil.request.ImageRequest {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return androidx.compose.runtime.remember(context, url) {
+        coil.request.ImageRequest.Builder(context).data(url).crossfade(300).build()
     }
 }

@@ -70,6 +70,21 @@ import com.ansu.anime.ui.theme.AnsuColors
 fun SettingsScreen(container: AppContainer, navController: NavHostController) {
     // Two panes: back leaves Settings altogether, not just the category open on the right.
     val twoPane = com.ansu.anime.ui.components.LocalTabletMode.current && !com.ansu.anime.ui.components.isTabletPortrait()
+    var confirmLogout by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (confirmLogout) {
+        com.ansu.anime.ui.components.GlassAlertDialog(
+            onDismissRequest = { confirmLogout = false },
+            title = { Text("Log out of AniList?") },
+            text = { Text("Your list stops syncing. Your progress stays on AniList, and you can connect again any time.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    confirmLogout = false
+                    container.aniListRepository.logout()
+                }) { Text("Log out") }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmLogout = false }) { Text("Cancel") } },
+        )
+    }
     val leave: () -> Unit = {
         if (!(twoPane && navController.popBackStack(Dest.SETTINGS, true))) navController.popBackStack()
     }
@@ -121,7 +136,7 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                     avatarUrl = viewer?.avatarUrl,
                     isLoggedIn = isLoggedIn,
                     onConnect = { navController.navigate(Dest.ANILIST_LOGIN) },
-                    onLogout = { container.aniListRepository.logout() },
+                    onLogout = { confirmLogout = true },
                 )
             }
 

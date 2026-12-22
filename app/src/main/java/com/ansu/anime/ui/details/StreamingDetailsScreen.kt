@@ -1,5 +1,9 @@
 package com.ansu.anime.ui.details
 
+import androidx.compose.material.icons.filled.Check
+import kotlinx.coroutines.flow.first
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import com.ansu.anime.ui.components.pressBounce
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -151,6 +155,19 @@ fun StreamingDetailsScreen(
         },
     )
     val anime by viewModel.anime.collectAsStateWithLifecycle()
+    val resumeOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    // Episodes up to this number count as watched (AniList progress when signed in, the local list otherwise).
+    var watchedUpTo by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(anime?.anilistId) {
+        val id = anime?.anilistId ?: return@LaunchedEffect
+        resumeOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            watchedUpTo = if (container.aniListRepository.isLoggedIn.value) {
+                container.aniListRepository.getUserState(id)?.progress ?: 0
+            } else {
+                container.localListRepository.observe(id).first()?.progress ?: 0
+            }
+        }
+    }
     val liveState by viewModel.uiState.collectAsStateWithLifecycle()
     // While the page is opening or closing, data arriving from the cache or the network is held back and applied
     // in one go once the motion has finished: every arrival rebuilds the hero and the episode list, which inside a
@@ -642,10 +659,24 @@ fun StreamingDetailsScreen(
                         if (episode.id in upcomingIds) {
                             UpcomingEpisodeRow(episode)
                         } else {
+                            val swipeScope = androidx.compose.runtime.rememberCoroutineScope()
+                            val swipeContext = androidx.compose.ui.platform.LocalContext.current
+                            com.ansu.anime.ui.components.SwipeActions(
+                                onWatched = {
+                                    anime?.let { show ->
+                                        swipeScope.launch {
+                                            container.continueWatchingRepository.markWatched(show, episode.episodeNumber.toInt())
+                                            watchedUpTo = maxOf(watchedUpTo, episode.episodeNumber.toInt())
+                                            android.widget.Toast.makeText(swipeContext, "Marked as watched", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                },
+                            ) {
                             EpisodeRow(
                                 episode = episode,
                                 fallbackImageUrl = details?.bannerUrl ?: anime?.bannerUrl ?: details?.posterUrl ?: anime?.posterUrl,
                                 synopsis = episode.description,
+                                watched = episode.episodeNumber <= watchedUpTo,
                                 onLongClick = { episodeMenu = episode },
                                 onDownload = { startEpisodeDownload(episode) },
                                 onClick = {
@@ -653,6 +684,7 @@ fun StreamingDetailsScreen(
                                     onEpisodeSelected(episode)
                                 },
                             )
+                            }
                             androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
                         }
                     }
@@ -1235,9 +1267,10 @@ private fun DetailsActionRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ActionItem(label = "Favourite", onClick = onToggleLike) {
-            Icon(
-                imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                contentDescription = "Favourite",
+            com.ansu.anime.ui.components.PopHeart(
+                liked = isLiked,
+                icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                description = "Favourite",
                 tint = if (isLiked) AnsuColors.Accent else AnsuColors.TextPrimary,
             )
         }
@@ -1470,12 +1503,17 @@ private fun EpisodeRow(
     onLongClick: () -> Unit,
     onDownload: () -> Unit,
     onClick: () -> Unit,
+    watched: Boolean = false,
 ) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .pressBounce(0.97f)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(onClick = onClick, onLongClick = {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                onLongClick()
+            })
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1494,6 +1532,16 @@ private fun EpisodeRow(
                 tint = AnsuColors.TextPrimary,
                 modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).size(18.dp),
             )
+            // A green tick on episodes you have watched.
+            if (watched) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp)
+                        .background(androidx.compose.ui.graphics.Color(0xFF2E9E5B), androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Filled.Check, contentDescription = "Watched", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(14.dp))
+                }
+            }
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(

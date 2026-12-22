@@ -462,28 +462,49 @@ class AniListApi(
         return ((data["series"] as? JsonObject)?.toNewReleases().orEmpty()) to ((data["movies"] as? JsonObject)?.toNewReleases().orEmpty())
     }
 
-    /** Recommendations for several shows in ONE request (an aliased `Media` per id). Missing ids map to an empty list. */
-    suspend fun getRecommendationsBatch(mediaIds: List<Int>, perPage: Int = 6): Map<Int, List<AniListMedia>> {
-        if (mediaIds.isEmpty()) return emptyMap()
-        val fields = mediaIds.mapIndexed { i, id ->
-            "r$i: Media(id: $id, type: ANIME) { recommendations(perPage: ${'$'}perPage, sort: RATING_DESC) { nodes { rating mediaRecommendation { ...mediaFields } } } }"
-        }.joinToString("\n")
-        val gql = "query (${'$'}perPage: Int) {\n$fields\n}\n$MEDIA_FIELDS"
+    /**
+     * Everything the home picks need in ONE request: recommendations for [seedIds] and released direct
+     * sequels of [finishedIds], each keyed by the show they came from.
+     */
+    suspend fun getPicksData(
+        seedIds: List<Int>,
+        finishedIds: List<Int>,
+        perPage: Int = 12,
+    ): Pair<Map<Int, List<AniListMedia>>, Map<Int, List<AniListMedia>>> {
+        val ids = (seedIds + finishedIds).distinct()
+        if (ids.isEmpty()) return emptyMap<Int, List<AniListMedia>>() to emptyMap()
+        val fields = ids.joinToString("\n") { id ->
+            val recs = if (id in seedIds) "recommendations(perPage: $perPage, sort: RATING_DESC) { nodes { rating mediaRecommendation { ...mediaFields } } }" else ""
+            val relations = if (id in finishedIds) "relations { edges { relationType(version: 2) node { type status ...mediaFields } } }" else ""
+            "m$id: Media(id: $id, type: ANIME) { $recs $relations }"
+        }
         val data: JsonObject? = try {
-            execute(gql, mapOf("perPage" to perPage), cacheTtlMs = DETAILS_TTL_MS)
+            execute("query {\n$fields\n}\n$MEDIA_FIELDS", emptyMap(), cacheTtlMs = DETAILS_TTL_MS)
         } catch (e: ApiException) {
             if (e.kind != ApiErrorKind.BAD_REQUEST) throw e
-            return mediaIds.associateWith { getRecommendations(it, perPage) }
+            // Too big for AniList: keep the similar picks, one show at a time, and skip the sequels.
+            return seedIds.associateWith { getRecommendations(it, perPage) } to emptyMap()
         }
-        if (data == null) return emptyMap()
-        return mediaIds.mapIndexed { i, id ->
-            id to (data["r$i"] as? JsonObject)?.get("recommendations")?.jsonObject?.get("nodes")?.jsonArray.orEmpty()
-                .mapNotNull { node ->
-                    val obj = node.jsonObject
-                    val rating = obj["rating"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
-                    if (rating < 0) null else obj["mediaRecommendation"]?.jsonObject?.toMedia()
-                }
-        }.toMap()
+        if (data == null) return emptyMap<Int, List<AniListMedia>>() to emptyMap()
+
+        fun list(id: Int, field: String, key: String) =
+            (data["m$id"] as? JsonObject)?.get(field)?.jsonObject?.get(key)?.jsonArray.orEmpty().map { it.jsonObject }
+
+        val recommendations = seedIds.associateWith { id ->
+            list(id, "recommendations", "nodes").mapNotNull { node ->
+                val rating = node["rating"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
+                if (rating < 0) null else (node["mediaRecommendation"] as? JsonObject)?.toMedia()
+            }
+        }
+        val sequels = finishedIds.associateWith { id ->
+            list(id, "relations", "edges").mapNotNull { edge ->
+                val node = edge["node"] as? JsonObject ?: return@mapNotNull null
+                val released = node["status"]?.jsonPrimitive?.contentOrNull in setOf("FINISHED", "RELEASING")
+                val sequel = edge["relationType"]?.jsonPrimitive?.contentOrNull == "SEQUEL"
+                if (sequel && released && node["type"]?.jsonPrimitive?.contentOrNull == "ANIME") node.toMedia() else null
+            }
+        }
+        return recommendations to sequels
     }
 
     /**

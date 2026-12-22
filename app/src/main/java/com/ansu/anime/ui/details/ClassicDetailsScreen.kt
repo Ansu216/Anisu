@@ -829,9 +829,10 @@ private fun PlayLikeRow(
         }
         HeavyGlassCard(modifier = Modifier.height(50.dp).pressGroupWidth(pressGroup, 1, 50.dp), shape = CircleShape, tintAlpha = 0.5f) {
             BouncyIconButton(onClick = { onToggleLike() }, modifier = Modifier.fillMaxSize()) {
-                Icon(
-                    imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = "Favourite",
+                com.ansu.anime.ui.components.PopHeart(
+                    liked = isLiked,
+                    icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    description = "Favourite",
                     tint = if (isLiked) AnsuColors.Accent else AnsuColors.TextPrimary,
                 )
             }

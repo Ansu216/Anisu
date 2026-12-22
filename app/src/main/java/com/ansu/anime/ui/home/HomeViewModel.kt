@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.data.repository.ListStatus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ansu.anime.anilist.AniListFeed
@@ -55,8 +56,8 @@ data class FeedState(
 /** One "Your Next Watch" card: a title worth watching, and the show of the user's it was suggested by. */
 data class WatchPick(val anime: SAnime, val becauseOf: String)
 
-/** A show the user has been watching, which recommendations are drawn from. */
-private data class PickSeed(val id: Int, val title: String)
+/** What the picks are built from: the shows to draw on, the ones to leave out, and the genres watched. */
+private data class Taste(val seeds: List<PickSeed>, val excluded: Set<Int>, val genreCounts: Map<String, Int>, val finished: List<PickSeed>)
 
 data class HomeUiState(
     val isLoading: Boolean = true,
@@ -152,40 +153,49 @@ class HomeViewModel(
         combine(
             // Progress is saved every second while an episode plays; only a change of shows should restart the picks.
             continueWatchingRepository.entries
-                .map { list -> list.take(4).map { PickSeed(it.anilistId, it.title) } }
+                .map { list -> list.map { PickSeed(it.anilistId, it.title) } }
                 .distinctUntilChanged(),
             aniListRepository.isLoggedIn,
-            localListRepository.withStatus("CURRENT"),
-            localListRepository.withStatus("COMPLETED"),
-        ) { fromHistory, loggedIn, localCurrent, localCompleted ->
-            val fromLists = if (loggedIn) {
-                (aniListRepository.getCurrentlyWatching().take(4) + aniListRepository.getCompleted().take(4))
-                    .map { PickSeed(it.mediaId, it.media.title) }
+            localListRepository.withStatus(ListStatus.CURRENT),
+            localListRepository.withStatus(ListStatus.COMPLETED),
+            combine(
+                localListRepository.withStatus(ListStatus.PAUSED),
+                localListRepository.withStatus(ListStatus.DROPPED),
+            ) { paused, dropped -> paused + dropped },
+        ) { history, loggedIn, localCurrent, localCompleted, localStopped ->
+            val current = if (loggedIn) aniListRepository.getCurrentlyWatching().map { it.media.copy(id = it.mediaId) } else localCurrent
+            val completed = if (loggedIn) aniListRepository.getCompleted().map { it.media.copy(id = it.mediaId) } else localCompleted
+            val stopped = if (loggedIn) {
+                (aniListRepository.getPaused() + aniListRepository.getDropped()).map { it.mediaId }
             } else {
-                (localCurrent.take(4) + localCompleted.take(4)).map { PickSeed(it.id, it.title) }
+                localStopped.map { it.id }
             }
-            (fromHistory + fromLists).distinctBy { it.id }.take(6)
+            // The most recently watched show counts most; list entries fill in behind the history.
+            val recent = history.filter { it.id !in stopped }.take(4)
+                .mapIndexed { i, seed -> seed.copy(weight = 1.0 - 0.12 * i) }
+            val fromLists = (current.take(4) + completed.take(4)).map { PickSeed(it.id, it.title, 0.6) }
+            Taste(
+                seeds = (recent + fromLists).distinctBy { it.id }.take(6),
+                excluded = (history.map { it.id } + current.map { it.id } + completed.map { it.id } + stopped).toSet(),
+                genreCounts = (current + completed).flatMap { it.genres }.groupingBy { it }.eachCount(),
+                finished = completed.take(10).map { PickSeed(it.id, it.title) },
+            )
         }
             .distinctUntilChanged()
-            .collectLatest { seeds -> _uiState.update { it.copy(picks = buildPicks(seeds)) } }
+            .collectLatest { taste -> _uiState.update { it.copy(picks = buildPicks(taste)) } }
     }
 
-    private suspend fun buildPicks(seeds: List<PickSeed>): List<WatchPick> {
-        if (seeds.isEmpty()) return emptyList()
-        // One request for every seed's recommendations, not one per seed.
-        val byId = aniListRepository.getRecommendationsFor(seeds.map { it.id })
-        val perSeed = seeds.map { seed -> seed to byId[seed.id].orEmpty() }
-        val seen = seeds.map { it.id }.toMutableSet()
-        val picks = mutableListOf<WatchPick>()
-        // One suggestion from each show in turn, so a single favourite cannot fill the whole banner.
-        for (rank in 0 until 4) {
-            for ((seed, recs) in perSeed) {
-                val media = recs.getOrNull(rank) ?: continue
-                if (picks.size >= 8 || !seen.add(media.id)) continue
-                picks += WatchPick(media.toSAnime(), seed.title)
-            }
-        }
-        return picks
+    private suspend fun buildPicks(taste: Taste): List<WatchPick> {
+        if (taste.seeds.isEmpty()) return emptyList()
+        val (byId, sequelsById) = aniListRepository.getPicksData(taste.seeds.map { it.id }, taste.finished.map { it.id })
+        // Unwatched next seasons of finished shows lead the banner.
+        val sequels = taste.finished
+            .flatMap { seed -> sequelsById[seed.id].orEmpty().map { WatchPick(it.toSAnime(), seed.title) to it.id } }
+            .filter { it.second !in taste.excluded }
+            .distinctBy { it.second }
+            .take(3)
+        val similar = rankPicks(taste.seeds, byId, taste.excluded + sequels.map { it.second }, taste.genreCounts, limit = 8 - sequels.size)
+        return sequels.map { it.first } + similar.map { WatchPick(it.media.toSAnime(), it.becauseOf) }
     }
 
     /** Hearts or un-hearts [anime]. The heart changes at once; a signed-in change that AniList refuses is put back. */

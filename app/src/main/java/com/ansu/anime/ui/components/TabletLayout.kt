@@ -178,11 +178,10 @@ fun Modifier.hoverLift(): Modifier {
     val hovered = source.collectIsHoveredAsState()
     val focused = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val pressed = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    val tablet = LocalTabletMode.current
     // Press shrinks (touch), remote or keyboard focus lifts more (ready for TV), mouse hover lifts a little.
     val scale = androidx.compose.animation.core.animateFloatAsState(
         when {
-            tablet && pressed.value -> 0.96f
+            pressed.value -> 0.96f
             focused.value -> 1.08f
             hovered.value -> 1.05f
             else -> 1f

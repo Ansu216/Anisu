@@ -203,9 +203,13 @@ class AniListRepository(
         return tidy(a) to tidy(m)
     }
 
-    /** Recommendations for several shows in one request. */
-    suspend fun getRecommendationsFor(mediaIds: List<Int>): Map<Int, List<AniListMedia>> =
-        guarded("Loading recommendations", emptyMap<Int, List<AniListMedia>>(), quiet = true) { api.getRecommendationsBatch(mediaIds) }
+    /** Recommendations and sequels for the home picks in one request; empty when it failed. */
+    suspend fun getPicksData(seedIds: List<Int>, finishedIds: List<Int>): Pair<Map<Int, List<AniListMedia>>, Map<Int, List<AniListMedia>>> =
+        guarded(
+            "Loading recommendations",
+            emptyMap<Int, List<AniListMedia>>() to emptyMap<Int, List<AniListMedia>>(),
+            quiet = true,
+        ) { api.getPicksData(seedIds, finishedIds) }
 
     /** One page of a home-screen feed; null means the request failed (as opposed to an empty page). */
     suspend fun getFeedPage(feed: AniListFeed, page: Int, perPage: Int): AniListMediaPage? =

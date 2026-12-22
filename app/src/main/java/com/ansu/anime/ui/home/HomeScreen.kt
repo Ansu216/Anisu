@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.ui.components.shimmer
 import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -177,7 +178,7 @@ fun HomeScreen(
                     when {
                         section == com.ansu.anime.data.prefs.HomeLayoutPrefs.CONTINUE_WATCHING && state.continueWatching.isNotEmpty() -> {
                             item(key = "section:continue") {
-                                Column {
+                                Column(Modifier.animateItem()) {
                                     ShelfHeader("Continue Watching")
                         ContinueWatchingRow(
                             entries = state.continueWatching,
@@ -230,7 +231,7 @@ fun HomeScreen(
                         // Titles AniList suggests from the shows the user watches; hidden until there is something to base them on.
                         section == com.ansu.anime.data.prefs.HomeLayoutPrefs.NEXT_WATCH && state.picks.isNotEmpty() -> {
                             item(key = "next-watch") {
-                                NextWatchBanner(picks = state.picks, onClick = selectAnime)
+                                NextWatchBanner(picks = state.picks, onClick = selectAnime, modifier = Modifier.animateItem())
                             }
                         }
 
@@ -240,7 +241,7 @@ fun HomeScreen(
                             val feed = AniListFeed.entries.firstOrNull { it.name == section }
                             if (feed != null) {
                                 item(key = "feed:${feed.name}") {
-                                    Column {
+                                    Column(Modifier.animateItem()) {
                                         if (feed == AniListFeed.UPCOMING_ANIME && state.newAnime.isNotEmpty()) {
                                             NextWatchBanner(
                                                 picks = state.newAnime,
@@ -386,7 +387,8 @@ private fun FeedShelf(
                                 .weight(1f)
                                 .aspectRatio(com.ansu.anime.ui.components.posterRatio())
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(AnsuColors.BackgroundElevated),
+                                .background(AnsuColors.BackgroundElevated)
+                                .shimmer(),
                         )
                     }
                 }

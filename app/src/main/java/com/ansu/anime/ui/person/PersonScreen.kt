@@ -225,9 +225,10 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                             }
                         },
                     ) {
-                        Icon(
-                            imageVector = if (favourite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = if (favourite) "Remove from favourites" else "Add to favourites",
+                        com.ansu.anime.ui.components.PopHeart(
+                            liked = favourite,
+                            icon = if (favourite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            description = if (favourite) "Remove from favourites" else "Add to favourites",
                             tint = if (favourite) Color(0xFFFF5A7A) else Color.White,
                             modifier = Modifier.size(22.dp),
                         )

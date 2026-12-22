@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.home
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.ansu.anime.ui.components.shimmer
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.tween
@@ -163,10 +166,17 @@ private fun NextWatchCard(
         if (pickImage.isNullOrBlank()) {
             com.ansu.anime.ui.components.NoImageBanner()
         } else {
+            var loading by androidx.compose.runtime.remember(pickImage) { androidx.compose.runtime.mutableStateOf(true) }
+            var failed by androidx.compose.runtime.remember(pickImage) { androidx.compose.runtime.mutableStateOf(false) }
+            if (loading) Box(Modifier.fillMaxSize().shimmer())
+            if (failed) com.ansu.anime.ui.components.NoImageBanner()
             AsyncImage(
                 model = pickImage,
                 contentDescription = pick.anime.title,
                 contentScale = ContentScale.Crop,
+                onLoading = { loading = true },
+                onSuccess = { loading = false },
+                onError = { loading = false; failed = true },
                 modifier = Modifier.fillMaxSize(),
             )
         }

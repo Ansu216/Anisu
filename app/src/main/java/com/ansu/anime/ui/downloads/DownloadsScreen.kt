@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.downloads
 
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.animation.togetherWith
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -160,6 +162,7 @@ fun DownloadsScreen(container: AppContainer, navController: NavHostController) {
             } else {
                 items(items, key = { it.entry.id }) { item ->
                     DownloadCard(
+                        modifier = Modifier.animateItem(),
                         item = item,
                         onPlay = {
                             val entry = item.entry
@@ -198,12 +201,13 @@ private fun DownloadCard(
     onMoveDown: () -> Unit,
     onMoveToTop: () -> Unit,
     waitingCount: Int,
+    modifier: Modifier = Modifier,
 ) {
     val entry = item.entry
     val status = item.status
     val playable = status.phase == DownloadPhase.Completed
     HeavyGlassCard(
-        modifier = Modifier.fillMaxWidth().then(if (playable) Modifier.clickable(onClick = onPlay) else Modifier),
+        modifier = modifier.fillMaxWidth().then(if (playable) Modifier.clickable(onClick = onPlay) else Modifier),
         shape = RoundedCornerShape(16.dp),
         tintAlpha = 0.4f,
     ) {
@@ -253,6 +257,22 @@ private fun DownloadCard(
                     Icon(Icons.Filled.Refresh, contentDescription = "Try again", tint = AnsuColors.Accent)
                 }
             }
+            // A ring while downloading that turns into a tick when it is done.
+            androidx.compose.animation.AnimatedContent(
+                targetState = status.phase,
+                transitionSpec = {
+                    androidx.compose.animation.scaleIn() togetherWith androidx.compose.animation.scaleOut()
+                },
+                label = "downloadState",
+            ) { phase ->
+                when (phase) {
+                    DownloadPhase.Downloading, DownloadPhase.Preparing -> androidx.compose.material3.CircularProgressIndicator(
+                        color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp),
+                    )
+                    DownloadPhase.Completed -> Icon(Icons.Filled.CheckCircle, contentDescription = "Downloaded", tint = AnsuColors.Accent, modifier = Modifier.size(20.dp))
+                    else -> androidx.compose.foundation.layout.Spacer(Modifier.size(0.dp))
+                }
+            }
             BouncyIconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = "Delete download", tint = AnsuColors.TextSecondary)
             }
@@ -262,10 +282,12 @@ private fun DownloadCard(
 
 @Composable
 private fun StatusLine(phase: DownloadPhase, percent: Float, bytes: Long, message: String?) {
+    // The percentage counts up to its new value instead of jumping.
+    val counted by androidx.compose.animation.core.animateIntAsState(percent.toInt().coerceAtLeast(0), label = "downloadPercent")
     val text = when (phase) {
         DownloadPhase.Preparing -> message ?: "Finding the best stream…"
         DownloadPhase.Queued -> message ?: "Waiting to download"
-        DownloadPhase.Downloading -> if (percent >= 0f) "Downloading ${percent.toInt()}% · ${formatSize(bytes)}" else "Downloading · ${formatSize(bytes)}"
+        DownloadPhase.Downloading -> if (percent >= 0f) "Downloading ${counted}% · ${formatSize(bytes)}" else "Downloading · ${formatSize(bytes)}"
         DownloadPhase.Completed -> "Ready to watch offline · ${formatSize(bytes)}"
         DownloadPhase.Failed -> message ?: "The download failed. Try again or delete it."
     }
@@ -280,7 +302,8 @@ private fun StatusLine(phase: DownloadPhase, percent: Float, bytes: Long, messag
     if (phase == DownloadPhase.Downloading || phase == DownloadPhase.Preparing || phase == DownloadPhase.Queued) {
         Box(modifier = Modifier.padding(top = 2.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(AnsuColors.AccentSoft)) {
             if (phase == DownloadPhase.Downloading && percent >= 0f) {
-                Box(modifier = Modifier.fillMaxWidth((percent / 100f).coerceIn(0f, 1f)).height(4.dp).clip(CircleShape).background(AnsuColors.AccentBrush))
+                val shown by androidx.compose.animation.core.animateFloatAsState((percent / 100f).coerceIn(0f, 1f), label = "downloadProgress")
+                Box(modifier = Modifier.fillMaxWidth(shown).height(4.dp).clip(CircleShape).background(AnsuColors.AccentBrush))
             } else {
                 Box(modifier = Modifier.fillMaxWidth(0.25f).height(4.dp).clip(CircleShape).background(AnsuColors.Accent.copy(alpha = 0.5f)))
             }

@@ -59,6 +59,13 @@ class ContinueWatchingRepository(
         }
     }
 
+    /** Swipe on an episode: records it as watched without adding a Continue Watching entry. */
+    suspend fun markWatched(anime: SAnime, episodeNumber: Int) {
+        val id = anime.anilistId ?: return
+        if (aniList.isLoggedIn.value) aniList.reportProgress(id, episodeNumber)
+        else localList.recordPlayback(anime, episodeNumber, true)
+    }
+
     suspend fun remove(anilistId: Int) {
         dao.remove(anilistId)
         lastSourcePrefs?.edit()?.remove(anilistId.toString())?.apply()

@@ -157,6 +157,7 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
         ) {
             items(state.items, key = { it.id }, contentType = { "poster" }) { anime ->
                 FeedPageCard(
+                    modifier = Modifier.animateItem(),
                     anime = anime,
                     onClick = {
                         container.selectionHolder.selectAnime(anime)
@@ -185,8 +186,8 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
 }
 
 @Composable
-private fun FeedPageCard(anime: SAnime, onClick: () -> Unit) {
-    Column(modifier = Modifier.hoverLift().clickable(onClick = onClick)) {
+private fun FeedPageCard(anime: SAnime, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier = modifier.hoverLift().clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -197,7 +198,7 @@ private fun FeedPageCard(anime: SAnime, onClick: () -> Unit) {
                 .background(AnsuColors.BackgroundElevated),
         ) {
             AsyncImage(
-                model = anime.posterUrl,
+                model = com.ansu.anime.ui.components.fadingImage(anime.posterUrl),
                 contentDescription = anime.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
