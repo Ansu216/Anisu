@@ -46,6 +46,13 @@ class LocalListRepository(private val dao: LocalListDao) {
 
     fun observe(anilistId: Int): Flow<LocalListEntity?> = dao.observe(anilistId)
 
+    suspend fun entry(anilistId: Int): LocalListEntity? = dao.get(anilistId)
+
+    /** Puts a show's row back the way it was; null means it had none. */
+    suspend fun restore(anilistId: Int, entity: LocalListEntity?) {
+        if (entity == null) dao.remove(anilistId) else dao.upsert(entity)
+    }
+
     /**
      * Fills in what a saved show is missing (its format, and its year if none was stored) once the
      * details page has loaded them. Does nothing for a show that is not saved on this device.

@@ -1,5 +1,12 @@
 package com.ansu.anime.ui.details
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import com.ansu.anime.ui.components.pressBounce
+import androidx.compose.material.icons.filled.Check
+import kotlinx.coroutines.flow.first
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import com.ansu.anime.ui.components.icicles
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.pressGroupMember
@@ -170,6 +177,22 @@ fun ClassicDetailsScreen(
     }
     val upcomingIds = remember(episodes, details?.status, details?.nextAiringEpisode) {
         upcomingEpisodeIds(episodes, details?.status, details?.nextAiringEpisode)
+    }
+
+    // Episodes up to this number count as watched (AniList progress when signed in, the local list otherwise).
+    val undoScope = androidx.compose.runtime.rememberCoroutineScope()
+    val listHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    var watchedUpTo by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
+    val watchedOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.LaunchedEffect(anime?.anilistId) {
+        val id = anime?.anilistId ?: return@LaunchedEffect
+        watchedOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            watchedUpTo = if (container.aniListRepository.isLoggedIn.value) {
+                container.aniListRepository.getUserState(id)?.progress ?: 0
+            } else {
+                container.localListRepository.observe(id).first()?.progress ?: 0
+            }
+        }
     }
 
     // Where the viewer left off in this title, so the main button continues instead of restarting at Ep. 1.
@@ -405,7 +428,7 @@ fun ClassicDetailsScreen(
             if (!isMovie) {
                 item { DetailsSectionHeader("Episodes") }
                 if (state.isLoading) {
-                    item { ChristmasProgress(color = AnsuColors.Accent, modifier = Modifier.padding(20.dp)) }
+                    item { com.ansu.anime.ui.components.EpisodeSkeleton() }
                 } else if (episodes.isEmpty()) {
                     item {
                         Text(
@@ -426,7 +449,10 @@ fun ClassicDetailsScreen(
                             EpisodeGroupChips(
                                 groups = groups,
                                 selected = groupIndex,
-                                onSelect = { selectedGroup = it },
+                                onSelect = {
+                                    listHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                    selectedGroup = it
+                                },
                             )
                         }
                     }
@@ -439,16 +465,42 @@ fun ClassicDetailsScreen(
                         if (episode.id in upcomingIds) {
                             UpcomingEpisodeRow(episode)
                         } else {
-                            EpisodeRow(
-                                episode = episode,
-                                synopsis = episode.description,
-                                onLongClick = { episodeMenu = episode },
-                                onClick = {
-                                    container.diagnostics.log(LogCategory.CLICK, "Episode selected: ${anime?.title} E${episode.episodeNumber}")
-                                    onEpisodeSelected(episode)
+                            androidx.compose.foundation.layout.Column(Modifier.animateItem()) {
+                            val swipeContext = androidx.compose.ui.platform.LocalContext.current
+                            com.ansu.anime.ui.components.SwipeActions(
+                                onWatched = {
+                                    anime?.let { show ->
+                                        undoScope.launch {
+                                            val number = episode.episodeNumber.toInt()
+                                            val before = watchedUpTo
+                                            val undo = container.continueWatchingRepository.markWatched(show, number)
+                                            if (undo == null) {
+                                                android.widget.Toast.makeText(swipeContext, "Couldn't mark as watched", android.widget.Toast.LENGTH_SHORT).show()
+                                                return@launch
+                                            }
+                                            watchedUpTo = maxOf(before, number)
+                                            if (com.ansu.anime.ui.components.AppSnackbar.offerUndo("Marked as watched")) {
+                                                undo()
+                                                watchedUpTo = before
+                                            }
+                                        }
+                                    }
                                 },
-                            )
+                            ) {
+                                EpisodeRow(
+                                    episode = episode,
+                                    synopsis = episode.description,
+                                    watched = episode.episodeNumber <= watchedUpTo,
+                                    tickDelay = (watchedUpTo - episode.episodeNumber.toInt()).coerceIn(0, 8) * 45L,
+                                    onLongClick = { episodeMenu = episode },
+                                    onClick = {
+                                        container.diagnostics.log(LogCategory.CLICK, "Episode selected: ${anime?.title} E${episode.episodeNumber}")
+                                        onEpisodeSelected(episode)
+                                    },
+                                )
+                            }
                             androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+                            }
                         }
                     }
                     if (undated.isNotEmpty()) {
@@ -556,6 +608,7 @@ fun ClassicDetailsScreen(
                 currentStatus = state.shownListStatus,
                 onPick = {
                     container.diagnostics.log(LogCategory.CLICK, "List status set to $it: ${anime?.title}")
+                    listHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     viewModel.setListStatus(it)
                 },
             )
@@ -925,16 +978,18 @@ private fun EpisodeGroupChips(groups: List<List<SEpisode>>, selected: Int, onSel
         itemsIndexed(groups) { index, group ->
             val start = index * EPISODE_GROUP_SIZE + 1
             val isSelected = index == selected
+            val bg by animateColorAsState(if (isSelected) AnsuColors.Accent else AnsuColors.SurfaceGlassBase, tween(200), label = "chipBg")
+            val textColor by animateColorAsState(if (isSelected) AnsuColors.OnAccent else AnsuColors.TextPrimary, tween(200), label = "chipText")
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(if (isSelected) AnsuColors.Accent else AnsuColors.SurfaceGlassBase)
+                    .background(bg)
                     .clickable { onSelect(index) }
                     .padding(horizontal = 22.dp, vertical = 10.dp),
             ) {
                 Text(
                     text = "$start-${start + group.size - 1}",
-                    color = if (isSelected) AnsuColors.OnAccent else AnsuColors.TextPrimary,
+                    color = textColor,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -950,11 +1005,18 @@ private fun EpisodeRow(
     synopsis: String?,
     onLongClick: () -> Unit,
     onClick: () -> Unit,
+    watched: Boolean = false,
+    tickDelay: Long = 0L,
 ) {
+    val rowHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .pressBounce(0.97f)
+            .combinedClickable(onClick = onClick, onLongClick = {
+                rowHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                onLongClick()
+            })
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -969,6 +1031,12 @@ private fun EpisodeRow(
                 contentDescription = null,
                 tint = AnsuColors.TextPrimary,
                 modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).size(18.dp),
+            )
+            // A green tick on episodes you have watched.
+            com.ansu.anime.ui.components.WatchedTick(
+                watched = watched,
+                delayMs = tickDelay,
+                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
             )
         }
         Column(modifier = Modifier.weight(1f)) {

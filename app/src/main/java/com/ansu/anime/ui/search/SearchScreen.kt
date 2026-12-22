@@ -443,11 +443,13 @@ fun SearchScreen(
                             ResultsHeader(isTrending)
                         }
                         items(results, key = { it.resultKey() }) { anime ->
-                            if (isGrid) {
-                                Box(Modifier.tabletEnter()) { SearchGridCard(anime = anime, onClick = { openResult(anime) }) }
-                            } else {
-                                // Tablet list: a wide banner with the details beside it, no box around the row.
-                                SearchTabletListItem(anime = anime, onClick = { openResult(anime) })
+                            androidx.compose.foundation.layout.Column(Modifier.animateItem()) {
+                                if (isGrid) {
+                                    Box(Modifier.tabletEnter()) { SearchGridCard(anime = anime, onClick = { openResult(anime) }) }
+                                } else {
+                                    // Tablet list: a wide banner with the details beside it, no box around the row.
+                                    SearchTabletListItem(anime = anime, onClick = { openResult(anime) })
+                                }
                             }
                         }
                         if (hasNext || moreFailed) {
@@ -464,7 +466,9 @@ fun SearchScreen(
                     ) {
                         item(key = "header") { ResultsHeader(isTrending) }
                         items(results, key = { it.resultKey() }) { anime ->
-                            SearchListItem(anime = anime, onClick = { openResult(anime) })
+                            androidx.compose.foundation.layout.Column(Modifier.animateItem()) {
+                                SearchListItem(anime = anime, onClick = { openResult(anime) })
+                            }
                         }
                         if (hasNext || moreFailed) {
                             item {

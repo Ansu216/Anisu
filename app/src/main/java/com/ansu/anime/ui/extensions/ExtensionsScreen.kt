@@ -359,22 +359,24 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                             }
                         }
                         items(shownAvailable, key = { it.entry.pkg }) { item ->
-                            val installedCode = installedCodes[item.entry.pkg]
-                            val isInstalled = installedCode != null
-                            val hasUpdate = installedCode != null && item.entry.code > installedCode
-                            ExtensionCard(
-                                icon = repo.iconUrl(item.indexUrl, item.entry),
-                                title = item.entry.name,
-                                subtitle = plainLine(item.entry.version.takeIf { it.isNotBlank() }?.let { "v$it" }, item.entry.lang, adult = item.entry.isAdult()),
-                                trailing = {
-                                    OutlineAction(
-                                        text = if (hasUpdate) "Update" else if (isInstalled) "Installed" else "Install",
-                                        enabled = !isInstalled || hasUpdate,
-                                        loading = item.entry.pkg in installingPkgs,
-                                        onClick = { scope.launch { installError = null; installOne(item) } },
-                                    )
-                                },
-                            )
+                            androidx.compose.foundation.layout.Column(Modifier.animateItem()) {
+                                val installedCode = installedCodes[item.entry.pkg]
+                                val isInstalled = installedCode != null
+                                val hasUpdate = installedCode != null && item.entry.code > installedCode
+                                ExtensionCard(
+                                    icon = repo.iconUrl(item.indexUrl, item.entry),
+                                    title = item.entry.name,
+                                    subtitle = plainLine(item.entry.version.takeIf { it.isNotBlank() }?.let { "v$it" }, item.entry.lang, adult = item.entry.isAdult()),
+                                    trailing = {
+                                        OutlineAction(
+                                            text = if (hasUpdate) "Update" else if (isInstalled) "Installed" else "Install",
+                                            enabled = !isInstalled || hasUpdate,
+                                            loading = item.entry.pkg in installingPkgs,
+                                            onClick = { scope.launch { installError = null; installOne(item) } },
+                                        )
+                                    },
+                                )
+                            }
                         }
                     }
 
@@ -423,60 +425,62 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                             }
                         }
                         items(shownInstalled, key = { it.key }) { row ->
-                            val holder = remember { arrayOf(Rect.Zero) }
-                            val result = results[row.key]
-                            val line = result?.let {
-                                val text = if (it.ok) {
-                                    listOfNotNull(
-                                        "Working",
-                                        it.pingMs?.let { ms -> "ping $ms ms" },
-                                        it.latencyMs?.let { ms -> "$ms ms" },
-                                        it.itemCount?.let { n -> "$n results" },
-                                    ).joinToString(" · ")
-                                } else {
-                                    "Failed" + (it.error?.let { e -> " · $e" } ?: "")
+                            androidx.compose.foundation.layout.Column(Modifier.animateItem()) {
+                                val holder = remember { arrayOf(Rect.Zero) }
+                                val result = results[row.key]
+                                val line = result?.let {
+                                    val text = if (it.ok) {
+                                        listOfNotNull(
+                                            "Working",
+                                            it.pingMs?.let { ms -> "ping $ms ms" },
+                                            it.latencyMs?.let { ms -> "$ms ms" },
+                                            it.itemCount?.let { n -> "$n results" },
+                                        ).joinToString(" · ")
+                                    } else {
+                                        "Failed" + (it.error?.let { e -> " · $e" } ?: "")
+                                    }
+                                    text to it.ok
+                                } ?: row.source?.id?.let { id ->
+                                    // No test this session: show what the last one found ("Streams OK · 3d ago").
+                                    container.sourceHealth.label(id)?.let { it to (container.sourceHealth.isWorking(id) == true) }
                                 }
-                                text to it.ok
-                            } ?: row.source?.id?.let { id ->
-                                // No test this session: show what the last one found ("Streams OK · 3d ago").
-                                container.sourceHealth.label(id)?.let { it to (container.sourceHealth.isWorking(id) == true) }
-                            }
-                            InstalledSourceCard(
-                                row = row,
-                                testing = row.key in testingKeys,
-                                resultLine = line,
-                                siteLine = siteStatus[row.key]?.let { it.label to it.good },
-                                progressLine = testProgress[row.key],
-                                needsVerification = row.source.canVerify && siteStatus[row.key] is SiteStatus.NeedsVerification,
-                                onVerify = {
-                                    row.source?.baseUrl?.takeIf { it.startsWith("http") }?.let {
-                                        eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.openManual(
-                                            it, row.source.verifyAgent,
-                                        )
-                                    }
-                                },
-                                onTest = {
-                                    val source = row.source
-                                    if (source != null) {
-                                        scope.launch {
-                                            testingKeys = testingKeys + row.key
-                                            val r = container.sourceTester.test(TestTarget.Extension(source)) { step ->
-                                                testProgress[row.key] = step
-                                            }
-                                            testProgress.remove(row.key)
-                                            results = results + (row.key to r)
-                                            testingKeys = testingKeys - row.key
+                                InstalledSourceCard(
+                                    row = row,
+                                    testing = row.key in testingKeys,
+                                    resultLine = line,
+                                    siteLine = siteStatus[row.key]?.let { it.label to it.good },
+                                    progressLine = testProgress[row.key],
+                                    needsVerification = row.source.canVerify && siteStatus[row.key] is SiteStatus.NeedsVerification,
+                                    onVerify = {
+                                        row.source?.baseUrl?.takeIf { it.startsWith("http") }?.let {
+                                            eu.kanade.tachiyomi.network.interceptor.CaptchaCoordinator.openManual(
+                                                it, row.source.verifyAgent,
+                                            )
                                         }
-                                    }
-                                },
-                                modifier = Modifier
-                                    .onGloballyPositioned { holder[0] = it.boundsInWindow() }
-                                    .pointerInput(row.key, row.enabled, row.hasUpdate) {
-                                        detectTapGestures(onLongPress = {
-                                            actionTarget = ExtensionActionTarget(row, holder[0])
-                                        })
                                     },
-                            )
+                                    onTest = {
+                                        val source = row.source
+                                        if (source != null) {
+                                            scope.launch {
+                                                testingKeys = testingKeys + row.key
+                                                val r = container.sourceTester.test(TestTarget.Extension(source)) { step ->
+                                                    testProgress[row.key] = step
+                                                }
+                                                testProgress.remove(row.key)
+                                                results = results + (row.key to r)
+                                                testingKeys = testingKeys - row.key
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .onGloballyPositioned { holder[0] = it.boundsInWindow() }
+                                        .pointerInput(row.key, row.enabled, row.hasUpdate) {
+                                            detectTapGestures(onLongPress = {
+                                                actionTarget = ExtensionActionTarget(row, holder[0])
+                                            })
+                                        },
+                                )
+                            }
                         }
                     } }
                 }

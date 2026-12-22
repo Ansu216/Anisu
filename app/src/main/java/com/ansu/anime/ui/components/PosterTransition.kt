@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.runtime.snapshots.Snapshot
+
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.EnterExitState
@@ -297,6 +299,12 @@ private class CoordinatesHolder {
     var coordinates: LayoutCoordinates? = null
 }
 
+/** Which of the two transition styles is in use; a plain holder, decided during composition. */
+private class CloseStyle {
+    var wasLeaving = false
+    var useClose = false
+}
+
 /** Where the container sits in the window; a plain holder for the same reason. */
 private class OffsetHolder {
     var offset: Offset = Offset.Zero
@@ -481,7 +489,18 @@ fun AnimatedContentScope.PosterExpandContainer(
     val settled by remember { derivedStateOf { progress.value >= 0.999f } }
     // True while the page is being popped (back press / back gesture) rather than covered by another page.
     // The close shrinks the whole page into the poster; the open is left exactly as it was.
-    val closing = transition.targetState == EnterExitState.PostExit && !isOnBackStack()
+    val leaving = transition.targetState == EnterExitState.PostExit && !isOnBackStack()
+    // The close has its own shapes and fades, which only match the open's when the page is (nearly) full size. So
+    // the style is picked when the back press starts: an open reversed partway retraces itself, and a cancelled
+    // back gesture keeps the close style until the page is full again. Neither switches formulas midway.
+    val style = remember { CloseStyle() }
+    if (leaving && !style.wasLeaving) {
+        style.useClose = style.useClose || Snapshot.withoutReadObservation { progress.value } >= 0.9f
+    } else if (!leaving && settled) {
+        style.useClose = false
+    }
+    style.wasLeaving = leaving
+    val closing = style.useClose
 
     // The page under blurs as this one opens and sharpens as it closes. Only the growing-window animation does this
     // (the plain fade has nothing to look through).

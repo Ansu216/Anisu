@@ -268,8 +268,10 @@ fun MySpaceScreen(
                     contentType = "header",
                 ) { header() }
                 gridItems(shown, key = { it.id }, contentType = { "media" }) { media ->
-                    Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-                        ListItemRow(media = media, onDetails = { onAnimeSelected(media.toSAnime()) })
+                    androidx.compose.foundation.layout.Column(Modifier.animateItem()) {
+                        Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                            ListItemRow(media = media, onDetails = { onAnimeSelected(media.toSAnime()) })
+                        }
                     }
                 }
             }
@@ -293,8 +295,10 @@ fun MySpaceScreen(
                         )
                     }
                     else -> items(shown, key = { it.id }, contentType = { "media" }) { media ->
-                        Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-                            ListItemRow(media = media, onDetails = { onAnimeSelected(media.toSAnime()) })
+                        androidx.compose.foundation.layout.Column(Modifier.animateItem()) {
+                            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                                ListItemRow(media = media, onDetails = { onAnimeSelected(media.toSAnime()) })
+                            }
                         }
                     }
                 }

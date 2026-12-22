@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.navigation
 
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import com.ansu.anime.ui.components.LocalTabletMode
 import com.ansu.anime.ui.components.TabletCentered
 import com.ansu.anime.ui.components.TabletNavRail
@@ -273,8 +275,11 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         enterTransition = {
             if (tabSlideDirection(initialState.destination.route, targetState.destination.route) != 0) {
                 fadeIn(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS - TAB_FADE_OUT_MILLIS, delayMillis = TAB_FADE_OUT_MILLIS, easing = LinearOutSlowInEasing))
-            } else {
+            } else if (targetState.destination.route == Dest.DETAILS || targetState.destination.route == Dest.PLAYER) {
                 fadeIn(animationSpec = tween(durationMillis = 175))
+            } else {
+                // Sub-pages drift in from the right while fading.
+                slideInHorizontally(tween(250, easing = FastOutSlowInEasing)) { it / 6 } + fadeIn(tween(200))
             }
         },
         // The page under a details page stays put (only dimmed) while the details page grows out of the
@@ -302,8 +307,10 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         popExitTransition = {
             if (tabSlideDirection(initialState.destination.route, targetState.destination.route) != 0) {
                 fadeOut(animationSpec = tween(durationMillis = TAB_FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
-            } else {
+            } else if (initialState.destination.route == Dest.DETAILS || initialState.destination.route == Dest.PLAYER) {
                 fadeOut(animationSpec = tween(durationMillis = 150))
+            } else {
+                slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 6 } + fadeOut(tween(180))
             }
         },
     ) {

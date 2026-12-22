@@ -59,11 +59,20 @@ class ContinueWatchingRepository(
         }
     }
 
-    /** Swipe on an episode: records it as watched without adding a Continue Watching entry. */
-    suspend fun markWatched(anime: SAnime, episodeNumber: Int) {
-        val id = anime.anilistId ?: return
-        if (aniList.isLoggedIn.value) aniList.reportProgress(id, episodeNumber)
-        else localList.recordPlayback(anime, episodeNumber, true)
+    /**
+     * Swipe on an episode: records it as watched without adding a Continue Watching entry.
+     * Returns how to undo that, or null when nothing was saved.
+     */
+    suspend fun markWatched(anime: SAnime, episodeNumber: Int): (suspend () -> Unit)? {
+        val id = anime.anilistId ?: return null
+        if (aniList.isLoggedIn.value) {
+            val before = aniList.getUserState(id) ?: return null
+            if (!aniList.reportProgress(id, episodeNumber)) return null
+            return { aniList.setListStatus(id, before.listStatus, before.progress) }
+        }
+        val before = localList.entry(id)
+        localList.recordPlayback(anime, episodeNumber, true)
+        return { localList.restore(id, before) }
     }
 
     suspend fun remove(anilistId: Int) {

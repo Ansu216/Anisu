@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.schedule
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -485,25 +487,28 @@ private fun DayPillBar(selectedDate: LocalDate, onSelectDate: (LocalDate) -> Uni
         ) {
             items(days, key = { it.toEpochDay() }) { date ->
                 val isSelected = date == selectedDate
+                val bg by animateColorAsState(if (isSelected) AnsuColors.Accent else Color.Transparent, tween(200), label = "dayBg")
+                val dayColor by animateColorAsState(if (isSelected) AnsuColors.OnAccent else AnsuColors.TextTertiary, tween(200), label = "dayText")
+                val dateColor by animateColorAsState(if (isSelected) AnsuColors.OnAccent else AnsuColors.TextPrimary, tween(200), label = "dateText")
                 Column(
                     modifier = Modifier
                         .width(62.dp)
                         .clip(RoundedCornerShape(22.dp))
-                        .background(if (isSelected) AnsuColors.Accent else Color.Transparent)
+                        .background(bg)
                         .clickable { onSelectDate(date) }
                         .padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
                         text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).uppercase(),
-                        color = if (isSelected) AnsuColors.OnAccent else AnsuColors.TextTertiary,
+                        color = dayColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = date.dayOfMonth.toString(),
-                        color = if (isSelected) AnsuColors.OnAccent else AnsuColors.TextPrimary,
+                        color = dateColor,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
                     )

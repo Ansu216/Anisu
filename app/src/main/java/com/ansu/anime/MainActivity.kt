@@ -112,7 +112,7 @@ class MainActivity : FragmentActivity() {
         setContent {
             com.ansu.anime.ui.components.ChristmasAnsuTheme(container) {
                 val navController = rememberNavController()
-                val snackbarHostState = remember { SnackbarHostState() }
+                val snackbarHostState = com.ansu.anime.ui.components.AppSnackbar.host
                 val updateState by container.updateManager.state.collectAsStateWithLifecycle()
                 val update = (updateState.result as? UpdateCheckResult.Available)?.update
                 // Dismissing the in-app banner only hides this build, so the next one still shows; the

@@ -294,8 +294,9 @@ class AniListRepository(
     suspend fun searchPage(query: String, filters: AniListSearchFilters, page: Int): AniListMediaPage? =
         guarded<AniListMediaPage?>("Searching", null) { api.searchMediaPage(query, filters, page) }
 
-    suspend fun reportProgress(mediaId: Int, episode: Int) {
-        if (authManager.isLoggedIn) guarded("Saving watch progress", false, quiet = true) { api.updateProgress(mediaId, episode) }
+    suspend fun reportProgress(mediaId: Int, episode: Int): Boolean {
+        if (!authManager.isLoggedIn) return false
+        return guarded("Saving watch progress", false, quiet = true) { api.updateProgress(mediaId, episode) }
     }
 
     /** Full CornCastle-style details: stats, characters, staff, related shows. Public data - works logged out too. */

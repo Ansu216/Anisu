@@ -74,14 +74,21 @@ fun BackgroundAnimation(
         // only every other frame halves the full-screen redraws the animation costs, which is what it does all
         // the time the app is on screen.
         suspend fun tick() {
+            // The last frame that moved the shapes; 0 after a pause, so the pause itself is never added.
             var last = 0L
             while (true) withFrameNanos { frame ->
                 // Held still while a details page opens or closes: the drift is a few pixels, and every redraw here
                 // would otherwise re-blur the page under that animation on every frame.
                 val held = PosterTransition.blurBehindEntryId != null && !(settledOnly && PosterTransition.blurProgress >= 0.999f)
-                if (!held && frame - last >= FRAME_INTERVAL_NANOS) {
+                if (held) {
+                    last = 0L
+                } else if (last == 0L) {
                     last = frame
-                    frameNanos.longValue = frame
+                } else if (frame - last >= FRAME_INTERVAL_NANOS) {
+                    // Count only the time spent moving: the shapes carry on from where they stopped, and the number
+                    // stays small enough to keep its precision as a Float.
+                    frameNanos.longValue += (frame - last).coerceAtMost(FRAME_INTERVAL_NANOS * 2)
+                    last = frame
                 }
             }
         }

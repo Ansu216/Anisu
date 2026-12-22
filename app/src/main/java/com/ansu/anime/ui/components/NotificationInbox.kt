@@ -241,10 +241,12 @@ fun NotificationInboxOverlay() {
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxSize().padding(top = 8.dp)) {
                         items(entries, key = { it.key }) { entry ->
-                            InboxRow(entry) {
-                                val open = InboxOverlayState.onOpenEntry
-                                InboxOverlayState.close()
-                                open(entry)
+                            androidx.compose.foundation.layout.Column(Modifier.animateItem()) {
+                                InboxRow(entry) {
+                                    val open = InboxOverlayState.onOpenEntry
+                                    InboxOverlayState.close()
+                                    open(entry)
+                                }
                             }
                         }
                     }
