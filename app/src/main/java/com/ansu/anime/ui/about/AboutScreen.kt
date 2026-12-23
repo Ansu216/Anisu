@@ -23,6 +23,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -393,12 +395,15 @@ private fun HeroCard(season: SeasonalTheme?, onLogoTap: () -> Unit, onGithub: ()
                         color = AnsuColors.TextPrimary,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.pointerInput(Unit) {
+                            detectTapGestures(onLongPress = { com.ansu.anime.ui.components.EasterEggs.events.tryEmit(com.ansu.anime.ui.components.Egg.BREAD) })
+                        },
                     )
                     Text(
                         text = "${BuildConfig.VERSION_NAME} • ${if (BuildConfig.RELEASE_CHANNEL == "nightly") "Nightly build" else "Release build"}",
                         color = AnsuColors.TextSecondary,
                         fontSize = 12.5.sp,
-                        modifier = Modifier.padding(top = 2.dp),
+                        modifier = Modifier.padding(top = 2.dp).clickable { com.ansu.anime.ui.components.EasterEggs.onRepeatTap("version", 5, com.ansu.anime.ui.components.Egg.POKE) },
                     )
                 }
                 Box(

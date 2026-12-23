@@ -197,7 +197,10 @@ fun AppBottomBar(
             backdropBlur = LocalNavBarBackdropBlur.current,
             backdrop = backdrop,
             // Tapping only queues the tab; the single mover above performs the move and spaces them out.
-            onItemClick = { route -> pendingRoute.value = route },
+            onItemClick = { route ->
+                if (route == currentRoute) com.ansu.anime.ui.components.EasterEggs.onRepeatTap(route, 10, com.ansu.anime.ui.components.Egg.TAB)
+                pendingRoute.value = route
+            },
         )
     }
 }

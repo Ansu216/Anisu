@@ -1,6 +1,6 @@
 package com.ansu.anime.ui.home
 
-import com.ansu.anime.ui.components.ChristmasProgress
+import com.ansu.anime.ui.components.PosterSkeleton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -175,11 +175,8 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
                     )
                 }
             } else if (state.loading || state.hasNext) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "loading") {
-                    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
-                        ChristmasProgress(color = AnsuColors.Accent)
-                    }
-                }
+                // A full page of placeholders at first, then one row while the next page arrives.
+                items(if (state.items.isEmpty()) columns * 4 else columns) { PosterSkeleton() }
             }
         }
     }

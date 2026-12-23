@@ -96,7 +96,18 @@ class CatalogRepository(
      * title the source has that AniList cannot be matched to is left out. The results point at [sourceId], so that
      * source is the one asked first for the streams. Returns null when the source could not be searched.
      */
-    suspend fun searchInSource(sourceId: Long, query: String, page: Int = 1): SearchPage? {
+    suspend fun searchInSources(sourceIds: Set<Long>, query: String, page: Int = 1, adult: Boolean = false): SearchPage? {
+        val pages = coroutineScope {
+            sourceIds.map { id -> async { searchInSource(id, query, page, adult) } }.awaitAll()
+        }.filterNotNull()
+        if (pages.isEmpty()) return null
+        // One result from each source in turn, so the first source does not push the others off the screen.
+        val longest = pages.maxOf { it.items.size }
+        val items = (0 until longest).flatMap { i -> pages.mapNotNull { it.items.getOrNull(i) } }.distinctBy { it.id }
+        return SearchPage(items, pages.any { it.hasNextPage })
+    }
+
+    private suspend fun searchInSource(sourceId: Long, query: String, page: Int, adult: Boolean): SearchPage? {
         val source = extensionManager.getSource(sourceId) ?: return null
         val listed = try {
             if (query.isBlank()) source.getPopularAnime(page) else source.getSearchAnime(page, query, source.getFilterList())
@@ -115,8 +126,17 @@ class CatalogRepository(
                 .flatMap { batch -> batch.entries }
                 .associate { entry -> entry.key to entry.value }
         }
+        // A signed-in account with adult content off never gets 18+ titles back, so they could not be matched and
+        // were dropped. Titles with no good match are asked for again without the token.
+        val adultWanted = adult || ContentFilter.isAdultName(source.name)
+        fun hasMatch(title: String) = byTitle[title].orEmpty()
+            .any { TitleMatcher.scoreAny(title, it.title, it.altTitles) >= SOURCE_MATCH_MIN }
+        val missing = if (adultWanted) found.map { it.title }.filterNot(::hasMatch) else emptyList()
+        val extra = missing.chunked(SEARCH_BATCH_SIZE)
+            .flatMap { chunk -> aniList.searchTitlesBatch(chunk, anonymous = true).entries }
+            .associate { it.key to it.value }
         val matched: List<AniListMedia?> = found.map { result ->
-            byTitle[result.title].orEmpty()
+            (byTitle[result.title].orEmpty() + extra[result.title].orEmpty())
                 .map { media -> media to TitleMatcher.scoreAny(result.title, media.title, media.altTitles) }
                 .filter { scored -> scored.second >= SOURCE_MATCH_MIN }
                 .maxByOrNull { scored -> scored.second }

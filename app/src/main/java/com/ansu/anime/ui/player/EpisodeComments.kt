@@ -1,6 +1,6 @@
 package com.ansu.anime.ui.player
 
-import com.ansu.anime.ui.components.ChristmasProgress
+import com.ansu.anime.ui.components.ListSkeleton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -160,11 +160,7 @@ fun EpisodeCommentsSection(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when {
-                state.loading -> ChristmasProgress(
-                    color = AnsuColors.Accent,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(22.dp).align(Alignment.CenterHorizontally),
-                )
+                state.loading -> ListSkeleton(rows = 4, circle = true, sidePadding = 0.dp)
                 state.failed -> {
                     Text("Couldn't load the comments.", color = AnsuColors.TextSecondary, fontSize = 14.sp)
                     TextButton(onClick = viewModel::load) { Text("Try again") }
@@ -360,11 +356,7 @@ fun MovieCommentsSection(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when {
-                state.loading -> ChristmasProgress(
-                    color = AnsuColors.Accent,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(22.dp).align(Alignment.CenterHorizontally),
-                )
+                state.loading -> ListSkeleton(rows = 4, circle = true, sidePadding = 0.dp)
                 state.failed -> {
                     Text("Couldn't load the discussions.", color = AnsuColors.TextSecondary, fontSize = 14.sp)
                     TextButton(onClick = viewModel::load) { Text("Try again") }

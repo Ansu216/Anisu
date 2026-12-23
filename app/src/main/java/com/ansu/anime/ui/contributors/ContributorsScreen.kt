@@ -2,7 +2,7 @@
 
 package com.ansu.anime.ui.contributors
 
-import com.ansu.anime.ui.components.ChristmasProgress
+import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Intent
 import android.net.Uri
@@ -110,9 +110,7 @@ fun ContributorsScreen(container: AppContainer, navController: NavHostController
 
             if (loading && contributors.isEmpty()) {
                 item {
-                    Box(modifier = Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) {
-                        ChristmasProgress(color = AnsuColors.Accent)
-                    }
+                    ListSkeleton(rows = 5, circle = true)
                 }
             }
 

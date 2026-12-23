@@ -183,14 +183,18 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_SEARCH_GRID, value).apply()
     }
 
-    private val _searchSource = MutableStateFlow(prefs.getLong(KEY_SEARCH_SOURCE, NO_SOURCE).takeIf { it != NO_SOURCE })
+    // A single choice saved by an earlier build is carried over until the first new choice is made.
+    private val _searchSources = MutableStateFlow(
+        prefs.getString(KEY_SEARCH_SOURCES, null)?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet()
+            ?: setOfNotNull(prefs.getLong(KEY_SEARCH_SOURCE, NO_SOURCE).takeIf { it != NO_SOURCE }),
+    )
 
-    /** The source Search is limited to (chosen in the filter sheet); null = off, the normal search. Kept across restarts. */
-    val searchSource: StateFlow<Long?> = _searchSource
+    /** The sources Search is limited to (chosen in the filter sheet); empty = the normal search. Kept across restarts. */
+    val searchSources: StateFlow<Set<Long>> = _searchSources
 
-    fun setSearchSource(id: Long?) {
-        _searchSource.value = id
-        prefs.edit().putLong(KEY_SEARCH_SOURCE, id ?: NO_SOURCE).apply()
+    fun setSearchSources(ids: Set<Long>) {
+        _searchSources.value = ids
+        prefs.edit().putString(KEY_SEARCH_SOURCES, ids.joinToString(",")).apply()
     }
 
     private val _mySpaceTab = MutableStateFlow(prefs.getString(KEY_MY_SPACE_TAB, null) ?: "Watching")
@@ -497,6 +501,7 @@ class AppearancePrefs(context: Context) {
         private const val KEY_TABLET_MODE = "tablet_mode"
         private const val KEY_TABLET_RAIL_RIGHT = "tablet_rail_right"
         private const val KEY_SEARCH_SOURCE = "search_source_id"
+        private const val KEY_SEARCH_SOURCES = "search_source_ids"
         private const val NO_SOURCE = Long.MIN_VALUE
         private const val KEY_MY_SPACE_TAB = "my_space_tab"
         private const val KEY_TITLE_LANGUAGE = "title_language"

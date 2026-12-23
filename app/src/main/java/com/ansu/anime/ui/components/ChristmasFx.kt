@@ -102,8 +102,12 @@ fun ChristmasAnsuTheme(container: AppContainer, content: @Composable () -> Unit)
     CompositionLocalProvider(LocalChristmasFx provides on) {
         AnsuTheme {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-                content()
+                val shake = androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { translationX = shake.floatValue }) {
+                    content()
+                }
                 SleighOverlay()
+                EasterEggOverlay { shake.floatValue = it }
             }
         }
     }

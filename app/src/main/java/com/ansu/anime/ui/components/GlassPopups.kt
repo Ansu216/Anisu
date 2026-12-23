@@ -176,7 +176,7 @@ fun GlassModalBottomSheet(
         dragHandle = { BottomSheetDefaults.DragHandle(color = Color.White.copy(alpha = 0.35f)) },
     ) {
         WindowBlurBehind()
-        content()
+        ProvideSoftHaptics { content() }
     }
 }
 

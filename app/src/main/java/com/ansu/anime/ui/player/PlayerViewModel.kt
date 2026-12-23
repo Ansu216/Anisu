@@ -85,7 +85,7 @@ private const val QUALITY_GRACE_MS = 2_500L
 private const val RACE_HEDGE_MS = 2_500L
 
 /** How long the first pick waits for a stream in the preferred language (a dub often answers later than a sub). */
-private const val LANGUAGE_GRACE_MS = 6_000L
+private const val LANGUAGE_GRACE_MS = 15_000L
 
 /** How long the first pick waits for the source this show last played from, before falling back to the ranking. */
 private const val REMEMBERED_GRACE_MS = 3_000L
@@ -114,14 +114,22 @@ private fun PlayableSource.heightOrNull(): Int? = when (val chip = qualityChip()
     else -> chip.removeSuffix("p").toIntOrNull()
 }
 
+private val ENGLISH_WORD = Regex("""\b(english|eng)\b""", RegexOption.IGNORE_CASE)
+private val ENGLISH_TRACK = Regex("""^(en([-_].*)?|eng.*|.*\bdub.*)$""", RegexOption.IGNORE_CASE)
+private val JAPANESE_TRACK = Regex("""^(ja([-_].*)?|jpn.*|japanese.*)$""", RegexOption.IGNORE_CASE)
+
 /** 0 when the stream is in the language asked for, 1 when it is not. A stream that does not say is taken as a sub. */
 private fun PlayableSource.languageMiss(preferredLanguage: String): Int {
+    val englishAudio = audioTracks.any { ENGLISH_TRACK.matches(it.lang.trim()) }
+    // Both languages in one stream: it serves either choice, and the player picks the matching track.
+    if (englishAudio && audioTracks.any { JAPANESE_TRACK.matches(it.lang.trim()) }) return 0
     // The label is not the only place a dub is announced: some extensions put it in the server name or the
-    // extension's own name ("HD-2 (Dub)"), and a stream whose audio list offers an English track is a dub too.
-    val isDub = kindChip() == "Dub" ||
+    // extension's own name ("HD-2 (Dub)"), and some only say "English" without "sub".
+    val kind = kindChip()
+    val isDub = englishAudio || kind == "Dub" ||
         serverName?.contains("dub", ignoreCase = true) == true ||
         extensionName?.contains("dub", ignoreCase = true) == true ||
-        audioTracks.any { it.lang.contains("dub", ignoreCase = true) }
+        (kind == null && ENGLISH_WORD.containsMatchIn(label))
     return if (isDub == (preferredLanguage == com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_DUB)) 0 else 1
 }
 
@@ -154,8 +162,16 @@ private fun PlayableSource.traits(): PlaybackTraits = PlaybackTraits(
 private fun PlayableSource.matches(t: PlaybackTraits): Boolean =
     sameLanguageAs(t) && (t.height == null || heightOrNull() == t.height)
 
-private fun PlayableSource.sameLanguageAs(t: PlaybackTraits): Boolean =
-    (languageMiss(com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_SUB) == 1) == t.isDub
+private fun PlayableSource.sameLanguageAs(t: PlaybackTraits): Boolean = languageMiss(languageOf(t.isDub)) == 0
+
+private fun languageOf(isDub: Boolean): String =
+    if (isDub) com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_DUB else com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_SUB
+
+/** The language of a stream picked by hand for a show, which outranks the setting for that show. */
+private fun com.ansu.anime.data.repository.LastPlayedSource.language(): String = languageOf(
+    PlayableSource(label = label.orEmpty(), url = "", serverName = serverName)
+        .languageMiss(com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_SUB) == 1,
+)
 
 /**
  * Highest resolution first, lowest last; a stream that names no resolution goes at the very end. The sort is
@@ -186,7 +202,7 @@ internal fun pickStart(
         val sameServer = list.filter { it.sourceId == manual.sourceId && it.serverName == manual.serverName }
         sameServer.firstOrNull { it.label == manual.label }?.let { return it }
         val wantedHeight = chosen.heightOrNull()
-        sameServer.filter { it.kindChip() == chosen.kindChip() }
+        sameServer.filter { it.languageMiss(manual.language()) == 0 }
             .minByOrNull { source ->
                 val height = source.heightOrNull()
                 if (wantedHeight == null || height == null) Int.MAX_VALUE else kotlin.math.abs(height - wantedHeight)
@@ -200,7 +216,7 @@ internal fun pickStart(
     }
     // minWith keeps the first of equals, so the priority order of the list settles whatever is left.
     return list.minWithOrNull(
-        compareBy<PlayableSource> { it.languageMiss(preferredLanguage) }
+        compareBy<PlayableSource> { it.languageMiss(manual?.language() ?: preferredLanguage) }
             .thenBy { it.qualityMiss(preferredQuality) }
             .thenBy { rememberedMiss(it) },
     )
@@ -493,6 +509,12 @@ class PlayerViewModel(
      * server that is down fails every quality it lists) and skipping servers that failed a moment ago. Streams
      * already tried are never picked again. Null when nothing is left.
      */
+    /** The language of the hand-picked stream for this show, else the Sub/Dub setting. */
+    private fun wantedLanguageNow(): String =
+        _uiState.value.anime?.anilistId?.let { playerPrefs?.manualPickFor(it) }?.language()
+            ?: playerPrefs?.preferredLanguage?.value
+            ?: com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_SUB
+
     private fun nextAfter(list: List<PlayableSource>, index: Int): PlayableSource? {
         if (index !in list.indices) return null
         val failed = list[index]
@@ -500,7 +522,7 @@ class PlayerViewModel(
         triedKeys += triedKey(failed)
         val untried = list.filter { triedKey(it) !in triedKeys }
         if (untried.isEmpty()) return null
-        val language = playerPrefs?.preferredLanguage?.value ?: com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_SUB
+        val language = wantedLanguageNow()
         val quality = playerPrefs?.preferredQuality?.value ?: com.ansu.anime.data.prefs.PlayerPrefs.DEFAULT_QUALITY
         // Servers that failed a moment ago (on this episode or an earlier one) are tried last.
         val healthy = untried.filterNot { StreamFailures.isRecentlyFailed(it.sourceId, it.serverName) }
@@ -823,7 +845,7 @@ class PlayerViewModel(
             // With quality on "Any", speed is the point: the first stream in the preferred language that answers
             // starts playing, without waiting for a better-ranked source or a better resolution.
             val anyQuality = playerPrefs?.preferredQuality?.value == com.ansu.anime.data.prefs.PlayerPrefs.QUALITY_ANY
-            val wantedLanguage = playerPrefs?.preferredLanguage?.value ?: com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_SUB
+            val wantedLanguage = manualPick?.language() ?: playerPrefs?.preferredLanguage?.value ?: com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_SUB
             val wantedQuality = playerPrefs?.preferredQuality?.value ?: com.ansu.anime.data.prefs.PlayerPrefs.DEFAULT_QUALITY
             var graceDeadline = Long.MAX_VALUE
             // One timer for the first pick. A sooner deadline replaces a later one, and a new batch never pushes the
@@ -846,7 +868,7 @@ class PlayerViewModel(
                 val isManual = manualPick != null
                 // Moving on to another episode: the first stream that looks like the one that was playing (same
                 // language and resolution) starts at once, whichever source it comes from.
-                if (continuing != null && !isManual) {
+                if (continuing != null && !isManual && languageOf(continuing.isDub) == wantedLanguage) {
                     val match = collected.firstOrNull { it.matches(continuing) }
                     if (match != null) {
                         diagnostics?.log(LogCategory.PLAYBACK, "Next episode: starting on the first stream like the last one (${match.label})")
@@ -859,7 +881,7 @@ class PlayerViewModel(
                     }
                 }
                 // Nothing in the preferred language yet (a dub usually arrives after the sub): wait for it.
-                if (!isManual && collected.none { it.languageMiss(wantedLanguage) == 0 }) {
+                if (collected.none { it.languageMiss(wantedLanguage) == 0 }) {
                     startAfter(LANGUAGE_GRACE_MS, "Waiting for a $wantedLanguage stream before starting")
                     return
                 }
@@ -1187,6 +1209,11 @@ class PlayerViewModel(
         startWatchdog?.cancel()
         listedSelection = source
         triedKeys += triedKey(source)
+        // A stream chosen by hand plays what its card says (a Sub card never starts on the English track).
+        val named = if (userPicked) source.kindChip() else null
+        val dubAudio = if (named != null) named == "Dub" else wantedLanguageNow() == com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_DUB
+        val audio = if (dubAudio) arrayOf("en", "eng") else arrayOf("ja", "jpn")
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setPreferredAudioLanguages(*audio).build()
         diagnostics?.log(LogCategory.PLAYBACK, "Source selected: ${source.label} → ${source.url.ifBlank { "(resolved when played)" }}")
         source.sourceId?.let { id ->
             sessionSource = _uiState.value.anime?.anilistId to com.ansu.anime.data.repository.LastPlayedSource(id, source.serverName, source.label)
@@ -1280,7 +1307,7 @@ class PlayerViewModel(
      * whenever it answers in time.
      */
     private fun raceRivals(source: PlayableSource): List<Pair<PlayableSource, Long>> {
-        val language = playerPrefs?.preferredLanguage?.value ?: com.ansu.anime.data.prefs.PlayerPrefs.LANGUAGE_SUB
+        val language = wantedLanguageNow()
         val quality = playerPrefs?.preferredQuality?.value ?: com.ansu.anime.data.prefs.PlayerPrefs.DEFAULT_QUALITY
         val anyQuality = quality == com.ansu.anime.data.prefs.PlayerPrefs.QUALITY_ANY
         val ownMiss = source.qualityMiss(quality)

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -325,7 +326,7 @@ fun ContinueWatchingActionOverlay(
     ) {
         val cardWidth = min(maxWidth.value * 0.84f, 320f).dp
         val cardHeight = cardWidth * 9f / 16f
-        val stackHeight = cardHeight + GapAfterCard + TitleHeight + SubtitleHeight + GapBeforeMenu + MenuRowHeight * 3 + 2.dp
+        val stackHeight = cardHeight + GapAfterCard + TitleHeight + SubtitleHeight + GapBeforeMenu + MenuRowHeight * 3
         val cardUnit = cardWidth.value / CardBaseWidth.value
 
         val cardWidthPx = with(density) { cardWidth.toPx() }
@@ -340,7 +341,7 @@ fun ContinueWatchingActionOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = bg.value.coerceIn(0f, 1f) }
-                .frostedBackdrop(backdrop, enabled = true, shape = RectangleShape, radius = 26.dp)
+                .frostedBackdrop(backdrop, enabled = GlassTuning.windowBlurDp > 0.5f, shape = RectangleShape, radius = GlassTuning.windowBlurDp.dp)
                 .background(Color.Black.copy(alpha = if (backdropBlurSupported) 0.42f else 0.82f)),
         )
 
@@ -515,21 +516,20 @@ private fun Modifier.revealWith(progress: Animatable<Float, *>, density: Density
 
 @Composable
 private fun ActionMenu(backdrop: BackdropState, onGoToDetails: () -> Unit, onPlayManually: () -> Unit, onRemove: () -> Unit) {
-    // The menu frosts the blurred screen behind it (not the animated background), so it reads as glass over the page.
+    // Same blur, opacity and rim settings as the app's other popups and menus.
     val shape = RoundedCornerShape(20.dp)
-    HeavyGlassCard(
-        modifier = Modifier.fillMaxWidth().frostedBackdrop(backdrop, enabled = true, shape = shape, radius = 26.dp),
-        shape = shape,
-        tintAlpha = if (backdropBlurSupported) 0.5f else 0.66f,
-        sampleBackground = !backdropBlurSupported,
+    val blur = GlassTuning.windowBlurDp
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .frostedBackdrop(backdrop, enabled = blur > 0.5f, shape = shape, radius = blur.dp)
+            .clip(shape)
+            .background(glassPopupFill())
+            .border(1.dp, Color.White.copy(alpha = GlassTuning.borderAlpha.coerceIn(0f, 0.8f)), shape),
     ) {
-        Column {
-            ActionMenuRow("View details", Icons.Outlined.Info, AnsuColors.TextPrimary, onGoToDetails)
-            Box(Modifier.fillMaxWidth().height(1.dp).background(AnsuColors.StrokeGlass))
-            ActionMenuRow("Play manually", Icons.Outlined.TouchApp, AnsuColors.TextPrimary, onPlayManually)
-            Box(Modifier.fillMaxWidth().height(1.dp).background(AnsuColors.StrokeGlass))
-            ActionMenuRow("Remove", Icons.Outlined.Delete, AnsuColors.Error, onRemove)
-        }
+        ActionMenuRow("View details", Icons.Outlined.Info, AnsuColors.TextPrimary, onGoToDetails)
+        ActionMenuRow("Play manually", Icons.Outlined.TouchApp, AnsuColors.TextPrimary, onPlayManually)
+        ActionMenuRow("Remove", Icons.Outlined.Delete, AnsuColors.Error, onRemove)
     }
 }
 

@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.search
 
+import com.ansu.anime.ui.components.ListSkeleton
+import com.ansu.anime.ui.components.PosterGridSkeleton
 import com.ansu.anime.ui.components.tabletEnter
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
@@ -195,24 +197,24 @@ fun SearchScreen(
     val searchableSources = remember(installedExtensions, disabledSources) {
         container.extensionManager.allSources().filter { it.id != com.ansu.anime.extension.BUILT_IN_SOURCE_ID }
     }
-    val savedSource by container.appearancePrefs.searchSource.collectAsStateWithLifecycle()
-    val sourceId = savedSource?.takeIf { id -> searchableSources.any { it.id == id } }
-    val isTrending = query.trim().length < 2 && !filters.isActive && sourceId == null
+    val savedSources by container.appearancePrefs.searchSources.collectAsStateWithLifecycle()
+    val sourceIds = savedSources.filter { id -> searchableSources.any { it.id == id } }.toSet()
+    val isTrending = query.trim().length < 2 && !filters.isActive && sourceIds.isEmpty()
 
     // Restarts on every keystroke or filter change, which cancels the previous search: no stale
     // results. Text shorter than two characters counts as no text; with no text and no filters
     // the query resolves to AniList's trending list (30 titles per page).
-    LaunchedEffect(query, filters, retryTick, titleLanguage, sourceId) {
+    LaunchedEffect(query, filters, retryTick, titleLanguage, sourceIds) {
         val text = query.trim().takeIf { it.length >= 2 }.orEmpty()
-        val key = listOf(text, filters, titleLanguage, sourceId)
+        val key = listOf(text, filters, titleLanguage, sourceIds)
         // Coming back to the same search (after a details page, say): keep the results and the scroll position.
         if (retryTick == 0 && session.loadedKey == key) return@LaunchedEffect
         if (text.isNotEmpty()) delay(400) // debounce
         isLoading = true
         failed = false
         moreFailed = false
-        val result = if (sourceId != null) {
-            container.catalogRepository.searchInSource(sourceId, text, 1)
+        val result = if (sourceIds.isNotEmpty()) {
+            container.catalogRepository.searchInSources(sourceIds, text, 1, filters.nsfw)
         } else {
             container.catalogRepository.search(text, filters, 1)
         }
@@ -223,7 +225,7 @@ fun SearchScreen(
         session.loadedKey = if (result == null) null else key
         activeQuery = text
         activeFilters = filters
-        session.activeSourceId = sourceId
+        session.activeSourceIds = sourceIds
         page = 1
         isLoading = false
         gridState.scrollToItem(0)
@@ -250,16 +252,16 @@ fun SearchScreen(
         if (!nearEnd || !hasNext || isLoading || moreFailed) return@LaunchedEffect
         isLoadingMore = true
         try {
-            val pagedSource = session.activeSourceId
-            val next = if (pagedSource != null) {
-                container.catalogRepository.searchInSource(pagedSource, activeQuery, page + 1)
+            val pagedSources = session.activeSourceIds
+            val next = if (pagedSources.isNotEmpty()) {
+                container.catalogRepository.searchInSources(pagedSources, activeQuery, page + 1, activeFilters.nsfw)
             } else {
                 container.catalogRepository.search(activeQuery, activeFilters, page + 1)
             }
             if (next == null) {
                 moreFailed = true
             } else {
-                results = (results + next.items).distinctBy { it.resultKey() }
+                results = (results + next.items).distinctBy { it.id }
                 session.remember(next.items)
                 hasNext = next.hasNextPage
                 page += 1
@@ -355,6 +357,7 @@ fun SearchScreen(
     fun submit(text: String = query) {
         if (text != query) query = text
         container.searchHistory.add(text)
+        com.ansu.anime.ui.components.EasterEggs.onSearch(text)
         closeSearch()
     }
     BackHandler(enabled = searching) { closeSearch() }
@@ -394,10 +397,10 @@ fun SearchScreen(
           Box(modifier = Modifier.fillMaxSize().backdropSource(backdrop)) {
           Column(modifier = Modifier.fillMaxSize()) {
             // The filter sheet's options are AniList's, so they are not offered while a single source is searched.
-            val chips = if (sourceId == null) activeFilterChips(filters) else emptyList()
+            val chips = if (sourceIds.isEmpty()) activeFilterChips(filters) else emptyList()
             // The results always start at the top of the screen. Their top padding puts the first card under the bar
             // (and the chips, when there are any), so cards scroll up behind both and are blurred there.
-            val chipsRow = sourceId != null || chips.isNotEmpty()
+            val chipsRow = sourceIds.isNotEmpty() || chips.isNotEmpty()
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val contentPadding = PaddingValues(
@@ -407,11 +410,14 @@ fun SearchScreen(
                     bottom = 12.dp + padding.calculateBottomPadding(),
                 )
                 when {
-                    isLoading -> ChristmasProgress(
-                        color = AnsuColors.Accent,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.align(Alignment.Center).size(28.dp),
-                    )
+                    isLoading -> if (isGrid) {
+                        PosterGridSkeleton(
+                            columns = if (com.ansu.anime.ui.components.LocalTabletMode.current) com.ansu.anime.ui.components.tabletPostersPerRow() else 3,
+                            modifier = Modifier.padding(contentPadding),
+                        )
+                    } else {
+                        ListSkeleton(modifier = Modifier.padding(contentPadding), rows = 7)
+                    }
                     failed -> Box(
                         modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
                         contentAlignment = Alignment.Center,
@@ -511,14 +517,14 @@ fun SearchScreen(
           }
           }
 
-          val headerChips = if (sourceId == null) activeFilterChips(filters) else emptyList()
-          if (!panelVisible && (sourceId != null || headerChips.isNotEmpty())) {
+          val headerChips = if (sourceIds.isEmpty()) activeFilterChips(filters) else emptyList()
+          if (!panelVisible && (sourceIds.isNotEmpty() || headerChips.isNotEmpty())) {
               val chips = headerChips
               BlurFadeHeader(backdrop = backdrop) {
                   Column {
                       Spacer(Modifier.height(SearchBarRowHeight + topInset))
                       Column(Modifier.onSizeChanged { chipRowsHeight = with(density) { it.height.toDp() } }) {
-                        if (sourceId != null) {
+                        if (sourceIds.isNotEmpty()) {
                             // The chosen source stays visible under the bar; its cross switches the search back to everything.
                             LazyRow(
                                 modifier = Modifier.padding(bottom = 6.dp),
@@ -526,9 +532,9 @@ fun SearchScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                item {
-                                    val name = searchableSources.firstOrNull { it.id == sourceId }?.name.orEmpty()
-                                    RemovableChip(label = "Source: $name", onRemove = { container.appearancePrefs.setSearchSource(null) })
+                                items(sourceIds.toList()) { id ->
+                                    val name = searchableSources.firstOrNull { it.id == id }?.name.orEmpty()
+                                    RemovableChip(label = "Source: $name", onRemove = { container.appearancePrefs.setSearchSources(sourceIds - id) })
                                 }
                             }
                         }
@@ -557,7 +563,7 @@ fun SearchScreen(
           // Blurred, fading status bar: results scrolling up under it are softened instead of cut off.
           // While the panel is open it covers the status bar itself.
           // With chips up, their own header above already covers the status bar.
-          if (!panelVisible && sourceId == null && headerChips.isEmpty()) {
+          if (!panelVisible && sourceIds.isEmpty() && headerChips.isEmpty()) {
               com.ansu.anime.ui.components.StatusBarBlurFade(backdrop = backdrop, modifier = Modifier.align(Alignment.TopCenter))
           }
 
@@ -638,10 +644,10 @@ fun SearchScreen(
                     source.id to if ((sameName[source.name] ?: 0) > 1 && source.lang.isNotBlank()) "${source.name} (${source.lang})" else source.name
                 }
             },
-            sourceId = sourceId,
-            onApply = { newFilters, newSource ->
+            sourceIds = sourceIds,
+            onApply = { newFilters, newSources ->
                 filters = newFilters
-                container.appearancePrefs.setSearchSource(newSource)
+                container.appearancePrefs.setSearchSources(newSources)
                 showFilters = false
             },
             onDismiss = { showFilters = false },
@@ -1105,9 +1111,7 @@ private fun SuggestionRow(title: String, onOpen: () -> Unit, onFill: () -> Unit)
 
 @Composable
 private fun PanelSpinner() {
-    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
-        ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-    }
+    ListSkeleton(rows = 3)
 }
 
 @Composable

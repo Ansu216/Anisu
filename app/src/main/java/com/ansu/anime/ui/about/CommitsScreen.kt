@@ -2,7 +2,7 @@
 
 package com.ansu.anime.ui.about
 
-import com.ansu.anime.ui.components.ChristmasProgress
+import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import android.content.Intent
@@ -142,21 +142,7 @@ fun CommitsScreen(container: AppContainer, navController: NavHostController) {
 
             GlassGroupLabel("Recent commits")
             when {
-                loading -> GlassGroup {
-                    GlassRow(
-                        icon = Icons.Filled.Commit,
-                        title = "Loading commits…",
-                        description = "Reading github.com/Ansu216/Anisu",
-                        showDivider = false,
-                        trailing = {
-                            ChristmasProgress(
-                                modifier = Modifier.size(18.dp),
-                                color = AnsuColors.Accent,
-                                strokeWidth = 2.dp,
-                            )
-                        },
-                    )
-                }
+                loading -> ListSkeleton(rows = 6, circle = true)
 
                 error != null -> GlassGroup {
                     GlassRow(

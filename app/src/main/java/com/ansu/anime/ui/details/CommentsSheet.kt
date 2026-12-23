@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.GlassModalBottomSheet
@@ -468,9 +469,7 @@ private fun AttachmentPreview(picture: CommentAttachment, onRemove: () -> Unit, 
 
 @Composable
 private fun CenteredSpinner() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        ChristmasProgress(color = AnsuColors.Accent)
-    }
+    ListSkeleton(Modifier.fillMaxSize(), rows = 5, circle = true)
 }
 
 @Composable

@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.Dp
 import com.ansu.anime.ui.components.LocalTabletMode
 
 import com.ansu.anime.ui.components.icicles
-import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.pressGroupMember
 import com.ansu.anime.ui.components.pressGroupWidth
 import com.ansu.anime.ui.components.BouncyIconButton
@@ -160,7 +159,7 @@ fun StreamingDetailsScreen(
     val resumeOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     // Episodes up to this number count as watched (AniList progress when signed in, the local list otherwise).
     val undoScope = androidx.compose.runtime.rememberCoroutineScope()
-    val listHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val listHaptics = com.ansu.anime.ui.components.rememberSoftHaptics()
     var watchedUpTo by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
     androidx.compose.runtime.LaunchedEffect(anime?.anilistId) {
         val id = anime?.anilistId ?: return@LaunchedEffect
@@ -605,7 +604,7 @@ fun StreamingDetailsScreen(
             if (isMovie && paneTab == 1) {
                 item { if (pane == 2) TabletEpisodesHeader("Movie", anime?.anilistId != null) { showComments = true } else DetailsSectionHeader("Movies") }
                 if (state.isLoading) {
-                    item { ChristmasProgress(color = AnsuColors.Accent, modifier = Modifier.padding(20.dp)) }
+                    item { com.ansu.anime.ui.components.EpisodeSkeleton(rows = 1) }
                 } else {
                     item(key = "movie-entry") {
                         val movie = episodes.firstOrNull { it.id !in upcomingIds }
@@ -1527,7 +1526,7 @@ private fun EpisodeRow(
     watched: Boolean = false,
     tickDelay: Long = 0L,
 ) {
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val haptics = com.ansu.anime.ui.components.rememberSoftHaptics()
     Row(
         modifier = Modifier
             .fillMaxWidth()

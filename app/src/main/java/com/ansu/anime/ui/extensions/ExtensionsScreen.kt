@@ -383,6 +383,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                     ExtensionsTab.Installed -> PullToRefreshBox(
                         isRefreshing = refreshing,
                         onRefresh = {
+                            com.ansu.anime.ui.components.EasterEggs.onRefresh()
                             scope.launch {
                                 refreshing = true
                                 withContext(Dispatchers.IO) { runCatching { manager.reloadAll() } }

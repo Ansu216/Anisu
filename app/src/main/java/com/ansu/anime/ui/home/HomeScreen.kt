@@ -1,7 +1,7 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.ui.components.HomeSkeleton
 import com.ansu.anime.ui.components.shimmer
-import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -117,14 +117,7 @@ fun HomeScreen(
             bottomBar = { AppBottomBarReserve() },
         ) { padding ->
             if (state.isLoading && trending.isEmpty()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = padding.calculateTopPadding()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    ChristmasProgress(color = AnsuColors.Accent, modifier = Modifier.padding(top = 80.dp))
-                }
+                HomeSkeleton()
                 return@Scaffold
             }
 

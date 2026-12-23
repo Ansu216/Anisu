@@ -219,7 +219,7 @@ class AniListApi(
      * gate's 350 ms gap each, so a twenty-title page spent seven seconds before showing anything. Missing aliases
      * map to an empty list, and a combined query AniList rejects falls back to one search per title.
      */
-    suspend fun searchMediaBatch(titles: List<String>, perPage: Int = 8): Map<String, List<AniListMedia>> {
+    suspend fun searchMediaBatch(titles: List<String>, perPage: Int = 8, anonymous: Boolean = false): Map<String, List<AniListMedia>> {
         if (titles.isEmpty()) return emptyMap()
         val variables = LinkedHashMap<String, Any?>()
         val fields = titles.mapIndexed { i, title ->
@@ -230,7 +230,7 @@ class AniListApi(
         val gql = "query (${'$'}perPage: Int, $declarations) {\n$fields\n}\n$MEDIA_FIELDS"
         variables["perPage"] = perPage
         val data: JsonObject? = try {
-            execute(gql, variables, cacheTtlMs = SEARCH_TTL_MS)
+            execute(gql, variables, cacheTtlMs = SEARCH_TTL_MS, anonymous = anonymous)
         } catch (e: ApiException) {
             if (e.kind != ApiErrorKind.BAD_REQUEST) throw e
             return titles.associateWith { searchMedia(it) }
@@ -1578,6 +1578,7 @@ class AniListApi(
             query (${'$'}id: Int) {
               Character(id: ${'$'}id) {
                 id
+                dateOfBirth { month day }
                 name { full native }
                 image { large }
                 description(asHtml: false)
@@ -1613,6 +1614,8 @@ class AniListApi(
             isFavourite = obj["isFavourite"]?.jsonPrimitive?.content == "true",
             voiceActors = actors,
             shows = shows,
+            birthMonth = (obj["dateOfBirth"] as? JsonObject)?.get("month")?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
+            birthDay = (obj["dateOfBirth"] as? JsonObject)?.get("day")?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
         )
     }
 

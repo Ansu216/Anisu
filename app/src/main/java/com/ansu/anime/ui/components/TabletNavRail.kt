@@ -57,7 +57,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -142,7 +141,7 @@ fun TabletNavRail(
     val density = LocalDensity.current
     val railPx = with(density) { TabletRailWidth.toPx() }
     val switchVelocityPx = with(density) { SWITCH_VELOCITY.toPx() }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberSoftHaptics()
     val scope = rememberCoroutineScope()
     val motion = TabletRailMotion.exit
     // +1 when "off screen" is to the right of the rail, -1 when it is to the left.
@@ -239,7 +238,10 @@ fun TabletNavRail(
                         motion = item.motion,
                         label = androidx.compose.ui.res.stringResource(item.label),
                         selected = currentRoute == item.route,
-                        onClick = { pendingRoute.value = item.route },
+                        onClick = {
+                            if (currentRoute == item.route) com.ansu.anime.ui.components.EasterEggs.onRepeatTap(item.route, 10, com.ansu.anime.ui.components.Egg.TAB)
+                            pendingRoute.value = item.route
+                        },
                     )
                 }
             }

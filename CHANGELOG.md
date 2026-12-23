@@ -53,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Loading screens show placeholder skeletons instead of a spinner.**
+
+
 - [APK] **Size and Speed now say what they chose.**
 - [APK] **The Minimal player's Episodes pill shows real thumbnails.**
 - [APK] **The Classic seek bar floats its handle like the Minimal bar.**
@@ -78,6 +81,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.**
 
 ### Fixed
+
+- [APK] **A hand-picked Sub or Dub stream starts on the matching audio track.**
+
+- [APK] **Sub or Dub stays the same across episodes and fallbacks.**
+
+- [APK] **Search can use several sources at once, and 18+ titles from them are matched.**
 
 - [APK] **Source verification never pops up any more; it sends a notification instead.**
 

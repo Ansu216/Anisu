@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.sources
 
+import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.backdropSource
 import android.widget.Toast
@@ -167,19 +168,16 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
                     }
                 }
             }
-            if (state.sources.isEmpty()) {
+            if (state.sources.isEmpty() && state.isLoading) {
+                item(key = "status") { ListSkeleton(Modifier.padding(top = 20.dp), rows = 5) }
+            } else if (state.sources.isEmpty()) {
                 item(key = "status") {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp),
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (state.isLoading) {
-                            ChristmasProgress(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = AnsuColors.Accent)
-                            Text("Looking for sources\u2026", color = AnsuColors.TextSecondary, fontSize = 15.sp)
-                        } else {
-                            Text(state.error ?: "No playable sources found", color = AnsuColors.TextSecondary, fontSize = 15.sp)
-                        }
+                        Text(state.error ?: "No playable sources found", color = AnsuColors.TextSecondary, fontSize = 15.sp)
                     }
                 }
             }

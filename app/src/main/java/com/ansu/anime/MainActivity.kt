@@ -110,6 +110,7 @@ class MainActivity : FragmentActivity() {
         }
 
         setContent {
+            com.ansu.anime.ui.components.ProvideSoftHaptics {
             com.ansu.anime.ui.components.ChristmasAnsuTheme(container) {
                 val navController = rememberNavController()
                 val snackbarHostState = com.ansu.anime.ui.components.AppSnackbar.host
@@ -294,6 +295,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                 }
+            }
             }
         }
     }

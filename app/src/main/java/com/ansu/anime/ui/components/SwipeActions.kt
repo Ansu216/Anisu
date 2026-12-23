@@ -11,110 +11,106 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ansu.anime.ui.theme.AnsuColors
-import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
- * Swipe right to mark watched. The row slides over a coloured panel with a rounded
- * inner edge; past the threshold a darker circle grows from the icon to fill the panel and a tick is
- * felt. Letting go there runs the action, letting go short of it springs back.
+ * Swipe right to mark watched, Telegram style. A full-height panel is uncovered by the row and
+ * nothing in it draws outside the uncovered strip. Past the threshold, colour spreads in a circle
+ * from the tick, the tick redraws with a pop and a haptic fires. Letting go there runs the action.
  */
 @Composable
 fun SwipeActions(onWatched: () -> Unit, content: @Composable () -> Unit) {
     val offset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberSoftHaptics()
     val density = LocalDensity.current
     val trigger = with(density) { 96.dp.toPx() }
     val maxDrag = with(density) { 220.dp.toPx() }
-    val armed = abs(offset.value) >= trigger
-    val fill = animateFloatAsState(if (armed) 1f else 0f, tween(260, easing = FastOutSlowInEasing), label = "swipeFill")
-    val lastArmed = remember { androidx.compose.runtime.mutableStateOf(false) }
-    if (armed != lastArmed.value) {
-        lastArmed.value = armed
-        if (armed) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    val armed by remember(trigger) { derivedStateOf { offset.value >= trigger } }
+    val open by remember { derivedStateOf { offset.value > 0.5f } }
+    // Holds the green while the row closes after a successful swipe.
+    var committed by remember { mutableStateOf(false) }
+    val active = armed || committed
+    val fill = animateFloatAsState(if (active) 1f else 0f, tween(260, easing = FastOutSlowInEasing), label = "swipeFill")
+    val tick = remember { Animatable(1f) }
+    LaunchedEffect(armed) {
+        if (armed) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            tick.snapTo(0f)
+            tick.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f))
+        }
     }
     val drag = rememberDraggableState { delta ->
-        // Resistance grows the further you pull.
-        val resisted = if (abs(offset.value) > trigger) delta * 0.5f else delta
+        // Resistance only once past the threshold.
+        val resisted = if (offset.value > trigger) delta * 0.5f else delta
         scope.launch { offset.snapTo((offset.value + resisted).coerceIn(0f, maxDrag)) }
     }
-    val toRight = offset.value > 0f
-    val width = abs(offset.value)
-    // Green for Watched, the app accent for Download.
-    val panelColor = if (toRight) Color(0xFF2E9E5B) else AnsuColors.Accent
-    val armedColor = lerp(panelColor, Color.Black, 0.55f)
-    val cornerPx = with(density) { 16.dp.toPx() }
-    val iconInset = with(density) { 40.dp.toPx() }
     Box {
-        if (width > 0f) {
-            Canvas(Modifier.matchParentSize()) {
-                val left = if (toRight) 0f else size.width - width
-                val round = CornerRadius(cornerPx)
-                val none = CornerRadius.Zero
-                val path = Path().apply {
-                    addRoundRect(
-                        RoundRect(
-                            left = left, top = 0f, right = left + width, bottom = size.height,
-                            topLeftCornerRadius = if (toRight) none else round,
-                            bottomLeftCornerRadius = if (toRight) none else round,
-                            topRightCornerRadius = if (toRight) round else none,
-                            bottomRightCornerRadius = if (toRight) round else none,
-                        ),
-                    )
-                }
-                // The icon stays at the outer edge of the screen while the panel grows.
-                val centre = Offset(if (toRight) iconInset else size.width - iconInset, size.height / 2f)
-                val far = hypot(maxOf(centre.x, size.width - centre.x), maxOf(centre.y, size.height - centre.y))
-                clipPath(path) {
-                    drawRect(panelColor, topLeft = Offset(left, 0f), size = Size(width, size.height))
-                    if (fill.value > 0f) drawCircle(armedColor, radius = far * fill.value, center = centre)
-                }
-            }
-            Column(
+        if (open) {
+            Box(
                 Modifier
-                    .align(if (toRight) Alignment.CenterStart else Alignment.CenterEnd)
-                    .width(80.dp)
-                    .padding(horizontal = 0.dp)
-                    .graphicsLayer { alpha = (width / (trigger * 0.6f)).coerceIn(0f, 1f) },
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .matchParentSize()
+                    // Clips the colour, tick and label to the strip the row has uncovered.
+                    .drawWithContent {
+                        clipRect(right = offset.value.roundToInt().toFloat()) { this@drawWithContent.drawContent() }
+                    },
             ) {
-                Icon(if (toRight) Icons.Filled.Check else Icons.Filled.Download, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                Text(if (toRight) "Watched" else "Download", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                Canvas(Modifier.matchParentSize()) {
+                    drawRect(Color(0xFF3A3F47))
+                    val centre = Offset(40.dp.toPx(), size.height / 2f - 8.dp.toPx())
+                    val far = hypot(size.width - centre.x, size.height)
+                    if (fill.value > 0f) drawCircle(Color(0xFF2E9E5B), radius = far * fill.value, center = centre)
+                }
+                Column(
+                    Modifier.align(Alignment.CenterStart).width(80.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Canvas(Modifier.size(24.dp)) {
+                        val t = tick.value
+                        val unit = size.width / 24f
+                        fun point(x: Float, y: Float) = Offset(x * unit, y * unit)
+                        val start = point(4f, 12.5f)
+                        val corner = point(9.5f, 18f)
+                        val end = point(20f, 6.5f)
+                        val first = (t / 0.4f).coerceIn(0f, 1f)
+                        val second = ((t - 0.4f) / 0.6f).coerceIn(0f, 1f)
+                        scale(1f + (t - 1f).coerceAtLeast(0f) * 2f) {
+                            val width = 2.5.dp.toPx()
+                            if (first > 0f) drawLine(Color.White, start, lerp(start, corner, first), width, StrokeCap.Round)
+                            if (second > 0f) drawLine(Color.White, corner, lerp(corner, end, second), width, StrokeCap.Round)
+                        }
+                    }
+                    Text("Watched", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                }
             }
         }
         Box(
@@ -122,9 +118,15 @@ fun SwipeActions(onWatched: () -> Unit, content: @Composable () -> Unit) {
                 state = drag,
                 orientation = Orientation.Horizontal,
                 onDragStopped = {
-                    val v = offset.value
-                    if (v >= trigger) onWatched()
-                    offset.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 400f))
+                    if (offset.value >= trigger) {
+                        committed = true
+                        onWatched()
+                    }
+                    try {
+                        offset.animateTo(0f, spring(dampingRatio = 1f, stiffness = 400f))
+                    } finally {
+                        committed = false
+                    }
                 },
             ),
         ) { content() }

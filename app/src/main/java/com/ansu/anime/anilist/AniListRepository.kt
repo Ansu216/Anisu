@@ -287,8 +287,8 @@ class AniListRepository(
      * Candidates for several titles at once (a few combined requests instead of one per title), keyed by the
      * title as asked. Empty when AniList could not be asked at all.
      */
-    suspend fun searchTitlesBatch(titles: List<String>): Map<String, List<AniListMedia>> =
-        guarded("Searching", emptyMap<String, List<AniListMedia>>(), quiet = true) { api.searchMediaBatch(titles) }
+    suspend fun searchTitlesBatch(titles: List<String>, anonymous: Boolean = false): Map<String, List<AniListMedia>> =
+        guarded("Searching", emptyMap<String, List<AniListMedia>>(), quiet = true) { api.searchMediaBatch(titles, anonymous = anonymous) }
 
     /** One page of the Search screen's query with filters; null means the request failed. */
     suspend fun searchPage(query: String, filters: AniListSearchFilters, page: Int): AniListMediaPage? =

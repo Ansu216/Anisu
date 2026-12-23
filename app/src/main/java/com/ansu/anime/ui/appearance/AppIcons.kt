@@ -19,7 +19,8 @@ enum class AppIcon(val label: String, val alias: String, @DrawableRes val art: I
     PEACH("Peach", "LauncherPeach", R.drawable.ic_launcher_art_peach),
     MIDNIGHT("Midnight", "LauncherMidnight", R.drawable.ic_launcher_art_midnight),
     BREAD("Bread", "LauncherBread", R.drawable.ic_launcher_art_bread),
-    CHRISTMAS("Christmas", "LauncherChristmas", R.drawable.ic_launcher_art_christmas);
+    CHRISTMAS("Christmas", "LauncherChristmas", R.drawable.ic_launcher_art_christmas),
+    GOLD("Gold", "LauncherGold", R.drawable.ic_launcher_foreground);
 
     internal fun component(context: Context) = ComponentName(context.packageName, "com.ansu.anime.$alias")
 }
@@ -37,6 +38,7 @@ object AppIcons {
      * launcher entry. Some launchers close the app or take a few seconds to redraw when the icon changes.
      */
     fun apply(context: Context, icon: AppIcon) {
+        if (icon == AppIcon.BREAD) com.ansu.anime.ui.components.EasterEggs.events.tryEmit(com.ansu.anime.ui.components.Egg.BREAD)
         val pm = context.packageManager
         pm.setComponentEnabledSetting(icon.component(context), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
         AppIcon.entries.filter { it != icon }.forEach {

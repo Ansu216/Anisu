@@ -282,6 +282,8 @@ data class AniListCharacterDetails(
     /** Every voice actor across the character's shows, Japanese first, then the dubs. */
     val voiceActors: List<AniListVoiceActor>,
     val shows: List<AniListCharacterShow>,
+    val birthMonth: Int? = null,
+    val birthDay: Int? = null,
 )
 
 /** A character a staff member voiced, with the show it is from. */

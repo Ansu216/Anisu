@@ -62,6 +62,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Loading screens show placeholder skeletons instead of a spinner.**
+  New `ui/components/Skeletons.kt` (poster, grid, list, text and home shapes, using the existing `shimmer()`);
+  used on Home, row pages, search, schedule, news, My Space, people, docs, contributors, commits, comments,
+  source picker and the movie entry. Inline button and download spinners are unchanged. Not build-checked.
+
+
 - [APK] **Size and Speed now say what they chose.** Pressing the Size (aspect ratio) or Speed button in the player shows a small pill at the top of the picture for about a second and a half: "Fit to screen", "Stretched" or "Zoomed to fill", or the speed on its own ("1.5x", "2x"). `ModeHintPill` in `PlayerScreen`, in the same style as the 2x hold pill.
 - [APK] **The Minimal player's Episodes pill shows real thumbnails.** In place of the library icon, `EpisodeStack` draws a pile of three small cards: the thumbnail of the episode playing in front, then the next two (the previous ones near the end of the show) peeking out behind, each a little smaller and fainter. An episode without a thumbnail uses the show's banner (else its poster), the same fallback as the episode list, or a plain card when the show has neither.
 - [APK] **The Classic seek bar floats its handle like the Minimal bar.** `ClassicSeekVisual` (new, in `PlayerSeekBarStyles.kt`) draws the played part, a small gap, the handle, a gap, then the rest of the track, with the old Classic sizes; `PlayerSeekBar` uses it for the Classic style.
@@ -109,6 +115,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.** Droplets pour out in about a third of the time (stagger 22 ms instead of 45 ms, stiffer springs), the frost and cookie come in at 170 ms, closing retracts in about 160 ms, and the hover cookie and name highlight react quicker. Not build-tested.
 
 ### Fixed
+
+- [APK] **A hand-picked Sub or Dub stream starts on the matching audio track.**
+  `selectSource` follows the card's label when the person chose it. Not build-checked.
+
+- [APK] **Sub or Dub stays the same across episodes and fallbacks.**
+  Hand-picked language is honoured, a fallback no longer sticks, dub wait is 15 s, English labels and audio tracks
+  count, and the matching audio track is selected. Not build-checked.
+
+- [APK] **Search can use several sources at once, and 18+ titles from them are matched.**
+  `searchInSources` merges the chosen sources; unmatched titles are re-asked without the AniList token when the
+  18+ switch is on or the source name is adult. Not build-checked.
 
 - [APK] **Source verification never pops up any more; it sends a notification instead.** A source's own request that hits a captcha no longer opens the "Verification needed" card: `CaptchaCoordinator.awaitManual` calls `onNeeded` (wired in `AppContainer` to `CaptchaNotifier`, once per site until it is solved or checks out) and the request fails at once with a message pointing at Extensions > Verify. Solving it there (`openManual`, the only thing that still shows the verification page) calls `onSolved` and takes the notification down. `CloudflareInterceptor` also only reacts to a real challenge page (`cf-mitigated: challenge` or the challenge wording), leaves a valid `cf_clearance` cookie alone for ordinary 403/503 errors, and counts a page that loads with no challenge as a success.
 
