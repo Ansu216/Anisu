@@ -172,15 +172,16 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
 
             GlassGroupLabel("Reset")
             GlassGroup {
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset navigation bar?", "Shape, opacity and blur go back to default.") {
+                    prefs.setNavBarRoundness(AppearancePrefs.DEFAULT_NAV_ROUNDNESS)
+                    prefs.setNavBarFrostiness(AppearancePrefs.DEFAULT_NAV_FROSTINESS)
+                    prefs.setNavBarBackdropBlur(AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR)
+                }
                 GlassRow(
                     title = "Reset navigation bar",
                     description = "Shape, opacity and blur back to default",
                     showDivider = false,
-                    onClick = {
-                        prefs.setNavBarRoundness(AppearancePrefs.DEFAULT_NAV_ROUNDNESS)
-                        prefs.setNavBarFrostiness(AppearancePrefs.DEFAULT_NAV_FROSTINESS)
-                        prefs.setNavBarBackdropBlur(AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR)
-                    },
+                    onClick = askReset,
                 )
             }
         }

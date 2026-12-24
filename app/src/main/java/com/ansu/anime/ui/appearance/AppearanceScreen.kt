@@ -115,20 +115,24 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
 
             GlassGroupLabel("Reset")
             GlassGroup {
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm(
+                    "Reset appearance?",
+                    "Theme, navigation bar, frosted blur and subtitle look go back to default.",
+                ) {
+                    val a = container.appearancePrefs
+                    a.setNavBarRoundness(AppearancePrefs.DEFAULT_NAV_ROUNDNESS)
+                    a.setNavBarFrostiness(AppearancePrefs.DEFAULT_NAV_FROSTINESS)
+                    a.setNavBarBackdropBlur(AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR)
+                    a.setAmoledBlack(AppearancePrefs.DEFAULT_AMOLED)
+                    a.clearThemeChoice()
+                    container.playerPrefs.resetSubtitleStyle()
+                    com.ansu.anime.ui.components.GlassTuning.resetToPixelOsDefaults(context)
+                }
                 GlassRow(
                     title = "Reset appearance",
                     description = "Theme, navigation bar, frosted blur and subtitle look back to default",
                     showDivider = false,
-                    onClick = {
-                        val a = container.appearancePrefs
-                        a.setNavBarRoundness(AppearancePrefs.DEFAULT_NAV_ROUNDNESS)
-                        a.setNavBarFrostiness(AppearancePrefs.DEFAULT_NAV_FROSTINESS)
-                        a.setNavBarBackdropBlur(AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR)
-                        a.setAmoledBlack(AppearancePrefs.DEFAULT_AMOLED)
-                        a.clearThemeChoice()
-                        container.playerPrefs.resetSubtitleStyle()
-                        com.ansu.anime.ui.components.GlassTuning.resetToPixelOsDefaults(context)
-                    },
+                    onClick = askReset,
                 )
             }
         }

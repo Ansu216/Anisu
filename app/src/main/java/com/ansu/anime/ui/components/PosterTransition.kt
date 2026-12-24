@@ -504,7 +504,7 @@ fun AnimatedContentScope.PosterExpandContainer(
 
     // The page under blurs as this one opens and sharpens as it closes. Only the growing-window animation does this
     // (the plain fade has nothing to look through).
-    if (behindEntryId != null && canCover && backdropBlurSupported) {
+    if (behindEntryId != null && behindEntryId != entryId && canCover && backdropBlurSupported) {
         LaunchedEffect(entryId, behindEntryId) {
             snapshotFlow { progress.value }.collect { p ->
                 PosterTransition.blurBehindEntryId = behindEntryId

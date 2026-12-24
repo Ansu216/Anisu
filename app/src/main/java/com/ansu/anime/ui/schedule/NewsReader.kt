@@ -39,6 +39,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -125,9 +128,12 @@ fun NewsReader(url: String, onClose: () -> Unit) {
         ready = true // Not an article, or too slow: show the page as it is.
     }
 
+    // Read from the app window: a dialog does not always report its own system bar insets.
+    val bars = WindowInsets.safeDrawing.asPaddingValues()
+
     Dialog(
         onDismissRequest = close,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false, decorFitsSystemWindows = false),
     ) {
         // The reader animates itself; the window's own fade and dim would fight it.
         val dialogView = LocalView.current
@@ -135,6 +141,7 @@ fun NewsReader(url: String, onClose: () -> Unit) {
             (dialogView.parent as? DialogWindowProvider)?.window?.run {
                 setWindowAnimations(0)
                 setDimAmount(0f)
+                setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             }
         }
         // Back walks the page history first, then closes the reader.
@@ -149,7 +156,9 @@ fun NewsReader(url: String, onClose: () -> Unit) {
                     translationY = (1f - enter.value) * size.height * 0.35f
                     alpha = enter.value.coerceIn(0f, 1f)
                 }
-                .background(Color.Black),
+                .background(Color.Black)
+                // Keeps the floating bar above the navigation bar and the page below the status bar.
+                .padding(bars),
         ) {
             // Fills as the article is read (page loading is covered by the skeleton).
             LinearProgressIndicator(
@@ -341,7 +350,7 @@ private fun readerScript(accent: Int): String {
       function meta(p){ var m = document.querySelector('meta[property="' + p + '"]'); return m ? m.content : ''; }
       function make(t, text){ var e = document.createElement(t); if (text) e.textContent = text; return e; }
       var body = box.cloneNode(true);
-      body.querySelectorAll('script,style,iframe,form,button,input,ins,aside,nav,[class*="ad-"],[class*="share"]').forEach(function(e){ e.remove(); });
+      body.querySelectorAll('script,style,iframe,form,button,input,ins,aside,nav,[class*="ad-"],[class*="share"],instaread-player,[class*="instaread"],[id*="instaread"]').forEach(function(e){ e.remove(); });
       body.querySelectorAll('*').forEach(function(e){
         var lazy = e.getAttribute('data-src');
         if (e.tagName === 'IMG' && lazy) e.src = lazy;
@@ -376,7 +385,7 @@ private fun readerScript(accent: Int): String {
 }
 
 private val AD_HOSTS = listOf(
-    "doubleclick.net", "googlesyndication.com", "googleadservices.com", "google-analytics.com", "googletagmanager.com",
+    "instaread.co", "doubleclick.net", "googlesyndication.com", "googleadservices.com", "google-analytics.com", "googletagmanager.com",
     "googletagservices.com", "adnxs.com", "amazon-adsystem.com", "taboola.com", "outbrain.com", "criteo.com",
     "scorecardresearch.com", "quantserve.com", "pubmatic.com", "rubiconproject.com",
 )

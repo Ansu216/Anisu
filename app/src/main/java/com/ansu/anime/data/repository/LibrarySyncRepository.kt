@@ -29,7 +29,20 @@ class LibrarySyncRepository(
         var favourites = 0
         var lists = 0
         var failed = 0
+        if (entries.isEmpty()) return Result(0, 0, 0, 0)
+
+        // Read the whole account once, to skip the shows that need nothing. The six list calls share one request.
+        // A show missing from these answers (failed or cut-off load) is still checked on its own below.
+        val listed = listOf(
+            aniList.getCurrentlyWatching(), aniList.getPlanning(), aniList.getCompleted(),
+            aniList.getPaused(), aniList.getDropped(), aniList.getRepeating(),
+        ).flatten().mapTo(HashSet()) { it.mediaId }
+        val liked = aniList.getLikedIds()
+
         for (entry in entries) {
+            val needsHeart = entry.isFavourite && entry.anilistId !in liked
+            val needsList = entry.status != null && entry.anilistId !in listed
+            if (!needsHeart && !needsList) continue
             val remote = aniList.getUserState(entry.anilistId)
             throttle()
             if (remote == null) { failed++; continue }

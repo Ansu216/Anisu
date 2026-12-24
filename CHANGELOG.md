@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Every reset button now asks for confirmation.**
+
 - [APK] **Home asks AniList once for its lower rows, and Developer options counts requests.**
 
 - [APK] **Pictures reload from cache and news articles skip ads.**
@@ -97,6 +99,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.**
 
 ### Fixed
+
+- [APK] **The details page no longer stays blurred after backing out of the player.**
+
+- [APK] **The news reader no longer shows the "Listen to audio version" box.**
+
+- [APK] **The news reader's floating bar is no longer cut off at the bottom.**
 
 - [APK] **Fix the build: add the missing heart pop and rolling text animations.**
 

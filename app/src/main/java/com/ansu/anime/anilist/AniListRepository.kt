@@ -301,6 +301,9 @@ class AniListRepository(
     /** Full CornCastle-style details: stats, characters, staff, related shows. Public data - works logged out too. */
     suspend fun getMediaDetails(mediaId: Int): AniListMediaDetails? = guarded<AniListMediaDetails?>("Loading title details", null) { api.getMediaDetails(mediaId) }
 
+    /** The small request the episode list is built from. */
+    suspend fun getMediaCore(mediaId: Int) = guarded<AniListMediaCore?>("Loading episodes", null, quiet = true) { api.getMediaCore(mediaId) }
+
     /** How many AniList requests this session sent and how many answers came from a cache; for the diagnostics log. */
     fun requestSummary(): String = api.requestSummary()
 

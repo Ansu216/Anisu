@@ -530,7 +530,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
             popExitTransition = { ExitTransition.None },
         ) { entry ->
             // The page this one opened over, read once when the page first composes (later it is no longer "previous").
-            val behindEntryId = remember(entry.id) { navController.previousBackStackEntry?.id }
+            val behindEntryId = remember(entry.id) { entryIdUnder(navController, entry.id) }
             PosterExpandContainer(
                 entryId = entry.id,
                 isOnBackStack = { navController.currentBackStack.value.any { it.id == entry.id } },
@@ -644,3 +644,13 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     }
     }
 }
+
+/**
+ * The page directly under [entryId]. Not `previousBackStackEntry`: that is relative to the top of the stack, and
+ * during a predictive back from the player this page composes while the player is still on top, so it named itself.
+ */
+private fun entryIdUnder(navController: androidx.navigation.NavController, entryId: String): String? =
+    navController.currentBackStack.value
+        .takeWhile { it.id != entryId }
+        .lastOrNull { it.destination !is androidx.navigation.NavGraph }
+        ?.id

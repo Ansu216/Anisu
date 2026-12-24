@@ -185,8 +185,9 @@ fun SearchFilterSheet(
                     color = AnsuColors.TextPrimary,
                     modifier = Modifier.weight(1f),
                 )
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset filters?", "All selected filters are cleared.") { draft = AniListSearchFilters(); draftSources = emptySet() }
                 TextButton(
-                    onClick = { draft = AniListSearchFilters(); draftSources = emptySet() },
+                    onClick = askReset,
                     enabled = draft.isActive || draft.nsfw || draftSources.isNotEmpty(),
                     colors = ButtonDefaults.textButtonColors(contentColor = AnsuColors.Accent),
                 ) {

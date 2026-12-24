@@ -494,7 +494,8 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
             }
         }
         if (saved.isNotEmpty()) {
-            TextButton(onClick = { prefs.setSourcePriority(emptyList()) }) { Text("Reset order") }
+            val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset source order?", "Your custom source order is removed.") { prefs.setSourcePriority(emptyList()) }
+            TextButton(onClick = askReset) { Text("Reset order") }
         }
     }
 }

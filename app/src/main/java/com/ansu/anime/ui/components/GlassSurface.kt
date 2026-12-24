@@ -211,6 +211,9 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset frosted blur?", "Your glass tuning goes back to default.") {
+                    GlassTuning.resetToPixelOsDefaults(context)
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -229,7 +232,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .clickable { GlassTuning.resetToPixelOsDefaults(context) }
+                            .clickable(onClick = askReset)
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }

@@ -186,9 +186,10 @@ fun ClassicDetailsScreen(
     val resumeEntries by container.continueWatchingRepository.entries.collectAsStateWithLifecycle(initialValue = emptyList())
     // A movie has no episode list: one "Play movie" button, and its running time instead of an episode count.
     val isMovie = (details?.format ?: anime?.format).equals("MOVIE", ignoreCase = true)
-    val playTarget = remember(resumeEntries, anime?.anilistId, episodes, upcomingIds, isMovie) {
+    val playTarget = remember(resumeEntries, anime?.anilistId, episodes, upcomingIds, isMovie, watchedUpTo) {
         val resume = anime?.anilistId?.let { id -> resumeEntries.firstOrNull { it.anilistId == id } }
-        resolveClassicPlayTarget(episodes.filter { it.id !in upcomingIds }, resume, isMovie)
+        resolveClassicPlayTarget(episodes.filter { it.id !in upcomingIds }, resume, isMovie,
+            if (container.aniListRepository.isLoggedIn.value) watchedUpTo else 0)
     }
 
     // An unreleased show has nothing to play: its main button becomes "Notify me" (release notification).
@@ -1138,7 +1139,7 @@ private class ClassicPlayTarget(val episode: SEpisode, val label: String)
  * Picks what the main button does: continue the episode that was left unfinished, move on to the next one
  * after a finished episode, or start at the first episode when nothing was watched yet.
  */
-private fun resolveClassicPlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.data.db.ContinueWatchingEntity?, isMovie: Boolean = false): ClassicPlayTarget? {
+private fun resolveClassicPlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.data.db.ContinueWatchingEntity?, isMovie: Boolean = false, progress: Int = 0): ClassicPlayTarget? {
     val sorted = playable.sortedBy { it.episodeNumber }
     val first = sorted.firstOrNull() ?: return null
     if (isMovie) {
@@ -1155,6 +1156,16 @@ private fun resolveClassicPlayTarget(playable: List<SEpisode>, resume: com.ansu.
         )
     }
     fun start(episode: SEpisode) = ClassicPlayTarget(episode, "Play Ep. ${episode.episodeNumber.formatEpisodeNumber()}")
+    // Signed in: AniList's progress decides. The local entry only wins when it is partway through the very
+    // next episode, so its timestamp is kept.
+    if (progress > 0) {
+        val next = sorted.firstOrNull { it.episodeNumber > progress }
+            ?: return ClassicPlayTarget(first, "Rewatch from Ep. ${first.episodeNumber.formatEpisodeNumber()}")
+        val partway = resume != null && resume.episodeNumber == next.episodeNumber && resume.positionSeconds > 5 &&
+            !(resume.durationSeconds > 0 && resume.positionSeconds >= resume.durationSeconds * 0.9)
+        val time = if (partway) " · ${formatClock(resume!!.positionSeconds)}" else ""
+        return ClassicPlayTarget(next, "Continue Ep. ${next.episodeNumber.formatEpisodeNumber()}$time")
+    }
     if (resume == null) return start(first)
     val last = sorted.firstOrNull { it.id == resume.episodeId } ?: sorted.firstOrNull { it.episodeNumber == resume.episodeNumber }
         ?: return start(first)

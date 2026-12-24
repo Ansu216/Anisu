@@ -71,6 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [APK] **Every reset button now asks for confirmation.**
+  New `rememberResetConfirm` (`ui/components/ResetConfirm.kt`) shows a `GlassAlertDialog` before the eight reset actions: appearance, navigation bar, subtitle style, both frosted blur buttons, search filters, home layout and source order. Not build-tested.
+
 - [APK] **Home asks AniList once for its lower rows, and Developer options counts requests.**
   `PREFETCH_CHUNK` is 8 on phones, falling back to groups of 4 if the combined request fails. `requestSummary()` is shown in `DeveloperOptionsScreen`. Not build-tested.
 
@@ -139,6 +142,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **The save picker animates faster.** Droplets pour out in about a third of the time (stagger 22 ms instead of 45 ms, stiffer springs), the frost and cookie come in at 170 ms, closing retracts in about 160 ms, and the hover cookie and name highlight react quicker. Not build-tested.
 
 ### Fixed
+
+- [APK] **The details page no longer stays blurred after backing out of the player.**
+  With predictive back the page composes while the player is still on top, so `previousBackStackEntry` named the page itself and it blurred itself. `AnsuNavGraph.kt` now finds the entry under it (`entryIdUnder`); `PosterExpandContainer` also refuses to blur its own entry. Not build-tested.
+
+- [APK] **The news reader no longer shows the "Listen to audio version" box.**
+  `NewsReader.kt`: the reader script removes Instaread elements and `instaread.co` is blocked. Not build-tested.
+
+- [APK] **The news reader's floating bar is no longer cut off at the bottom.**
+  `NewsReader.kt`: the dialog now draws edge to edge at full size and pads its content with the app window's `safeDrawing` insets. Not build-tested.
 
 - [APK] **Fix the build: add the missing heart pop and rolling text animations.**
   `PopHeart` and `RollingText` were called but never defined; both are in the new `ui/components/PopAndRoll.kt`. Not build-tested.

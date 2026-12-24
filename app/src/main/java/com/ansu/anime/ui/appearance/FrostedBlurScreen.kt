@@ -62,11 +62,12 @@ fun FrostedBlurScreen(container: AppContainer, navController: NavHostController)
 
             GlassGroupLabel("Reset")
             GlassGroup {
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset frosted blur?", "Your glass tuning goes back to default.") { com.ansu.anime.ui.components.GlassTuning.resetToPixelOsDefaults(context) }
                 GlassRow(
                     title = "Reset frosted blur",
                     description = "Glass back to the default tuning",
                     showDivider = false,
-                    onClick = { com.ansu.anime.ui.components.GlassTuning.resetToPixelOsDefaults(context) },
+                    onClick = askReset,
                 )
             }
         }

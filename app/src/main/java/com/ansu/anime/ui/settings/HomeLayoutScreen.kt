@@ -105,7 +105,8 @@ fun HomeLayoutScreen(container: AppContainer, navController: NavHostController) 
                     }
                 },
                 actions = {
-                    TextButton(onClick = { prefs.reset() }) { Text("Reset") }
+                    val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset home layout?", "Section order and visibility go back to default.") { prefs.reset() }
+                    TextButton(onClick = askReset) { Text("Reset") }
                 },
             )
         },

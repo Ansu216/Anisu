@@ -171,11 +171,12 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
 
             GlassGroupLabel("Reset")
             GlassGroup {
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset subtitle style?", "Your subtitle look goes back to default.") { prefs.resetSubtitleStyle() }
                 GlassRow(
                     title = "Reset subtitle style",
                     description = "Back to the default look",
                     showDivider = false,
-                    onClick = prefs::resetSubtitleStyle,
+                    onClick = askReset,
                 )
             }
         }
