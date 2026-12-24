@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.about
 
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.setValue
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +30,6 @@ import com.ansu.anime.ui.components.backdropSource
 import com.ansu.anime.ui.components.rememberBackdropState
 import com.ansu.anime.ui.components.FadingTopAppBar
 import com.ansu.anime.ui.components.withoutTop
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -121,6 +121,21 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                         }
                     },
                 )
+            }
+
+            GlassGroupLabel("AniList requests")
+            GlassGroup {
+                // Counts since the app process started, retries included.
+                var requests by androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf(container.aniListApi.requestSummary())
+                }
+                GlassContentRow(title = "Since the app started", description = "Tap the numbers to refresh.") {
+                    Text(
+                        text = requests,
+                        color = AnsuColors.Accent,
+                        modifier = Modifier.clickable { requests = container.aniListApi.requestSummary() }.padding(vertical = 8.dp),
+                    )
+                }
             }
 
             GlassGroupLabel("Startup")

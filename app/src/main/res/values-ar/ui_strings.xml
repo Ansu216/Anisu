@@ -41,4 +41,13 @@
     <string name="developer_options">خيارات المطوّر</string>
     <string name="developer_options_sub">سمات موسمية ومفاتيح اختبار مخفية</string>
     <string name="language_system">افتراضي النظام</string>
+    <string name="news_reader_close">إغلاق</string>
+    <string name="news_reader_open_browser">فتح في المتصفح</string>
+    <string name="news_reader_text_size">حجم النص</string>
+    <string name="news_reader_original">الصفحة الأصلية</string>
+    <string name="news_reader_view">وضع القراءة</string>
+    <string name="news_reader_share">مشاركة</string>
+    <string name="news_reader_top">العودة إلى الأعلى</string>
+    <string name="news_reader_controls">إظهار عناصر التحكم</string>
+    <string name="no_image_found">لم يتم العثور على صورة</string>
 </resources>

@@ -41,4 +41,13 @@
     <string name="developer_options">开发者选项</string>
     <string name="developer_options_sub">季节主题和隐藏的测试开关</string>
     <string name="language_system">跟随系统</string>
+    <string name="news_reader_close">关闭</string>
+    <string name="news_reader_open_browser">在浏览器中打开</string>
+    <string name="news_reader_text_size">文字大小</string>
+    <string name="news_reader_original">原始网页</string>
+    <string name="news_reader_view">阅读模式</string>
+    <string name="news_reader_share">分享</string>
+    <string name="news_reader_top">回到顶部</string>
+    <string name="news_reader_controls">显示控制按钮</string>
+    <string name="no_image_found">未找到图片</string>
 </resources>

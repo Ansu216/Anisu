@@ -35,7 +35,9 @@ import java.time.LocalDate
  * a page) carries fewer rows per request than a phone (10): 3 x 15 = 45 titles against 4 x 10 = 40, which keeps every
  * request about as heavy as it always was and well clear of a timeout.
  */
-private const val PREFETCH_CHUNK = 4
+private const val PREFETCH_CHUNK = 8
+/** Rows per request when a bigger combined request fails. */
+private const val SAFE_CHUNK = 4
 private const val TABLET_PREFETCH_CHUNK = 3
 
 /** Paging state of one endless catalogue row. */
@@ -332,10 +334,11 @@ class HomeViewModel(
             val bigPages = size > PHONE_FEED_PAGE_SIZE
             // A tablet's bigger page is tried first and quietly: if it fails (a slow connection, a timeout) the rows
             // it missed are asked again with the phone's lighter 10-title page, so the person sees rows, not errors.
-            var pages = aniListRepository.getFeedFirstPages(targets, size, quiet = bigPages)
-            val retried = if (bigPages) targets.filter { it !in pages } else emptyList()
-            if (retried.isNotEmpty()) {
-                pages = pages + aniListRepository.getFeedFirstPages(retried, PHONE_FEED_PAGE_SIZE)
+            val heavy = bigPages || targets.size > SAFE_CHUNK
+            var pages = aniListRepository.getFeedFirstPages(targets, size, quiet = heavy)
+            val retried = if (heavy) targets.filter { it !in pages } else emptyList()
+            retried.chunked(SAFE_CHUNK).forEach {
+                pages = pages + aniListRepository.getFeedFirstPages(it, PHONE_FEED_PAGE_SIZE)
             }
             _uiState.update { state ->
                 targets.fold(state) { acc, f ->

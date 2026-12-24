@@ -41,4 +41,13 @@
     <string name="developer_options">डेवलपर विकल्प</string>
     <string name="developer_options_sub">मौसमी थीम और छिपे हुए टेस्ट स्विच</string>
     <string name="language_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="news_reader_close">बंद करें</string>
+    <string name="news_reader_open_browser">ब्राउज़र में खोलें</string>
+    <string name="news_reader_text_size">टेक्स्ट का आकार</string>
+    <string name="news_reader_original">मूल पेज</string>
+    <string name="news_reader_view">रीडर व्यू</string>
+    <string name="news_reader_share">शेयर करें</string>
+    <string name="news_reader_top">ऊपर जाएँ</string>
+    <string name="news_reader_controls">कंट्रोल दिखाएँ</string>
+    <string name="no_image_found">कोई इमेज नहीं मिली</string>
 </resources>

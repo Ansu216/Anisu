@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **Titles with no picture show a coloured card with "No image found".**
+  `NoImageBanner` draws a flat colour (picked by title) and a soft circle instead of the gradient; `AnimeCard` uses it when there is no poster. Not build-tested.
+
+- [APK] **News articles open in an in-app reader.**
+  A news card now opens `NewsReader.kt` (a full-screen WebView dialog) instead of the browser, restyled as a reader view (hero image, title, reading time, article only) with a reading progress line and a floating pill for close, text size, original page, share and Open in browser. The pill closes into a small progress circle while reading on, opens again on scroll up, squishes on press and gains Back to top. Not build-tested.
+
 - [APK] **Filter extensions by language on the Extensions screen.**
   A chip row under the header in `ExtensionsScreen.kt` picks one or more languages for both tabs; `All` clears it. Saved in the `extension_filters` preferences. Picks absent from a tab are ignored there, and broken packages stay visible. Not build-tested.
 
@@ -64,6 +70,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **Swiping to seek shows the time you will land on and how far that skips.** While a horizontal swipe is in progress `PlayerGestureLayer` shows a centred bubble with the target time and a signed skip (for example 12:34 and +0:45), kept on screen for the whole swipe instead of a small "+Ns" that faded after 700 ms; it is clamped to the video's length. `PlayerGestureLayer` takes `positionMs` and `durationMs` for this. The seek bar itself is unchanged. Not build-tested.
 
 ### Changed
+
+- [APK] **Home asks AniList once for its lower rows, and Developer options counts requests.**
+  `PREFETCH_CHUNK` is 8 on phones, falling back to groups of 4 if the combined request fails. `requestSummary()` is shown in `DeveloperOptionsScreen`. Not build-tested.
+
+- [APK] **Pictures reload from cache and news articles skip ads.**
+  `AnsuApp` sets `respectCacheHeaders(false)`; `NewsReader` answers requests to known ad hosts with an empty response. Not build-tested or measured.
+
+- [APK] **Unused code is removed.**
+  Unused imports, dead declarations, `PlayerSettings.kt` and `DemoSource.kt`. Found by static search; not build-tested.
 
 - [APK] **Version is now 1.3.9 (version code 2026122401).**
   Lines 1 and 2 of `version.txt`; the channel is unchanged.

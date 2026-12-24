@@ -4,8 +4,6 @@ import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,22 +27,18 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import com.ansu.anime.ui.navigation.TabTransitionGate
 import kotlin.math.abs
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.semantics.semantics
@@ -67,7 +61,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import com.ansu.anime.data.prefs.AppearancePrefs
 import com.ansu.anime.ui.navigation.Dest
-import com.ansu.anime.ui.navigation.TAB_TRANSITION_MILLIS
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlin.math.roundToInt
 

@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **Titles with no picture show a coloured card with "No image found".**
+
+- [APK] **News articles open in an in-app reader.**
+
 - [APK] **Filter extensions by language on the Extensions screen.**
 
 - [APK] **Tablet mode has its own layouts and turns on by itself on large screens.**
@@ -54,6 +58,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **Swiping to seek shows the time you will land on and how far that skips.**
 
 ### Changed
+
+- [APK] **Home asks AniList once for its lower rows, and Developer options counts requests.**
+
+- [APK] **Pictures reload from cache and news articles skip ads.**
+
+- [APK] **Unused code is removed.**
 
 - [APK] **Version is now 1.3.9 (version code 2026122401).**
 

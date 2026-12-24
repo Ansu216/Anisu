@@ -20,6 +20,8 @@ class AnsuApp : Application(), ImageLoaderFactory {
      */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
         .memoryCache { MemoryCache.Builder(this).maxSizePercent(0.20).build() }
+        // Artwork URLs do not change their content, so a cached picture is used without asking the server again.
+        .respectCacheHeaders(false)
         .diskCache { DiskCache.Builder().directory(cacheDir.resolve("image_cache")).maxSizeBytes(200L * 1024 * 1024).build() }
         .respectCacheHeaders(false)
         .crossfade(false)

@@ -627,17 +627,6 @@ private fun DrawScope.drawSandwichBody() {
 private val PumpkinOrange = Color(0xFFC9661F)
 private val PumpkinRidge = Color(0xFF9E4A12)
 private val PumpkinStem = Color(0xFF4C6B2F)
-private val PumpkinFace = Color(0xFF2A1607)
-private val EggColors = listOf(Color(0xFFE3C4EF), Color(0xFFBFE3C9), Color(0xFFF1D79B), Color(0xFFB9D8F0))
-
-private fun shape(build: Path.() -> Unit) = Path().apply(build)
-
-private val PumpkinEyes = shape {
-    for (side in listOf(-1f, 1f)) {
-        moveTo(side * 0.52f, -0.04f); lineTo(side * 0.3f, -0.36f); lineTo(side * 0.14f, -0.02f); close()
-    }
-    moveTo(-0.08f, 0.14f); lineTo(0f, 0f); lineTo(0.08f, 0.14f); close()
-}
 private val PumpkinMouth = shape {
     moveTo(-0.55f, 0.2f); lineTo(-0.34f, 0.32f); lineTo(-0.22f, 0.24f); lineTo(-0.08f, 0.38f); lineTo(0.08f, 0.28f)
     lineTo(0.22f, 0.39f); lineTo(0.34f, 0.27f); lineTo(0.55f, 0.2f)

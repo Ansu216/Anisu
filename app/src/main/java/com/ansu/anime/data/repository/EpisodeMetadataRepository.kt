@@ -2,7 +2,6 @@ package com.ansu.anime.data.repository
 
 import com.ansu.anime.anilist.AniListRepository
 import com.ansu.anime.core.net.ApiErrorHandler
-import com.ansu.anime.core.net.httpApiException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -15,7 +14,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import okhttp3.OkHttpClient
-import okhttp3.Request
 
 /** Display details for one episode of a show, independent of which source plays it. */
 data class EpisodeMeta(

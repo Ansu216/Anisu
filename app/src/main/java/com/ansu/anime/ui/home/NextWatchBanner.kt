@@ -151,7 +151,7 @@ private fun NextWatchCard(
                 cornerRadius = 20.dp,
                 // A card with no picture opens as its own "No image" gradient.
                 cover = if (pick.anime.bannerUrl.isNullOrBlank()) {
-                    { com.ansu.anime.ui.components.NoImageBanner() }
+                    { com.ansu.anime.ui.components.NoImageBanner(seed = pick.anime.title) }
                 } else {
                     null
                 },
@@ -164,12 +164,12 @@ private fun NextWatchCard(
     ) {
         val pickImage = pick.anime.bannerUrl
         if (pickImage.isNullOrBlank()) {
-            com.ansu.anime.ui.components.NoImageBanner()
+            com.ansu.anime.ui.components.NoImageBanner(seed = pick.anime.title)
         } else {
             var loading by androidx.compose.runtime.remember(pickImage) { androidx.compose.runtime.mutableStateOf(true) }
             var failed by androidx.compose.runtime.remember(pickImage) { androidx.compose.runtime.mutableStateOf(false) }
             if (loading) Box(Modifier.fillMaxSize().shimmer())
-            if (failed) com.ansu.anime.ui.components.NoImageBanner()
+            if (failed) com.ansu.anime.ui.components.NoImageBanner(seed = pick.anime.title)
             AsyncImage(
                 model = pickImage,
                 contentDescription = pick.anime.title,

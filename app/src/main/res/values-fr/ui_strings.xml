@@ -41,4 +41,13 @@
     <string name="developer_options">Options développeur</string>
     <string name="developer_options_sub">Thèmes saisonniers et réglages de test cachés</string>
     <string name="language_system">Par défaut du système</string>
+    <string name="news_reader_close">Fermer</string>
+    <string name="news_reader_open_browser">Ouvrir dans le navigateur</string>
+    <string name="news_reader_text_size">Taille du texte</string>
+    <string name="news_reader_original">Page originale</string>
+    <string name="news_reader_view">Mode lecture</string>
+    <string name="news_reader_share">Partager</string>
+    <string name="news_reader_top">Haut de page</string>
+    <string name="news_reader_controls">Afficher les commandes</string>
+    <string name="no_image_found">Aucune image trouvée</string>
 </resources>

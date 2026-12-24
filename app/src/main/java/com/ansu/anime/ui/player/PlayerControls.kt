@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,7 +54,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -71,12 +69,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ansu.anime.core.model.SEpisode
 import com.ansu.anime.core.util.formatDuration
-import com.ansu.anime.core.util.formatEpisodeNumber
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlin.math.roundToInt
 import androidx.compose.runtime.getValue
@@ -159,19 +154,6 @@ fun AutoplayToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifie
             )
         }
     }
-}
-
-private val SeekTrackColor = Color(0xFF4A4660)
-internal val ScrimBrush = Brush.verticalGradient(
-    colors = listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent, Color.Black.copy(alpha = 0.7f)),
-)
-
-/** "E16 • Unfair Woman", or just "E16" when the episode has no real title. */
-internal fun episodeLine(episode: SEpisode?): String {
-    episode ?: return ""
-    val number = episode.episodeNumber.formatEpisodeNumber()
-    val name = episode.name.trim()
-    return if (name.isBlank() || name.equals("Episode $number", ignoreCase = true)) "E$number" else "E$number \u2022 $name"
 }
 
 // ---------------------------------------------------------------------------------------------

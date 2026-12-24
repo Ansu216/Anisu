@@ -41,4 +41,13 @@
     <string name="developer_options">Geliştirici seçenekleri</string>
     <string name="developer_options_sub">Mevsimlik temalar ve gizli test anahtarları</string>
     <string name="language_system">Sistem varsayılanı</string>
+    <string name="news_reader_close">Kapat</string>
+    <string name="news_reader_open_browser">Tarayıcıda aç</string>
+    <string name="news_reader_text_size">Metin boyutu</string>
+    <string name="news_reader_original">Orijinal sayfa</string>
+    <string name="news_reader_view">Okuma görünümü</string>
+    <string name="news_reader_share">Paylaş</string>
+    <string name="news_reader_top">Başa dön</string>
+    <string name="news_reader_controls">Kontrolleri göster</string>
+    <string name="no_image_found">Görsel bulunamadı</string>
 </resources>

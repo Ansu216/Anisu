@@ -3,7 +3,6 @@ package com.ansu.anime.ui.details
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import com.ansu.anime.ui.components.pressBounce
-import androidx.compose.material.icons.filled.Check
 import kotlinx.coroutines.flow.first
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
@@ -42,25 +41,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.automirrored.filled.ViewList
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -95,17 +86,14 @@ import com.ansu.anime.core.model.SEpisode
 import com.ansu.anime.core.util.SynopsisBlock
 import com.ansu.anime.core.util.formatEpisodeNumber
 import com.ansu.anime.core.util.parseSynopsis
-import com.ansu.anime.data.repository.ListStatus
 import com.ansu.anime.data.repository.logoFor
 import com.ansu.anime.data.repository.pickHeroImage
 import com.ansu.anime.data.repository.seasonLabel
-import com.ansu.anime.data.prefs.TitleLanguage
 import com.ansu.anime.di.AppContainer
 import com.ansu.anime.ui.components.HeavyGlassCard
 import com.ansu.anime.ui.components.GenreChip
 import com.ansu.anime.ui.components.PersonCard
 import com.ansu.anime.ui.components.PosterGlassLabel
-import com.ansu.anime.ui.components.GlassDropdownMenu
 import com.ansu.anime.ui.components.blurWhile
 import com.ansu.anime.ui.components.LocalPosterSettled
 import com.ansu.anime.ui.components.iceFrame
@@ -712,7 +700,7 @@ private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBa
     Box(modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
         if (imageUrl.isNullOrBlank()) {
             // No banner yet (an unreleased title, say): the "No image" gradient.
-            com.ansu.anime.ui.components.NoImageBanner()
+            com.ansu.anime.ui.components.NoImageBanner(seed = title)
         } else {
             AsyncImage(
                 model = imageUrl,

@@ -41,4 +41,13 @@
     <string name="developer_options">開発者向けオプション</string>
     <string name="developer_options_sub">季節テーマと隠しテストスイッチ</string>
     <string name="language_system">システムのデフォルト</string>
+    <string name="news_reader_close">閉じる</string>
+    <string name="news_reader_open_browser">ブラウザで開く</string>
+    <string name="news_reader_text_size">文字サイズ</string>
+    <string name="news_reader_original">元のページ</string>
+    <string name="news_reader_view">リーダー表示</string>
+    <string name="news_reader_share">共有</string>
+    <string name="news_reader_top">トップに戻る</string>
+    <string name="news_reader_controls">操作ボタンを表示</string>
+    <string name="no_image_found">画像が見つかりません</string>
 </resources>

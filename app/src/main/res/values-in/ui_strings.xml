@@ -41,4 +41,13 @@
     <string name="developer_options">Opsi pengembang</string>
     <string name="developer_options_sub">Tema musiman dan sakelar uji tersembunyi</string>
     <string name="language_system">Default sistem</string>
+    <string name="news_reader_close">Tutup</string>
+    <string name="news_reader_open_browser">Buka di browser</string>
+    <string name="news_reader_text_size">Ukuran teks</string>
+    <string name="news_reader_original">Halaman asli</string>
+    <string name="news_reader_view">Tampilan baca</string>
+    <string name="news_reader_share">Bagikan</string>
+    <string name="news_reader_top">Kembali ke atas</string>
+    <string name="news_reader_controls">Tampilkan kontrol</string>
+    <string name="no_image_found">Gambar tidak ditemukan</string>
 </resources>

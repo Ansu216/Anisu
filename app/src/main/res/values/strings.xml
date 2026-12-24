@@ -9,4 +9,13 @@
     <string name="player_style_minimal">Minimal</string>
     <string name="player_episodes">Episodes</string>
     <string name="player_more">More options</string>
+    <string name="news_reader_close">Close</string>
+    <string name="news_reader_open_browser">Open in browser</string>
+    <string name="news_reader_text_size">Text size</string>
+    <string name="news_reader_original">Original page</string>
+    <string name="news_reader_view">Reader view</string>
+    <string name="news_reader_share">Share</string>
+    <string name="news_reader_top">Back to top</string>
+    <string name="news_reader_controls">Show controls</string>
+    <string name="no_image_found">No image found</string>
 </resources>

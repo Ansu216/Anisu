@@ -28,10 +28,7 @@ import com.ansu.anime.ui.components.pillCornerRadius
 import com.ansu.anime.ui.components.navBarTintAlpha
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,7 +47,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,6 +110,9 @@ fun ScheduleScreen(
     // Opening the tab (again) fetches news that has gone stale; a recent copy is shown as it is.
     LaunchedEffect(Unit) { viewModel.refreshNews() }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    // The article being read in the in-app reader; saved so a rotation keeps it open.
+    var openArticleUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    openArticleUrl?.let { NewsReader(url = it, onClose = { openArticleUrl = null }) }
 
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -139,6 +139,7 @@ fun ScheduleScreen(
                             loading = state.newsLoading,
                             topInset = topInset,
                             bottomInset = barInset,
+                            onOpen = { openArticleUrl = it },
                         )
                         ScheduleTab.SCHEDULE -> ScheduleList(
                             title = title,
@@ -329,7 +330,7 @@ private fun ScreenTitle(text: String) {
 }
 
 @Composable
-private fun NewsList(title: String, articles: List<NewsArticle>, loading: Boolean, topInset: Dp, bottomInset: Dp) {
+private fun NewsList(title: String, articles: List<NewsArticle>, loading: Boolean, topInset: Dp, bottomInset: Dp, onOpen: (String) -> Unit) {
     if (articles.isEmpty()) {
         Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
             ScreenTitle(title)
@@ -354,7 +355,7 @@ private fun NewsList(title: String, articles: List<NewsArticle>, loading: Boolea
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                pair.forEach { article -> Box(Modifier.weight(1f)) { NewsCard(article = article) } }
+                pair.forEach { article -> Box(Modifier.weight(1f)) { NewsCard(article = article, onOpen = onOpen) } }
                 repeat(columns - pair.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -362,12 +363,11 @@ private fun NewsList(title: String, articles: List<NewsArticle>, loading: Boolea
 }
 
 @Composable
-private fun NewsCard(article: NewsArticle) {
-    val context = LocalContext.current
+private fun NewsCard(article: NewsArticle, onOpen: (String) -> Unit) {
     HeavyGlassCard(
         modifier = Modifier.fillMaxWidth().then(
             if (article.url != null) {
-                Modifier.clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(article.url))) } }
+                Modifier.clickable { onOpen(article.url) }
             } else {
                 Modifier
             },

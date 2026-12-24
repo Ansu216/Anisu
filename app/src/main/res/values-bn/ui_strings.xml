@@ -41,4 +41,13 @@
     <string name="developer_options">ডেভেলপার বিকল্প</string>
     <string name="developer_options_sub">মৌসুমি থিম ও লুকানো পরীক্ষামূলক সুইচ</string>
     <string name="language_system">সিস্টেম ডিফল্ট</string>
+    <string name="news_reader_close">বন্ধ করুন</string>
+    <string name="news_reader_open_browser">ব্রাউজারে খুলুন</string>
+    <string name="news_reader_text_size">লেখার আকার</string>
+    <string name="news_reader_original">মূল পৃষ্ঠা</string>
+    <string name="news_reader_view">রিডার ভিউ</string>
+    <string name="news_reader_share">শেয়ার করুন</string>
+    <string name="news_reader_top">উপরে ফিরে যান</string>
+    <string name="news_reader_controls">নিয়ন্ত্রণ দেখান</string>
+    <string name="no_image_found">কোনো ছবি পাওয়া যায়নি</string>
 </resources>

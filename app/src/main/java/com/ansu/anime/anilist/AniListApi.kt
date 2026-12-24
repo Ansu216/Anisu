@@ -4,7 +4,6 @@ import com.ansu.anime.core.net.ApiErrorKind
 import com.ansu.anime.core.net.ApiException
 import com.ansu.anime.core.net.httpApiException
 import com.ansu.anime.core.net.toApiException
-import com.ansu.anime.core.util.ContentFilter
 import com.ansu.anime.data.prefs.TitleLanguage
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

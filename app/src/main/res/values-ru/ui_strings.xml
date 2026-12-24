@@ -41,4 +41,13 @@
     <string name="developer_options">Параметры разработчика</string>
     <string name="developer_options_sub">Сезонные темы и скрытые тестовые переключатели</string>
     <string name="language_system">Как в системе</string>
+    <string name="news_reader_close">Закрыть</string>
+    <string name="news_reader_open_browser">Открыть в браузере</string>
+    <string name="news_reader_text_size">Размер текста</string>
+    <string name="news_reader_original">Оригинал страницы</string>
+    <string name="news_reader_view">Режим чтения</string>
+    <string name="news_reader_share">Поделиться</string>
+    <string name="news_reader_top">Наверх</string>
+    <string name="news_reader_controls">Показать управление</string>
+    <string name="no_image_found">Изображение не найдено</string>
 </resources>

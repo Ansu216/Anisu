@@ -2,7 +2,6 @@ package com.ansu.anime.ui.details
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.material.icons.filled.Check
 import kotlinx.coroutines.flow.first
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
@@ -13,8 +12,6 @@ import androidx.compose.ui.unit.Dp
 import com.ansu.anime.ui.components.LocalTabletMode
 
 import com.ansu.anime.ui.components.icicles
-import com.ansu.anime.ui.components.pressGroupMember
-import com.ansu.anime.ui.components.pressGroupWidth
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.recordGlassBackground
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -46,32 +43,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.automirrored.filled.ViewList
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -111,18 +93,15 @@ import com.ansu.anime.data.repository.ListStatus
 import com.ansu.anime.data.repository.logoFor
 import com.ansu.anime.data.repository.pickHeroImage
 import com.ansu.anime.data.repository.seasonLabel
-import com.ansu.anime.data.prefs.TitleLanguage
 import com.ansu.anime.di.AppContainer
 import com.ansu.anime.ui.components.HeavyGlassCard
 import com.ansu.anime.ui.components.GenreChip
 import com.ansu.anime.ui.components.PersonCard
 import com.ansu.anime.ui.components.PosterGlassLabel
-import com.ansu.anime.ui.components.GlassDropdownMenu
 import com.ansu.anime.ui.components.blurWhile
 import com.ansu.anime.ui.components.LocalPosterSettled
 import com.ansu.anime.ui.components.iceFrame
 import com.ansu.anime.ui.components.posterTransitionOrigin
-import com.ansu.anime.ui.components.StatItem
 import com.ansu.anime.ui.components.TitleLogo
 import com.ansu.anime.ui.theme.AnsuColors
 
@@ -891,7 +870,7 @@ private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBa
     Box(modifier = Modifier.fillMaxWidth().aspectRatio(if (vertical) 3f / 4f else 4f / 3f)) {
         if (imageUrl.isNullOrBlank()) {
             // No banner yet (an unreleased title, say): the "No image" gradient.
-            com.ansu.anime.ui.components.NoImageBanner()
+            com.ansu.anime.ui.components.NoImageBanner(seed = title)
         } else {
             AsyncImage(
                 model = imageUrl,
@@ -1449,32 +1428,6 @@ private fun DetailsSectionHeader(title: String) {
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 20.dp, top = 22.dp, bottom = 12.dp),
     )
-}
-
-/** The card under the "Comments" header: one tap opens the show's AniList discussions. */
-@Composable
-private fun CommentsEntry(onOpen: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(AnsuColors.BackgroundElevated)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text("Read and join the discussion", color = AnsuColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Text(
-                "Comments from AniList. Sign in there to write, reply and like.",
-                color = AnsuColors.TextSecondary,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 3.dp),
-            )
-        }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = AnsuColors.TextSecondary)
-    }
 }
 
 /** Episodes per chip: shows longer than this are split into 1-50, 51-100, … pages. */

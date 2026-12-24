@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -69,16 +68,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.ansu.anime.data.prefs.PlayerPrefs
 import com.ansu.anime.di.AppContainer
-import androidx.compose.foundation.clickable
 import com.ansu.anime.ui.components.GlassContentRow
-import com.ansu.anime.ui.components.GlassModalBottomSheet
-import com.ansu.anime.ui.components.GlassRowValue
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.ansu.anime.ui.components.GlassGroup
 import com.ansu.anime.ui.components.GlassGroupLabel
-import com.ansu.anime.ui.components.GlassRow
-import com.ansu.anime.ui.components.GlassSliderRow
 import com.ansu.anime.ui.components.GlassToggleRow
 import com.ansu.anime.ui.theme.AnsuColors
 import com.ansu.anime.extension.BUILT_IN_SOURCE_ID

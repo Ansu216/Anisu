@@ -1,9 +1,6 @@
 package com.ansu.anime.ui.components
 
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.statusBarsPadding
 import com.ansu.anime.data.notify.NotificationEntry
 import androidx.compose.foundation.Image
@@ -50,7 +47,6 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -243,12 +239,16 @@ fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier)
                 .clip(RoundedCornerShape(12.dp))
                 .background(AnsuColors.BackgroundElevated),
         ) {
-            AsyncImage(
-                model = fadingImage(anime.posterUrl),
-                contentDescription = anime.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            if (anime.posterUrl.isNullOrBlank()) {
+                NoImageBanner(textBias = 0.6f, seed = anime.title)
+            } else {
+                AsyncImage(
+                    model = fadingImage(anime.posterUrl),
+                    contentDescription = anime.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             AgeRatingChip(
                 rating = anime.ageRating ?: ageRatingFor(anime.genres, isAdult = false),
                 modifier = Modifier.align(if (LocalPosterFrame.current != com.ansu.anime.data.prefs.PosterFrameStyle.Off) Alignment.TopEnd else Alignment.TopStart).padding(6.dp),
@@ -349,7 +349,7 @@ fun ContinueWatchingThumbnail(
     val overlayCard = info is ResumeCardInfo.NextUp || info is ResumeCardInfo.Countdown
     Box(modifier = modifier.background(AnsuColors.BackgroundElevated)) {
         if (url.isNullOrBlank()) {
-            NoImageBanner(textBias = if (overlayCard) 0f else -0.5f, scale = scale)
+            NoImageBanner(textBias = if (overlayCard) 0f else -0.5f, scale = scale, seed = entry.title)
         } else {
             AsyncImage(
                 model = request,

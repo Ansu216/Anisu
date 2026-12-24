@@ -485,7 +485,6 @@ class AppearancePrefs(context: Context) {
         private const val KEY_SEASONAL_OVERRIDE = "seasonal_theme_override"
         private const val KEY_SEASONAL_DISABLED = "seasonal_theme_disabled"
         private const val KEY_STARTUP_ANIMATION = "startup_animation"
-        private const val KEY_ICE_FRAME = "ice_poster_frame"
         private const val KEY_POSTER_FRAME = "poster_frame_style"
         private const val KEY_BANNER_FRAME = "ice_banner_frame"
         private const val KEY_CHRISTMAS_LIST_CARDS = "christmas_list_cards"

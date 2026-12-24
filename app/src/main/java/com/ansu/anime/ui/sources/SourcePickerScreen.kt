@@ -31,7 +31,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -242,7 +241,7 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
 private fun PickerHero(imageUrl: String?, episodeLabel: String, title: String, subtitle: String, onBack: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
         if (imageUrl.isNullOrBlank()) {
-            com.ansu.anime.ui.components.NoImageBanner()
+            com.ansu.anime.ui.components.NoImageBanner(seed = title)
         } else {
             AsyncImage(model = imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }

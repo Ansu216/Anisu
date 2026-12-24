@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,7 +49,6 @@ import com.ansu.anime.ui.components.ApiOutageOverlay
 import com.ansu.anime.ui.components.UpdateBanner
 import com.ansu.anime.ui.navigation.AnsuNavGraph
 import com.ansu.anime.ui.navigation.Dest
-import com.ansu.anime.ui.theme.AnsuTheme
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

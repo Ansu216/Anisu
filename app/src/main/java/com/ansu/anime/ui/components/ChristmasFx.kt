@@ -186,44 +186,6 @@ fun ChristmasProgress(
 
 // ---------------------------------------------------------------- 4. Snowy tab bar
 
-/** A little snow cap sitting on top of whatever it is applied to (the selected tab icon). */
-fun Modifier.snowCap(): Modifier = drawWithContent {
-    drawContent()
-    val d = density
-    val w = size.width
-    val cap = Path().apply {
-        moveTo(w * 0.12f, 3f * d)
-        quadraticBezierTo(w * 0.5f, -7f * d, w * 0.88f, 3f * d)
-        quadraticBezierTo(w * 0.78f, 6f * d, w * 0.66f, 3.5f * d)
-        quadraticBezierTo(w * 0.55f, 7.5f * d, w * 0.45f, 3.5f * d)
-        quadraticBezierTo(w * 0.32f, 6.5f * d, w * 0.12f, 3f * d)
-        close()
-    }
-    drawPath(cap, Color.White)
-    drawPath(cap, Color(0xFFBFD9F2), style = Stroke(width = 0.6f * d))
-}
-
-/** A thin dusting of snow along the top edge of whatever it is applied to (the bar's glass). */
-fun Modifier.snowDust(): Modifier = drawWithContent {
-    drawContent()
-    val d = density
-    val w = size.width
-    val dust = Path().apply {
-        moveTo(0f, 0f)
-        var x = 0f
-        var i = 0
-        while (x < w) {
-            val bump = (2f + ((i * 37) % 5)) * d
-            quadraticBezierTo(x + 4f * d, bump * 1.7f, x + 8f * d, 0f)
-            x += 8f * d
-            i++
-        }
-        lineTo(w, 0f)
-        close()
-    }
-    drawPath(dust, Color.White.copy(alpha = 0.85f))
-}
-
 // ---------------------------------------------------------------- 5. Fairy lights on section headers
 
 /** A sagging string of twinkling bulbs along the top of a section header. Only does anything when "headerlights" is on. */
