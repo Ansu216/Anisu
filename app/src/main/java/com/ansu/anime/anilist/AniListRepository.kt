@@ -301,9 +301,6 @@ class AniListRepository(
     /** Full CornCastle-style details: stats, characters, staff, related shows. Public data - works logged out too. */
     suspend fun getMediaDetails(mediaId: Int): AniListMediaDetails? = guarded<AniListMediaDetails?>("Loading title details", null) { api.getMediaDetails(mediaId) }
 
-    /** The small request the episode list is built from. */
-    suspend fun getMediaCore(mediaId: Int) = guarded<AniListMediaCore?>("Loading episodes", null, quiet = true) { api.getMediaCore(mediaId) }
-
     /** How many AniList requests this session sent and how many answers came from a cache; for the diagnostics log. */
     fun requestSummary(): String = api.requestSummary()
 
@@ -376,11 +373,14 @@ class AniListRepository(
     }
 
     /** Puts the show in an AniList list ([status] = CURRENT/PLANNING/COMPLETED), or removes it when null. */
+    /** Called when a show is put on Watching, so the release check records where it stands right away. */
+    var onWatchingAdded: () -> Unit = {}
+
     suspend fun setListStatus(mediaId: Int, status: String?, progress: Int? = null): Boolean {
         if (!authManager.isLoggedIn) return false
         return guarded("Updating your list", false) {
             if (status == null) api.removeFromList(mediaId) else api.saveListStatus(mediaId, status, progress)
-        }
+        }.also { saved -> if (saved && status == "CURRENT") onWatchingAdded() }
     }
 
     /** Gives the show a 0-10 score on the signed-in AniList account (0 clears it). False when signed out or it failed. */

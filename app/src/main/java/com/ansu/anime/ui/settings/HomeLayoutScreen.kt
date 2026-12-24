@@ -259,7 +259,7 @@ private fun HomeSectionList(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "${index + 1}",
+                        com.ansu.anime.ui.components.decodingNumbers("${index + 1}"),
                         style = MaterialTheme.typography.titleSmall,
                         color = AnsuColors.TextTertiary,
                         modifier = Modifier.width(28.dp),

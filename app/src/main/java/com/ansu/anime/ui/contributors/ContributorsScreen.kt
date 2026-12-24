@@ -174,7 +174,7 @@ private fun ContributorCard(contributor: Contributor, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "@${contributor.username}",
+                    text = com.ansu.anime.ui.components.decodingNumbers("@${contributor.username}"),
                     style = MaterialTheme.typography.labelSmall,
                     color = AnsuColors.TextTertiary,
                     modifier = Modifier.padding(top = 2.dp),

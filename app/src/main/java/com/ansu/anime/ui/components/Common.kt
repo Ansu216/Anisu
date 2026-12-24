@@ -479,7 +479,7 @@ fun ContinueWatchingCard(
                 else -> entry.episodeNumber
             }
             Text(
-                text = "Episode ${shownEpisode.formatEpisodeNumber()}",
+                text = com.ansu.anime.ui.components.decodingNumbers("Episode ${shownEpisode.formatEpisodeNumber()}"),
                 style = MaterialTheme.typography.labelSmall,
                 color = AnsuColors.TextTertiary,
             )

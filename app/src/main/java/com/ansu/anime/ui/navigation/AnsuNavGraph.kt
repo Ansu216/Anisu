@@ -86,6 +86,7 @@ object Dest {
     const val APPEARANCE_LAYOUT = "appearance_layout"
     const val APPEARANCE_LANGUAGE = "appearance_language"
     const val APPEARANCE_ICON = "appearance_icon"
+    const val APPEARANCE_FRAMES = "appearance_frames"
     const val HOME_LAYOUT = "home_layout"
     const val PLAYER_STREAMING = "player_streaming"
     const val ABOUT = "about"
@@ -191,10 +192,12 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     val bannerFrame by container.appearancePrefs.bannerFrame.collectAsStateWithLifecycle()
     val christmasListCards by container.appearancePrefs.christmasListCards.collectAsStateWithLifecycle()
     val developerUnlocked by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
-    // From 25 December everybody gets the frames and festive cards; developers keep their own switches.
+    // From 25 December everybody gets the frames and festive cards. A frame picked in Appearance always wins.
     val christmasDay = com.ansu.anime.ui.components.rememberChristmasDay()
-    val posterFrameOn = if (developerUnlocked) posterFrame else if (christmasDay) com.ansu.anime.data.prefs.PosterFrameStyle.Candy else com.ansu.anime.data.prefs.PosterFrameStyle.Off
-    val bannerFrameOn = if (developerUnlocked) bannerFrame else christmasDay
+    val posterFrameOn = posterFrame
+        ?: if (christmasDay && !developerUnlocked) com.ansu.anime.data.prefs.PosterFrameStyle.Candy
+        else com.ansu.anime.data.prefs.PosterFrameStyle.Off
+    val bannerFrameOn = bannerFrame ?: (christmasDay && !developerUnlocked)
     val christmasCardsOn = if (developerUnlocked) christmasListCards else christmasDay
     val navBarFrostiness by container.appearancePrefs.navBarFrostiness.collectAsStateWithLifecycle()
     val navBarBackdropBlur by container.appearancePrefs.navBarBackdropBlur.collectAsStateWithLifecycle()
@@ -431,6 +434,9 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         }
         composable(Dest.APPEARANCE_ICON) {
             com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.AppIconScreen(container = container, navController = navController) }
+        }
+        composable(Dest.APPEARANCE_FRAMES) {
+            com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.FramesScreen(container = container, navController = navController) }
         }
         composable(Dest.APPEARANCE_LANGUAGE) {
             com.ansu.anime.ui.components.TabletListDetail({ AppearanceScreen(container = container, navController = navController) }, deeper = true, onBack = { navController.popBackStack() }) { com.ansu.anime.ui.appearance.LanguageHubScreen(container = container, navController = navController) }

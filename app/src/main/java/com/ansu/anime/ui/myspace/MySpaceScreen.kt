@@ -642,7 +642,7 @@ private fun WatchProgress(watched: Int, total: Int?, airedSoFar: Int?) {
         }
         if (known != null) {
             Text(
-                text = "${(watched.toFloat() / known * 100f).toInt().coerceIn(0, 100)}%",
+                text = com.ansu.anime.ui.components.decodingNumbers("${(watched.toFloat() / known * 100f).toInt().coerceIn(0, 100)}%"),
                 color = AnsuColors.TextTertiary,
                 fontSize = 11.sp,
                 textAlign = TextAlign.End,

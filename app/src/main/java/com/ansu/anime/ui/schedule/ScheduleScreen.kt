@@ -559,7 +559,7 @@ private fun ScheduleCard(entry: ScheduleEntry, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Episode ${entry.episodeNumber}",
+                    text = com.ansu.anime.ui.components.decodingNumbers("Episode ${entry.episodeNumber}"),
                     color = AnsuColors.TextTertiary,
                     fontSize = 12.sp,
                 )

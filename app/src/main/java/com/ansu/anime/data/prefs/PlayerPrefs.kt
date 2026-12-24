@@ -143,6 +143,16 @@ class PlayerPrefs(context: Context) {
         prefs.edit().putBoolean(KEY_HIDE_EPISODE_BUTTONS, value).apply()
     }
 
+    private val _animatedIcons = MutableStateFlow(prefs.getBoolean("animated_player_icons", true))
+
+    /** Player buttons play a short motion when tapped. */
+    val animatedIcons: StateFlow<Boolean> = _animatedIcons
+
+    fun setAnimatedIcons(value: Boolean) {
+        _animatedIcons.value = value
+        prefs.edit().putBoolean("animated_player_icons", value).apply()
+    }
+
     private val _castButton = MutableStateFlow(prefs.getBoolean(KEY_CAST_BUTTON, true))
 
     /** Shows the Chromecast button in the player's top bar, between the autoplay switch and the lock. */

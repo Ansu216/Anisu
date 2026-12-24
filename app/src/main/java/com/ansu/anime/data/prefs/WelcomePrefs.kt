@@ -32,7 +32,7 @@ class WelcomePrefs(context: Context) {
     private fun christmasKey(): String {
         val today = java.time.LocalDate.now()
         val year = if (today.monthValue == 1) today.year - 1 else today.year
-        return "christmas_seen_$year"
+        return "christmas_seen_${year}_v2"
     }
 
     private companion object {

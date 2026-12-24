@@ -1,5 +1,9 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
@@ -63,17 +67,16 @@ import kotlin.math.sin
 private const val TELEGRAM_URL = "https://t.me/anisu_anime_app"
 private const val DISCORD_URL = "https://discord.gg/FNdncUGUK"
 
+private const val REPO_URL = "https://github.com/Ansu216/Anisu"
+
 private const val CHRISTMAS_TITLE = "Merry Christmas from Anisu \uD83C\uDF84"
 
-/** The Christmas card's message: Santa, hot cocoa and a short wish list. */
+/** The Christmas card's message. */
 private const val CHRISTMAS_MESSAGE =
-    "Ho ho ho, it's the most wonderful time of the year! \uD83C\uDF85 Anisu put on a Santa hat, the snow is " +
-        "falling, and we couldn't let the season go by without saying thank you. Every watch, every share and " +
-        "every bit of feedback you sent us this year was the best present we could have asked for.\n\n" +
-        "So grab some hot cocoa \u2615, wrap up in your coziest blanket and finally watch that show you've been " +
-        "saving for the holidays. Our wish list is short: no buffering, no spoilers and plenty of new episodes. " +
-        "\uD83C\uDF81\n\n" +
-        "Happy holidays and a great new year, from all of us to all of you! \u2744\uFE0F"
+    "Ho ho ho! \uD83C\uDF85 Santa checked his list, and you've been very good (we didn't check your watch history).\n\n" +
+        "Your mission today: eat too much, nap proudly, and say \"just one more episode\" at least seven times. " +
+        "\uD83C\uDF6A\n\n" +
+        "May your snacks be endless and your buffering be zero! \u2744\uFE0F"
 
 /**
  * The one-time welcome card: an [ErrorGlassCard]-style frosted card in the middle of the screen over a
@@ -175,7 +178,7 @@ private fun WelcomeGlassCard(
                     modifier = Modifier.padding(top = 10.dp),
                 )
                 Text(
-                    text = if (christmas) "Merry Christmas, Anisu Team \uD83C\uDF81" else "With love, Anisu Team \u2764\uFE0F",
+                    text = if (christmas) "- Team Anisu \uD83C\uDF81" else "With love, Anisu Team \u2764\uFE0F",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = AnsuColors.TextPrimary,
@@ -183,37 +186,73 @@ private fun WelcomeGlassCard(
                     modifier = Modifier.padding(top = 18.dp),
                 )
                 val uriHandler = LocalUriHandler.current
-                OutlinedButton(
-                    onClick = { runCatching { uriHandler.openUri(TELEGRAM_URL) } },
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
-                    modifier = Modifier
-                        .padding(top = 22.dp)
-                        .fillMaxWidth()
-                        .height(52.dp),
-                ) {
-                    Text(
-                        text = if (christmas) "Join the party on Telegram" else "Join us on Telegram",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
+                if (christmas) {
+                    // Just the two logos, side by side; the big button below is for the star.
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 20.dp)) {
+                        listOf(
+                            Triple(R.drawable.ic_telegram, "Join us on Telegram", TELEGRAM_URL),
+                            Triple(R.drawable.ic_discord, "Join us on Discord", DISCORD_URL),
+                        ).forEach { (logo, label, url) ->
+                            OutlinedButton(
+                                onClick = { runCatching { uriHandler.openUri(url) } },
+                                shape = CircleShape,
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                                contentPadding = PaddingValues(0.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
+                                modifier = Modifier.size(48.dp),
+                            ) {
+                                androidx.compose.foundation.Image(painterResource(logo), contentDescription = label, modifier = Modifier.size(28.dp))
+                            }
+                        }
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = { runCatching { uriHandler.openUri(TELEGRAM_URL) } },
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
+                        modifier = Modifier
+                            .padding(top = 22.dp)
+                            .fillMaxWidth()
+                            .height(52.dp),
+                    ) {
+                        Text(
+                            text = if (christmas) "Join the party on Telegram" else "Join us on Telegram",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { runCatching { uriHandler.openUri(DISCORD_URL) } },
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .fillMaxWidth()
+                            .height(52.dp),
+                    ) {
+                        Text(
+                            text = if (christmas) "Join the party on Discord" else "Join us on Discord",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
-                OutlinedButton(
-                    onClick = { runCatching { uriHandler.openUri(DISCORD_URL) } },
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
-                    modifier = Modifier
-                        .padding(top = 12.dp)
-                        .fillMaxWidth()
-                        .height(52.dp),
-                ) {
-                    Text(
-                        text = if (christmas) "Join the party on Discord" else "Join us on Discord",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
+                if (christmas) {
+                    OutlinedButton(
+                        onClick = { runCatching { uriHandler.openUri(REPO_URL) } },
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
+                        modifier = Modifier.padding(top = 12.dp).fillMaxWidth().height(52.dp),
+                    ) {
+                        Text(
+                            text = "Pls don't forget to star \u2B50",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
                 Button(
                     onClick = onDismiss,

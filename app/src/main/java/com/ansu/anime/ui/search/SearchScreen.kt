@@ -675,9 +675,13 @@ private fun SearchField(
     hint: String = "Search anime...",
     modifier: Modifier = Modifier,
 ) {
+    val rising = com.ansu.anime.ui.components.rememberRisingLetters(value, AnsuColors.TextPrimary)
+    var cursorX by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
+        visualTransformation = rising,
+        onTextLayout = { cursorX = it.getCursorRect(it.layoutInput.text.length).left.coerceAtMost(it.size.width.toFloat()) },
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = AnsuColors.TextPrimary),
         cursorBrush = SolidColor(AnsuColors.Accent),
@@ -733,6 +737,7 @@ private fun SearchField(
                             )
                         }
                         innerTextField()
+                        com.ansu.anime.ui.components.DeleteDust(value, if (value.isEmpty()) 0f else cursorX, AnsuColors.TextPrimary, Modifier.matchParentSize())
                     }
                     if (value.isNotEmpty()) {
                         BouncyIconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {

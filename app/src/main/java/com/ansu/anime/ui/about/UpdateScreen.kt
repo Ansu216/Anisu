@@ -170,7 +170,7 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = "installed ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                        text = com.ansu.anime.ui.components.decodingNumbers("installed ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
                         style = MaterialTheme.typography.labelSmall,
                         color = AnsuColors.TextSecondary,
                     )
@@ -201,7 +201,7 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                         color = AnsuColors.TextSecondary,
                     )
                     Text(
-                        text = "${(progress * 100).roundToInt()}%",
+                        text = com.ansu.anime.ui.components.decodingNumbers("${(progress * 100).roundToInt()}%"),
                         style = MaterialTheme.typography.labelSmall,
                         color = AnsuColors.TextSecondary,
                     )

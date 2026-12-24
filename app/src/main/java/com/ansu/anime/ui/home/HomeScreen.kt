@@ -265,7 +265,7 @@ fun HomeScreen(
                 state.error?.let { error ->
                     item {
                         Text(
-                            text = "Some sources didn't load: $error",
+                            text = com.ansu.anime.ui.components.decodingNumbers("Some sources didn't load: $error"),
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(16.dp),
                         )

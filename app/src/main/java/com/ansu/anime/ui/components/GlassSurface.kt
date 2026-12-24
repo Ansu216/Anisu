@@ -193,7 +193,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "Blur: ${GlassTuning.blurRadiusDp.roundToInt()}dp • Card: ${(GlassTuning.cardTintAlpha * 100).roundToInt()}% • Menu: ${(GlassTuning.popupTintAlpha * 100).roundToInt()}%",
+                            text = com.ansu.anime.ui.components.decodingNumbers("Blur: ${GlassTuning.blurRadiusDp.roundToInt()}dp • Card: ${(GlassTuning.cardTintAlpha * 100).roundToInt()}% • Menu: ${(GlassTuning.popupTintAlpha * 100).roundToInt()}%"),
                             color = AnsuColors.TextPrimary.copy(alpha = 0.80f),
                             fontSize = 12.sp,
                         )

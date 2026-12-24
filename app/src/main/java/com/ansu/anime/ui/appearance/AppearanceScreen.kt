@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.FilterFrames
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Palette
@@ -100,6 +101,7 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
                 AppearanceTile(Icons.Filled.BlurOn, "Frosted blur", "Fine tune the glass used across the app") { navController.navigate(Dest.APPEARANCE_FROSTED) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
                 AppearanceTile(Icons.Filled.Dashboard, "Layout", "Tablet mode and the details page") { navController.navigate(Dest.APPEARANCE_LAYOUT) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
                 AppearanceTile(Icons.Filled.Apps, "App icon", "Pick the icon on your home screen") { navController.navigate(Dest.APPEARANCE_ICON) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.FilterFrames, "Frames", "Christmas frames for posters and banners") { navController.navigate(Dest.APPEARANCE_FRAMES) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
             }
 
             GlassGroupLabel("Watching")
@@ -125,6 +127,7 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
                     a.setNavBarBackdropBlur(AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR)
                     a.setAmoledBlack(AppearancePrefs.DEFAULT_AMOLED)
                     a.clearThemeChoice()
+                    a.resetFrames()
                     container.playerPrefs.resetSubtitleStyle()
                     com.ansu.anime.ui.components.GlassTuning.resetToPixelOsDefaults(context)
                 }

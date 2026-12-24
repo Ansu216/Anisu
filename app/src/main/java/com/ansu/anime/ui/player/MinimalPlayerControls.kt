@@ -221,7 +221,7 @@ private fun OptionsPill(fitLabel: String, speedLabel: String, actions: PlayerAct
             PillIcon(Icons.Rounded.AspectRatio, fitLabel, actions.onFit)
             if (actions.showCastButton) CastIconButton(actions, 22.dp)
         }
-        BouncyIconButton(onClick = { expanded = !expanded }) {
+        PlayerIconButton(com.ansu.anime.ui.components.IconMotion.Pop, onClick = { expanded = !expanded }) {
             Icon(
                 Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.player_more),
@@ -234,7 +234,7 @@ private fun OptionsPill(fitLabel: String, speedLabel: String, actions: PlayerAct
 
 @Composable
 private fun PillIcon(icon: ImageVector, description: String, onClick: () -> Unit) {
-    BouncyIconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
+    PlayerIconButton(com.ansu.anime.ui.components.IconMotion.Pop, onClick = onClick, modifier = Modifier.size(44.dp)) {
         Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(22.dp))
     }
 }
@@ -258,7 +258,7 @@ internal fun MinimalTransport(
 
 @Composable
 private fun RoundButton(icon: ImageVector, description: String, enabled: Boolean, scale: Float, onClick: () -> Unit) {
-    BouncyIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size((52 * scale).dp).clip(CircleShape).background(Glass)) {
+    PlayerIconButton(com.ansu.anime.ui.components.IconMotion.Pop, onClick = onClick, enabled = enabled, modifier = Modifier.size((52 * scale).dp).clip(CircleShape).background(Glass)) {
         Icon(icon, contentDescription = description, tint = Color.White.copy(alpha = if (enabled) 1f else 0.3f), modifier = Modifier.size((28 * scale).dp))
     }
 }

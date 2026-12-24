@@ -2,6 +2,9 @@
 
 package com.ansu.anime.ui.about
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.Box
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import android.content.Intent
@@ -156,11 +159,31 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
 
             // 1 · the build
             GlassGroup {
+                val press = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                val status = updateStatus(state).first
+                val line = com.ansu.anime.ui.components.decodingText(
+                    if (state.isChecking) status else "$status · ${BuildConfig.VERSION_NAME}",
+                )
+                Box(Modifier.graphicsLayer { scaleX = press.value; scaleY = press.value }) {
+                    GlassRow(
+                        icon = Icons.Filled.Refresh,
+                        title = "Check for updates",
+                        description = line,
+                        showDivider = false,
+                        onClick = {
+                            scope.launch {
+                                press.animateTo(0.95f, androidx.compose.animation.core.tween(90))
+                                press.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.5f))
+                            }
+                            if (!state.isChecking && !state.isDownloading) container.updateManager.check()
+                        },
+                    )
+                }
                 GlassRow(
                     icon = Icons.Filled.SystemUpdate,
                     title = "System update",
                     trailing = { UpdateTrailing(state) },
-                    showDivider = false,
                     onClick = {
                         container.diagnostics.log(LogCategory.CLICK, "Updates → system update opened")
                         navController.navigate(Dest.UPDATE)

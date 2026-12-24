@@ -162,7 +162,7 @@ private fun TagChip(tag: AniListTag) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("${tag.rank}%", color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(com.ansu.anime.ui.components.decodingNumbers("${tag.rank}%"), color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         Text(tag.name, color = if (tag.isSpoiler) SpoilerRed.copy(alpha = 0.9f) else AnsuColors.TextPrimary, fontSize = 13.sp, maxLines = 1)
     }
 }
@@ -206,7 +206,7 @@ internal fun DetailsRatingsSection(
                         .alpha((progress.value * 4f).coerceIn(0f, 1f)),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("$stars", color = AnsuColors.TextPrimary, fontSize = 14.sp, modifier = Modifier.width(14.dp))
+                    Text(com.ansu.anime.ui.components.decodingNumbers("$stars"), color = AnsuColors.TextPrimary, fontSize = 14.sp, modifier = Modifier.width(14.dp))
                     Icon(Icons.Filled.Star, contentDescription = null, tint = StarAmber, modifier = Modifier.padding(start = 2.dp, end = 10.dp).size(16.dp))
                     Box(
                         modifier = Modifier
@@ -225,7 +225,7 @@ internal fun DetailsRatingsSection(
                         )
                     }
                     Text(
-                        text = "${Math.round(shownFraction * 100f)}%",
+                        text = com.ansu.anime.ui.components.decodingNumbers("${Math.round(shownFraction * 100f)}%"),
                         color = AnsuColors.TextSecondary,
                         fontSize = 13.sp,
                         textAlign = TextAlign.End,
@@ -234,7 +234,7 @@ internal fun DetailsRatingsSection(
                 }
             }
             Text(
-                text = "${NumberFormat.getIntegerInstance().format(total)} ratings",
+                text = com.ansu.anime.ui.components.decodingNumbers("${NumberFormat.getIntegerInstance().format(total)} ratings"),
                 color = AnsuColors.TextTertiary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp),

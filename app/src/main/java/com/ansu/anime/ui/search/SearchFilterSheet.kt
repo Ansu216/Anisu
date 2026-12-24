@@ -420,7 +420,7 @@ private fun TagCategory(
             )
             if (pickedCount > 0) {
                 Text(
-                    "$pickedCount selected",
+                    com.ansu.anime.ui.components.decodingNumbers("$pickedCount selected"),
                     style = MaterialTheme.typography.labelSmall,
                     color = AnsuColors.TextSecondary,
                     modifier = Modifier.padding(end = 6.dp),

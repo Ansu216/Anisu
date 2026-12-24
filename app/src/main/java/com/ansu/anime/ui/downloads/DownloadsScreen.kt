@@ -88,7 +88,7 @@ fun DownloadsScreen(container: AppContainer, navController: NavHostController) {
             title = { Text("Delete download?") },
             text = {
                 Text(
-                    text = "${entry.animeTitle} \u00B7 $label will be removed from this device. You can download it again later.",
+                    text = com.ansu.anime.ui.components.decodingNumbers("${entry.animeTitle} \u00B7 $label will be removed from this device. You can download it again later."),
                     color = AnsuColors.TextSecondary,
                 )
             },

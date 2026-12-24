@@ -251,7 +251,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                                 selected = downloadParallel == count,
                                 onClick = { prefs.setDownloadParallel(count) },
                                 colors = chipColors,
-                                label = { Text("$count", maxLines = 1, softWrap = false) },
+                                label = { Text(com.ansu.anime.ui.components.decodingNumbers("$count"), maxLines = 1, softWrap = false) },
                             )
                         }
                     }
@@ -459,7 +459,7 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "${index + 1}",
+                        com.ansu.anime.ui.components.decodingNumbers("${index + 1}"),
                         style = MaterialTheme.typography.titleSmall,
                         color = AnsuColors.TextTertiary,
                         modifier = Modifier.width(28.dp),

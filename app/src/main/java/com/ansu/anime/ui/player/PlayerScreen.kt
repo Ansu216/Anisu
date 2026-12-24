@@ -158,6 +158,14 @@ private fun Context.findActivity(): Activity? {
 
 @Composable
 fun PlayerScreen(container: AppContainer, navController: NavHostController) {
+    val animatedIcons by container.playerPrefs.animatedIcons.collectAsStateWithLifecycle()
+    androidx.compose.runtime.CompositionLocalProvider(LocalAnimatedPlayerIcons provides animatedIcons) {
+        PlayerScreenContent(container, navController)
+    }
+}
+
+@Composable
+private fun PlayerScreenContent(container: AppContainer, navController: NavHostController) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val viewModel: PlayerViewModel = viewModel(

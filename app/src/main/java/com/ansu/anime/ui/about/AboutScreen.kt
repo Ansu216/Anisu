@@ -392,7 +392,7 @@ private fun HeroCard(season: SeasonalTheme?, onLogoTap: () -> Unit, onGithub: ()
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "${BuildConfig.VERSION_NAME} • ${if (BuildConfig.RELEASE_CHANNEL == "nightly") "Nightly build" else "Release build"}",
+                        text = com.ansu.anime.ui.components.decodingNumbers("${BuildConfig.VERSION_NAME} • ${if (BuildConfig.RELEASE_CHANNEL == "nightly") "Nightly build" else "Release build"}"),
                         color = AnsuColors.TextSecondary,
                         fontSize = 12.5.sp,
                         modifier = Modifier.padding(top = 2.dp),

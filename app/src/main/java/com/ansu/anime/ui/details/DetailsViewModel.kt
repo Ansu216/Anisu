@@ -104,24 +104,6 @@ class DetailsViewModel(
                     publishEpisodes(current)
                 }
             }
-            // The episode list has its own small request, so it shows without waiting for the heavy details one.
-            current.anilistId?.let { id ->
-                viewModelScope.launch {
-                    val core = aniListRepository.getMediaCore(id) ?: return@launch
-                    if (_uiState.value.aniListDetails != null) return@launch
-                    val total = core.episodeCount
-                    val aired = core.nextEpisode?.let { it - 1 }
-                    val count = when {
-                        core.format == "MOVIE" -> 1
-                        aired != null -> if (total != null) minOf(aired, total) else aired
-                        core.status == "NOT_YET_RELEASED" -> 0
-                        else -> total ?: 0
-                    }
-                    if (count <= 0) return@launch
-                    rawEpisodes = (1..count).map { SEpisode(id = "${current.id}-al-$it", name = "Episode $it", episodeNumber = it.toFloat()) }
-                    publishEpisodes(current, finished = true)
-                }
-            }
             viewModelScope.launch {
                 val details = current.anilistId?.let { id -> runCatching { aniListRepository.getMediaDetails(id) }.getOrNull() }
                 // Saved shows made before My Space showed year/format get them filled in here.

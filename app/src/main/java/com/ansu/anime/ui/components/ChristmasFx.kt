@@ -431,7 +431,7 @@ fun ChristmasCountdownChip(modifier: Modifier = Modifier) {
         ) {
             GiftGlyph(open = days == 0)
             androidx.compose.material3.Text(
-                text = "  $label",
+                text = com.ansu.anime.ui.components.decodingNumbers("  $label"),
                 color = AnsuColors.TextPrimary,
                 fontSize = 13.sp,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,

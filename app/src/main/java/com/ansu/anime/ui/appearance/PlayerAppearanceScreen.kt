@@ -168,7 +168,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                                 selected = skipSeconds == seconds,
                                 onClick = { prefs.setSkipSeconds(seconds) },
                                 colors = chipColors,
-                                label = { Text("${seconds}s") },
+                                label = { Text(com.ansu.anime.ui.components.decodingNumbers("${seconds}s")) },
                             )
                         }
                     }
@@ -183,6 +183,13 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                     checked = hideEpisodeButtons,
                     onCheckedChange = prefs::setHideEpisodeButtons,
                     showDivider = false,
+                )
+                val animatedIcons by prefs.animatedIcons.collectAsStateWithLifecycle()
+                GlassToggleRow(
+                    title = "Animated icons",
+                    description = "Player buttons play a short animation when tapped",
+                    checked = animatedIcons,
+                    onCheckedChange = prefs::setAnimatedIcons,
                 )
                 if (castUnlocked) {
                     GlassToggleRow(

@@ -74,6 +74,9 @@ class LocalListRepository(private val dao: LocalListDao) {
     }
 
     /** Puts the show in a list, or takes it out of every list when [status] is null. */
+    /** Called when a show is put on Watching, as in `AniListRepository`. */
+    var onWatchingAdded: () -> Unit = {}
+
     suspend fun setStatus(anime: SAnime, status: String?, episodes: Int? = null, format: String? = null) {
         val id = anime.anilistId ?: return
         val current = dao.get(id) ?: anime.toEntity(episodes, format)
@@ -85,6 +88,7 @@ class LocalListRepository(private val dao: LocalListDao) {
                 updatedAt = System.currentTimeMillis(),
             ),
         )
+        if (status == "CURRENT") onWatchingAdded()
     }
 
     /**

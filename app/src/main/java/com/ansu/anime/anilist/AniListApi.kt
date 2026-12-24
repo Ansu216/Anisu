@@ -612,14 +612,10 @@ class AniListApi(
                 title { romaji english native userPreferred }
                 synonyms
                 streamingEpisodes { title thumbnail }
-                status
-                format
-                episodes
-                nextAiringEpisode { episode }
               }
             }
         """.trimIndent()
-        val media = execute(gql, mapOf("id" to mediaId), cacheTtlMs = DETAILS_TTL_MS)?.get("Media") as? JsonObject ?: return null
+        val media = execute(gql, mapOf("id" to mediaId), cacheTtlMs = CORE_TTL_MS)?.get("Media") as? JsonObject ?: return null
         val title = media["title"] as? JsonObject
         val names = listOf("english", "romaji", "userPreferred", "native").mapNotNull {
             (title?.get(it) as? JsonPrimitive)?.contentOrNull
@@ -634,10 +630,6 @@ class AniListApi(
             malId = (media["idMal"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull(),
             titles = (names + synonyms).map { it.trim() }.filter { it.length >= 2 }.distinct(),
             episodes = episodes,
-            status = (media["status"] as? JsonPrimitive)?.contentOrNull,
-            format = (media["format"] as? JsonPrimitive)?.contentOrNull,
-            episodeCount = (media["episodes"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull(),
-            nextEpisode = ((media["nextAiringEpisode"] as? JsonObject)?.get("episode") as? JsonPrimitive)?.contentOrNull?.toIntOrNull(),
         )
     }
 

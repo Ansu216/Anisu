@@ -86,7 +86,7 @@ fun ExtensionSettingsSheet(source: AniyomiSourceAdapter, onDismiss: () -> Unit) 
     GlassModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Text(
-                "${source.name} settings",
+                com.ansu.anime.ui.components.decodingNumbers("${source.name} settings"),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )

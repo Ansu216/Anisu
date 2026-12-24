@@ -52,6 +52,12 @@ class ReleaseCheckWorker(
         if (ids.isEmpty()) return
 
         val releases = container.aniListApi.getReleaseInfo(ids)
+        // In the diagnostics log, so a missed notification can be traced to what the check saw.
+        container.diagnostics.log(
+            LogCategory.UPDATE,
+            "Release check: ${watching.size} watching, ${followed.size} followed, ${releases.size} answered",
+        )
+        if (releases.isEmpty()) throw java.io.IOException("AniList returned nothing")
         scheduleAtAirTimes(releases)
         releases.forEach { info ->
             val isFollowed = info.id in followed
@@ -66,12 +72,18 @@ class ReleaseCheckWorker(
             }
 
             // A new episode: only for shows that are airing (or just started), never for a finished back-catalogue.
+            // A show seen before its premiere starts from zero, so episode 1 is announced too.
+            if (info.status == "NOT_YET_RELEASED") {
+                prefs.setLastEpisode(info.id, 0)
+                return@forEach
+            }
             val aired = info.airedEpisodes ?: return@forEach
-            if (info.status == "NOT_YET_RELEASED") return@forEach
-            val last = prefs.lastEpisode(info.id)
+            val last = prefs.lastEpisode(info.id) ?: if (previousStatus == "NOT_YET_RELEASED") 0 else null
+            // The finale turns the show FINISHED as it airs, so it counts if the show was airing last time.
+            val justAired = info.status == "RELEASING" || previousStatus == "RELEASING" || previousStatus == "NOT_YET_RELEASED"
             when {
                 last == null -> prefs.setLastEpisode(info.id, aired)
-                aired > last && info.status == "RELEASING" -> {
+                aired > last && justAired -> {
                     // Remember the episode only once the notification was really handed over, so a check that ran
                     // before the Android 13 permission was granted does not swallow it.
                     if (notifier.notifyEpisode(info.id, info.title, aired, info.posterUrl)) prefs.setLastEpisode(info.id, aired)

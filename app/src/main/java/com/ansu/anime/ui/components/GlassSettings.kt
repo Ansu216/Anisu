@@ -269,7 +269,7 @@ fun GlassRowValue(
     bold: Boolean = false,
 ) {
     Text(
-        text = text,
+        text = decodingNumbers(text),
         style = MaterialTheme.typography.bodyMedium,
         color = color,
         fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,

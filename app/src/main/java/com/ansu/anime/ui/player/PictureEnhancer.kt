@@ -47,32 +47,36 @@ private val PRESETS = listOf(
 object Enhancer {
     var values by mutableStateOf(NEUTRAL)
     var comparing by mutableStateOf(false)
+    var upscale by mutableStateOf(false)
     private val applied = WeakHashMap<ExoPlayer, Boolean>()
 
     fun load(context: Context) {
         val p = context.getSharedPreferences("anisu_enhancer", Context.MODE_PRIVATE)
         values = NEUTRAL.mapIndexed { i, d -> p.getFloat("v$i", d) }
+        upscale = p.getBoolean("upscale4k", false)
     }
 
     fun save(context: Context) {
         val e = context.getSharedPreferences("anisu_enhancer", Context.MODE_PRIVATE).edit()
         values.forEachIndexed { i, v -> e.putFloat("v$i", v) }
+        e.putBoolean("upscale4k", upscale)
         e.apply()
     }
 
     /** Adds the effect only once it is wanted, so "Off" from the start costs nothing. */
     fun attach(player: ExoPlayer) {
-        if (values == NEUTRAL || applied[player] == true) return
+        val had = applied[player]
+        if (had == upscale || (had == null && !upscale && values == NEUTRAL)) return
         val running = player.playbackState != androidx.media3.common.Player.STATE_IDLE
         if (running) player.stop()
-        player.setVideoEffects(listOf(EnhanceEffect))
+        player.setVideoEffects(listOf(EnhanceEffect(upscale)))
         if (running) player.prepare()
-        applied[player] = true
+        applied[player] = upscale
     }
 }
 
-private object EnhanceEffect : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = EnhanceProgram(useHdr)
+private class EnhanceEffect(private val upscale: Boolean) : GlEffect {
+    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = EnhanceProgram(useHdr, upscale)
 }
 
 private const val VERTEX = """
@@ -82,8 +86,13 @@ void main() { gl_Position = aFramePosition; vTex = aFramePosition.xy * 0.5 + 0.5
 """
 
 private const val FRAGMENT = """
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform sampler2D uTex;
+uniform float uUpscale;
 uniform vec2 uStep;
 uniform float uSharpen, uClarity, uColor, uContrast;
 varying vec2 vTex;
@@ -92,8 +101,31 @@ vec3 around(float r) {
   return (texture2D(uTex, vTex + vec2(s.x, 0.0)).rgb + texture2D(uTex, vTex - vec2(s.x, 0.0)).rgb
         + texture2D(uTex, vTex + vec2(0.0, s.y)).rgb + texture2D(uTex, vTex - vec2(0.0, s.y)).rgb) * 0.25;
 }
+// Catmull-Rom resampling in 9 taps, clamped to the four nearest pixels so lines get no halos.
+vec3 bicubic(vec2 uv) {
+  vec2 p = uv / uStep;
+  vec2 c = floor(p - 0.5) + 0.5;
+  vec2 f = p - c;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+  vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+  vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+  vec2 w3 = f * f * (-0.5 + 0.5 * f);
+  vec2 w12 = w1 + w2;
+  vec2 a = (c - 1.0) * uStep;
+  vec2 m = (c + w2 / w12) * uStep;
+  vec2 b = (c + 2.0) * uStep;
+  vec3 sum =
+      (texture2D(uTex, vec2(a.x, a.y)).rgb * w0.x + texture2D(uTex, vec2(m.x, a.y)).rgb * w12.x + texture2D(uTex, vec2(b.x, a.y)).rgb * w3.x) * w0.y
+    + (texture2D(uTex, vec2(a.x, m.y)).rgb * w0.x + texture2D(uTex, vec2(m.x, m.y)).rgb * w12.x + texture2D(uTex, vec2(b.x, m.y)).rgb * w3.x) * w12.y
+    + (texture2D(uTex, vec2(a.x, b.y)).rgb * w0.x + texture2D(uTex, vec2(m.x, b.y)).rgb * w12.x + texture2D(uTex, vec2(b.x, b.y)).rgb * w3.x) * w3.y;
+  vec3 p00 = texture2D(uTex, c * uStep).rgb;
+  vec3 p10 = texture2D(uTex, (c + vec2(1.0, 0.0)) * uStep).rgb;
+  vec3 p01 = texture2D(uTex, (c + vec2(0.0, 1.0)) * uStep).rgb;
+  vec3 p11 = texture2D(uTex, (c + vec2(1.0, 1.0)) * uStep).rgb;
+  return clamp(sum, min(min(p00, p10), min(p01, p11)), max(max(p00, p10), max(p01, p11)));
+}
 void main() {
-  vec3 base = texture2D(uTex, vTex).rgb;
+  vec3 base = uUpscale > 0.5 ? bicubic(vTex) : texture2D(uTex, vTex).rgb;
   vec3 c = base + (base - around(1.0)) * uSharpen * 1.5 + (base - around(6.0)) * uClarity * 0.6;
   float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(luma), c, uColor);
@@ -102,7 +134,7 @@ void main() {
 }
 """
 
-private class EnhanceProgram(useHdr: Boolean) : BaseGlShaderProgram(useHdr, 1) {
+private class EnhanceProgram(useHdr: Boolean, private val upscale: Boolean) : BaseGlShaderProgram(useHdr, 1) {
     private val program = GlProgram(VERTEX, FRAGMENT).apply {
         setBufferAttribute("aFramePosition", GlUtil.getNormalizedCoordinateBounds(), GlUtil.HOMOGENEOUS_COORDINATE_VECTOR_SIZE)
     }
@@ -110,7 +142,12 @@ private class EnhanceProgram(useHdr: Boolean) : BaseGlShaderProgram(useHdr, 1) {
 
     override fun configure(inputWidth: Int, inputHeight: Int): Size {
         step = floatArrayOf(1f / inputWidth, 1f / inputHeight)
-        return Size(inputWidth, inputHeight)
+        if (!upscale) return Size(inputWidth, inputHeight)
+        // Fit inside 4K (either way up), keeping the shape; a video that is already that big is left alone.
+        val long = maxOf(inputWidth, inputHeight)
+        val short = minOf(inputWidth, inputHeight)
+        val scale = minOf(3840f / long, 2160f / short).coerceAtLeast(1f)
+        return Size((inputWidth * scale).toInt(), (inputHeight * scale).toInt())
     }
 
     override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
@@ -119,6 +156,7 @@ private class EnhanceProgram(useHdr: Boolean) : BaseGlShaderProgram(useHdr, 1) {
             program.use()
             program.setSamplerTexIdUniform("uTex", inputTexId, 0)
             program.setFloatsUniform("uStep", step)
+            program.setFloatUniform("uUpscale", if (upscale && !Enhancer.comparing) 1f else 0f)
             listOf("uSharpen", "uClarity", "uColor", "uContrast").forEachIndexed { i, n -> program.setFloatUniform(n, v[i]) }
             program.bindAttributesAndUniforms()
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
@@ -142,7 +180,7 @@ private class EnhanceProgram(useHdr: Boolean) : BaseGlShaderProgram(useHdr, 1) {
 fun PictureEnhancer(player: ExoPlayer, open: Boolean) {
     val context = LocalContext.current
     remember { Enhancer.load(context) }
-    LaunchedEffect(player, Enhancer.values) { Enhancer.attach(player) }
+    LaunchedEffect(player, Enhancer.values, Enhancer.upscale) { Enhancer.attach(player) }
     DisposableEffect(Unit) { onDispose { Enhancer.comparing = false } }
     // A paused player draws no new frames, so re-seek to the same spot to run the shader again.
     LaunchedEffect(player, Enhancer.values, Enhancer.comparing) {
@@ -178,6 +216,12 @@ internal fun EnhancePanel(
                     PanelChip(text = name, selected = values == preset, onClick = { Enhancer.values = preset; Enhancer.save(context) })
                 }
             }
+            PanelChip(
+                text = if (Enhancer.upscale) "Upscaling: On" else "Upscaling: Off",
+                selected = Enhancer.upscale,
+                onClick = { Enhancer.upscale = !Enhancer.upscale; Enhancer.save(context) },
+            )
+            Text("Uses more battery. Turn it off if the video stutters.", color = PanelMuted, fontSize = 12.sp)
             LABELS.forEachIndexed { i, label ->
                 PanelCard {
                     Row {

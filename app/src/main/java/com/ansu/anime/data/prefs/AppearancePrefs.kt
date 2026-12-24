@@ -337,8 +337,6 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_DEVELOPER_UNLOCKED, false).apply()
         setSeasonalOverride(null)
         setSeasonalDisabled(false)
-        setPosterFrame(PosterFrameStyle.Off)
-        setBannerFrame(false)
         setChristmasListCards(false)
         _christmasFx.value = emptySet()
         prefs.edit().remove(KEY_CHRISTMAS_FX).apply()
@@ -366,30 +364,36 @@ class AppearancePrefs(context: Context) {
     }
 
     /** The saved poster frame; a user who had the old "Ice poster frame" switch on keeps the Ice frame. */
-    private fun storedPosterFrame(): PosterFrameStyle {
-        val key = prefs.getString(KEY_POSTER_FRAME, null)
-        if (key != null) return PosterFrameStyle.fromKey(key)
-        return PosterFrameStyle.Off
-    }
+    private fun storedPosterFrame(): PosterFrameStyle? =
+        prefs.getString(KEY_POSTER_FRAME, null)?.let { PosterFrameStyle.fromKey(it) }
 
     private val _posterFrame = MutableStateFlow(storedPosterFrame())
 
-    /** Developer option: which Christmas frame (Ice, Candy cane, Icy glass) is drawn on vertical posters. */
-    val posterFrame: StateFlow<PosterFrameStyle> = _posterFrame
+    /** Appearance > Frames: the frame on vertical posters. Null until picked, so the season's default applies. */
+    val posterFrame: StateFlow<PosterFrameStyle?> = _posterFrame
 
     fun setPosterFrame(style: PosterFrameStyle) {
         _posterFrame.value = style
         prefs.edit().putString(KEY_POSTER_FRAME, style.key).apply()
     }
 
-    private val _bannerFrame = MutableStateFlow(prefs.getBoolean(KEY_BANNER_FRAME, false))
+    private val _bannerFrame = MutableStateFlow(
+        if (prefs.contains(KEY_BANNER_FRAME)) prefs.getBoolean(KEY_BANNER_FRAME, false) else null,
+    )
 
-    /** Developer option: the icy Christmas frame on the wide banner cards (Your Next Watch, New Anime, New Movies). */
-    val bannerFrame: StateFlow<Boolean> = _bannerFrame
+    /** Appearance > Frames: the icy frame on the wide banner cards. Null until switched, like [posterFrame]. */
+    val bannerFrame: StateFlow<Boolean?> = _bannerFrame
 
     fun setBannerFrame(value: Boolean) {
         _bannerFrame.value = value
         prefs.edit().putBoolean(KEY_BANNER_FRAME, value).apply()
+    }
+
+    /** Forgets both frame choices, going back to the season's default. */
+    fun resetFrames() {
+        _posterFrame.value = null
+        _bannerFrame.value = null
+        prefs.edit().remove(KEY_POSTER_FRAME).remove(KEY_BANNER_FRAME).apply()
     }
 
     private val _startupAnimation = MutableStateFlow(prefs.getBoolean(KEY_STARTUP_ANIMATION, true))

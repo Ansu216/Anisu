@@ -39,7 +39,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.ansu.anime.core.diagnostics.LogCategory
 import com.ansu.anime.data.prefs.BackgroundStyle
-import com.ansu.anime.data.prefs.PosterFrameStyle
 import com.ansu.anime.data.prefs.SeasonalTheme
 import com.ansu.anime.di.AppContainer
 import com.ansu.anime.ui.components.GlassContentRow
@@ -63,8 +62,6 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
     val seasonalOverride by container.appearancePrefs.seasonalOverride.collectAsStateWithLifecycle()
     val seasonalDisabled by container.appearancePrefs.seasonalDisabled.collectAsStateWithLifecycle()
     val startupAnimation by container.appearancePrefs.startupAnimation.collectAsStateWithLifecycle()
-    val posterFrame by container.appearancePrefs.posterFrame.collectAsStateWithLifecycle()
-    val bannerFrame by container.appearancePrefs.bannerFrame.collectAsStateWithLifecycle()
     val christmasListCards by container.appearancePrefs.christmasListCards.collectAsStateWithLifecycle()
     val christmasFx by container.appearancePrefs.christmasFx.collectAsStateWithLifecycle()
     val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
@@ -151,46 +148,6 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                         container.diagnostics.log(
                             LogCategory.CLICK,
                             "Developer options → start-up animation ${if (on) "on" else "off"}",
-                        )
-                    },
-                )
-            }
-
-            GlassGroupLabel("Frames")
-            GlassGroup {
-                GlassContentRow(
-                    title = "Poster frame",
-                    description = "A Christmas frame round vertical posters. " +
-                        "Candy cane: striped band with holly. Icy glass: thin icy-blue glass with icicles.",
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PosterFrameStyle.entries.chunked(2).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                row.forEach { style ->
-                                    SeasonalChip(style.label, posterFrame == style) {
-                                        container.appearancePrefs.setPosterFrame(style)
-                                        container.diagnostics.log(
-                                            LogCategory.CLICK,
-                                            "Developer options → poster frame ${style.key}",
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                GlassToggleRow(
-                    icon = Icons.Filled.AcUnit,
-                    title = "Icy banner frame",
-                    description = "Icy rim with candy-cane posts, snow, icicles, a bow and a tree on the wide banner cards " +
-                        "(Your Next Watch, New Anime, New Movies).",
-                    checked = bannerFrame,
-                    showDivider = false,
-                    onCheckedChange = { on ->
-                        container.appearancePrefs.setBannerFrame(on)
-                        container.diagnostics.log(
-                            LogCategory.CLICK,
-                            "Developer options → icy banner frame ${if (on) "on" else "off"}",
                         )
                     },
                 )

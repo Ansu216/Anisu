@@ -197,10 +197,9 @@ fun StreamingDetailsScreen(
     val resumeEntries by container.continueWatchingRepository.entries.collectAsStateWithLifecycle(initialValue = emptyList())
     // A movie has no episode list: one "Play movie" button, and its running time instead of an episode count.
     val isMovie = (details?.format ?: anime?.format).equals("MOVIE", ignoreCase = true)
-    val playTarget = remember(resumeEntries, anime?.anilistId, episodes, upcomingIds, isMovie, watchedUpTo) {
+    val playTarget = remember(resumeEntries, anime?.anilistId, episodes, upcomingIds, isMovie) {
         val resume = anime?.anilistId?.let { id -> resumeEntries.firstOrNull { it.anilistId == id } }
-        resolvePlayTarget(episodes.filter { it.id !in upcomingIds }, resume, isMovie,
-            if (container.aniListRepository.isLoggedIn.value) watchedUpTo else 0)
+        resolvePlayTarget(episodes.filter { it.id !in upcomingIds }, resume, isMovie)
     }
 
     // An unreleased show has nothing to play: its main button becomes "Notify me" (release notification).
@@ -454,10 +453,10 @@ fun StreamingDetailsScreen(
                     item {
                         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                             director?.let {
-                                Text(text = "Director: ${it.name}", color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                                Text(text = com.ansu.anime.ui.components.decodingNumbers("Director: ${it.name}"), color = AnsuColors.TextSecondary, fontSize = 13.sp)
                             }
                             writer?.let {
-                                Text(text = "Writer: ${it.name}", color = AnsuColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                                Text(text = com.ansu.anime.ui.components.decodingNumbers("Writer: ${it.name}"), color = AnsuColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                             }
                         }
                     }
@@ -1372,17 +1371,17 @@ private fun DetailsMetaLine(year: Int?, format: String, score: Int?, duration: S
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = year?.toString() ?: "—", color = AnsuColors.TextSecondary, fontSize = 13.sp)
-        Text(text = "  ·  $format", color = AnsuColors.TextTertiary, fontSize = 13.sp)
+        Text(text = com.ansu.anime.ui.components.decodingNumbers("  ·  $format"), color = AnsuColors.TextTertiary, fontSize = 13.sp)
         if (duration != null && duration != "—") {
-            Text(text = "  ·  $duration", color = AnsuColors.TextTertiary, fontSize = 13.sp)
+            Text(text = com.ansu.anime.ui.components.decodingNumbers("  ·  $duration"), color = AnsuColors.TextTertiary, fontSize = 13.sp)
         }
         if (episodeCount != null) {
-            Text(text = "  ·  $episodeCount episodes", color = AnsuColors.TextTertiary, fontSize = 13.sp)
+            Text(text = com.ansu.anime.ui.components.decodingNumbers("  ·  $episodeCount episodes"), color = AnsuColors.TextTertiary, fontSize = 13.sp)
         }
         if (score != null) {
             Text(text = "  ·  ", color = AnsuColors.TextTertiary, fontSize = 13.sp)
             Icon(Icons.Filled.Star, contentDescription = null, tint = AnsuColors.ScoreGreen, modifier = Modifier.size(14.dp))
-            Text(text = " $score%", color = AnsuColors.TextSecondary, fontSize = 13.sp)
+            Text(text = com.ansu.anime.ui.components.decodingNumbers(" $score%"), color = AnsuColors.TextSecondary, fontSize = 13.sp)
         }
     }
 }
@@ -1458,7 +1457,7 @@ private fun EpisodeGroupChips(groups: List<List<SEpisode>>, selected: Int, onSel
                     .padding(horizontal = 22.dp, vertical = 10.dp),
             ) {
                 Text(
-                    text = "$start-${start + group.size - 1}",
+                    text = com.ansu.anime.ui.components.decodingNumbers("$start-${start + group.size - 1}"),
                     color = textColor,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
@@ -1638,7 +1637,7 @@ private class PlayTarget(val episode: SEpisode, val label: String)
  * Picks what the main button does: continue the episode that was left unfinished, move on to the next one
  * after a finished episode, or start at the first episode when nothing was watched yet.
  */
-private fun resolvePlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.data.db.ContinueWatchingEntity?, isMovie: Boolean = false, progress: Int = 0): PlayTarget? {
+private fun resolvePlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.data.db.ContinueWatchingEntity?, isMovie: Boolean = false): PlayTarget? {
     val sorted = playable.sortedBy { it.episodeNumber }
     val first = sorted.firstOrNull() ?: return null
     if (isMovie) {
@@ -1655,16 +1654,6 @@ private fun resolvePlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.d
         )
     }
     fun start(episode: SEpisode) = PlayTarget(episode, "Play Ep. ${episode.episodeNumber.formatEpisodeNumber()}")
-    // Signed in: AniList's progress decides. The local entry only wins when it is partway through the very
-    // next episode, so its timestamp is kept.
-    if (progress > 0) {
-        val next = sorted.firstOrNull { it.episodeNumber > progress }
-            ?: return PlayTarget(first, "Rewatch from Ep. ${first.episodeNumber.formatEpisodeNumber()}")
-        val partway = resume != null && resume.episodeNumber == next.episodeNumber && resume.positionSeconds > 5 &&
-            !(resume.durationSeconds > 0 && resume.positionSeconds >= resume.durationSeconds * 0.9)
-        val time = if (partway) " · ${formatClock(resume!!.positionSeconds)}" else ""
-        return PlayTarget(next, "Continue Ep. ${next.episodeNumber.formatEpisodeNumber()}$time")
-    }
     if (resume == null) return start(first)
     val last = sorted.firstOrNull { it.id == resume.episodeId } ?: sorted.firstOrNull { it.episodeNumber == resume.episodeNumber }
         ?: return start(first)
@@ -1757,7 +1746,7 @@ private fun UpcomingEpisodeRow(episode: SEpisode) {
             if (title != null) {
                 Text(text = title, color = AnsuColors.TextSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(text = "Airs ${episode.airDate}", color = AnsuColors.TextTertiary, fontSize = 12.sp)
+            Text(text = com.ansu.anime.ui.components.decodingNumbers("Airs ${episode.airDate}"), color = AnsuColors.TextTertiary, fontSize = 12.sp)
         }
     }
 }
@@ -1784,7 +1773,7 @@ private fun EpisodeBadge(episode: SEpisode) {
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(
-            text = "E${episode.episodeNumber.formatEpisodeNumber()}",
+            text = com.ansu.anime.ui.components.decodingNumbers("E${episode.episodeNumber.formatEpisodeNumber()}"),
             color = AnsuColors.TextPrimary,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,

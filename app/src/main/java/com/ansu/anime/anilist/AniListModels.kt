@@ -201,10 +201,6 @@ data class AniListStreamingEpisode(
 
 /** The small per-show facts fetched together in one AniList request; see [AniListApi.getMediaCore]. */
 data class AniListMediaCore(
-    val status: String? = null,
-    val format: String? = null,
-    val episodeCount: Int? = null,
-    val nextEpisode: Int? = null,
     val malId: Int?,
     val titles: List<String>,
     val episodes: List<AniListStreamingEpisode>,

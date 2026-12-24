@@ -152,7 +152,7 @@ fun DownloadOptionsDialog(
                         )
                     }
                     if (maxEpisode > 0) {
-                        Text("This show has episodes up to $maxEpisode", color = AnsuColors.TextTertiary, fontSize = 12.sp)
+                        Text(com.ansu.anime.ui.components.decodingNumbers("This show has episodes up to $maxEpisode"), color = AnsuColors.TextTertiary, fontSize = 12.sp)
                     }
                 }
                 Text("Language", color = AnsuColors.TextSecondary, fontSize = 13.sp)

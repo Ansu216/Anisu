@@ -164,6 +164,14 @@ class AppContainer(context: Context) {
     val releaseNotifier: com.ansu.anime.data.notify.ReleaseNotifier =
         com.ansu.anime.data.notify.ReleaseNotifier(appContext, notificationHistory, diagnostics)
 
+    init {
+        val checkNow = {
+            if (notificationPrefs.enabled.value) com.ansu.anime.data.notify.ReleaseCheckWorker.runSoon(appContext)
+        }
+        aniListRepository.onWatchingAdded = checkNow
+        localListRepository.onWatchingAdded = checkNow
+    }
+
     /** Follows or unfollows a show and returns whether it is followed now; following also triggers a first check. */
     fun toggleFollow(anilistId: Int, status: String? = null): Boolean {
         val following = notificationPrefs.toggleFollow(anilistId, status)

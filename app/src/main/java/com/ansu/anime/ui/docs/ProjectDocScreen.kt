@@ -122,7 +122,7 @@ fun ProjectDocScreen(doc: ProjectDoc, container: AppContainer, navController: Na
             if (!loading && blocks.isEmpty()) {
                 item {
                     Text(
-                        text = "Couldn't load the ${doc.title.lowercase()} right now. Tap the refresh button to try again.",
+                        text = com.ansu.anime.ui.components.decodingNumbers("Couldn't load the ${doc.title.lowercase()} right now. Tap the refresh button to try again."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AnsuColors.TextSecondary,
                         modifier = Modifier.padding(top = 24.dp),

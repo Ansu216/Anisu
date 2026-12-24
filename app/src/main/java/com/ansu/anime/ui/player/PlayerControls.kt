@@ -2,6 +2,11 @@
 
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.ui.components.IconMotion
+import com.ansu.anime.ui.components.iconMotion
+import com.ansu.anime.ui.components.rememberIconMotion
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.foundation.background
@@ -135,7 +140,7 @@ class PlayerActions(
 /** The Chromecast button of the top bar; it turns accent-coloured while a TV is connected. */
 @Composable
 internal fun CastIconButton(actions: PlayerActions, iconSize: Dp) {
-    BouncyIconButton(onClick = actions.onCast) {
+    PlayerIconButton(IconMotion.Pulse, onClick = actions.onCast) {
         Icon(
             if (actions.castConnected) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
             contentDescription = "Cast to TV",
@@ -234,7 +239,7 @@ fun PlayerControlsOverlay(
             }
             // The lock and back buttons are 48dp touch targets; the toggle is centred on that same height so it
             // lines up with the lock icon instead of sitting at the top of the row.
-            BouncyIconButton(onClick = actions.onEnhance) {
+            PlayerIconButton(IconMotion.Pop, onClick = actions.onEnhance) {
                 Icon(Icons.Rounded.AutoAwesome, contentDescription = "Enhance picture", tint = Color.White, modifier = Modifier.size(26.dp))
             }
             Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.Center) {
@@ -245,10 +250,10 @@ fun PlayerControlsOverlay(
                 )
             }
             if (actions.showCastButton) CastIconButton(actions, 26.dp)
-            BouncyIconButton(onClick = actions.onLock) {
+            PlayerIconButton(IconMotion.Shake, onClick = actions.onLock) {
                 Icon(Icons.Rounded.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(26.dp))
             }
-            BouncyIconButton(onClick = actions.onBack) {
+            PlayerIconButton(IconMotion.NudgeLeft, onClick = actions.onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
             }
         }
@@ -277,7 +282,7 @@ fun PlayerControlsOverlay(
                 modifier = Modifier.fillMaxWidth().clipToBounds().growVertically(panelProgress),
                 horizontalArrangement = Arrangement.End,
             ) {
-                BouncyIconButton(onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
+                PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Rounded.FullscreenExit, contentDescription = "Exit fullscreen", tint = Color.White, modifier = Modifier.size(22.dp))
                 }
             }
@@ -306,7 +311,7 @@ fun PlayerControlsOverlay(
                     actions = actions,
                     modifier = Modifier.align(Alignment.Center),
                 )
-                BouncyIconButton(onClick = actions.onRotate, modifier = Modifier.align(Alignment.CenterEnd)) {
+                PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.align(Alignment.CenterEnd)) {
                     Icon(Icons.Rounded.ScreenRotation, contentDescription = "Rotate screen", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
@@ -382,7 +387,10 @@ private fun EpisodeSkipButton(
     scale: Float,
     onClick: () -> Unit,
 ) {
-    BouncyIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size((48 * scale).dp)) {
+    PlayerIconButton(
+        if (icon == Icons.Rounded.SkipNext) IconMotion.NudgeRight else IconMotion.NudgeLeft,
+        onClick = onClick, enabled = enabled, modifier = Modifier.size((48 * scale).dp),
+    ) {
         Icon(
             icon,
             contentDescription = description,
@@ -395,15 +403,21 @@ private fun EpisodeSkipButton(
 /** A circular "replay" arrow with the seek step written inside (Material has no 15-second icon). */
 @Composable
 private fun SeekGlyph(forward: Boolean, seconds: Int, scale: Float, onClick: () -> Unit) {
+    val animated = LocalAnimatedPlayerIcons.current
+    val turn = rememberIconMotion(if (forward) IconMotion.TurnCw else IconMotion.TurnCcw)
+    val scope = rememberCoroutineScope()
     Box(
-        modifier = Modifier.size((48 * scale).dp).clip(CircleShape).clickable(onClick = onClick),
+        modifier = Modifier.size((48 * scale).dp).clip(CircleShape).clickable {
+            if (animated) scope.launch { turn.play() }
+            onClick()
+        },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             Icons.Rounded.Replay,
             contentDescription = if (forward) "Forward $seconds seconds" else "Back $seconds seconds",
             tint = Color.White,
-            modifier = Modifier.size((46 * scale).dp).graphicsLayer { scaleX = if (forward) -1f else 1f },
+            modifier = Modifier.size((46 * scale).dp).iconMotion(turn).graphicsLayer { scaleX = if (forward) -1f else 1f },
         )
         // The number is drawn by hand, centred on the arrow's circle by its digit height. A Text here sat off
         // centre: the Replay icon's circle is centred a little below the icon box, and fonts add their own
@@ -436,7 +450,7 @@ private fun SeekGlyph(forward: Boolean, seconds: Int, scale: Float, onClick: () 
 internal fun PlayPauseGlyph(isPlaying: Boolean, isBuffering: Boolean, scale: Float, tint: Color = AnsuColors.Accent, onClick: () -> Unit) {
     val morph = rememberBufferingMorph(isBuffering)
     Box(
-        modifier = Modifier.size((64 * scale).dp).clip(CircleShape).clickable(onClick = onClick),
+        modifier = Modifier.size((64 * scale).dp).motionOnChange(isPlaying, IconMotion.Pop).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         // While it buffers the bars squeeze, curl into a spinner and spring back (see BufferingGlyph.kt).
@@ -510,12 +524,18 @@ private fun ControlPill(fitLabel: String, speedLabel: String, actions: PlayerAct
 
 @Composable
 private fun PillItem(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val animated = LocalAnimatedPlayerIcons.current
+    val motion = rememberIconMotion(IconMotion.Pop)
+    val scope = rememberCoroutineScope()
     Row(
-        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            if (animated) scope.launch { motion.play() }
+            onClick()
+        },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp).iconMotion(motion))
         Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
@@ -540,16 +560,16 @@ fun PlayerControlsCompact(
             modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BouncyIconButton(onClick = actions.onBack) {
+            PlayerIconButton(IconMotion.NudgeLeft, onClick = actions.onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
             }
             Box(modifier = Modifier.weight(1f))
             AutoplayToggle(checked = actions.autoplayNext, onCheckedChange = actions.onAutoplayNext, modifier = Modifier.padding(horizontal = 6.dp))
             if (actions.showCastButton) CastIconButton(actions, 22.dp)
-            BouncyIconButton(onClick = actions.onLock) {
+            PlayerIconButton(IconMotion.Shake, onClick = actions.onLock) {
                 Icon(Icons.Rounded.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(22.dp))
             }
-            BouncyIconButton(onClick = actions.onSettings) {
+            PlayerIconButton(IconMotion.Spin, onClick = actions.onSettings) {
                 Icon(Icons.Rounded.Settings, contentDescription = "Player settings", tint = Color.White, modifier = Modifier.size(22.dp))
             }
         }
@@ -591,7 +611,7 @@ fun PlayerControlsCompact(
                 Text(formatDuration(state.positionMs / 1000), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(formatDuration(state.durationMs / 1000), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    BouncyIconButton(onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
+                    PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Rounded.ScreenRotation, contentDescription = "Rotate screen", tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }

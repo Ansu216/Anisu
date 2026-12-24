@@ -304,7 +304,7 @@ private fun CommentRow(row: CommentLine, canInteract: Boolean, onLike: () -> Uni
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(comment.userName, color = AnsuColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = "  ·  ${timeAgo(comment.createdAt)}",
+                    text = com.ansu.anime.ui.components.decodingNumbers("  ·  ${timeAgo(comment.createdAt)}"),
                     color = AnsuColors.TextSecondary,
                     fontSize = 12.sp,
                 )
@@ -325,7 +325,7 @@ private fun CommentRow(row: CommentLine, canInteract: Boolean, onLike: () -> Uni
                         modifier = Modifier.size(16.dp),
                     )
                     if (comment.likeCount > 0) {
-                        Text("  ${comment.likeCount}", color = AnsuColors.TextSecondary, fontSize = 12.sp)
+                        Text(com.ansu.anime.ui.components.decodingNumbers("  ${comment.likeCount}"), color = AnsuColors.TextSecondary, fontSize = 12.sp)
                     }
                 }
                 if (canInteract) {
@@ -374,7 +374,7 @@ private fun Composer(
                 state.replyingTo?.let { target ->
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
                         Text(
-                            text = "Replying to ${target.userName}",
+                            text = com.ansu.anime.ui.components.decodingNumbers("Replying to ${target.userName}"),
                             color = AnsuColors.TextSecondary,
                             fontSize = 12.sp,
                             modifier = Modifier.weight(1f),
