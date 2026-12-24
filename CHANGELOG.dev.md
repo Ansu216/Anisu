@@ -125,6 +125,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [APK] **Fix the build: add the missing heart pop and rolling text animations.**
+  `PopHeart` and `RollingText` were called but never defined; both are in the new `ui/components/PopAndRoll.kt`. Not build-tested.
+
 - [APK] **A hand-picked Sub or Dub stream starts on the matching audio track.**
   `selectSource` follows the card's label when the person chose it. Not build-checked.
 

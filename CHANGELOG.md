@@ -88,6 +88,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [APK] **Fix the build: add the missing heart pop and rolling text animations.**
+
 - [APK] **A hand-picked Sub or Dub stream starts on the matching audio track.**
 
 - [APK] **Sub or Dub stays the same across episodes and fallbacks.**
