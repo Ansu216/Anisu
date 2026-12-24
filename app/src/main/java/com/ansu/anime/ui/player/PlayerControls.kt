@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -71,11 +72,29 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ansu.anime.core.model.SEpisode
 import com.ansu.anime.core.util.formatDuration
+import com.ansu.anime.core.util.formatEpisodeNumber
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlin.math.roundToInt
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+
+/** Darkens the top and bottom of the video so the controls stay readable. */
+internal val ScrimBrush = Brush.verticalGradient(
+    0f to Color.Black.copy(alpha = 0.7f),
+    0.35f to Color.Black.copy(alpha = 0.25f),
+    0.65f to Color.Black.copy(alpha = 0.25f),
+    1f to Color.Black.copy(alpha = 0.75f),
+)
+
+/** "Episode 12 · Name", just "Episode 12" without a real name, or empty while no episode is loaded. */
+internal fun episodeLine(episode: SEpisode?): String {
+    if (episode == null) return ""
+    val number = "Episode ${episode.episodeNumber.formatEpisodeNumber()}"
+    val name = episode.name.trim()
+    return if (name.isBlank() || name.equals(number, ignoreCase = true)) number else "$number · $name"
+}
 
 /** Everything the player UI can ask for; the screen wires these to the view model. */
 class PlayerActions(

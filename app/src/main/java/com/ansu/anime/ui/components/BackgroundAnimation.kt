@@ -627,6 +627,10 @@ private fun DrawScope.drawSandwichBody() {
 private val PumpkinOrange = Color(0xFFC9661F)
 private val PumpkinRidge = Color(0xFF9E4A12)
 private val PumpkinStem = Color(0xFF4C6B2F)
+private val PumpkinEyes = shape {
+    moveTo(-0.5f, -0.1f); lineTo(-0.3f, -0.42f); lineTo(-0.12f, -0.1f); close()
+    moveTo(0.12f, -0.1f); lineTo(0.3f, -0.42f); lineTo(0.5f, -0.1f); close()
+}
 private val PumpkinMouth = shape {
     moveTo(-0.55f, 0.2f); lineTo(-0.34f, 0.32f); lineTo(-0.22f, 0.24f); lineTo(-0.08f, 0.38f); lineTo(0.08f, 0.28f)
     lineTo(0.22f, 0.39f); lineTo(0.34f, 0.27f); lineTo(0.55f, 0.2f)
@@ -680,6 +684,12 @@ private fun DrawScope.drawEgg(path: Path, r: Float, item: Item, t: Float) {
         }
     }
 }
+
+/** A path in unit coordinates, built once. */
+private fun shape(build: Path.() -> Unit): Path = Path().apply(build)
+
+/** The pastel shells the eggs cycle through. */
+private val EggColors = listOf(Color(0xFFE59BB5), Color(0xFF8FC7E8), Color(0xFFA9D89A), Color(0xFFF0D27A), Color(0xFFBBA4E0))
 
 private val PumpkinShades = HashMap<Float, Brush>()
 private val EggShade = Brush.radialGradient(
