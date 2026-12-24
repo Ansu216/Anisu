@@ -59,7 +59,7 @@ fun rememberRisingLetters(value: String, color: Color): VisualTransformation {
     }
 }
 
-private class Dust(val x: Float, val y: Float, val dx: Float, val dy: Float, val r: Float)
+private class TypeDust(val x: Float, val y: Float, val dx: Float, val dy: Float, val r: Float)
 
 /**
  * Deleted letters crumble into dust that drifts off to the right. [cursorX] is where the text ends now, in pixels.
@@ -67,7 +67,7 @@ private class Dust(val x: Float, val y: Float, val dx: Float, val dy: Float, val
 @Composable
 fun DeleteDust(value: String, cursorX: Float, color: Color, modifier: Modifier = Modifier) {
     val last = remember { arrayOf<Any>(value, cursorX) }
-    var dust by remember { mutableStateOf(emptyList<Dust>()) }
+    var dust by remember { mutableStateOf(emptyList<TypeDust>()) }
     val progress = remember { Animatable(1f) }
     val latestX by rememberUpdatedState(cursorX)
     LaunchedEffect(value) {
@@ -82,7 +82,7 @@ fun DeleteDust(value: String, cursorX: Float, color: Color, modifier: Modifier =
             val to = maxOf(oldX, from + 12f)
             val count = ((oldText.length - value.length) * 14).coerceAtMost(90)
             dust = List(count) {
-                Dust(
+                TypeDust(
                     x = from + Random.nextFloat() * (to - from),
                     y = Random.nextFloat() - 0.5f,
                     dx = 10f + Random.nextFloat() * 34f,
