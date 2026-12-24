@@ -106,6 +106,7 @@ Anisu is built on the work of others. The in-app **License and attribution** scr
 
 | Source / Project | Role & Attribution |
 |---|---|
+| **[Anime4K](https://github.com/bloc97/Anime4K)** by bloc97 | AI upscaling shaders in the player, used under the MIT License. |
 | **[AniList](https://anilist.co)** | Accounts, lists, titles, schedules, comments and discussions via its public GraphQL API. Metadata and images belong to AniList and their owners; used free of ads/paid features under AniList's [terms of use](https://docs.anilist.co/guide/terms-of-use). |
 | **[MyAnimeList](https://myanimelist.net)** / **[Jikan](https://jikan.moe)** | English titles, trailers and IDs. |
 | **[TMDB](https://www.themoviedb.org)** | Posters and artwork (uses the TMDB API, not endorsed or certified by TMDB). |

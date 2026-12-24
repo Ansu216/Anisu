@@ -97,8 +97,8 @@ fun ChristmasAnsuTheme(container: AppContainer, content: @Composable () -> Unit)
     val fx by container.appearancePrefs.christmasFx.collectAsStateWithLifecycle()
     val developer by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
     val christmasDay = rememberChristmasDay()
-    // Developer options decide for developers; everybody else gets every animation on Christmas Day.
-    val on = if (developer) fx else if (christmasDay) ChristmasFx.all.map { it.first }.toSet() else emptySet()
+    // From Christmas Day to 6 January everybody gets every animation; outside that, Developer options decide.
+    val on = if (christmasDay) ChristmasFx.all.map { it.first }.toSet() else if (developer) fx else emptySet()
     CompositionLocalProvider(LocalChristmasFx provides on) {
         AnsuTheme {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {

@@ -219,6 +219,8 @@ fun TabletNavRail(
             )
         }
 
+        val snowy = christmasFxOn("tabbar")
+
         // The tabs, in one rounded pill; the open one is filled.
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Column(
@@ -226,12 +228,15 @@ fun TabletNavRail(
                     .clip(RoundedCornerShape(28.dp))
                     .border(1.dp, AnsuColors.StrokeGlass, RoundedCornerShape(28.dp))
                     .background(AnsuColors.BackgroundElevated.copy(alpha = 0.6f))
+                    .let { if (snowy) it.navBarIcicles(1f) else it }
                     .padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                railItems.forEach { item ->
+                railItems.forEachIndexed { index, item ->
                     RailButton(
+                        // There is no Christmas sketch for News, and My Space is the fourth sketch.
+                        christmasIndex = if (!snowy || item.route == Dest.NEWS) null else if (item.route == Dest.MY_SPACE) 3 else index,
                         icon = item.icon,
                         outlined = item.outlined,
                         motion = item.motion,
@@ -263,6 +268,7 @@ private fun RailButton(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
+    christmasIndex: Int? = null,
 ) {
     val tapMotion = rememberIconMotion(motion)
     val tapScope = rememberCoroutineScope()
@@ -288,7 +294,9 @@ private fun RailButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        DynamicNavIcon(
+        if (christmasIndex != null) {
+            ChristmasNavIcon(christmasIndex, tint, label, Modifier.size(28.dp).iconMotion(tapMotion))
+        } else DynamicNavIcon(
             filled = icon,
             outlined = outlined,
             contentDescription = label,

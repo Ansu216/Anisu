@@ -48,30 +48,39 @@ object Enhancer {
     var values by mutableStateOf(NEUTRAL)
     var comparing by mutableStateOf(false)
     var upscale by mutableStateOf(false)
-    private val applied = WeakHashMap<ExoPlayer, Boolean>()
+    /** AI upscaling: 0 off, 1 fast (S), 2 quality (M). */
+    var ai by mutableStateOf(0)
+    private val applied = WeakHashMap<ExoPlayer, Pair<Boolean, Int>>()
 
     fun load(context: Context) {
         val p = context.getSharedPreferences("anisu_enhancer", Context.MODE_PRIVATE)
         values = NEUTRAL.mapIndexed { i, d -> p.getFloat("v$i", d) }
         upscale = p.getBoolean("upscale4k", false)
+        ai = p.getInt("ai", 0)
     }
 
     fun save(context: Context) {
         val e = context.getSharedPreferences("anisu_enhancer", Context.MODE_PRIVATE).edit()
         values.forEachIndexed { i, v -> e.putFloat("v$i", v) }
         e.putBoolean("upscale4k", upscale)
+        e.putInt("ai", ai)
         e.apply()
     }
 
     /** Adds the effect only once it is wanted, so "Off" from the start costs nothing. */
-    fun attach(player: ExoPlayer) {
+    fun attach(player: ExoPlayer, context: Context) {
         val had = applied[player]
-        if (had == upscale || (had == null && !upscale && values == NEUTRAL)) return
+        val wanted = upscale to ai
+        if (had == wanted || (had == null && !upscale && ai == 0 && values == NEUTRAL)) return
         val running = player.playbackState != androidx.media3.common.Player.STATE_IDLE
         if (running) player.stop()
-        player.setVideoEffects(listOf(EnhanceEffect(upscale)))
+        val passes = Anime4k.load(context, ai)
+        // The AI pass replaces the bicubic resize; the sliders still apply after it.
+        player.setVideoEffects(
+            listOfNotNull(passes?.let { Anime4kEffect(it) }, EnhanceEffect(upscale && passes == null)),
+        )
         if (running) player.prepare()
-        applied[player] = upscale
+        applied[player] = wanted
     }
 }
 
@@ -180,7 +189,7 @@ private class EnhanceProgram(useHdr: Boolean, private val upscale: Boolean) : Ba
 fun PictureEnhancer(player: ExoPlayer, open: Boolean) {
     val context = LocalContext.current
     remember { Enhancer.load(context) }
-    LaunchedEffect(player, Enhancer.values, Enhancer.upscale) { Enhancer.attach(player) }
+    LaunchedEffect(player, Enhancer.values, Enhancer.upscale, Enhancer.ai) { Enhancer.attach(player, context) }
     DisposableEffect(Unit) { onDispose { Enhancer.comparing = false } }
     // A paused player draws no new frames, so re-seek to the same spot to run the shader again.
     LaunchedEffect(player, Enhancer.values, Enhancer.comparing) {
@@ -214,6 +223,14 @@ internal fun EnhancePanel(
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PRESETS.forEach { (name, preset) ->
                     PanelChip(text = name, selected = values == preset, onClick = { Enhancer.values = preset; Enhancer.save(context) })
+                }
+            }
+            val models = remember { listOf(1 to "AI Fast", 2 to "AI Quality").filter { Anime4k.load(context, it.first) != null } }
+            if (models.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (listOf(0 to "AI Off") + models).forEach { (mode, name) ->
+                        PanelChip(text = name, selected = Enhancer.ai == mode, onClick = { Enhancer.ai = mode; Enhancer.save(context) })
+                    }
                 }
             }
             PanelChip(

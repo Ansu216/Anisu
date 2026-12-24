@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **AI upscaling (Anime4K) in the player.**
+
+- [APK] **All Christmas extras are on for everyone from 25 December to 6 January, including the tablet navigation rail.**
+
 - [APK] **Titles with no picture show a coloured card with "No image found".**
 
 - [APK] **News articles open in an in-app reader.**

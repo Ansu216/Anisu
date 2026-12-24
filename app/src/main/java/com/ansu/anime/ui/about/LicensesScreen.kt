@@ -142,6 +142,14 @@ private val designCredits = listOf(
 
 private val softwareCredits = listOf(
     Credit(
+        name = "Anime4K",
+        domain = "github.com",
+        badge = "4K", badgeColor = 0xFF00897B,
+        usedFor = "AI upscaling in the video player.",
+        attribution = "Anime4K upscaling shaders, Copyright (c) 2019-2021 bloc97, used under the MIT License.",
+        url = "https://github.com/bloc97/Anime4K",
+    ),
+    Credit(
         name = "Aniyomi · Tachiyomi",
         domain = "aniyomi.org",
         badge = "AY", badgeColor = 0xFF3F51B5,

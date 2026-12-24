@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **AI upscaling (Anime4K) in the player.**
+  `Anime4kUpscaler.kt` runs the mpv CNN x2 shaders from `assets/shaders/`. The chips appear only when the files are present. Not build-tested.
+
+- [APK] **All Christmas extras are on for everyone from 25 December to 6 January, including the tablet navigation rail.**
+  Developer options no longer hold them back in that window. `TabletNavRail` uses `ChristmasNavIcon` and icicles. Version code 2026122502. Not build-tested.
+
 - [APK] **Titles with no picture show a coloured card with "No image found".**
   `NoImageBanner` draws a flat colour (picked by title) and a soft circle instead of the gradient; `AnimeCard` uses it when there is no poster. Not build-tested.
 

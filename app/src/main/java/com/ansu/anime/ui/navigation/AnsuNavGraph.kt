@@ -195,10 +195,10 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     // From 25 December everybody gets the frames and festive cards. A frame picked in Appearance always wins.
     val christmasDay = com.ansu.anime.ui.components.rememberChristmasDay()
     val posterFrameOn = posterFrame
-        ?: if (christmasDay && !developerUnlocked) com.ansu.anime.data.prefs.PosterFrameStyle.Candy
+        ?: if (christmasDay) com.ansu.anime.data.prefs.PosterFrameStyle.Candy
         else com.ansu.anime.data.prefs.PosterFrameStyle.Off
-    val bannerFrameOn = bannerFrame ?: (christmasDay && !developerUnlocked)
-    val christmasCardsOn = if (developerUnlocked) christmasListCards else christmasDay
+    val bannerFrameOn = bannerFrame ?: christmasDay
+    val christmasCardsOn = christmasDay || (developerUnlocked && christmasListCards)
     val navBarFrostiness by container.appearancePrefs.navBarFrostiness.collectAsStateWithLifecycle()
     val navBarBackdropBlur by container.appearancePrefs.navBarBackdropBlur.collectAsStateWithLifecycle()
     val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
