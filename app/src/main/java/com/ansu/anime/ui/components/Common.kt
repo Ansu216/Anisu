@@ -233,7 +233,7 @@ fun PagedPosterRow(
 
 @Composable
 fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).hoverLift().clickable(onClick = onClick)) {
+    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).hoverLift().pressBounce(0.94f).clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1243,7 +1243,7 @@ fun StatItem(
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-        Text(value, style = MaterialTheme.typography.titleSmall, color = tint, modifier = Modifier.padding(top = 4.dp))
+        Text(if (label == "YEAR") value else countUp(value), style = MaterialTheme.typography.titleSmall, color = tint, modifier = Modifier.padding(top = 4.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, color = AnsuColors.TextTertiary)
     }
 }

@@ -40,6 +40,21 @@ class BackdropState internal constructor() {
      * stayed that way until a scroll happened to redraw it).
      */
     internal var active: BackdropSource? by mutableStateOf(null)
+        private set
+
+    /** Every source still composed, newest last. */
+    private val sources = mutableListOf<BackdropSource>()
+
+    internal fun add(source: BackdropSource) {
+        sources.add(source)
+        active = source
+    }
+
+    /** Falls back to the screen that is still there, e.g. when a transition is reversed before it finishes. */
+    internal fun remove(source: BackdropSource) {
+        sources.remove(source)
+        active = sources.lastOrNull()
+    }
 }
 
 /**
@@ -57,16 +72,15 @@ fun rememberBackdropState(): BackdropState = remember { BackdropState() }
 
 /**
  * Marks the full-size content behind a floating bar as the source of its blurred backdrop. The newest source to
- * appear is the one the bar blurs; a source that leaves only clears the bar if it is still the active one, so the
- * screen fading out never takes the blur away from the screen fading in.
+ * appear is the one the bar blurs; when it leaves, the bar goes back to the newest one still composed.
  */
 @Composable
 fun Modifier.backdropSource(state: BackdropState): Modifier {
     val layer = rememberGraphicsLayer()
     val source = remember(layer) { BackdropSource(layer) }
     DisposableEffect(state, source) {
-        state.active = source
-        onDispose { if (state.active === source) state.active = null }
+        state.add(source)
+        onDispose { state.remove(source) }
     }
     return this
         .onGloballyPositioned { source.coordinates = it }

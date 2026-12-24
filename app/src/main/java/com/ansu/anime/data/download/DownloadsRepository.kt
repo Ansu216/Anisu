@@ -208,11 +208,11 @@ class DownloadsRepository(
     // DefaultDataSource (not the bare HTTP one) so local file:// URIs work too: a finished download's subtitle files
     // are read from app storage through this same factory, and an HTTP-only source silently failed to open them,
     // which is why a dubbed download played with no subtitles even though they had been saved.
-    private val upstreamFactory: DataSource.Factory = ResolvingDataSource.Factory(
+    private fun upstream(client: OkHttpClient?): DataSource.Factory = ResolvingDataSource.Factory(
         androidx.media3.datasource.DefaultDataSource.Factory(
             appContext,
             // The shared OkHttp client: HTTP/2 and pooled connections make many small segment requests much cheaper.
-            streamClient?.let { OkHttpDataSource.Factory(it) } ?: DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true),
+            client?.let { OkHttpDataSource.Factory(it) } ?: DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true),
         ),
         ResolvingDataSource.Resolver { spec ->
             val scheme = spec.uri.scheme?.lowercase()
@@ -223,9 +223,9 @@ class DownloadsRepository(
     )
 
     /** Reads downloaded bytes first and goes to the network only for what is missing. Used to download and to play. */
-    val dataSourceFactory: DataSource.Factory = CacheDataSource.Factory()
+    val dataSourceFactory: CacheDataSource.Factory = CacheDataSource.Factory()
         .setCache(cache)
-        .setUpstreamDataSourceFactory(upstreamFactory)
+        .setUpstreamDataSourceFactory(upstream(streamClient))
         .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
     /** What went wrong with each failed download, as the Downloads screen words it. */
@@ -271,7 +271,16 @@ class DownloadsRepository(
     val downloadManager: DownloadManager by lazy {
         // The executor is what splits one episode into parallel parts: an HLS playlist's segments are fetched on
         // these threads, several at a time. With two threads (as before) an episode crawled at two segments at once.
-        DownloadManager(appContext, databaseProvider, cache, dataSourceFactory, Executors.newFixedThreadPool(SEGMENT_THREADS)).also {
+        // HTTP/1.1 gives every part of a split download its own connection; HTTP/2 would put them all on one.
+        val ranged = CacheDataSource.Factory()
+            .setCache(cache)
+            .setUpstreamDataSourceFactory(upstream(streamClient?.newBuilder()?.protocols(listOf(okhttp3.Protocol.HTTP_1_1))?.build()))
+        val downloaders = SplitDownloaderFactory(
+            cache,
+            ranged,
+            androidx.media3.exoplayer.offline.DefaultDownloaderFactory(dataSourceFactory, Executors.newFixedThreadPool(SEGMENT_THREADS)),
+        )
+        DownloadManager(appContext, androidx.media3.exoplayer.offline.DefaultDownloadIndex(databaseProvider), downloaders).also {
             // Request headers are looked up per host, so episodes from different sources can download side by side.
             it.maxParallelDownloads = playerPrefs.downloadParallel.value
             it.minRetryCount = MIN_RETRY_COUNT

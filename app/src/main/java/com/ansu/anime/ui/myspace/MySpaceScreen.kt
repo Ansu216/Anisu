@@ -74,8 +74,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import com.ansu.anime.anilist.AniListMedia
@@ -199,39 +197,6 @@ fun MySpaceScreen(
     // The Liked list comes without list progress, so borrow it from whichever list the show also sits in.
     val progressById = remember(watching, planning, completed, paused, dropped, repeating) {
         (watching + planning + completed + paused + dropped + repeating).associate { it.id to it.progress }
-    }
-    val planList = if (isLoggedIn) planning else localPlanning
-    val latestPlan by androidx.compose.runtime.rememberUpdatedState(planList)
-    val latestOpen by androidx.compose.runtime.rememberUpdatedState(onAnimeSelected)
-    val shakeContext = androidx.compose.ui.platform.LocalContext.current
-    androidx.compose.runtime.LaunchedEffect(planList.size) {
-        com.ansu.anime.ui.components.EasterEggs.onPlanningSize(shakeContext, planList.size)
-    }
-    // Shake the phone to open a random title from Planning.
-    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-        val sensors = shakeContext.getSystemService(android.content.Context.SENSOR_SERVICE) as android.hardware.SensorManager
-        var last = 0L
-        val listener = object : android.hardware.SensorEventListener {
-            override fun onSensorChanged(event: android.hardware.SensorEvent) {
-                val (x, y, z) = event.values
-                val now = android.os.SystemClock.elapsedRealtime()
-                if (y < -8.5f && now - last > 3000L) {
-                    last = now
-                    com.ansu.anime.ui.components.EasterEggs.events.tryEmit(com.ansu.anime.ui.components.Egg.DIZZY)
-                }
-                if (x * x + y * y + z * z > 600f && now - last > 3000L) {
-                    latestPlan.randomOrNull()?.let {
-                        last = now
-                        latestOpen(it.toSAnime())
-                    }
-                }
-            }
-            override fun onAccuracyChanged(sensor: android.hardware.Sensor?, accuracy: Int) = Unit
-        }
-        sensors.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)?.let {
-            sensors.registerListener(listener, it, android.hardware.SensorManager.SENSOR_DELAY_UI)
-        }
-        onPauseOrDispose { sensors.unregisterListener(listener) }
     }
     val shown = when (selected) {
         ListTab.Liked -> if (isLoggedIn) liked.map { it.copy(progress = progressById[it.id] ?: 0) } else localLiked
@@ -435,14 +400,8 @@ private fun ProfileBanner(name: String?, avatarUrl: String?, bannerUrl: String?,
             modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val eggContext = androidx.compose.ui.platform.LocalContext.current
             Box(
-                modifier = Modifier.size(76.dp).clip(CircleShape).background(AnsuColors.SurfaceGlassBase)
-                    .pointerInput(Unit) {
-                        detectTapGestures(onTap = { com.ansu.anime.ui.components.EasterEggs.onAvatarTap() }, onLongPress = {
-                            android.widget.Toast.makeText(eggContext, com.ansu.anime.ui.components.EasterEggs.powerLevel(eggContext), android.widget.Toast.LENGTH_LONG).show()
-                        })
-                    },
+                modifier = Modifier.size(76.dp).clip(CircleShape).background(AnsuColors.SurfaceGlassBase),
                 contentAlignment = Alignment.Center,
             ) {
                 if (avatarUrl != null) {
@@ -453,7 +412,7 @@ private fun ProfileBanner(name: String?, avatarUrl: String?, bannerUrl: String?,
             }
             Column(modifier = Modifier.padding(start = 16.dp).weight(1f)) {
                 Text(
-                    text = (name ?: "Guest") + if (com.ansu.anime.ui.components.EasterEggs.hasBadge(eggContext)) " 🏅" else "",
+                    text = name ?: "Guest",
                     style = MaterialTheme.typography.titleMedium,
                     color = AnsuColors.TextPrimary,
                     maxLines = 1,

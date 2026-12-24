@@ -53,7 +53,6 @@ import com.ansu.anime.ui.theme.AnsuColors
 /** Settings > Appearance > App icon: pick the icon shown on the home screen. */
 @Composable
 fun AppIconScreen(container: AppContainer, navController: NavHostController) {
-    val iconContext = androidx.compose.ui.platform.LocalContext.current
     val context = LocalContext.current
     var selected by remember { mutableStateOf(AppIcons.current(context)) }
     var previewing by remember { mutableStateOf(false) }
@@ -91,9 +90,7 @@ fun AppIconScreen(container: AppContainer, navController: NavHostController) {
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
                         // The Christmas icon is picked in Developer options; it only shows here while it is the one in use.
-                        AppIcon.entries.filter {
-                            selected == it || (it != AppIcon.CHRISTMAS && (it != AppIcon.GOLD || com.ansu.anime.ui.components.EasterEggs.hasBadge(iconContext)))
-                        }.chunked(3).forEach { rowIcons ->
+                        AppIcon.entries.filter { it != AppIcon.CHRISTMAS || selected == it }.chunked(3).forEach { rowIcons ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 rowIcons.forEach { icon ->
                                     IconChoice(

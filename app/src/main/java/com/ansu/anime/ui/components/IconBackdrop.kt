@@ -44,7 +44,6 @@ internal fun iconBackdropColors(icon: AppIcon): Pair<Color, Color>? = when (icon
     AppIcon.MIDNIGHT -> Color(0xFF1B2250) to Color(0xFF3B2A6B)
     AppIcon.BREAD -> Color(0xFF1C120B) to Color(0xFF3A2212)
     AppIcon.CHRISTMAS -> Color(0xFF1F060C) to Color(0xFF4A0F1F)
-    AppIcon.GOLD -> Color(0xFF1C1505) to Color(0xFF3D2E08)
 }
 
 /** The soft light behind the logo: the icon's main colour, kept dim. Midnight already has its own sky. */
@@ -56,7 +55,6 @@ private fun glowColor(icon: AppIcon): Color? = when (icon) {
     AppIcon.PEACH -> Color(0xFFFF8F6B)
     AppIcon.BREAD -> Color(0xFFF2A85A)
     AppIcon.CHRISTMAS -> Color(0xFFE02F4A)
-    AppIcon.GOLD -> Color(0xFFF4C542)
     else -> null
 }
 
@@ -68,7 +66,6 @@ private fun particleColor(icon: AppIcon): Color = when (icon) {
     AppIcon.LAVENDER -> Color(0xFFD9B8FF)
     AppIcon.PEACH -> Color(0xFFFFC48A)
     AppIcon.BREAD -> Color(0xFFFFD9A0)
-    AppIcon.GOLD -> Color(0xFFFFE28C)
     else -> Color.White
 }
 
@@ -112,7 +109,7 @@ internal fun IconBackdrop(icon: AppIcon, modifier: Modifier = Modifier) {
             AppIcon.SAKURA -> specks.forEach { falling(it, t, particle) }
             AppIcon.KITTY -> specks.forEach { rising(it, t, particle, 0.75f) }
             AppIcon.LAVENDER -> specks.forEach { rising(it, t, particle, 0.8f) }
-            AppIcon.CANDY, AppIcon.PEACH, AppIcon.CHRISTMAS, AppIcon.GOLD -> specks.forEach { twinkle(it, t, particle) }
+            AppIcon.CANDY, AppIcon.PEACH, AppIcon.CHRISTMAS -> specks.forEach { twinkle(it, t, particle) }
             AppIcon.MIDNIGHT -> {
                 specks.forEach { twinkle(it, t, MidnightGold, small = true) }
                 moon()

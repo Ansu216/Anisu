@@ -37,7 +37,7 @@ class PlayerPrefs(context: Context) {
         prefs.edit().putString(KEY_SEEK_BAR_STYLE, value).apply()
     }
 
-    private val _minimalPlayer = MutableStateFlow(prefs.getBoolean("minimal_player", false))
+    private val _minimalPlayer = MutableStateFlow(prefs.getBoolean("minimal_player", true))
 
     /** The Minimal player design: its own progress bar, no skip buttons, previous/next always shown. */
     val minimalPlayer: StateFlow<Boolean> = _minimalPlayer

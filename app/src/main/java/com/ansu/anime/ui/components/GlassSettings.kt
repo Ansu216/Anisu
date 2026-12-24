@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -127,7 +126,7 @@ fun GlassRow(
             when {
                 leading != null -> Box(modifier = Modifier.padding(end = 12.dp)) { leading() }
                 icon != null -> Box(
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(AnsuColors.AccentSoft),
+                    modifier = Modifier.size(40.dp).clip(CookieShape).background(AnsuColors.AccentSoft),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(icon, contentDescription = null, tint = AnsuColors.Accent, modifier = Modifier.size(20.dp))
@@ -226,7 +225,7 @@ fun GlassDisclosureRow(
         ) {
             if (icon != null) {
                 Box(
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(AnsuColors.AccentSoft),
+                    modifier = Modifier.size(40.dp).clip(CookieShape).background(AnsuColors.AccentSoft),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(icon, contentDescription = null, tint = AnsuColors.Accent, modifier = Modifier.size(20.dp))

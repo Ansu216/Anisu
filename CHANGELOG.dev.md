@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **Filter extensions by language on the Extensions screen.**
+  A chip row under the header in `ExtensionsScreen.kt` picks one or more languages for both tabs; `All` clears it. Saved in the `extension_filters` preferences. Picks absent from a tab are ignored there, and broken packages stay visible. Not build-tested.
+
 - [APK] **Tablet mode has its own layouts and turns on by itself on large screens.** New poster sizes (six across, four upright), an upright hero banner and 16:9 art in landscape, two-column Schedule and News, a three-column My Space list, Settings as list and detail, the phone layout in narrow split-screen windows, keyboard play and skip in the player, and a fix for hero titles overlapping on two lines.
 
 - [APK] **The last Christmas animations, five more switches in Developer options.** (9) `player`: `LogoSnow` falls faintly over the paused picture and the Skip intro/outro chip gets a `GiftGlyph` whose lid hops. (10) `gift`: `GiftProgress` replaces the episode download button's ring (red rises in the box with the download, the lid pops open when it is saved). (11) `sleigh`: three quick taps on the logo in About fire `ChristmasEvents.sleigh` and `SleighOverlay` (shown over the whole app by `ChristmasAnsuTheme`) flies Santa across the screen; `crack`: a long press on an ice-framed poster cracks the ice (watched in `iceFrame`, never consumed). (12) `countdown`: `ChristmasCountdownChip` on Home counts the days to 25 December (1 to 25 December only) and throws confetti on the day.
@@ -61,6 +64,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **Swiping to seek shows the time you will land on and how far that skips.** While a horizontal swipe is in progress `PlayerGestureLayer` shows a centred bubble with the target time and a signed skip (for example 12:34 and +0:45), kept on screen for the whole swipe instead of a small "+Ns" that faded after 700 ms; it is clamped to the video's length. `PlayerGestureLayer` takes `positionMs` and `durationMs` for this. The seek bar itself is unchanged. Not build-tested.
 
 ### Changed
+
+- [APK] **Version is now 1.3.9 (version code 2026122401).**
+  Lines 1 and 2 of `version.txt`; the channel is unchanged.
+
+- [APK] **Settings icons sit on a scalloped Material shape instead of a circle.**
+  New `ui/components/CookieShape.kt`, used in `SettingsScreen.kt`, `GlassSettings.kt` and `AboutScreen.kt`. The signed-out account placeholder uses it too. Not build-tested.
 
 - [APK] **Loading screens show placeholder skeletons instead of a spinner.**
   New `ui/components/Skeletons.kt` (poster, grid, list, text and home shapes, using the existing `shimmer()`);

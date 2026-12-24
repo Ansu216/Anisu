@@ -102,12 +102,8 @@ fun ChristmasAnsuTheme(container: AppContainer, content: @Composable () -> Unit)
     CompositionLocalProvider(LocalChristmasFx provides on) {
         AnsuTheme {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-                val shake = androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { translationX = shake.floatValue }) {
-                    content()
-                }
+                content()
                 SleighOverlay()
-                EasterEggOverlay { shake.floatValue = it }
             }
         }
     }
@@ -421,49 +417,26 @@ fun SleighOverlay() {
     Canvas(Modifier.fillMaxSize()) {
         val d = density
         val p = fly.value
-        val x = -150f * d + (size.width + 300f * d) * p
-        val y = 110f * d - 46f * d * sin((p * PI).toFloat()) + 6f * d * sin((p * 14f * PI).toFloat())
-        // Sparkles left behind.
-        for (k in 1..14) {
-            val tx = x - 70f * d - k * 15f * d
-            val ty = y + sin((k + p * 20f).toFloat()) * 7f * d
-            drawCircle(Color.White.copy(alpha = (1f - k / 15f) * 0.85f), (2.4f - k * 0.12f).coerceAtLeast(0.6f) * d, Offset(tx, ty))
+        fun flyX(q: Float) = -150f * d + (size.width + 300f * d) * (q - 0.1f * sin(2f * PI.toFloat() * q))
+        fun flyY(q: Float) = 130f * d - 55f * d * sin(2f * PI.toFloat() * q) + 8f * d * sin(12f * PI.toFloat() * q)
+        // Sparkles drop from where the sleigh has just been, then shrink and fall.
+        for (k in 1..28) {
+            val q = p - k * 0.008f
+            if (q < 0f) break
+            val age = k / 28f
+            val twinkle = 0.6f + 0.4f * sin(k * 9f + p * 60f)
+            drawCircle(
+                Color(0xFFFFDE8C).copy(alpha = (1f - age) * 0.9f), (1f - age) * 3f * twinkle * d,
+                Offset(flyX(q) - 80f * d + sin(k * 7f) * 4f * d, flyY(q) + (8f + age * age * 30f) * d),
+            )
         }
+        val slope = (flyY(p + 0.01f) - flyY(p - 0.01f)) / (flyX(p + 0.01f) - flyX(p - 0.01f))
         withTransform({
-            translate(left = x, top = y)
+            translate(left = flyX(p), top = flyY(p))
             scale(d, d, pivot = Offset.Zero)
-            rotate(-4f * sin((p * 6f * PI).toFloat()), pivot = Offset.Zero)
+            rotate(kotlin.math.atan(slope) * 20f, pivot = Offset.Zero)
         }) {
-            val red = Color(0xFFD62839)
-            val gold = Color(0xFFF4C542)
-            val brown = Color(0xFF8A5A33)
-            // Reins.
-            drawLine(Color(0xFF5A3B1E), Offset(-8f, -6f), Offset(26f, -4f), 1.2f)
-            // Reindeer.
-            drawOval(brown, Offset(24f, -10f), androidx.compose.ui.geometry.Size(36f, 16f))
-            drawCircle(brown, 7f, Offset(62f, -12f))
-            drawLine(brown, Offset(30f, 4f), Offset(27f, 16f), 2.2f, StrokeCap.Round)
-            drawLine(brown, Offset(36f, 4f), Offset(39f, 16f), 2.2f, StrokeCap.Round)
-            drawLine(brown, Offset(50f, 4f), Offset(47f, 16f), 2.2f, StrokeCap.Round)
-            drawLine(brown, Offset(56f, 4f), Offset(59f, 16f), 2.2f, StrokeCap.Round)
-            drawLine(brown, Offset(61f, -18f), Offset(58f, -27f), 1.6f, StrokeCap.Round)
-            drawLine(brown, Offset(64f, -18f), Offset(68f, -27f), 1.6f, StrokeCap.Round)
-            drawCircle(Color(0xFFFF4D4D).copy(alpha = 0.3f), 8f, Offset(68f, -10f))
-            drawCircle(Color(0xFFFF4D4D), 3.4f, Offset(68f, -10f))
-            drawCircle(Color.Black, 1.2f, Offset(64f, -14f))
-            // Sleigh: body, runner, Santa and a sack of gifts.
-            val body = Path().apply {
-                moveTo(-62f, -14f); lineTo(-18f, -14f); quadraticBezierTo(-8f, -6f, -10f, 8f); lineTo(-52f, 10f); close()
-            }
-            drawPath(body, red)
-            val runner = Path().apply { moveTo(-68f, 15f); lineTo(-16f, 15f); quadraticBezierTo(-4f, 14f, -4f, 3f) }
-            drawPath(runner, gold, style = Stroke(width = 2.4f, cap = StrokeCap.Round))
-            drawCircle(brown, 9f, Offset(-54f, -20f))
-            drawCircle(Color(0xFFFFD9B0), 6f, Offset(-34f, -22f))
-            val hat = Path().apply { moveTo(-40f, -25f); lineTo(-28f, -25f); lineTo(-36f, -38f); close() }
-            drawPath(hat, red)
-            drawCircle(Color.White, 2.6f, Offset(-36f, -38f))
-            drawRect(Color.White, Offset(-41f, -26f), androidx.compose.ui.geometry.Size(14f, 3f))
+            drawSleigh(1f, p * 4.8f, 1f)
         }
     }
 }

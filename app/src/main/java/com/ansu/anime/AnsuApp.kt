@@ -48,6 +48,7 @@ class AnsuApp : Application(), ImageLoaderFactory {
             // Release / new-episode notifications: one scheduled check, kept in step with the master switch.
             if (notificationsOn) {
                 com.ansu.anime.data.notify.ReleaseCheckWorker.schedule(this@AnsuApp)
+                com.ansu.anime.data.notify.ReleaseCheckWorker.runSoon(this@AnsuApp)
             } else {
                 com.ansu.anime.data.notify.ReleaseCheckWorker.cancel(this@AnsuApp)
             }

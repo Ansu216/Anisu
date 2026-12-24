@@ -449,22 +449,6 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
         if (showPauseScreen && state.showControls) viewModel.toggleControls()
     }
     val anilistIdForArt = state.anime?.anilistId
-
-    // Easter eggs: the late-night owl and the watched-episode count.
-    val eggContext = androidx.compose.ui.platform.LocalContext.current
-    val eggShow = state.anime?.title
-    val eggEpisode = state.episode?.episodeNumber?.toString()
-    LaunchedEffect(eggShow, eggEpisode, state.isPlaying) {
-        if (state.isPlaying && eggShow != null && eggEpisode != null) {
-            com.ansu.anime.ui.components.EasterEggs.onEpisodeStart("$eggShow/$eggEpisode")
-        }
-    }
-    val eggWatched = state.durationMs > 0L && state.positionMs >= state.durationMs * 9 / 10
-    LaunchedEffect(eggShow, eggEpisode, eggWatched) {
-        if (eggWatched && eggShow != null && eggEpisode != null) {
-            com.ansu.anime.ui.components.EasterEggs.onEpisodeWatched(eggContext, eggShow, eggEpisode)
-        }
-    }
     val pausedArtwork by produceState<AnimeArtwork?>(initialValue = null, anilistIdForArt) {
         value = anilistIdForArt?.let { container.artworkRepository.getWithRetry(it) }
     }
@@ -533,13 +517,6 @@ fun PlayerScreen(container: AppContainer, navController: NavHostController) {
     // The skip button only appears inside an intro/outro/recap segment that AniSkip has timed. It shows for
     // 10 seconds (the bar in the button fills up over that time), then hides; tapping the screen brings it back.
     val activeSegment = state.skipSegments.firstOrNull { state.positionMs in it.startMs until it.endMs - 500 }
-    if (activeSegment != null && activeSegment.type.buttonLabel.contains("intro", ignoreCase = true)) {
-        LaunchedEffect(state.positionMs) {
-            val show = eggShow ?: return@LaunchedEffect
-            val episode = eggEpisode ?: return@LaunchedEffect
-            com.ansu.anime.ui.components.EasterEggs.onIntro(eggContext, show, episode, state.positionMs, activeSegment.startMs, activeSegment.endMs)
-        }
-    }
     var skipShown by remember { mutableStateOf(false) }
     var skipTapTick by remember { mutableIntStateOf(0) }
     val skipProgress = remember { Animatable(0f) }

@@ -32,7 +32,10 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -130,6 +133,15 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
 
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+
+    // Languages picked in the filter row; none means every language. Kept between visits.
+    val filterContext = androidx.compose.ui.platform.LocalContext.current
+    val filterPrefs = remember { filterContext.getSharedPreferences("extension_filters", android.content.Context.MODE_PRIVATE) }
+    var pickedLangs by remember { mutableStateOf(filterPrefs.getStringSet("languages", emptySet()).orEmpty().toSet()) }
+    fun pickLangs(langs: Set<String>) {
+        pickedLangs = langs
+        filterPrefs.edit().putStringSet("languages", langs).apply()
+    }
 
     var jsonUrl by remember { mutableStateOf("") }
     var isAdding by remember { mutableStateOf(false) }
@@ -280,12 +292,29 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
     }
 
     val q = query.trim()
-    val shownAvailable = if (q.isEmpty()) listedAvailable else listedAvailable.filter { item ->
+    val searchedAvailable = if (q.isEmpty()) listedAvailable else listedAvailable.filter { item ->
         item.entry.name.contains(q, true) || item.entry.pkg.contains(q, true) || item.entry.lang.contains(q, true) ||
             item.entry.sources.any { it.name.contains(q, true) }
     }
-    val shownInstalled = if (q.isEmpty()) installedRows else installedRows.filter {
+    val searchedInstalled = if (q.isEmpty()) installedRows else installedRows.filter {
         it.title.contains(q, true) || it.lang.contains(q, true)
+    }
+
+    // The chips offer the languages present on the open tab. A pick that isn't on this tab is ignored there,
+    // so switching tabs or removing a repo never leaves a list empty with no chip to turn off.
+    val tabLangs = if (tab == ExtensionsTab.Available) {
+        listedAvailable.map { languageKey(it.entry.lang) }
+    } else {
+        installedRows.filter { it.source != null }.map { languageKey(it.lang) }
+    }.distinct().sortedBy { languageLabel(it) }
+    val availableLangs = listedAvailable.mapTo(HashSet()) { languageKey(it.entry.lang) }
+    val installedLangs = installedRows.filter { it.source != null }.mapTo(HashSet()) { languageKey(it.lang) }
+    val onAvailable = pickedLangs.filterTo(HashSet()) { it in availableLangs }
+    val onInstalled = pickedLangs.filterTo(HashSet()) { it in installedLangs }
+    val shownAvailable = searchedAvailable.filter { onAvailable.isEmpty() || languageKey(it.entry.lang) in onAvailable }
+    // Rows without a source are broken packages: they stay visible so they can still be removed.
+    val shownInstalled = searchedInstalled.filter {
+        it.source == null || onInstalled.isEmpty() || languageKey(it.lang) in onInstalled
     }
 
     // Download, then store inside Anisu: no Android installer, nothing lands on the phone.
@@ -383,7 +412,6 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                     ExtensionsTab.Installed -> PullToRefreshBox(
                         isRefreshing = refreshing,
                         onRefresh = {
-                            com.ansu.anime.ui.components.EasterEggs.onRefresh()
                             scope.launch {
                                 refreshing = true
                                 withContext(Dispatchers.IO) { runCatching { manager.reloadAll() } }
@@ -544,6 +572,25 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                     )
                 }
+                if (tabLangs.size > 1) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilterChip(
+                            selected = tabLangs.none { it in pickedLangs },
+                            onClick = { pickLangs(emptySet()) },
+                            label = { Text("All") },
+                        )
+                        tabLangs.forEach { lang ->
+                            FilterChip(
+                                selected = lang in pickedLangs,
+                                onClick = { pickLangs(if (lang in pickedLangs) pickedLangs - lang else pickedLangs + lang) },
+                                label = { Text(languageLabel(lang)) },
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -602,7 +649,11 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                                     scope.launch {
                                         isAdding = true
                                         addMessage = null
-                                        val outcome = repo.resolve(jsonUrl).mapCatching { parsed ->
+                                        val address = jsonUrl.trim()
+                                        val isAddon = address.startsWith("stremio://") || address.substringBefore('?').endsWith("/manifest.json")
+                                        val outcome = if (isAddon) runCatching {
+                                            "${container.extensionManager.addStremioAddon(address)} added"
+                                        } else repo.resolve(jsonUrl).mapCatching { parsed ->
                                             when (parsed) {
                                                 is JsonUrlResult.Repo -> {
                                                     repo.saveRepoUrl(parsed.indexUrl, parsed.name)
@@ -704,4 +755,16 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
             }
         }
     }
+}
+
+/** "en-US", "EN" and "en" are one filter; a blank language counts as multi-language. */
+private fun languageKey(lang: String): String =
+    lang.trim().lowercase().substringBefore('-').substringBefore('_').ifEmpty { "all" }
+
+private fun languageLabel(key: String): String = when (key) {
+    "all", "multi" -> "Multi"
+    // Some CloudStream repos use a country code here.
+    "mx" -> "Spanish (MX)"
+    else -> java.util.Locale(key).getDisplayLanguage(java.util.Locale.ENGLISH)
+        .takeIf { it.isNotBlank() && !it.equals(key, ignoreCase = true) } ?: key.uppercase()
 }

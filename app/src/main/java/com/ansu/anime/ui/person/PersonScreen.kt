@@ -1,6 +1,6 @@
 package com.ansu.anime.ui.person
 
-import com.ansu.anime.ui.components.PosterGridSkeleton
+import com.ansu.anime.ui.components.ProfileSkeleton
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
@@ -144,10 +144,6 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
         value = PageState.Loading
         value = when (kind) {
             PersonKind.CHARACTER -> repo.getCharacterDetails(id)?.let { d ->
-                val today = java.time.LocalDate.now()
-                if (d.birthMonth == today.monthValue && d.birthDay == today.dayOfMonth) {
-                    com.ansu.anime.ui.components.EasterEggs.events.tryEmit(com.ansu.anime.ui.components.Egg.BIRTHDAY)
-                }
                 PageState.Ready(
                     PersonPage(
                         name = d.name,
@@ -287,7 +283,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
 
             when (val s = state) {
                 PageState.Loading -> item(key = "loading") {
-                    PosterGridSkeleton(columns = 3, rows = 2, modifier = Modifier.padding(16.dp))
+                    ProfileSkeleton()
                 }
                 PageState.Failed -> item(key = "failed") {
                     Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 32.dp), contentAlignment = Alignment.Center) {

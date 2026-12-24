@@ -820,7 +820,7 @@ class AniListApi(
                   coverImage { large }
                   status
                   episodes
-                  nextAiringEpisode { episode }
+                  nextAiringEpisode { episode airingAt }
                 }
               }
             }
@@ -844,6 +844,8 @@ class AniListApi(
                     episodes = (obj["episodes"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull(),
                     nextEpisode = ((obj["nextAiringEpisode"] as? JsonObject)?.get("episode") as? JsonPrimitive)
                         ?.contentOrNull?.toIntOrNull(),
+                    nextAiringAt = ((obj["nextAiringEpisode"] as? JsonObject)?.get("airingAt") as? JsonPrimitive)
+                        ?.contentOrNull?.toLongOrNull(),
                 )
             }
         }
@@ -1578,7 +1580,6 @@ class AniListApi(
             query (${'$'}id: Int) {
               Character(id: ${'$'}id) {
                 id
-                dateOfBirth { month day }
                 name { full native }
                 image { large }
                 description(asHtml: false)
@@ -1614,8 +1615,6 @@ class AniListApi(
             isFavourite = obj["isFavourite"]?.jsonPrimitive?.content == "true",
             voiceActors = actors,
             shows = shows,
-            birthMonth = (obj["dateOfBirth"] as? JsonObject)?.get("month")?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
-            birthDay = (obj["dateOfBirth"] as? JsonObject)?.get("day")?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
         )
     }
 

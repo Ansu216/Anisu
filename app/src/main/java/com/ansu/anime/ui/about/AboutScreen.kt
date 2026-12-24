@@ -6,6 +6,7 @@ import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.ansu.anime.ui.components.CookieShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -23,8 +24,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -395,15 +394,12 @@ private fun HeroCard(season: SeasonalTheme?, onLogoTap: () -> Unit, onGithub: ()
                         color = AnsuColors.TextPrimary,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.pointerInput(Unit) {
-                            detectTapGestures(onLongPress = { com.ansu.anime.ui.components.EasterEggs.events.tryEmit(com.ansu.anime.ui.components.Egg.BREAD) })
-                        },
                     )
                     Text(
                         text = "${BuildConfig.VERSION_NAME} • ${if (BuildConfig.RELEASE_CHANNEL == "nightly") "Nightly build" else "Release build"}",
                         color = AnsuColors.TextSecondary,
                         fontSize = 12.5.sp,
-                        modifier = Modifier.padding(top = 2.dp).clickable { com.ansu.anime.ui.components.EasterEggs.onRepeatTap("version", 5, com.ansu.anime.ui.components.Egg.POKE) },
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
                 Box(
@@ -529,11 +525,11 @@ private fun ContributorsRow(onClick: () -> Unit) {
  */
 @Composable
 private fun CounterValue(value: Long?, loading: Boolean) {
-    val animated by animateIntAsState(
-        targetValue = (value ?: 0L).toInt(),
-        animationSpec = tween(durationMillis = 900, easing = FastOutSlowInEasing),
-        label = "aboutCounter",
-    )
+    // Counts up from 0 each time the screen is opened, also when the number is already cached.
+    val counter = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(value) {
+        if (value != null) counter.animateTo(value.toFloat(), tween(durationMillis = 1600, easing = FastOutSlowInEasing))
+    }
     if (value == null) {
         // A dash, never an ellipsis: while the count is loading (or offline) the row must not read as a
         // truncated number, which is what the screenshot check flagged in the download counters.
@@ -541,7 +537,7 @@ private fun CounterValue(value: Long?, loading: Boolean) {
         return
     }
     val formatter = remember { NumberFormat.getInstance() }
-    GlassRowValue(formatter.format(animated), color = AnsuColors.Accent, bold = true)
+    GlassRowValue(formatter.format(if (value != null && counter.value >= value.toFloat()) value else counter.value.toLong()), color = AnsuColors.Accent, bold = true)
 }
 
 /** The mark that says a row leaves the app or opens a panel. */
@@ -554,7 +550,7 @@ private fun LinkChevron() {
 @Composable
 private fun GithubBadge() {
     Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape).background(AnsuColors.AccentSoft),
+        modifier = Modifier.size(40.dp).clip(CookieShape).background(AnsuColors.AccentSoft),
         contentAlignment = Alignment.Center,
     ) {
         Image(painter = painterResource(R.drawable.ic_github), contentDescription = null, modifier = Modifier.size(22.dp))

@@ -111,9 +111,9 @@ internal fun SubtitlePreview(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF3F5A8C), Color(0xFF1B2236)))),
+            .clip(RoundedCornerShape(12.dp)),
     ) {
+        PreviewScene(Modifier.matchParentSize())
         Text(
             text = "This is how your subtitles will look",
             color = Color(textColor),
@@ -126,5 +126,37 @@ internal fun SubtitlePreview(
                 .background(Color(bgColor).copy(alpha = bgOpacity / 100f), RoundedCornerShape(if (roundedBg) 6.dp else 0.dp))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         )
+    }
+}
+
+/** A stand-in video frame for the previews: a sunset over hills, so white controls and subtitles are judged on light and dark. */
+@Composable
+internal fun PreviewScene(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF1B1F4B), Color(0xFF6C4A8E), Color(0xFFE8788A), Color(0xFFFFC27A))))
+        val sun = androidx.compose.ui.geometry.Offset(w * 0.68f, h * 0.56f)
+        drawCircle(Brush.radialGradient(listOf(Color(0x99FFE9B0), Color.Transparent), sun, h * 0.45f), h * 0.45f, sun)
+        drawCircle(Color(0xFFFFE9B0), h * 0.13f, sun)
+        for (i in 0 until 28) {
+            drawCircle(Color.White.copy(alpha = 0.7f), h * 0.004f * (1 + i % 2), androidx.compose.ui.geometry.Offset(w * ((i * 37) % 100) / 100f, h * ((i * 53) % 34) / 100f))
+        }
+        fun hill(color: Color, base: Float, rise: Float, shift: Float) {
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, h)
+                lineTo(0f, h * base)
+                for (i in 0 until 4) {
+                    val x = w * i / 4f
+                    quadraticBezierTo(x + w / 8f, h * (base - rise * (if ((i + shift.toInt()) % 2 == 0) 1f else 0.35f)), x + w / 4f, h * base)
+                }
+                lineTo(w, h)
+                close()
+            }
+            drawPath(path, color)
+        }
+        hill(Color(0xFF7D4F86), 0.70f, 0.24f, 0f)
+        hill(Color(0xFF4A3266), 0.80f, 0.22f, 1f)
+        hill(Color(0xFF221A3D), 0.91f, 0.16f, 0f)
     }
 }

@@ -13,11 +13,13 @@ import androidx.work.WorkerParameters
 import com.ansu.anime.AnsuApp
 import com.ansu.anime.core.diagnostics.LogCategory
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Looks for what the user asked to be told about while the app is closed: a followed show that has just released,
- * and a new episode of a followed show or of anything on the Watching list. WorkManager runs it about every three
- * hours, only with a network.
+ * and a new episode of a followed show or of anything on the Watching list. It runs at the time AniList gives for the next
+ * episode, on every app launch, and every 15 minutes (the shortest WorkManager allows) as a backup.
  *
  * The first time a show is seen it is only recorded (its newest aired episode becomes the starting point), so
  * following or watching a show never fires a notification for episodes that were already out.
@@ -32,7 +34,8 @@ class ReleaseCheckWorker(
         val prefs = container.notificationPrefs
         if (!prefs.enabled.value) return Result.success()
         return try {
-            check(container)
+            // Runs can overlap (periodic, launch, air time); one at a time, so an episode is not posted twice.
+            lock.withLock { check(container) }
             Result.success()
         } catch (error: Exception) {
             container.diagnostics.log(LogCategory.UPDATE, "Release check failed: ${error.message}")
@@ -48,7 +51,9 @@ class ReleaseCheckWorker(
         val ids = followed + watching
         if (ids.isEmpty()) return
 
-        container.aniListApi.getReleaseInfo(ids).forEach { info ->
+        val releases = container.aniListApi.getReleaseInfo(ids)
+        scheduleAtAirTimes(releases)
+        releases.forEach { info ->
             val isFollowed = info.id in followed
             val previousStatus = prefs.lastStatus(info.id)
 
@@ -76,6 +81,23 @@ class ReleaseCheckWorker(
         }
     }
 
+    /** Queues a check just after each episode that airs in the next day. */
+    private fun scheduleAtAirTimes(releases: List<com.ansu.anime.anilist.AniListReleaseInfo>) {
+        val now = System.currentTimeMillis() / 1000
+        releases.mapNotNull { it.nextAiringAt }.distinct()
+            .filter { it > now && it - now <= 24 * 60 * 60 }
+            .forEach { airingAt ->
+                val request = OneTimeWorkRequestBuilder<ReleaseCheckWorker>()
+                    .setConstraints(constraints)
+                    .setInitialDelay(airingAt - now + 60, TimeUnit.SECONDS)
+                    .addTag(AIR_TIME_TAG)
+                    .build()
+                // Named by air time: queuing it again is ignored, and a running check never cancels itself.
+                WorkManager.getInstance(applicationContext)
+                    .enqueueUniqueWork("$AIR_TIME_TAG-$airingAt", ExistingWorkPolicy.KEEP, request)
+            }
+    }
+
     /** AniList ids of everything being watched: the signed-in Watching list plus the on-device one. */
     private suspend fun watchingIds(container: com.ansu.anime.di.AppContainer): Set<Int> {
         val remote = runCatching { container.aniListRepository.getCurrentlyWatching().map { it.mediaId } }
@@ -89,17 +111,19 @@ class ReleaseCheckWorker(
     companion object {
         private const val UNIQUE_WORK_NAME = "ansu-release-check"
         private const val RUN_NOW_NAME = "ansu-release-check-now"
-        private const val INTERVAL_HOURS = 3L
+        private const val AIR_TIME_TAG = "ansu-release-air-time"
+        private const val INTERVAL_MINUTES = 15L
+        private val lock = Mutex()
 
         private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-        /** Schedules the periodic check. Idempotent: an existing schedule is kept, not replaced. */
+        /** Schedules the periodic check. Idempotent: an existing schedule is updated to the current interval. */
         fun schedule(context: Context) {
-            val request = PeriodicWorkRequestBuilder<ReleaseCheckWorker>(INTERVAL_HOURS, TimeUnit.HOURS)
+            val request = PeriodicWorkRequestBuilder<ReleaseCheckWorker>(INTERVAL_MINUTES, TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniquePeriodicWork(UNIQUE_WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
+                .enqueueUniquePeriodicWork(UNIQUE_WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
         }
 
         /** One check right now (when a show is followed), so its starting point is recorded without waiting hours. */
@@ -110,6 +134,7 @@ class ReleaseCheckWorker(
 
         fun cancel(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)
+            WorkManager.getInstance(context).cancelAllWorkByTag(AIR_TIME_TAG)
         }
     }
 }

@@ -153,6 +153,10 @@ fun AnsuTheme(content: @Composable () -> Unit) {
         shapes = AnsuShapes,
     ) {
         // Text outside a Surface would otherwise fall back to the system font; this makes every Text inherit the app font.
-        androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.bodyLarge, content)
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.foundation.LocalIndication provides com.ansu.anime.ui.components.BounceIndication,
+        ) {
+            androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.bodyLarge, content)
+        }
     }
 }

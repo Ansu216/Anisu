@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -139,12 +141,29 @@ fun BackgroundAnimation(
                     BackgroundStyle.SAKURA -> drawPetal(paths[0], r, item, t)
                     BackgroundStyle.SNOW -> drawSnow(r, item, angle, density)
                     BackgroundStyle.BREAD -> drawBread(paths[0], r, item, t)
-                    BackgroundStyle.HALLOWEEN -> drawPumpkin(paths[0], r, item, t)
-                    BackgroundStyle.EASTER -> drawEgg(paths[0], r, item)
+                    BackgroundStyle.HALLOWEEN -> drawPumpkin(item, t)
+                    BackgroundStyle.EASTER -> drawEgg(paths[0], r, item, t)
                     BackgroundStyle.CHRISTMAS -> when (item.kind) {
                         0, 1 -> drawSnow(r, item, angle, density)
-                        else -> rotate(sin(t * 0.8f + item.phase) * 10f, Offset.Zero) {
-                            drawChristmasItem(item.kind, r, item.alpha)
+                        else -> {
+                            // A slow swing, with a quick squash-and-stretch hop every few seconds.
+                            val beat = (t * 0.35f + item.phase) % 1f
+                            val hop = if (beat < 0.25f) sin(beat * 4f * PI.toFloat()) else 0f
+                            translate(0f, -kotlin.math.abs(hop) * r * 0.45f) {
+                                rotate(sin(t * 1.4f + item.phase) * 12f, Offset(0f, -r)) {
+                                    scale(1f - hop * 0.14f, 1f + hop * 0.14f, Offset(0f, r)) {
+                                        drawChristmasItem(item.kind, r, item.alpha)
+                                    }
+                                }
+                            }
+                            // Stars throw off a twinkle.
+                            if (item.kind == 4) {
+                                val shine = maxOf(0f, sin(t * 2.5f + item.phase)) * r * 0.5f
+                                val at = Offset(r * 0.9f, -r * 0.8f)
+                                val white = Color.White.copy(alpha = item.alpha)
+                                drawLine(white, at - Offset(shine, 0f), at + Offset(shine, 0f), r * 0.08f, StrokeCap.Round)
+                                drawLine(white, at - Offset(0f, shine), at + Offset(0f, shine), r * 0.08f, StrokeCap.Round)
+                            }
                         }
                     }
                     BackgroundStyle.NONE -> Unit
@@ -359,7 +378,14 @@ private fun unitPaths(style: BackgroundStyle): List<Path> = when (style) {
     )
     BackgroundStyle.EASTER -> listOf(
         // An egg: taller than it is wide.
-        Path().apply { addOval(androidx.compose.ui.geometry.Rect(-0.72f, -1f, 0.72f, 1f)) },
+        Path().apply {
+            moveTo(0f, -1f)
+            cubicTo(0.44f, -1f, 0.76f, -0.24f, 0.76f, 0.26f)
+            cubicTo(0.76f, 0.74f, 0.42f, 1f, 0f, 1f)
+            cubicTo(-0.42f, 1f, -0.76f, 0.74f, -0.76f, 0.26f)
+            cubicTo(-0.76f, -0.24f, -0.44f, -1f, 0f, -1f)
+            close()
+        },
     )
     else -> emptyList()
 }
@@ -604,51 +630,81 @@ private val PumpkinStem = Color(0xFF4C6B2F)
 private val PumpkinFace = Color(0xFF2A1607)
 private val EggColors = listOf(Color(0xFFE3C4EF), Color(0xFFBFE3C9), Color(0xFFF1D79B), Color(0xFFB9D8F0))
 
-/** A ribbed pumpkin that bobs and turns, with a carved face. */
-private fun DrawScope.drawPumpkin(path: Path, r: Float, item: Item, t: Float) {
-    val wobble = 5f * sin(t * 0.7f + item.phase)
-    rotate(item.rot + wobble, Offset.Zero) {
+private fun shape(build: Path.() -> Unit) = Path().apply(build)
+
+private val PumpkinEyes = shape {
+    for (side in listOf(-1f, 1f)) {
+        moveTo(side * 0.52f, -0.04f); lineTo(side * 0.3f, -0.36f); lineTo(side * 0.14f, -0.02f); close()
+    }
+    moveTo(-0.08f, 0.14f); lineTo(0f, 0f); lineTo(0.08f, 0.14f); close()
+}
+private val PumpkinMouth = shape {
+    moveTo(-0.55f, 0.2f); lineTo(-0.34f, 0.32f); lineTo(-0.22f, 0.24f); lineTo(-0.08f, 0.38f); lineTo(0.08f, 0.28f)
+    lineTo(0.22f, 0.39f); lineTo(0.34f, 0.27f); lineTo(0.55f, 0.2f)
+    cubicTo(0.36f, 0.72f, -0.36f, 0.72f, -0.55f, 0.2f); close()
+}
+private val PumpkinStalk = shape {
+    moveTo(-0.12f, -0.72f); quadraticTo(-0.08f, -1.08f, 0.14f, -1.2f); lineTo(0.27f, -1.07f)
+    quadraticTo(0.1f, -0.98f, 0.12f, -0.72f); close()
+}
+
+/** A lantern built from shaded segments, its face glowing and flickering like a candle. */
+private fun DrawScope.drawPumpkin(item: Item, t: Float) {
+    val flicker = 0.85f + 0.15f * sin(t * 7f + item.phase) * sin(t * 2.3f)
+    val a = item.alpha
+    val r = item.sizeDp * density / 2f
+    rotate(6f * sin(t * 0.7f + item.phase), Offset.Zero) {
         scale(r, r, Offset.Zero) {
-            drawPath(path, PumpkinOrange.copy(alpha = item.alpha))
-            for (dx in listOf(-0.34f, 0.34f)) {
-                val rib = Path().apply {
-                    moveTo(dx, -0.82f)
-                    quadraticTo(dx * 1.5f, 0f, dx, 0.82f)
-                }
-                drawPath(rib, PumpkinRidge.copy(alpha = item.alpha * 0.55f), style = Stroke(width = 0.06f))
+            drawPath(PumpkinStalk, PumpkinStem.copy(alpha = a))
+            for ((x, w) in listOf(-0.5f to 1.1f, 0.5f to 1.1f, -0.25f to 1.15f, 0.25f to 1.15f, 0f to 1.1f)) {
+                drawOval(
+                    PumpkinShades.getOrPut(x) {
+                        Brush.radialGradient(listOf(PumpkinOrange, PumpkinRidge), center = Offset(x - 0.15f, -0.3f), radius = 1.1f)
+                    },
+                    Offset(x - w / 2f, -0.82f), Size(w, 1.68f), alpha = a,
+                )
             }
-            drawRoundRect(
-                PumpkinStem.copy(alpha = item.alpha),
-                topLeft = Offset(-0.07f, -1.18f),
-                size = Size(0.14f, 0.3f),
-                cornerRadius = CornerRadius(0.05f),
-            )
-            drawCircle(PumpkinFace.copy(alpha = item.alpha), radius = 0.11f, center = Offset(-0.28f, -0.12f))
-            drawCircle(PumpkinFace.copy(alpha = item.alpha), radius = 0.11f, center = Offset(0.28f, -0.12f))
-            val smile = Path().apply {
-                moveTo(-0.34f, 0.24f)
-                quadraticTo(0f, 0.58f, 0.34f, 0.24f)
-            }
-            drawPath(smile, PumpkinFace.copy(alpha = item.alpha), style = Stroke(width = 0.08f, cap = StrokeCap.Round))
+            val glow = Color(0xFFFFD36B).copy(alpha = (a * flicker).coerceIn(0f, 1f))
+            drawPath(PumpkinEyes, glow)
+            drawPath(PumpkinMouth, glow)
         }
     }
 }
 
-/** A pastel egg with a painted stripe, tipping as it floats. */
-private fun DrawScope.drawEgg(path: Path, r: Float, item: Item) {
-    val tip = 10f * sin(item.phase + item.rot)
-    rotate(item.rot + tip, Offset.Zero) {
-        scale(r * 0.82f, r, Offset.Zero) {
-            drawPath(path, EggColors[item.kind % EggColors.size].copy(alpha = item.alpha))
-            drawLine(
-                Color.White.copy(alpha = item.alpha * 0.6f),
-                Offset(-0.62f, 0.08f),
-                Offset(0.62f, -0.18f),
-                strokeWidth = 0.13f,
-                cap = StrokeCap.Round,
-            )
+/** A painted egg, shaded to look round, that rocks as it falls. */
+private fun DrawScope.drawEgg(path: Path, r: Float, item: Item, t: Float) {
+    val base = EggColors[item.kind % EggColors.size]
+    val a = item.alpha
+    rotate(item.rot + 14f * sin(t * 1.1f + item.phase), Offset.Zero) {
+        scale(r, r, Offset.Zero) {
+            clipPath(path) {
+                drawRect(base.copy(alpha = a), Offset(-1f, -1.1f), Size(2f, 2.2f))
+                if (item.kind % 2 == 0) {
+                    drawPath(EggZigzag, Color.White.copy(alpha = a * 0.85f), style = Stroke(0.12f, join = StrokeJoin.Round))
+                    for (x in listOf(-0.4f, 0f, 0.4f)) drawCircle(Color.White.copy(alpha = a * 0.8f), 0.08f, Offset(x, 0.44f))
+                } else {
+                    for (y in listOf(-0.22f, 0.3f)) translate(0f, y) { drawPath(EggWave, Color.White.copy(alpha = a * 0.8f), style = Stroke(0.1f)) }
+                }
+                // Light from the top left, shade round the lower right.
+                drawRect(EggShade, Offset(-1f, -1.1f), Size(2f, 2.2f), alpha = a)
+            }
         }
     }
+}
+
+private val PumpkinShades = HashMap<Float, Brush>()
+private val EggShade = Brush.radialGradient(
+    0f to Color.White.copy(alpha = 0.45f), 0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.5f),
+    center = Offset(-0.3f, -0.4f), radius = 1.55f,
+)
+
+private val EggZigzag = shape {
+    moveTo(-0.9f, 0.14f)
+    for (i in 1..8) lineTo(-0.9f + i * 0.225f, if (i % 2 == 0) 0.14f else -0.1f)
+}
+private val EggWave = shape {
+    moveTo(-0.9f, 0f)
+    for (i in 0 until 4) quadraticTo(-0.675f + i * 0.45f, if (i % 2 == 0) -0.18f else 0.18f, -0.45f + i * 0.45f, 0f)
 }
 
 /** A closed curve r(theta), scaled so its farthest point sits at radius 1. */

@@ -357,7 +357,6 @@ fun SearchScreen(
     fun submit(text: String = query) {
         if (text != query) query = text
         container.searchHistory.add(text)
-        com.ansu.anime.ui.components.EasterEggs.onSearch(text)
         closeSearch()
     }
     BackHandler(enabled = searching) { closeSearch() }

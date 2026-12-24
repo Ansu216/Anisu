@@ -4,6 +4,7 @@ package com.ansu.anime.ui.settings
 
 import com.ansu.anime.ui.components.pressBounce
 import com.ansu.anime.ui.components.BouncyIconButton
+import com.ansu.anime.ui.components.CookieShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -283,7 +284,7 @@ private fun AccountRow(
             )
         } else {
             Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape).background(AnsuColors.AccentSoft),
+                modifier = Modifier.size(44.dp).clip(CookieShape).background(AnsuColors.AccentSoft),
             )
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -320,7 +321,7 @@ private fun SettingsRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier.size(40.dp).clip(CircleShape).background(AnsuColors.AccentSoft),
+                modifier = Modifier.size(40.dp).clip(CookieShape).background(AnsuColors.AccentSoft),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = AnsuColors.Accent, modifier = Modifier.size(20.dp))

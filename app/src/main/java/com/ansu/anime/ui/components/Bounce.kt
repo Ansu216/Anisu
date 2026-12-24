@@ -140,3 +140,25 @@ fun Modifier.pressGroupWidth(
     )
     return this.width(width).pressGroupMember(group, index)
 }
+
+/** Telegram-style tab feedback: when [selected] turns on, the icon squashes, springs up and wiggles once. */
+fun Modifier.popOnSelect(selected: Boolean): Modifier = composed {
+    val progress = remember { androidx.compose.animation.core.Animatable(1f) }
+    var wasSelected by remember { mutableStateOf(selected) }
+    androidx.compose.runtime.LaunchedEffect(selected) {
+        if (selected && !wasSelected) {
+            progress.snapTo(0f)
+            progress.animateTo(1f, androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.LinearEasing))
+        }
+        wasSelected = selected
+        if (!selected) progress.snapTo(1f)
+    }
+    graphicsLayer {
+        val p = progress.value
+        // A damped wave: dips first, overshoots, then settles.
+        val wave = kotlin.math.sin(p * 3f * Math.PI.toFloat()) * (1f - p)
+        scaleX = 1f - 0.3f * wave
+        scaleY = 1f - 0.22f * wave
+        rotationZ = 14f * kotlin.math.sin(p * 4f * Math.PI.toFloat()) * (1f - p)
+    }
+}

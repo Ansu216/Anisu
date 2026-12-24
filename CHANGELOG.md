@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [APK] **Filter extensions by language on the Extensions screen.**
+
 - [APK] **Tablet mode has its own layouts and turns on by itself on large screens.**
 
 - [APK] **The last Christmas animations, five more switches in Developer options.**
@@ -52,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [APK] **Swiping to seek shows the time you will land on and how far that skips.**
 
 ### Changed
+
+- [APK] **Version is now 1.3.9 (version code 2026122401).**
+
+- [APK] **Settings icons sit on a scalloped Material shape instead of a circle.**
 
 - [APK] **Loading screens show placeholder skeletons instead of a spinner.**
 

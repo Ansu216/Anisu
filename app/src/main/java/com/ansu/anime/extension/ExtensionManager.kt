@@ -69,6 +69,7 @@ class ExtensionManager(private val context: Context) {
 
         /** Extension files downloaded inside Ansu are kept as `<package>.ext` in this folder of the app's private storage. */
         private const val PRIVATE_DIR = "exts"
+        private const val STREMIO_SUFFIX = ".stremio"
         private const val PRIVATE_SUFFIX = ".ext"
     }
 
@@ -284,7 +285,10 @@ class ExtensionManager(private val context: Context) {
             }
             ext.copy(isPrivate = true)
         }
-        val everything = loaded + cloudStream
+        val stremio = privateDir.listFiles { f -> f.name.endsWith(STREMIO_SUFFIX) }.orEmpty().mapNotNull { file ->
+            runCatching { stremioExtension(file) }.getOrNull()
+        }
+        val everything = loaded + cloudStream + stremio
         everything.filter { it.loadError != null }.forEach {
             diagnostics?.log(com.ansu.anime.core.diagnostics.LogCategory.APP, "Extension failed to load: ${it.displayName} (${it.packageName}): ${it.loadError}")
         }
@@ -293,6 +297,35 @@ class ExtensionManager(private val context: Context) {
         sourcesById = next
         _extensions.update { everything }
         return everything
+    }
+
+    private fun stremioExtension(file: File): InstalledExtension {
+        val saved = org.json.JSONObject(file.readText())
+        val manifest = saved.getJSONObject("manifest")
+        return InstalledExtension(
+            packageName = file.name.removeSuffix(STREMIO_SUFFIX),
+            displayName = manifest.getString("name"),
+            versionName = manifest.optString("version", "?"),
+            sources = listOf(com.ansu.anime.extension.stremio.StremioSource(saved.getString("url"), manifest)),
+            isPrivate = true,
+        )
+    }
+
+    /** Adds a Stremio addon from its manifest address and returns its name. */
+    suspend fun addStremioAddon(address: String): String {
+        val url = address.trim().replace("stremio://", "https://")
+        val manifest = com.ansu.anime.extension.stremio.fetchJson(url)
+        if (manifest.has("scrapers")) error("That is a Nuvio plugin repo, which is not supported yet")
+        val resources = manifest.optJSONArray("resources")?.toString().orEmpty()
+        if ("\"stream\"" !in resources) error("That addon does not provide streams")
+        val prefixes = manifest.toString()
+        if (manifest.has("idPrefixes") && "kitsu" !in prefixes) error("That addon does not accept Kitsu anime ids")
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val saved = org.json.JSONObject().put("url", url).put("manifest", manifest)
+            File(privateDir, "stremio.${url.hashCode()}$STREMIO_SUFFIX").writeText(saved.toString())
+            reloadAll()
+            manifest.getString("name")
+        }
     }
 
     /** Deletes a private extension's stored APK and unpacked libraries. */
@@ -383,6 +416,12 @@ class ExtensionManager(private val context: Context) {
 
     /** Removes an extension: a private one is simply deleted, a phone-installed one goes through Android's uninstall prompt. */
     fun uninstall(packageName: String) {
+        val addon = File(privateDir, packageName + STREMIO_SUFFIX)
+        if (addon.exists()) {
+            addon.delete()
+            reloadAll()
+            return
+        }
         if (privateFile(packageName).exists()) {
             deletePrivate(packageName)
             reloadAll()

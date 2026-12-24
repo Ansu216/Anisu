@@ -71,6 +71,8 @@ data class AniListReleaseInfo(
     val episodes: Int?,
     /** The episode that airs next, or null when none is scheduled. */
     val nextEpisode: Int?,
+    /** When [nextEpisode] airs, in epoch seconds. */
+    val nextAiringAt: Long? = null,
 ) {
     /** Newest episode that has already aired, when it can be worked out (next - 1, or the total for a finished show). */
     val airedEpisodes: Int?
@@ -282,8 +284,6 @@ data class AniListCharacterDetails(
     /** Every voice actor across the character's shows, Japanese first, then the dubs. */
     val voiceActors: List<AniListVoiceActor>,
     val shows: List<AniListCharacterShow>,
-    val birthMonth: Int? = null,
-    val birthDay: Int? = null,
 )
 
 /** A character a staff member voiced, with the show it is from. */

@@ -238,10 +238,7 @@ fun TabletNavRail(
                         motion = item.motion,
                         label = androidx.compose.ui.res.stringResource(item.label),
                         selected = currentRoute == item.route,
-                        onClick = {
-                            if (currentRoute == item.route) com.ansu.anime.ui.components.EasterEggs.onRepeatTap(item.route, 10, com.ansu.anime.ui.components.Egg.TAB)
-                            pendingRoute.value = item.route
-                        },
+                        onClick = { pendingRoute.value = item.route },
                     )
                 }
             }

@@ -1,92 +1,79 @@
 package com.ansu.anime.ui.components
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DelegatingNode
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
-/** A heart that pops and throws a few dots when it is switched on. Opening a liked show does not replay it. */
-@Composable
-fun PopHeart(liked: Boolean, icon: ImageVector, description: String, tint: Color, modifier: Modifier = Modifier) {
-    val scale = remember { Animatable(1f) }
-    val burst = remember { Animatable(1f) }
-    var before by remember { mutableStateOf(liked) }
-    LaunchedEffect(liked) {
-        val turnedOn = liked && !before
-        before = liked
-        if (!turnedOn) {
-            scale.snapTo(1f)
-            burst.snapTo(1f)
-            return@LaunchedEffect
-        }
-        burst.snapTo(0f)
-        scale.snapTo(0.6f)
-        scale.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium))
+/** The usual ripple plus a small bounce, for every `clickable` that uses the theme's indication. */
+object BounceIndication : IndicationNodeFactory {
+    private val inner = ripple()
+    override fun create(interactionSource: InteractionSource): DelegatableNode =
+        BounceNode(interactionSource, inner.create(interactionSource))
+    override fun hashCode() = 1
+    override fun equals(other: Any?) = other === this
+}
+
+private class BounceNode(private val source: InteractionSource, rippleNode: DelegatableNode) :
+    DelegatingNode(), LayoutModifierNode {
+    private val scale = Animatable(1f)
+
+    init {
+        delegate(rippleNode)
     }
-    // Run beside the pop, not after it.
-    LaunchedEffect(liked) { if (liked && burst.value < 1f) burst.animateTo(1f, tween(400)) }
-    Box(
-        Modifier.drawBehind {
-            val t = burst.value
-            if (t > 0f && t < 1f) {
-                repeat(6) { i ->
-                    val angle = Math.PI * 2 * i / 6
-                    val reach = size.minDimension * (0.5f + 0.45f * t)
-                    drawCircle(
-                        color = Color(0xFFFF5A7A).copy(alpha = 1f - t),
-                        radius = 2.dp.toPx() * (1f - t * 0.5f),
-                        center = center + Offset((reach * kotlin.math.cos(angle)).toFloat(), (reach * kotlin.math.sin(angle)).toFloat()),
-                    )
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            source.interactions.collect { press ->
+                when (press) {
+                    is PressInteraction.Press -> launch { scale.animateTo(0.95f, tween(90)) }
+                    is PressInteraction.Release, is PressInteraction.Cancel -> launch {
+                        // A quick tap still dips before it springs back.
+                        scale.animateTo(0.95f, tween(60))
+                        scale.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
+                    }
                 }
             }
-        },
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = tint,
-            modifier = modifier.graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-            },
-        )
+        }
+    }
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        // Screen-sized tap areas (scrims, the player) must stay still.
+        val small = placeable.height < 320.dp.roundToPx()
+        return layout(placeable.width, placeable.height) {
+            placeable.placeWithLayer(0, 0) {
+                val s = if (small) scale.value else 1f
+                scaleX = s
+                scaleY = s
+            }
+        }
     }
 }
 
-/** Text whose changed characters roll up into place. */
+/** [text] counting up from 0, when it is a whole number with an optional "%"; anything else is returned as is. */
 @Composable
-fun RollingText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
-    Row(modifier) {
-        text.forEachIndexed { i, char ->
-            // Keyed from the right, so digits keep their place when the text gets shorter.
-            androidx.compose.runtime.key(text.length - i) {
-                AnimatedContent(
-                    targetState = char,
-                    transitionSpec = { slideInVertically(tween(220)) { it } togetherWith slideOutVertically(tween(220)) { -it } },
-                    label = "rollingChar",
-                ) { shown -> androidx.compose.material3.Text(shown.toString(), style = style, maxLines = 1, softWrap = false) }
-            }
-        }
-    }
+fun countUp(text: String): String {
+    val match = Regex("(\\d{1,7})(%?)").matchEntire(text) ?: return text
+    val (number, suffix) = match.destructured
+    val count = remember { Animatable(0f) }
+    LaunchedEffect(number) { count.animateTo(number.toFloat(), tween(1100, easing = FastOutSlowInEasing)) }
+    return "${count.value.toInt()}$suffix"
 }
