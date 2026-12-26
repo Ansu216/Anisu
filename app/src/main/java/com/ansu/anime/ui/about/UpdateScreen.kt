@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.about
 
+import com.ansu.anime.core.util.tx
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -93,10 +94,10 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Update") },
+                title = { Text(tx(R.string.ui_set_06933067)) },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
                 actions = {
@@ -104,7 +105,7 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                         onClick = { container.updateManager.check() },
                         enabled = !state.isChecking && !state.isDownloading,
                     ) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Check again")
+                        Icon(Icons.Filled.Refresh, contentDescription = tx(R.string.ui_set_7cf37d1b))
                     }
                 },
             )
@@ -196,7 +197,7 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = if (downloaded != null) "Downloaded" else "Downloading",
+                        text = if (downloaded != null) tx(R.string.ui_set_a6a04307) else tx(R.string.ui_set_c7e71bad),
                         style = MaterialTheme.typography.labelSmall,
                         color = AnsuColors.TextSecondary,
                     )
@@ -244,9 +245,9 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                     )
                     Text(
                         text = when {
-                            state.isDownloading -> "Downloading… ${(state.downloadProgress * 100).roundToInt()}%"
-                            downloaded != null -> "Install"
-                            else -> "Download"
+                            state.isDownloading -> tx(R.string.ui_set_dd0df0b7, (state.downloadProgress * 100).roundToInt())
+                            downloaded != null -> tx(R.string.ui_set_349838fb)
+                            else -> tx(R.string.ui_set_801ab246)
                         },
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 8.dp),
@@ -257,8 +258,8 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                     GlassGroup(modifier = Modifier.padding(top = 12.dp)) {
                         GlassRow(
                             icon = Icons.Filled.Check,
-                            title = "Downloaded",
-                            description = "Signature verified · ready to install",
+                            title = tx(R.string.ui_set_a6a04307),
+                            description = tx(R.string.ui_set_47073791),
                             showDivider = false,
                         )
                     }
@@ -272,7 +273,7 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "What's new?",
+                                text = tx(R.string.ui_set_0a44f6e2),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = AnsuColors.TextPrimary,
                                 fontWeight = FontWeight.Bold,
@@ -293,7 +294,7 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = if (state.result is UpdateCheckResult.Failed) "The check did not go through" else "Nothing to install",
+                            text = if (state.result is UpdateCheckResult.Failed) tx(R.string.ui_set_6c01d27d) else tx(R.string.ui_set_4da2ec8e),
                             style = MaterialTheme.typography.titleSmall,
                             color = AnsuColors.TextPrimary,
                             fontWeight = FontWeight.Bold,
@@ -302,9 +303,8 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                             text = when (val result = state.result) {
                                 is UpdateCheckResult.Failed -> result.message
                                 is UpdateCheckResult.UpToDate ->
-                                    "Checked the ${channelLabel(channel)} channel: ${result.latestVersionName} is the newest build. " +
-                                        "A newer one shows up here by itself at the next check."
-                                else -> "Checking the ${channelLabel(channel)} channel."
+                                    tx(R.string.ui_set_0bd8d96c, channelLabel(channel), result.latestVersionName)
+                                else -> tx(R.string.ui_set_6d7c4a54, channelLabel(channel))
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = AnsuColors.TextSecondary,
@@ -320,12 +320,11 @@ fun UpdateScreen(container: AppContainer, navController: NavHostController) {
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(50.dp),
             ) {
-                Text("Check for update", fontWeight = FontWeight.SemiBold)
+                Text(tx(R.string.ui_set_a3105b7a), fontWeight = FontWeight.SemiBold)
             }
 
             Text(
-                text = "Anisu ${BuildConfig.VERSION_NAME} · version code ${BuildConfig.VERSION_CODE} · " +
-                    "${channelLabel(channel)} channel",
+                text = "Anisu ${BuildConfig.VERSION_NAME} · version code ${BuildConfig.VERSION_CODE} · ${channelLabel(channel)} channel",
                 style = MaterialTheme.typography.labelSmall,
                 color = AnsuColors.TextTertiary,
                 textAlign = TextAlign.Center,

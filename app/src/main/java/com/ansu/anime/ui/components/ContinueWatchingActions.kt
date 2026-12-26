@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -497,7 +499,7 @@ fun ContinueWatchingActionOverlay(
 }
 
 private fun episodeLine(entry: ContinueWatchingEntity): String {
-    val number = "Episode ${entry.episodeNumber.formatEpisodeNumber()}"
+    val number = tx(R.string.ui_b_176, entry.episodeNumber.formatEpisodeNumber())
     val name = entry.episodeName.trim()
     return if (name.isBlank() || name.equals(number, ignoreCase = true)) number else "$number · $name"
 }
@@ -526,9 +528,9 @@ private fun ActionMenu(backdrop: BackdropState, onGoToDetails: () -> Unit, onPla
             .background(glassPopupFill())
             .border(1.dp, Color.White.copy(alpha = GlassTuning.borderAlpha.coerceIn(0f, 0.8f)), shape),
     ) {
-        ActionMenuRow("View details", Icons.Outlined.Info, AnsuColors.TextPrimary, onGoToDetails)
-        ActionMenuRow("Play manually", Icons.Outlined.TouchApp, AnsuColors.TextPrimary, onPlayManually)
-        ActionMenuRow("Remove", Icons.Outlined.Delete, AnsuColors.Error, onRemove)
+        ActionMenuRow(tx(R.string.ui_b_177), Icons.Outlined.Info, AnsuColors.TextPrimary, onGoToDetails)
+        ActionMenuRow(tx(R.string.ui_b_178), Icons.Outlined.TouchApp, AnsuColors.TextPrimary, onPlayManually)
+        ActionMenuRow(tx(R.string.ui_b_324), Icons.Outlined.Delete, AnsuColors.Error, onRemove)
     }
 }
 

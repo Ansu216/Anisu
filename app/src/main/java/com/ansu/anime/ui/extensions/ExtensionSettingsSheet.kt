@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.extensions
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.GlassAlertDialog
 import com.ansu.anime.ui.components.GlassModalBottomSheet
 import android.content.Context
@@ -98,7 +100,7 @@ fun ExtensionSettingsSheet(source: AniyomiSourceAdapter, onDismiss: () -> Unit) 
                     modifier = Modifier.padding(16.dp),
                 )
                 model.preferences.isEmpty() -> Text(
-                    "This source has no settings.",
+                    tx(R.string.ui_b_360),
                     color = AnsuColors.TextSecondary,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(16.dp),
@@ -110,7 +112,7 @@ fun ExtensionSettingsSheet(source: AniyomiSourceAdapter, onDismiss: () -> Unit) 
                 }
             }
             Text(
-                "Some sources only apply a changed setting after the app is restarted.",
+                tx(R.string.ui_b_361),
                 style = MaterialTheme.typography.bodySmall,
                 color = AnsuColors.TextTertiary,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -222,7 +224,7 @@ private fun PreferenceEditor(preference: Preference, onDismiss: () -> Unit, onCh
                         onChanged()
                     }) { Text("OK") }
                 },
-                dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+                dismissButton = { TextButton(onClick = onDismiss) { Text(tx(R.string.ui_b_5)) } },
             )
         }
         is ListPreference -> {
@@ -248,7 +250,7 @@ private fun PreferenceEditor(preference: Preference, onDismiss: () -> Unit, onCh
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+                confirmButton = { TextButton(onClick = onDismiss) { Text(tx(R.string.ui_b_5)) } },
             )
         }
         is MultiSelectListPreference -> {
@@ -281,7 +283,7 @@ private fun PreferenceEditor(preference: Preference, onDismiss: () -> Unit, onCh
                         onChanged()
                     }) { Text("OK") }
                 },
-                dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+                dismissButton = { TextButton(onClick = onDismiss) { Text(tx(R.string.ui_b_5)) } },
             )
         }
         else -> onDismiss()

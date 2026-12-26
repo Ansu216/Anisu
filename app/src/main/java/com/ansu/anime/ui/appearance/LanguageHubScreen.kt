@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,16 +50,16 @@ fun LanguageHubScreen(container: AppContainer, navController: NavHostController)
     val titleLanguage by prefs.titleLanguage.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val appLanguageTag = LanguagePrefs.saved(context)
-    val appLanguageName = LanguagePrefs.languages.firstOrNull { it.tag == appLanguageTag }?.nativeName?.ifEmpty { "System default" } ?: "System default"
+    val appLanguageName = LanguagePrefs.languages.firstOrNull { it.tag == appLanguageTag }?.nativeName?.ifEmpty { tx(R.string.ui_set_c08969ef) } ?: tx(R.string.ui_set_c08969ef)
     val topBackdrop = rememberBackdropState()
     Scaffold(
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Language") },
+                title = { Text(tx(R.string.ui_set_4994a8ff)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -73,11 +75,11 @@ fun LanguageHubScreen(container: AppContainer, navController: NavHostController)
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("App")
+            GlassGroupLabel(tx(R.string.ui_set_ac863f34))
             GlassGroup {
                 GlassRow(
-                    title = "App language",
-                    description = "The language of menus and buttons",
+                    title = tx(R.string.ui_set_57eeaf8f),
+                    description = tx(R.string.ui_set_a83562b6),
                     trailing = {
                         GlassRowValue(appLanguageName)
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = AnsuColors.TextTertiary)
@@ -87,11 +89,11 @@ fun LanguageHubScreen(container: AppContainer, navController: NavHostController)
                 )
             }
 
-            GlassGroupLabel("Titles")
+            GlassGroupLabel(tx(R.string.ui_set_86125790))
             GlassGroup {
                 GlassContentRow(
-                    title = "Title language",
-                    description = "Show titles in Romaji or English",
+                    title = tx(R.string.ui_set_6a2e3d37),
+                    description = tx(R.string.ui_set_1f67de2d),
                     showDivider = false,
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

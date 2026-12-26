@@ -85,6 +85,13 @@ class ExtensionManager(private val context: Context) {
     /** Where the native libraries (`.so`) of a private extension are unpacked. */
     private fun libsDir(packageName: String) = File(context.filesDir, "exts-libs/$packageName")
 
+    /** Unpacks native libraries again for extensions copied from another device, whose CPU may differ. */
+    fun repairNativeLibs() {
+        privateDir.listFiles { f -> f.isFile && f.name.endsWith(PRIVATE_SUFFIX) }.orEmpty().forEach { apk ->
+            runCatching { extractNativeLibs(apk, apk.name.removeSuffix(PRIVATE_SUFFIX)) }
+        }
+    }
+
     /**
      * Unpacks the extension's native libraries for this device. An APK loaded from a plain file has no
      * Android-managed library folder, so without this an extension that bundles a `.so` fails to load.

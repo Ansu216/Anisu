@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,10 +52,10 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Layout") },
+                title = { Text(tx(R.string.ui_set_ebd9bec4)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -70,18 +72,18 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
                 .padding(bottom = 32.dp),
         ) {
             if (tabletUnlocked) {
-                GlassGroupLabel("Tablet")
+                GlassGroupLabel(tx(R.string.ui_set_36384a9e))
                 GlassGroup {
                     GlassToggleRow(
-                        title = "Tablet mode",
-                        description = "Side navigation rail, wider banner and bigger posters, with 15 titles per row page",
+                        title = tx(R.string.ui_set_ca7ca93c),
+                        description = tx(R.string.ui_set_63c522b0),
                         checked = tabletMode,
                         onCheckedChange = { prefs.setTabletMode(it) },
                         showDivider = false,
                     )
                     GlassToggleRow(
-                        title = "Navigation rail on the right",
-                        description = "Moves the rail to the right edge and mirrors the banner to match",
+                        title = tx(R.string.ui_set_a78aee90),
+                        description = tx(R.string.ui_set_15d476c8),
                         checked = railRight,
                         onCheckedChange = { prefs.setTabletRailRight(it) },
                         enabled = tabletMode,
@@ -89,11 +91,11 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
                 }
             }
 
-            GlassGroupLabel("Details page")
+            GlassGroupLabel(tx(R.string.ui_set_578f2be9))
             GlassGroup {
                 GlassContentRow(
-                    title = "Details layout",
-                    description = "Classic is the original page. Streaming has a logo hero, quick actions and tabs",
+                    title = tx(R.string.ui_set_111cffc7),
+                    description = tx(R.string.ui_set_0aa6c8df),
                     showDivider = false,
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -108,14 +110,14 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
                 }
                 if (detailsLayout == DetailsLayout.STREAMING) {
                     GlassToggleRow(
-                        title = "Vertical hero banner",
-                        description = "Open the details page with the tall cover instead of the wide banner",
+                        title = tx(R.string.ui_set_a3812dd0),
+                        description = tx(R.string.ui_set_53703261),
                         checked = verticalHero,
                         onCheckedChange = { prefs.setVerticalHero(it) },
                     )
                     GlassToggleRow(
-                        title = "Comments under the player",
-                        description = "Show the episode's AniList discussion below its description in portrait",
+                        title = tx(R.string.ui_set_7a3f0b3b),
+                        description = tx(R.string.ui_set_6066d387),
                         checked = portraitComments,
                         onCheckedChange = { prefs.setPortraitComments(it) },
                     )

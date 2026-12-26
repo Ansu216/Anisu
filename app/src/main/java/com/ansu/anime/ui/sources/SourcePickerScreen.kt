@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.sources
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.backdropSource
@@ -119,12 +121,12 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
         val id = anime.anilistId?.let { downloadKey(it, episode.episodeNumber) }
         val existing = id?.let { key -> downloadItems.firstOrNull { it.entry.id == key }?.status }
         val message = when (existing?.phase) {
-            DownloadPhase.Completed -> "Already downloaded"
-            DownloadPhase.Preparing, DownloadPhase.Queued, DownloadPhase.Downloading -> "Already downloading"
+            DownloadPhase.Completed -> tx(R.string.ui_b_237)
+            DownloadPhase.Preparing, DownloadPhase.Queued, DownloadPhase.Downloading -> tx(R.string.ui_b_238)
             else -> {
                 container.diagnostics.log(LogCategory.CLICK, "Download from picker: ${anime.title} E${episode.episodeNumber} via ${source.extensionName}")
                 container.downloads.enqueue(anime, episode, source, state.sources)
-                "Download started"
+                tx(R.string.ui_b_239)
             }
         }
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -152,14 +154,14 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RefreshChip(loading = state.isLoading, onClick = { viewModel.refresh() })
-                        FilterChip(text = "All", selected = activeFilter == null, onClick = { filter = null })
+                        FilterChip(text = tx(R.string.ui_b_392), selected = activeFilter == null, onClick = { filter = null })
                         groups.keys.forEach { name ->
                             FilterChip(text = name, selected = activeFilter == name, onClick = { filter = name })
                         }
                     }
                     if (state.sources.isNotEmpty()) {
                         Text(
-                            text = "Tap a source to play it. Hold one to download it.",
+                            text = tx(R.string.ui_b_623),
                             color = AnsuColors.TextTertiary,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
@@ -176,7 +178,7 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(state.error ?: "No playable sources found", color = AnsuColors.TextSecondary, fontSize = 15.sp)
+                        Text(state.error ?: tx(R.string.ui_b_544), color = AnsuColors.TextSecondary, fontSize = 15.sp)
                     }
                 }
             }
@@ -209,7 +211,7 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
                                 val key = anime?.anilistId?.let { id -> episode?.let { downloadKey(id, it.episodeNumber) } }
                                 val done = key != null && downloadItems.any { it.entry.id == key && it.status.phase == DownloadPhase.Completed }
                                 DropdownMenuItem(
-                                    text = { Text(if (done) "Downloaded" else "Download", color = AnsuColors.TextPrimary) },
+                                    text = { Text(if (done) tx(R.string.ui_b_179) else tx(R.string.ui_b_189), color = AnsuColors.TextPrimary) },
                                     leadingIcon = {
                                         Icon(
                                             if (done) Icons.Filled.DownloadDone else Icons.Filled.Download,
@@ -264,7 +266,7 @@ private fun PickerHero(imageUrl: String?, episodeLabel: String, title: String, s
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = Color.White, modifier = Modifier.size(24.dp))
         }
         Column(modifier = Modifier.align(Alignment.BottomStart).padding(start = 20.dp, end = 20.dp, bottom = 6.dp)) {
             if (episodeLabel.isNotBlank()) {
@@ -292,7 +294,7 @@ private fun RefreshChip(loading: Boolean, onClick: () -> Unit) {
         if (loading) {
             ChristmasProgress(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = AnsuColors.TextPrimary)
         } else {
-            Icon(Icons.Rounded.Refresh, contentDescription = "Refresh sources", tint = AnsuColors.TextPrimary, modifier = Modifier.size(22.dp))
+            Icon(Icons.Rounded.Refresh, contentDescription = tx(R.string.ui_b_624), tint = AnsuColors.TextPrimary, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -331,7 +333,7 @@ private fun SourceCard(source: PlayableSource, size: String?, onClick: () -> Uni
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(title, color = AnsuColors.TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(source.label.ifBlank { "Stream" }, color = AnsuColors.TextSecondary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(source.label.ifBlank { tx(R.string.ui_b_625) }, color = AnsuColors.TextSecondary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val chips = listOfNotNull(
             source.qualityChip(),
             source.kindChip(),

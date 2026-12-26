@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.navigation
 
+import com.ansu.anime.ui.tv.tvAutoFocus
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import com.ansu.anime.ui.components.LocalTabletMode
@@ -319,7 +320,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     ) {
         composable(Dest.HOME) { entry ->
             // The page under a details page softens while the details page opens out of a poster.
-            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding()) {
+            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tvAutoFocus()) {
                 TrackTabTransition()
                 HomeScreen(
                     container = container,
@@ -334,7 +335,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         }
         composable(Dest.SEARCH) { entry ->
             // The page under a details page softens while the details page opens out of a poster.
-            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding()) {
+            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding().tvAutoFocus()) {
                 TrackTabTransition()
                 SearchScreen(
                     container = container,
@@ -349,7 +350,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         }
         composable(Dest.SCHEDULE) { entry ->
             // The page under a details page softens while the details page opens out of a poster.
-            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding()) {
+            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding().tvAutoFocus()) {
                 TrackTabTransition()
                 ScheduleScreen(
                     container = container,
@@ -374,7 +375,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         }
         composable(Dest.NEWS) { entry ->
             // The page under a details page softens while the details page opens out of a poster.
-            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding()) {
+            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding().tvAutoFocus()) {
                 TrackTabTransition()
                 ScheduleScreen(
                     newsOnly = true,
@@ -506,7 +507,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         }
         composable(Dest.MY_SPACE) { entry ->
             // The page under a details page softens while the details page opens out of a poster.
-            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding()) {
+            Box(modifier = Modifier.fillMaxSize().posterBlurBehind(entry.id).tabletRailPadding().tvAutoFocus()) {
                 TrackTabTransition()
                 MySpaceScreen(
                     container = container,
@@ -542,6 +543,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                 isOnBackStack = { navController.currentBackStack.value.any { it.id == entry.id } },
                 behindEntryId = behindEntryId,
             ) {
+                Box(Modifier.fillMaxSize().tvAutoFocus()) {
                 DetailsScreen(
                     container = container,
                     navController = navController,
@@ -560,6 +562,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                         navController.navigate(if (auto) Dest.PLAYER else Dest.SOURCES)
                     },
                 )
+                }
             }
         }
         composable(

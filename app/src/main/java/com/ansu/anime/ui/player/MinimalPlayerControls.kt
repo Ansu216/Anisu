@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -132,8 +133,8 @@ internal fun MinimalControlsOverlay(
             Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.Center) {
                 AutoplayToggle(actions.autoplayNext, actions.onAutoplayNext, Modifier.padding(horizontal = 8.dp))
             }
-            PillIcon(Icons.Rounded.Lock, "Lock controls", actions.onLock)
-            PillIcon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", actions.onBack)
+            PillIcon(Icons.Rounded.Lock, tx(R.string.ui_b_462), actions.onLock)
+            PillIcon(Icons.AutoMirrored.Rounded.ArrowBack, tx(R.string.ui_b_35), actions.onBack)
         }
 
         Row(
@@ -173,7 +174,7 @@ internal fun MinimalControlsOverlay(
                         Text(stringResource(R.string.player_episodes), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Box(modifier = Modifier.clip(CircleShape).background(Glass)) {
-                        PillIcon(Icons.Rounded.ScreenRotation, "Rotate screen", actions.onRotate)
+                        PillIcon(Icons.Rounded.ScreenRotation, tx(R.string.ui_b_463), actions.onRotate)
                     }
                 }
             }
@@ -212,12 +213,12 @@ private fun OptionsPill(fitLabel: String, speedLabel: String, actions: PlayerAct
         modifier = modifier.clip(CircleShape).background(Glass).animateContentSize().height(44.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PillIcon(Icons.Rounded.ClosedCaption, "Subtitles", actions.onSubs)
+        PillIcon(Icons.Rounded.ClosedCaption, tx(R.string.ui_b_436), actions.onSubs)
         PillIcon(Icons.Rounded.Cloud, "Sources", actions.onSources)
-        PillIcon(Icons.Rounded.Speed, "Speed $speedLabel", actions.onSpeed)
+        PillIcon(Icons.Rounded.Speed, tx(R.string.ui_b_464, speedLabel), actions.onSpeed)
         if (expanded) {
-            PillIcon(Icons.Rounded.Speaker, "Audio", actions.onAudio)
-            PillIcon(Icons.Rounded.AutoAwesome, "Enhance picture", actions.onEnhance)
+            PillIcon(Icons.Rounded.Speaker, tx(R.string.ui_b_534), actions.onAudio)
+            PillIcon(Icons.Rounded.AutoAwesome, tx(R.string.ui_b_465), actions.onEnhance)
             PillIcon(Icons.Rounded.AspectRatio, fitLabel, actions.onFit)
             if (actions.showCastButton) CastIconButton(actions, 22.dp)
         }
@@ -249,11 +250,11 @@ internal fun MinimalTransport(
     hasNext: Boolean,
     scale: Float,
 ) {
-    RoundButton(Icons.Rounded.SkipPrevious, "Previous episode", hasPrev, scale, actions.onPrevEpisode)
+    RoundButton(Icons.Rounded.SkipPrevious, tx(R.string.ui_b_466), hasPrev, scale, actions.onPrevEpisode)
     Box(modifier = Modifier.size((68 * scale).dp).clip(CircleShape).background(Glass), contentAlignment = Alignment.Center) {
         PlayPauseGlyph(isPlaying, isBuffering, scale * 0.7f, tint = Color.White, onClick = actions.onPlayPause)
     }
-    RoundButton(Icons.Rounded.SkipNext, "Next episode", hasNext, scale, actions.onNextEpisode)
+    RoundButton(Icons.Rounded.SkipNext, tx(R.string.ui_b_467), hasNext, scale, actions.onNextEpisode)
 }
 
 @Composable

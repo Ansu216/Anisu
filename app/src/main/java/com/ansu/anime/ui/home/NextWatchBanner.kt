@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.ui.tv.tvReturnFocus
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.ansu.anime.ui.components.shimmer
@@ -69,9 +72,9 @@ fun NextWatchBanner(
     picks: List<WatchPick>,
     onClick: (SAnime) -> Unit,
     modifier: Modifier = Modifier,
-    header: String = "Your Next Watch",
+    header: String = tx(R.string.ui_b_17),
     /** Shown before [WatchPick.becauseOf] on the bottom line; empty when that text already says it all. */
-    captionPrefix: String = "Because you watched ",
+    captionPrefix: String = tx(R.string.ui_b_405),
 ) {
     if (picks.isEmpty()) return
     val loops = picks.size > 1
@@ -160,7 +163,7 @@ private fun NextWatchCard(
             .clip(shape)
             .background(AnsuColors.BackgroundElevated)
             .bannerIceFrame(20.dp)
-            .clickable(onClick = onClick),
+            .tvReturnFocus(pick.anime.id).clickable(onClick = onClick),
     ) {
         val pickImage = pick.anime.bannerUrl
         if (pickImage.isNullOrBlank()) {

@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -237,7 +239,7 @@ class CommentsViewModel(
             val id = repository.startThread(
                 mediaId = mediaId,
                 title = "$mediaTitle - Discussion",
-                body = "What did you think of $mediaTitle? Share your thoughts below.",
+                body = tx(R.string.ui_b_305, mediaTitle),
             )
             _state.value = _state.value.copy(sending = false)
             if (id != null) {

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_b_5" formatted="false">বাতিল</string>
+    <string name="ui_b_35" formatted="false">পিছনে</string>
+    <string name="ui_b_141" formatted="false">বন্ধ করুন</string>
+    <string name="ui_b_42" formatted="false">আবার চেষ্টা করুন</string>
+    <string name="ui_b_189" formatted="false">ডাউনলোড</string>
+    <string name="ui_b_2" formatted="false">ডাউনলোড হচ্ছে</string>
+    <string name="ui_b_179" formatted="false">ডাউনলোড হয়েছে</string>
+    <string name="ui_b_343" formatted="false">মুছুন</string>
+    <string name="ui_b_316" formatted="false">সেভ করুন</string>
+    <string name="ui_b_413" formatted="false">সেটিংস</string>
+    <string name="ui_b_436" formatted="false">সাবটাইটেল</string>
+    <string name="ui_b_534" formatted="false">অডিও</string>
+    <string name="ui_b_326" formatted="false">পর্ব</string>
+    <string name="ui_b_187" formatted="false">ভাষা</string>
+    <string name="ui_b_219" formatted="false">আপডেট</string>
+    <string name="ui_b_385" formatted="false">ইনস্টল</string>
+    <string name="ui_b_363" formatted="false">ইনস্টল করা</string>
+    <string name="ui_b_362" formatted="false">উপলব্ধ</string>
+    <string name="ui_b_208" formatted="false">রিসেট</string>
+    <string name="ui_b_204" formatted="false">সাফ করুন</string>
+    <string name="ui_b_611" formatted="false">সার্চ ইতিহাস</string>
+    <string name="ui_b_606" formatted="false">ফিল্টার</string>
+    <string name="ui_b_591" formatted="false">ধরন</string>
+    <string name="ui_b_608" formatted="false">ফলাফল</string>
+    <string name="ui_b_332" formatted="false">শেয়ার</string>
+    <string name="ui_b_203" formatted="false">বিজ্ঞপ্তি</string>
+    <string name="ui_b_280" formatted="false">মন্তব্য</string>
+    <string name="ui_b_289" formatted="false">উত্তর</string>
+    <string name="ui_b_299" formatted="false">পাঠান</string>
+    <string name="ui_b_441" formatted="false">চালান</string>
+    <string name="ui_b_440" formatted="false">বিরতি</string>
+    <string name="ui_b_422" formatted="false">সিঙ্ক</string>
+    <string name="ui_b_106" formatted="false">ব্যাকআপ</string>
+    <string name="ui_b_120" formatted="false">পুনরুদ্ধার</string>
+    <string name="ui_b_392" formatted="false">সব</string>
+    <string name="ui_b_438" formatted="false">বন্ধ</string>
+    <string name="ui_b_142" formatted="false">সম্পন্ন</string>
+    <string name="ui_b_16" formatted="false">দেখা চালিয়ে যান</string>
+    <string name="ui_b_17" formatted="false">পরবর্তী দেখুন</string>
+    <string name="ui_b_398" formatted="false">নতুন অ্যানিমে</string>
+    <string name="ui_b_399" formatted="false">নতুন সিনেমা</string>
+    <string name="ui_b_553" formatted="false">সময়সূচি</string>
+    <string name="ui_b_336" formatted="false">ট্রেলার</string>
+    <string name="ui_b_325" formatted="false">সিনেমা</string>
+    <string name="ui_b_329" formatted="false">সিনেমাসমূহ</string>
+    <string name="ui_b_324" formatted="false">সরান</string>
+    <string name="ui_b_256" formatted="false">আমাকে জানান</string>
+    <string name="ui_b_254" formatted="false">আরও পড়ুন</string>
+    <string name="ui_b_253" formatted="false">কম দেখান</string>
+    <string name="ui_b_330" formatted="false">প্রিয়</string>
+    <string name="ui_b_180" formatted="false">পর্ব ডাউনলোড</string>
+    <string name="ui_b_344" formatted="false">আপনার ডাউনলোড</string>
+    <string name="ui_b_597" formatted="false">কিছু পাওয়া যায়নি</string>
+    <string name="ui_b_129" formatted="false">আবার চেষ্টা করুন</string>
+    <string name="ui_b_483" formatted="false">আউট্রো এড়িয়ে যান</string>
+    <string name="ui_b_493" formatted="false">প্লেব্যাক গতি</string>
+    <string name="ui_b_467" formatted="false">পরের পর্ব</string>
+    <string name="ui_b_466" formatted="false">আগের পর্ব</string>
+    <string name="ui_b_462" formatted="false">কন্ট্রোল লক</string>
+    <string name="ui_b_607" formatted="false">এখন জনপ্রিয়</string>
+    <string name="ui_b_231" formatted="false">অবদানকারী</string>
+    <string name="ui_b_495" formatted="false">নির্বাচিত</string>
+    <string name="ui_b_7" formatted="false">ডাউনলোড সম্পন্ন</string>
+    <string name="ui_b_9" formatted="false">ডাউনলোড ব্যর্থ</string>
+    <string name="ui_b_237" formatted="false">আগেই ডাউনলোড করা</string>
+    <string name="ui_b_239" formatted="false">ডাউনলোড শুরু হয়েছে</string>
+    <string name="ui_b_241" formatted="false">এখনও কোনো পর্ব নেই</string>
+    <string name="ui_b_248" formatted="false">দেখা হিসেবে চিহ্নিত</string>
+    <string name="ui_b_287" formatted="false">এখনও কোনো মন্তব্য নেই। প্রথমটি আপনি লিখুন।</string>
+    <string name="ui_b_286" formatted="false">মন্তব্য লোড করা যায়নি।</string>
+    <string name="ui_b_298" formatted="false">মন্তব্য লিখুন…</string>
+    <string name="ui_b_288" formatted="false">আরও মন্তব্য</string>
+    <string name="ui_b_312" formatted="false">আপনার রেটিং দিন</string>
+    <string name="ui_b_544" formatted="false">চালানোর মতো কোনো সোর্স নেই</string>
+    <string name="ui_b_507" formatted="false">প্লেব্যাক ব্যর্থ</string>
+    <string name="ui_b_508" formatted="false">অন্য স্ট্রিম বেছে নিন</string>
+    <string name="ui_b_354" formatted="false">সেরা স্ট্রিম খোঁজা হচ্ছে…</string>
+    <string name="ui_b_130" formatted="false">আপনি অফলাইনে</string>
+    <string name="ui_b_132" formatted="false">AniList বন্ধ আছে</string>
+    <string name="ui_b_596" formatted="false">ফলাফল লোড করা যায়নি</string>
+    <string name="ui_b_348" formatted="false">এখনও কিছু ডাউনলোড নেই। কোনো শো খুলে পর্বের পাশের ডাউনলোড আইকনে চাপুন।</string>
+    <string name="ui_b_342" formatted="false">ডাউনলোড মুছবেন?</string>
+    <string name="ui_b_215" formatted="false">আপডেট উপলব্ধ</string>
+    <string name="ui_b_518" formatted="false">পটভূমি</string>
+    <string name="ui_b_97" formatted="false">AniList যুক্ত করুন</string>
+    <string name="ui_b_364" formatted="false">এক্সটেনশন যোগ করুন</string>
+    <string name="ui_b_386" formatted="false">কোনো সোর্স ইনস্টল নেই।</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,7 +71,7 @@ fun BackgroundAnimationPicker(
                     Spacer(modifier = Modifier.height(12.dp))
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("Cancel", color = AnsuColors.Accent) }
+                    TextButton(onClick = onDismiss) { Text(tx(R.string.ui_set_ea478870), color = AnsuColors.Accent) }
                 }
             }
         }

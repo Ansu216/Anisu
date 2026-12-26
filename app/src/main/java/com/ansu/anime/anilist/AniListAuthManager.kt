@@ -9,6 +9,8 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.ansu.anime.BuildConfig
+import com.ansu.anime.ui.tv.TvLoginActivity
+import com.ansu.anime.ui.tv.isTv
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -30,6 +32,11 @@ class AniListAuthManager(private val context: Context) {
     val isLoggedIn: Boolean get() = _accessToken.value != null
 
     fun launchLogin() {
+        // TVs usually have no browser and no comfortable way to type a password: sign in from the phone instead.
+        if (context.isTv()) {
+            context.startActivity(Intent(context, TvLoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
         if (BuildConfig.ANILIST_CLIENT_ID.isBlank() || BuildConfig.ANILIST_CLIENT_ID.startsWith("YOUR_")) {
             Log.e("AniListAuth", "ANILIST_CLIENT_ID is still the placeholder; set it via -PANILIST_CLIENT_ID=<id> or app/build.gradle.kts")
         }
@@ -64,6 +71,12 @@ class AniListAuthManager(private val context: Context) {
         prefs.edit().putString(KEY_TOKEN, token).apply()
         _accessToken.value = token
         return true
+    }
+
+    /** A token handed over by the user's phone during TV sign-in. */
+    fun saveToken(token: String) {
+        prefs.edit().putString(KEY_TOKEN, token).apply()
+        _accessToken.value = token
     }
 
     fun logout() {

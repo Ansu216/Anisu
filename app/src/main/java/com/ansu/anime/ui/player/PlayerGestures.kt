@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -313,13 +315,13 @@ fun PlayerGestureLayer(
                                     lp.screenBrightness = brightnessLevel
                                     it.attributes = lp
                                 }
-                                showHud("Brightness ${(brightnessLevel * 100).roundToInt()}%")
+                                showHud(tx(R.string.ui_b_498, (brightnessLevel * 100).roundToInt()))
                             } else if (!leftSide && config.volume) {
                                 change.consume()
                                 volumeLevel = (volumeLevel + delta).coerceIn(0f, 1f)
                                 val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                                 audio.setStreamVolume(AudioManager.STREAM_MUSIC, (volumeLevel * max).roundToInt(), 0)
-                                showHud("Volume ${(volumeLevel * 100).roundToInt()}%")
+                                showHud(tx(R.string.ui_b_499, (volumeLevel * 100).roundToInt()))
                             }
                         },
                     )

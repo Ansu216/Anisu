@@ -49,6 +49,8 @@ import com.ansu.anime.ui.components.ApiOutageOverlay
 import com.ansu.anime.ui.components.UpdateBanner
 import com.ansu.anime.ui.navigation.AnsuNavGraph
 import com.ansu.anime.ui.navigation.Dest
+import com.ansu.anime.ui.tv.ProvideTvFocus
+import com.ansu.anime.ui.tv.isTv
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -86,6 +88,7 @@ class MainActivity : FragmentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(com.ansu.anime.data.prefs.LanguagePrefs.wrap(newBase))
+        com.ansu.anime.core.util.AppStrings.res = baseContext.resources
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,10 +96,13 @@ class MainActivity : FragmentActivity() {
         // Cast framework must start with the Activity (before the player opens), or it never sees the app come
         // to the foreground and its device discovery stays idle. Cloudstream does the same in MainActivity.onCreate.
         CastBootstrap.start(this)
-        requestNearbyDevicesPermissionIfNeeded()
+        val tv = isTv()
+        // A TV uses the tablet layout (side rail, wide banner, two-pane details).
+        if (tv) container.appearancePrefs.setTabletMode(true)
+        if (!tv) requestNearbyDevicesPermissionIfNeeded()
         enableEdgeToEdge()
         handleIntent(intent)
-        requestNotificationPermissionIfNeeded()
+        if (!tv) requestNotificationPermissionIfNeeded()
 
         // Automatic update check; a no-op when the user turned it off in Updates/About.
         container.updateManager.checkIfEnabled()
@@ -188,6 +194,7 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
+                ProvideTvFocus {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         // The whole app blurs behind the outage card (Android 12+; older versions just dim it).
@@ -292,6 +299,7 @@ class MainActivity : FragmentActivity() {
                             com.ansu.anime.ui.components.StartupAnimation(onFinished = { showStartup = false }, season = season)
                         }
                     }
+                }
                 }
             }
             }

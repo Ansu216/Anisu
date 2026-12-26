@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -100,7 +102,7 @@ internal fun CommentBody(raw: String, modifier: Modifier = Modifier) {
                         )
                     } else {
                         Text(
-                            text = "Spoiler, tap to show",
+                            text = tx(R.string.ui_b_275),
                             color = AnsuColors.TextSecondary,
                             fontSize = 13.sp,
                             modifier = Modifier
@@ -116,7 +118,7 @@ internal fun CommentBody(raw: String, modifier: Modifier = Modifier) {
                     if (revealed) {
                         AsyncImage(
                             model = part.url,
-                            contentDescription = "Picture in the comment",
+                            contentDescription = tx(R.string.ui_b_276),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .widthIn(max = 280.dp)
@@ -135,7 +137,7 @@ internal fun CommentBody(raw: String, modifier: Modifier = Modifier) {
                                 .background(AnsuColors.BackgroundElevated)
                                 .clickable { revealed = true },
                         ) {
-                            Text("Spoiler picture, tap to show", color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                            Text(tx(R.string.ui_b_277), color = AnsuColors.TextSecondary, fontSize = 13.sp)
                         }
                     }
                 }
@@ -154,7 +156,7 @@ private fun FullScreenPicture(url: String, onDismiss: () -> Unit) {
         ) {
             AsyncImage(
                 model = url,
-                contentDescription = "Picture",
+                contentDescription = tx(R.string.ui_b_278),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().padding(8.dp),
             )

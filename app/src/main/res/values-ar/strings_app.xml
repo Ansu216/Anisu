@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_b_5" formatted="false">إلغاء</string>
+    <string name="ui_b_35" formatted="false">رجوع</string>
+    <string name="ui_b_141" formatted="false">إغلاق</string>
+    <string name="ui_b_42" formatted="false">إعادة المحاولة</string>
+    <string name="ui_b_189" formatted="false">تنزيل</string>
+    <string name="ui_b_2" formatted="false">جارٍ التنزيل</string>
+    <string name="ui_b_179" formatted="false">تم التنزيل</string>
+    <string name="ui_b_343" formatted="false">حذف</string>
+    <string name="ui_b_316" formatted="false">حفظ</string>
+    <string name="ui_b_413" formatted="false">الإعدادات</string>
+    <string name="ui_b_436" formatted="false">الترجمة</string>
+    <string name="ui_b_534" formatted="false">الصوت</string>
+    <string name="ui_b_326" formatted="false">الحلقات</string>
+    <string name="ui_b_187" formatted="false">اللغة</string>
+    <string name="ui_b_219" formatted="false">تحديث</string>
+    <string name="ui_b_385" formatted="false">تثبيت</string>
+    <string name="ui_b_363" formatted="false">مثبّت</string>
+    <string name="ui_b_362" formatted="false">متاح</string>
+    <string name="ui_b_208" formatted="false">إعادة تعيين</string>
+    <string name="ui_b_204" formatted="false">مسح</string>
+    <string name="ui_b_611" formatted="false">سجل البحث</string>
+    <string name="ui_b_606" formatted="false">عوامل التصفية</string>
+    <string name="ui_b_591" formatted="false">التصنيفات</string>
+    <string name="ui_b_608" formatted="false">النتائج</string>
+    <string name="ui_b_332" formatted="false">مشاركة</string>
+    <string name="ui_b_203" formatted="false">الإشعارات</string>
+    <string name="ui_b_280" formatted="false">التعليقات</string>
+    <string name="ui_b_289" formatted="false">رد</string>
+    <string name="ui_b_299" formatted="false">إرسال</string>
+    <string name="ui_b_441" formatted="false">تشغيل</string>
+    <string name="ui_b_440" formatted="false">إيقاف مؤقت</string>
+    <string name="ui_b_422" formatted="false">مزامنة</string>
+    <string name="ui_b_106" formatted="false">النسخ الاحتياطي</string>
+    <string name="ui_b_120" formatted="false">استعادة</string>
+    <string name="ui_b_392" formatted="false">الكل</string>
+    <string name="ui_b_438" formatted="false">إيقاف</string>
+    <string name="ui_b_142" formatted="false">تم</string>
+    <string name="ui_b_16" formatted="false">متابعة المشاهدة</string>
+    <string name="ui_b_17" formatted="false">مشاهدتك التالية</string>
+    <string name="ui_b_398" formatted="false">أنمي جديد</string>
+    <string name="ui_b_399" formatted="false">أفلام جديدة</string>
+    <string name="ui_b_553" formatted="false">الجدول</string>
+    <string name="ui_b_336" formatted="false">الإعلان</string>
+    <string name="ui_b_325" formatted="false">فيلم</string>
+    <string name="ui_b_329" formatted="false">أفلام</string>
+    <string name="ui_b_324" formatted="false">إزالة</string>
+    <string name="ui_b_256" formatted="false">أعلمني</string>
+    <string name="ui_b_254" formatted="false">اقرأ المزيد</string>
+    <string name="ui_b_253" formatted="false">عرض أقل</string>
+    <string name="ui_b_330" formatted="false">المفضلة</string>
+    <string name="ui_b_180" formatted="false">تنزيل الحلقة</string>
+    <string name="ui_b_344" formatted="false">تنزيلاتك</string>
+    <string name="ui_b_597" formatted="false">لا توجد نتائج</string>
+    <string name="ui_b_129" formatted="false">حاول مجددًا</string>
+    <string name="ui_b_483" formatted="false">تخطي النهاية</string>
+    <string name="ui_b_493" formatted="false">سرعة التشغيل</string>
+    <string name="ui_b_467" formatted="false">الحلقة التالية</string>
+    <string name="ui_b_466" formatted="false">الحلقة السابقة</string>
+    <string name="ui_b_462" formatted="false">قفل التحكم</string>
+    <string name="ui_b_607" formatted="false">الرائج الآن</string>
+    <string name="ui_b_231" formatted="false">المساهمون</string>
+    <string name="ui_b_495" formatted="false">محدد</string>
+    <string name="ui_b_7" formatted="false">اكتمل التنزيل</string>
+    <string name="ui_b_9" formatted="false">فشل التنزيل</string>
+    <string name="ui_b_237" formatted="false">تم تنزيلها مسبقًا</string>
+    <string name="ui_b_239" formatted="false">بدأ التنزيل</string>
+    <string name="ui_b_241" formatted="false">لا توجد حلقات بعد</string>
+    <string name="ui_b_248" formatted="false">تم وضع علامة كمشاهَدة</string>
+    <string name="ui_b_287" formatted="false">لا توجد تعليقات بعد. كن أول من يكتب.</string>
+    <string name="ui_b_286" formatted="false">تعذّر تحميل التعليقات.</string>
+    <string name="ui_b_298" formatted="false">اكتب تعليقًا…</string>
+    <string name="ui_b_288" formatted="false">تحميل المزيد من التعليقات</string>
+    <string name="ui_b_312" formatted="false">أضف تقييمك</string>
+    <string name="ui_b_544" formatted="false">لا توجد مصادر قابلة للتشغيل</string>
+    <string name="ui_b_507" formatted="false">فشل التشغيل</string>
+    <string name="ui_b_508" formatted="false">اختر بثًا آخر</string>
+    <string name="ui_b_354" formatted="false">جارٍ البحث عن أفضل بث…</string>
+    <string name="ui_b_130" formatted="false">أنت غير متصل</string>
+    <string name="ui_b_132" formatted="false">AniList متوقف</string>
+    <string name="ui_b_596" formatted="false">تعذّر تحميل النتائج</string>
+    <string name="ui_b_348" formatted="false">لا تنزيلات بعد. افتح عملًا واضغط أيقونة التنزيل بجانب الحلقة.</string>
+    <string name="ui_b_342" formatted="false">حذف التنزيل؟</string>
+    <string name="ui_b_215" formatted="false">يتوفر تحديث</string>
+    <string name="ui_b_518" formatted="false">الخلفية</string>
+    <string name="ui_b_97" formatted="false">ربط AniList</string>
+    <string name="ui_b_364" formatted="false">إضافة ملحق</string>
+    <string name="ui_b_386" formatted="false">لا توجد مصادر مثبّتة.</string>
+</resources>

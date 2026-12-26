@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.extensions
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -240,7 +242,7 @@ internal fun installedLine(row: InstalledSource): androidx.compose.ui.text.Annot
     if (row.adult) appendAdultTag(isFirst = false)
     if (row.hasUpdate) {
         append(" · ")
-        withStyle(SpanStyle(color = AnsuColors.Accent)) { append("Update available") }
+        withStyle(SpanStyle(color = AnsuColors.Accent)) { append(tx(R.string.ui_b_215)) }
     }
     if (!row.enabled) {
         append(" · ")
@@ -307,8 +309,8 @@ internal fun InstalledSourceCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     // Verify takes Test's place while the site wants a captcha; once it is solved the site check
                     // runs again, needsVerification turns false and Test comes back.
-                    if (needsVerification) OutlineAction("Verify", onClick = onVerify, minWidth = 72.dp)
-                    else OutlineAction("Test", onClick = onTest, loading = testing)
+                    if (needsVerification) OutlineAction(tx(R.string.ui_b_367), onClick = onVerify, minWidth = 72.dp)
+                    else OutlineAction(tx(R.string.ui_b_368), onClick = onTest, loading = testing)
                 }
             }
         },
@@ -350,7 +352,7 @@ internal fun AddExtensionCardContent(
     onDone: () -> Unit,
 ) {
     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-        Text("Add extension", style = MaterialTheme.typography.titleLarge, color = AnsuColors.TextPrimary, fontWeight = FontWeight.SemiBold)
+        Text(tx(R.string.ui_b_364), style = MaterialTheme.typography.titleLarge, color = AnsuColors.TextPrimary, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(
@@ -364,20 +366,20 @@ internal fun AddExtensionCardContent(
             OutlineAction("Add", onClick = onAdd, enabled = url.isNotBlank(), loading = adding, minWidth = 64.dp)
         }
         Text(
-            message ?: "Anisu provides no repos. Only add ones you trust and are allowed to use.",
+            message ?: tx(R.string.ui_b_369),
             style = MaterialTheme.typography.bodySmall,
             color = if (failed) AnsuColors.Error else AnsuColors.TextSecondary,
             modifier = Modifier.padding(start = 6.dp, top = 8.dp),
         )
         Spacer(Modifier.height(18.dp))
-        Text("Your extensions", style = MaterialTheme.typography.labelLarge, color = AnsuColors.TextSecondary, modifier = Modifier.padding(start = 6.dp))
+        Text(tx(R.string.ui_b_370), style = MaterialTheme.typography.labelLarge, color = AnsuColors.TextSecondary, modifier = Modifier.padding(start = 6.dp))
         Spacer(Modifier.height(8.dp))
         val shape = RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier.fillMaxWidth().clip(shape).border(BorderStroke(1.dp, AnsuColors.StrokeGlass), shape),
         ) {
             if (repoUrls.isEmpty()) {
-                Text("No repos added yet.", color = AnsuColors.TextSecondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
+                Text(tx(R.string.ui_b_371), color = AnsuColors.TextSecondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
             }
             repoUrls.forEachIndexed { index, repoUrl ->
                 if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(AnsuColors.StrokeGlass))
@@ -417,14 +419,14 @@ internal fun AddExtensionCardContent(
                         modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).clickable { onRepoRemove(repoUrl) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Remove repo", tint = AnsuColors.TextSecondary, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Outlined.Delete, contentDescription = tx(R.string.ui_b_372), tint = AnsuColors.TextSecondary, modifier = Modifier.size(22.dp))
                     }
                 }
             }
         }
         Spacer(Modifier.height(16.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            OutlineAction("Done", onClick = onDone, minWidth = 96.dp)
+            OutlineAction(tx(R.string.ui_b_142), onClick = onDone, minWidth = 96.dp)
         }
     }
 }
@@ -438,7 +440,7 @@ internal fun UpdateCardContent(
     onNotNow: () -> Unit,
 ) {
     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-        Text("Update sources", style = MaterialTheme.typography.titleLarge, color = AnsuColors.TextPrimary, fontWeight = FontWeight.SemiBold)
+        Text(tx(R.string.ui_b_365), style = MaterialTheme.typography.titleLarge, color = AnsuColors.TextPrimary, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(14.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             updates.forEach { item ->
@@ -448,7 +450,7 @@ internal fun UpdateCardContent(
                     subtitle = plainLine("v${item.fromVersion} → v${item.available.entry.version}", item.available.entry.lang),
                     trailing = {
                         OutlineAction(
-                            "Update",
+                            tx(R.string.ui_b_219),
                             onClick = { onUpdate(item) },
                             loading = item.packageName in updatingPkgs,
                             enabled = updatingPkgs.isEmpty(),
@@ -459,8 +461,8 @@ internal fun UpdateCardContent(
         }
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlineAction("Not now", onClick = onNotNow, modifier = Modifier.weight(1f))
-            OutlineAction("Update all", onClick = onUpdateAll, enabled = updatingPkgs.isEmpty(), modifier = Modifier.weight(1f))
+            OutlineAction(tx(R.string.ui_b_373), onClick = onNotNow, modifier = Modifier.weight(1f))
+            OutlineAction(tx(R.string.ui_b_374), onClick = onUpdateAll, enabled = updatingPkgs.isEmpty(), modifier = Modifier.weight(1f))
         }
     }
 }
@@ -545,19 +547,19 @@ internal fun ExtensionActionOverlay(
     BackHandler(enabled = true) { close() }
 
     val entries = buildList {
-        if (row.settings != null || row.pluginSettings != null) add(MenuEntry("Configuration", Icons.Outlined.Settings, AnsuColors.TextPrimary) { close { onConfigure(row) } })
+        if (row.settings != null || row.pluginSettings != null) add(MenuEntry(tx(R.string.ui_b_375), Icons.Outlined.Settings, AnsuColors.TextPrimary) { close { onConfigure(row) } })
         if (row.source.canVerify && row.source?.baseUrl?.startsWith("http") == true) {
-            add(MenuEntry("Verify in browser", Icons.Outlined.VerifiedUser, AnsuColors.TextPrimary) { close { onVerify(row) } })
+            add(MenuEntry(tx(R.string.ui_b_376), Icons.Outlined.VerifiedUser, AnsuColors.TextPrimary) { close { onVerify(row) } })
         }
         add(
             MenuEntry(
-                if (row.enabled) "Disable" else "Enable",
+                if (row.enabled) tx(R.string.ui_b_377) else tx(R.string.ui_b_378),
                 if (row.enabled) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                 AnsuColors.TextPrimary,
             ) { close { onToggleEnabled(row) } },
         )
         if (row.packageName != null) {
-            val label = if (row.sourcesInPackage > 1) "Delete extension (${row.sourcesInPackage} sources)" else "Delete source"
+            val label = if (row.sourcesInPackage > 1) tx(R.string.ui_b_379, row.sourcesInPackage) else tx(R.string.ui_b_380)
             add(MenuEntry(label, Icons.Outlined.Delete, AnsuColors.Error) { startDelete() })
         }
     }

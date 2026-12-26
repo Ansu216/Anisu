@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.about
 
+import com.ansu.anime.core.util.tx
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import android.content.Intent
@@ -177,10 +178,10 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
             topBar = {
                 FadingTopAppBar(
                     backdrop = topBackdrop,
-                    title = { Text("About") },
+                    title = { Text(tx(R.string.ui_set_8f7f4c1c)) },
                     navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                         BouncyIconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                         }
                     },
                 )
@@ -209,11 +210,11 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                             logoTaps >= 7 -> {
                                 logoTaps = 0
                                 if (allUnlocked) {
-                                    showToast("Hidden options are already enabled")
+                                    showToast(tx(R.string.ui_set_96155d79))
                                 } else {
                                     container.playerPrefs.unlockCast()
                                     container.appearancePrefs.unlockTablet()
-                                    showToast("Cast and Tablet mode unlocked. Find them in Appearance (Player and Layout)")
+                                    showToast(tx(R.string.ui_set_5e3982b0))
                                 }
                             }
                             logoTaps >= 4 && !allUnlocked -> showToast("${7 - logoTaps} more taps to unlock hidden options")
@@ -225,7 +226,7 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                     },
                 )
 
-                GlassGroupLabel("The developer")
+                GlassGroupLabel(tx(R.string.ui_set_e8eedff9))
                 GlassGroup {
                     DeveloperRow(onClick = {
                         container.diagnostics.log(LogCategory.CLICK, "About → developer profile opened")
@@ -237,12 +238,12 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                     })
                 }
 
-                GlassGroupLabel("Support")
+                GlassGroupLabel(tx(R.string.ui_set_db5eb841))
                 GlassGroup {
                     GlassRow(
                         icon = Icons.Filled.Favorite,
-                        title = "Support Anisu",
-                        description = "Star the repo, join the channel",
+                        title = tx(R.string.ui_set_b1a89c83),
+                        description = tx(R.string.ui_set_d78a833e),
                         showDivider = false,
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -258,12 +259,12 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                     )
                 }
 
-                GlassGroupLabel("Links")
+                GlassGroupLabel(tx(R.string.ui_set_bd908db5))
                 GlassGroup {
                     GlassRow(
                         icon = Icons.Filled.Link,
-                        title = "Anisu Community",
-                        description = "Telegram, Discord, repository, licence, issues",
+                        title = tx(R.string.ui_set_2c19ac87),
+                        description = tx(R.string.ui_set_d907b332),
                         showDivider = false,
                         trailing = { LinkChevron() },
                         onClick = {
@@ -275,12 +276,12 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
 
                 // The release/nightly counters end the page, under The project, as they did in 1.0.3.
                 // The version row moved to Updates: that is where the seven taps now live.
-                GlassGroupLabel("The project")
+                GlassGroupLabel(tx(R.string.ui_set_784e95e9))
                 GlassGroup {
                     GlassRow(
                         icon = Icons.Filled.Download,
-                        title = "Downloads",
-                        description = "APK downloads from every release",
+                        title = tx(R.string.ui_set_c20c35ef),
+                        description = tx(R.string.ui_set_54267002),
                         trailing = { CounterValue(stats?.downloads, statsLoading) },
                         showDivider = false,
                         onClick = {
@@ -291,8 +292,8 @@ fun AboutScreen(container: AppContainer, navController: NavHostController) {
                     if (onNightly) {
                         GlassRow(
                             icon = Icons.Filled.Download,
-                            title = "Nightly Downloads",
-                            description = "Nightly builds downloaded through the app",
+                            title = tx(R.string.ui_set_df27a07c),
+                            description = tx(R.string.ui_set_934b9970),
                             trailing = { CounterValue(nightlyDownloads, nightlyLoading) },
                             onClick = {
                                 container.diagnostics.log(LogCategory.CLICK, "About → nightly builds opened")
@@ -408,7 +409,7 @@ private fun HeroCard(season: SeasonalTheme?, onLogoTap: () -> Unit, onGithub: ()
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_github),
-                        contentDescription = "GitHub repository",
+                        contentDescription = tx(R.string.ui_set_4a6c7893),
                         modifier = Modifier.size(22.dp),
                     )
                 }
@@ -437,7 +438,7 @@ private fun DeveloperRow(onClick: () -> Unit) {
             Icon(Icons.Filled.Person, contentDescription = null, tint = AnsuColors.TextTertiary, modifier = Modifier.size(22.dp))
             AsyncImage(
                 model = "https://github.com/$DEVELOPER_HANDLE.png?size=200",
-                contentDescription = "Developer avatar",
+                contentDescription = tx(R.string.ui_set_0bea6ccf),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -475,7 +476,7 @@ private fun LeadDeveloperBadge() {
             Icon(Icons.Filled.Check, contentDescription = null, tint = AnsuColors.OnAccent, modifier = Modifier.size(11.dp))
         }
         Spacer(Modifier.width(6.dp))
-        Text("Lead developer", color = AnsuColors.TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(tx(R.string.ui_set_c6e6c4c8), color = AnsuColors.TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -484,8 +485,8 @@ private fun LeadDeveloperBadge() {
 private fun ContributorsRow(onClick: () -> Unit) {
     GlassRow(
         icon = Icons.Filled.Group,
-        title = "Contributors",
-        description = "Who builds and tests Anisu",
+        title = tx(R.string.ui_set_96858cb1),
+        description = tx(R.string.ui_set_4de6d1d7),
         onClick = onClick,
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -598,7 +599,7 @@ private fun LinksOverlay(
                 ) {
                     RotatingCookieBadge()
                     Text(
-                        text = "Anisu Community",
+                        text = tx(R.string.ui_set_2c19ac87),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = AnsuColors.TextPrimary,
@@ -606,7 +607,7 @@ private fun LinksOverlay(
                         modifier = Modifier.padding(top = 16.dp),
                     )
                     Text(
-                        text = "The code, the builds, the licence and the place we hang out.",
+                        text = tx(R.string.ui_set_98e96919),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AnsuColors.TextSecondary,
                         textAlign = TextAlign.Center,
@@ -624,7 +625,7 @@ private fun LinksOverlay(
                             )
                         },
                         trailing = { LinkChevron() },
-                        onClick = { onOpen(TELEGRAM_URL, "Telegram opened") },
+                        onClick = { onOpen(TELEGRAM_URL, tx(R.string.ui_set_16ffeefb)) },
                     )
                     GlassRow(
                         title = "Discord",
@@ -637,10 +638,10 @@ private fun LinksOverlay(
                             )
                         },
                         trailing = { LinkChevron() },
-                        onClick = { onOpen(DISCORD_URL, "Discord opened") },
+                        onClick = { onOpen(DISCORD_URL, tx(R.string.ui_set_c5a57bcd)) },
                     )
                     GlassRow(
-                        title = "Repository",
+                        title = tx(R.string.ui_set_33fcf2b3),
                         description = REPO_URL.removePrefix("https://"),
                         leading = { GithubBadge() },
                         trailing = { LinkChevron() },
@@ -648,14 +649,14 @@ private fun LinksOverlay(
                     )
                     GlassRow(
                         icon = Icons.Filled.Gavel,
-                        title = "License",
-                        description = "GNU GPLv3 · read inside the app",
+                        title = tx(R.string.ui_set_794df379),
+                        description = tx(R.string.ui_set_x_gpl),
                         trailing = { Text("›", color = AnsuColors.TextTertiary, fontSize = 20.sp) },
                         onClick = onLicense,
                     )
                     GlassRow(
                         icon = Icons.Filled.BugReport,
-                        title = "Report an issue",
+                        title = tx(R.string.ui_set_1ed0e75e),
                         description = ISSUES_URL.removePrefix("https://"),
                         trailing = { LinkChevron() },
                         onClick = { onOpen(ISSUES_URL, "issue tracker opened") },
@@ -666,7 +667,7 @@ private fun LinksOverlay(
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = AnsuColors.TextPrimary),
                         modifier = Modifier.fillMaxWidth().padding(top = 14.dp).height(52.dp),
                     ) {
-                        Text("Close", fontWeight = FontWeight.Bold)
+                        Text(tx(R.string.ui_set_d3d2e617), fontWeight = FontWeight.Bold)
                     }
                 }
             }

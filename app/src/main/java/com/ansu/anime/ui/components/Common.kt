@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.ui.tv.tvReturnFocus
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.statusBarsPadding
 import com.ansu.anime.data.notify.NotificationEntry
@@ -153,7 +156,7 @@ fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> U
                 )
                 androidx.compose.material3.Icon(
                     imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "See all $title",
+                    contentDescription = tx(R.string.ui_b_165, title),
                     tint = AnsuColors.Accent,
                     modifier = Modifier.size(20.dp),
                 )
@@ -210,7 +213,7 @@ fun PagedPosterRow(
                         BouncyIconButton(onClick = onLoadMore) {
                             Icon(
                                 imageVector = Icons.Filled.Refresh,
-                                contentDescription = "Retry loading more",
+                                contentDescription = tx(R.string.ui_b_166),
                                 tint = AnsuColors.TextPrimary,
                             )
                         }
@@ -229,7 +232,7 @@ fun PagedPosterRow(
 
 @Composable
 fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).hoverLift().pressBounce(0.94f).clickable(onClick = onClick)) {
+    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).aniEntrance().hoverLift().pressBounce(0.94f).tvReturnFocus(anime.id).clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -367,7 +370,7 @@ fun ContinueWatchingThumbnail(
         if (!overlayCard) {
             Icon(
                 imageVector = Icons.Filled.PlayArrow,
-                contentDescription = "Resume",
+                contentDescription = tx(R.string.ui_b_167),
                 tint = AnsuColors.TextPrimary,
                 modifier = Modifier.align(Alignment.Center).size(36.dp * scale),
             )
@@ -375,7 +378,7 @@ fun ContinueWatchingThumbnail(
 
         // Glass chip, top right: "Next Up", the air countdown, or the time left in the episode.
         val chipText: String? = when (info) {
-            is ResumeCardInfo.NextUp -> "Next Up"
+            is ResumeCardInfo.NextUp -> tx(R.string.ui_b_168)
             is ResumeCardInfo.Countdown -> rememberAirText(info.airAtMs)
             is ResumeCardInfo.Remaining -> formatTimeLeft(info.secondsLeft)
             else -> null
@@ -441,7 +444,7 @@ fun ContinueWatchingCard(
                 scaleY = pressScale
                 alpha = if (hidden) 0f else 1f
             }
-            .combinedClickable(
+            .tvReturnFocus(entry.anilistId).combinedClickable(
                 interactionSource = interaction,
                 indication = null,
                 onClick = {
@@ -479,7 +482,7 @@ fun ContinueWatchingCard(
                 else -> entry.episodeNumber
             }
             Text(
-                text = com.ansu.anime.ui.components.decodingNumbers("Episode ${shownEpisode.formatEpisodeNumber()}"),
+                text = com.ansu.anime.ui.components.decodingNumbers(tx(R.string.ui_b_169, shownEpisode.formatEpisodeNumber())),
                 style = MaterialTheme.typography.labelSmall,
                 color = AnsuColors.TextTertiary,
             )
@@ -667,7 +670,11 @@ fun HeroCarousel(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .statusBarsPadding()
-                        .padding(top = 8.dp, start = 16.dp, end = 16.dp),
+                        .padding(
+                            top = 8.dp,
+                            start = 16.dp,
+                            end = if (LocalTabletMode.current && LocalTabletRailRight.current) 16.dp + TabletRailWidth else 16.dp,
+                        ),
                 )
             }
         }
@@ -845,7 +852,12 @@ private fun HeroSlide(
                 modifier = Modifier
                     // Glides from the left edge to the right one (or back) with the mirror value.
                     .align(androidx.compose.ui.BiasAlignment(horizontalBias = -1f + 2f * mirror, verticalBias = 1f))
-                    .padding(start = 40.dp, end = 40.dp, bottom = 28.dp)
+                    // Clear of the side rail, which now floats over the banner's edge.
+                    .padding(
+                        start = if (railRight) 40.dp else 40.dp + TabletRailWidth,
+                        end = if (railRight) 40.dp + TabletRailWidth else 40.dp,
+                        bottom = 28.dp,
+                    )
                     // Dims at the middle of the glide, where the text flips to the other alignment, so that flip is not seen.
                     .graphicsLayer { alpha = (1f - abs(offset) * 0.6f) * (0.3f + 0.7f * abs(1f - 2f * mirror)) },
             )
@@ -855,7 +867,7 @@ private fun HeroSlide(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = if (tablet) 24.dp + TabletRailWidth else 24.dp)
                 .padding(bottom = 12.dp)
                 .graphicsLayer { alpha = 1f - abs(offset) * 0.6f },
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -890,14 +902,14 @@ private fun HeroSlide(
                     shape = RoundedCornerShape(24.dp),
                     contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
                 ) {
-                    Text("View Details", color = AnsuColors.OnAccent, fontWeight = FontWeight.Bold)
+                    Text(tx(R.string.ui_b_170), color = AnsuColors.OnAccent, fontWeight = FontWeight.Bold)
                 }
                 HeavyGlassCard(modifier = Modifier.size(48.dp), shape = CircleShape, tintAlpha = 0.5f) {
                     BouncyIconButton(onClick = { onToggleFavourite() }, modifier = Modifier.fillMaxSize()) {
                         com.ansu.anime.ui.components.PopHeart(
                             liked = isLiked,
                             icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            description = if (isLiked) "Unlike" else "Like",
+                            description = if (isLiked) tx(R.string.ui_b_171) else tx(R.string.ui_b_172),
                             tint = AnsuColors.TextPrimary,
                         )
                     }
@@ -939,7 +951,7 @@ private fun TabletHeroInfo(
         )
         val meta = listOfNotNull(
             anime.releaseYear?.toString(),
-            anime.episodes?.takeIf { it > 0 }?.let { if (it == 1) "1 episode" else "$it episodes" },
+            anime.episodes?.takeIf { it > 0 }?.let { if (it == 1) tx(R.string.ui_b_173) else "$it episodes" },
             anime.rating?.takeIf { it > 0.0 }?.let { "★ " + String.format(java.util.Locale.US, "%.1f", it) },
             anime.ageRating,
         )
@@ -994,14 +1006,14 @@ private fun TabletHeroInfo(
                 shape = RoundedCornerShape(24.dp),
                 contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
             ) {
-                Text("View Details", color = AnsuColors.OnAccent, fontWeight = FontWeight.Bold)
+                Text(tx(R.string.ui_b_170), color = AnsuColors.OnAccent, fontWeight = FontWeight.Bold)
             }
             HeavyGlassCard(modifier = Modifier.size(48.dp), shape = CircleShape, tintAlpha = 0.5f) {
                 BouncyIconButton(onClick = { onToggleFavourite() }, modifier = Modifier.fillMaxSize()) {
                     com.ansu.anime.ui.components.PopHeart(
                         liked = isLiked,
                         icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        description = if (isLiked) "Unlike" else "Like",
+                        description = if (isLiked) tx(R.string.ui_b_171) else tx(R.string.ui_b_172),
                         tint = AnsuColors.TextPrimary,
                     )
                 }
@@ -1011,7 +1023,7 @@ private fun TabletHeroInfo(
                 BouncyIconButton(onClick = { onToggleSave() }, modifier = Modifier.fillMaxSize()) {
                     Icon(
                         imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = if (isSaved) "Remove from Planning" else "Save to Planning",
+                        contentDescription = if (isSaved) tx(R.string.ui_b_174) else tx(R.string.ui_b_175),
                         tint = AnsuColors.TextPrimary,
                     )
                 }
@@ -1251,7 +1263,7 @@ fun StatItem(
 /** A clickable person card used for both the Characters and Staff grids on the details page. */
 @Composable
 fun PersonCard(imageUrl: String?, name: String, role: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(88.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier = modifier.width(88.dp).tvReturnFocus(name).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(88.dp)

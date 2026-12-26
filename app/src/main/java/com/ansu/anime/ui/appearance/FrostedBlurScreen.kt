@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -38,10 +40,10 @@ fun FrostedBlurScreen(container: AppContainer, navController: NavHostController)
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Frosted blur") },
+                title = { Text(tx(R.string.ui_set_499084a5)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -57,15 +59,15 @@ fun FrostedBlurScreen(container: AppContainer, navController: NavHostController)
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("Frosted glass")
+            GlassGroupLabel(tx(R.string.ui_set_1c9f0cb2))
             com.ansu.anime.ui.components.GlassFineTuneCard()
 
-            GlassGroupLabel("Reset")
+            GlassGroupLabel(tx(R.string.ui_set_526d688f))
             GlassGroup {
-                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset frosted blur?", "Your glass tuning goes back to default.") { com.ansu.anime.ui.components.GlassTuning.resetToPixelOsDefaults(context) }
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm(tx(R.string.ui_set_395f7b97), tx(R.string.ui_set_d420d378)) { com.ansu.anime.ui.components.GlassTuning.resetToPixelOsDefaults(context) }
                 GlassRow(
-                    title = "Reset frosted blur",
-                    description = "Glass back to the default tuning",
+                    title = tx(R.string.ui_set_3aa01c57),
+                    description = tx(R.string.ui_set_97c64eaf),
                     showDivider = false,
                     onClick = askReset,
                 )

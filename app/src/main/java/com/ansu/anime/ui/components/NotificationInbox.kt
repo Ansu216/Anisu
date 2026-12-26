@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.Animatable
@@ -108,7 +110,7 @@ fun NotificationInbox(
                 ) {
                     Icon(
                         imageVector = if (unread > 0) Icons.Filled.Notifications else Icons.Outlined.NotificationsNone,
-                        contentDescription = "Notifications",
+                        contentDescription = tx(R.string.ui_b_203),
                         tint = AnsuColors.TextPrimary,
                         modifier = Modifier.size(20.dp),
                     )
@@ -183,7 +185,7 @@ fun NotificationInboxOverlay() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Notifications",
+                        text = tx(R.string.ui_b_203),
                         color = AnsuColors.TextPrimary,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
@@ -191,13 +193,13 @@ fun NotificationInboxOverlay() {
                     )
                     if (entries.isNotEmpty()) {
                         TextButton(onClick = { InboxOverlayState.onClear() }) {
-                            Text("Clear", color = AnsuColors.TextSecondary, fontSize = 14.sp)
+                            Text(tx(R.string.ui_b_204), color = AnsuColors.TextSecondary, fontSize = 14.sp)
                         }
                     }
                     BouncyIconButton(onClick = { InboxOverlayState.close() }, modifier = Modifier.size(44.dp)) {
                         Icon(
                             imageVector = Icons.Filled.Close,
-                            contentDescription = "Close notifications",
+                            contentDescription = tx(R.string.ui_b_205),
                             tint = AnsuColors.TextPrimary,
                             modifier = Modifier.size(24.dp),
                         )
@@ -209,9 +211,9 @@ fun NotificationInboxOverlay() {
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("Nothing yet", color = AnsuColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                        Text(tx(R.string.ui_b_206), color = AnsuColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            text = "Releases and new episodes of shows you follow or are watching will show up here.",
+                            text = tx(R.string.ui_b_207),
                             color = AnsuColors.TextSecondary,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,

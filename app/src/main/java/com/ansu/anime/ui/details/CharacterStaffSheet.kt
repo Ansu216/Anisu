@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.anilist.AniListCharacter
 import com.ansu.anime.anilist.AniListStaffMember
 
@@ -15,7 +17,7 @@ sealed class PersonDetail {
     data class Character(val source: AniListCharacter) : PersonDetail() {
         override val name get() = source.name
         override val imageUrl get() = source.imageUrl
-        override val subtitle get() = listOfNotNull(source.role.lowercase().replaceFirstChar { it.uppercase() }, source.voiceActorName?.let { "VA: $it" })
+        override val subtitle get() = listOfNotNull(source.role.lowercase().replaceFirstChar { it.uppercase() }, source.voiceActorName?.let { tx(R.string.ui_b_236, it) })
             .joinToString(" · ")
         override val bio get() = source.description
     }

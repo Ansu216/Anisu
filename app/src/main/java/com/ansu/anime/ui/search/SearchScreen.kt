@@ -2,6 +2,13 @@
 
 package com.ansu.anime.ui.search
 
+import com.ansu.anime.ui.tv.tvReturnFocus
+import com.ansu.anime.ui.tv.isTv
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.foundation.border
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.PosterGridSkeleton
 import com.ansu.anime.ui.components.tabletEnter
@@ -372,6 +379,66 @@ fun SearchScreen(
         onAnimeSelected(anime)
     }
 
+    val filterSheet: @androidx.compose.runtime.Composable () -> Unit = {
+        if (showFilters) {
+            SearchFilterSheet(
+                filters = filters,
+                sources = searchableSources.let { all ->
+                    val sameName = all.groupingBy { it.name }.eachCount()
+                    all.map { source ->
+                        source.id to if ((sameName[source.name] ?: 0) > 1 && source.lang.isNotBlank()) "${source.name} (${source.lang})" else source.name
+                    }
+                },
+                sourceIds = sourceIds,
+                onApply = { newFilters, newSources ->
+                    filters = newFilters
+                    container.appearancePrefs.setSearchSources(newSources)
+                    showFilters = false
+                },
+                onDismiss = { showFilters = false },
+            )
+        }
+    }
+
+    val tvContext = androidx.compose.ui.platform.LocalContext.current
+    if (remember { tvContext.isTv() }) {
+        TvSearch(
+            query = query,
+            onQueryChange = { query = it },
+            mode = panelMode,
+            onMode = { session.panelMode = it },
+            history = history,
+            onRemoveHistory = historyStore::remove,
+            onClearHistory = historyStore::clear,
+            suggestions = if (panelMode == SearchPanelMode.ANIME) suggestions else emptyList(),
+            results = results,
+            people = people,
+            onOpenPerson = openPerson,
+            filtersOn = filters.isActive || sourceIds.isNotEmpty(),
+            onFilters = { showFilters = true },
+            status = if (panelMode == SearchPanelMode.ANIME) {
+                when {
+                    isLoading -> "Searching"
+                    failed -> "Search failed. Change the text to try again"
+                    results.isEmpty() -> "No results"
+                    else -> null
+                }
+            } else {
+                when {
+                    typedNow.length < 2 -> "Type at least two letters"
+                    peopleLoading -> "Searching"
+                    peopleFailed -> "Search failed. Change the text to try again"
+                    people.isEmpty() -> "No results"
+                    else -> null
+                }
+            },
+            gridState = gridState,
+            onOpen = openResult,
+        )
+        filterSheet()
+        return
+    }
+
     val density = LocalDensity.current
     var chipRowsHeight by remember { mutableStateOf(0.dp) }
 
@@ -417,14 +484,14 @@ fun SearchScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         com.ansu.anime.ui.components.ErrorGlassCard(
-                            title = "Couldn't load results",
-                            message = "Check your connection and try again.",
+                            title = tx(R.string.ui_b_596),
+                            message = tx(R.string.ui_b_397),
                             onRetry = { retryTick += 1 },
                         )
                     }
                     results.isEmpty() -> MessageState(
-                        title = "No results found",
-                        body = "Try a different title or loosen some filters.",
+                        title = tx(R.string.ui_b_597),
+                        body = tx(R.string.ui_b_598),
                     )
                     // Tablet mode: the grid fits as many posters as the width allows, and list mode becomes two columns.
                     isGrid || com.ansu.anime.ui.components.LocalTabletMode.current -> LazyVerticalGrid(
@@ -528,7 +595,7 @@ fun SearchScreen(
                             ) {
                                 items(sourceIds.toList()) { id ->
                                     val name = searchableSources.firstOrNull { it.id == id }?.name.orEmpty()
-                                    RemovableChip(label = "Source: $name", onRemove = { container.appearancePrefs.setSearchSources(sourceIds - id) })
+                                    RemovableChip(label = tx(R.string.ui_b_599, name), onRemove = { container.appearancePrefs.setSearchSources(sourceIds - id) })
                                 }
                             }
                         }
@@ -544,7 +611,7 @@ fun SearchScreen(
                                 }
                                 item {
                                     TextButton(onClick = { filters = AniListSearchFilters() }) {
-                                        Text("Clear all", color = AnsuColors.TextSecondary)
+                                        Text(tx(R.string.ui_b_600), color = AnsuColors.TextSecondary)
                                     }
                                 }
                             }
@@ -575,9 +642,9 @@ fun SearchScreen(
                   onClear = { query = "" },
                   onSearch = { if (panelMode == SearchPanelMode.ANIME) submit() else { historyStore.add(query); focusManager.clearFocus() } },
                   hint = when (panelMode) {
-                      SearchPanelMode.ANIME -> "Search anime..."
-                      SearchPanelMode.CHARACTERS -> "Search characters..."
-                      SearchPanelMode.STAFF -> "Search staff..."
+                      SearchPanelMode.ANIME -> tx(R.string.ui_b_601)
+                      SearchPanelMode.CHARACTERS -> tx(R.string.ui_b_602)
+                      SearchPanelMode.STAFF -> tx(R.string.ui_b_603)
                   },
                   searching = searching,
                   onBack = { closeSearch() },
@@ -598,7 +665,7 @@ fun SearchScreen(
                   // The icon shows the view you will switch TO: a grid while in list view, and vice versa.
                   GlassIconButton(
                       icon = if (isGrid) Icons.AutoMirrored.Filled.ViewList else Icons.Filled.GridView,
-                      contentDescription = if (isGrid) "Switch to list view" else "Switch to grid view",
+                      contentDescription = if (isGrid) tx(R.string.ui_b_604) else tx(R.string.ui_b_605),
                       onClick = { container.appearancePrefs.setSearchGrid(!isGrid) },
                       backdrop = backdrop,
                       group = pressGroup,
@@ -613,7 +680,7 @@ fun SearchScreen(
               ) {
                   GlassIconButton(
                       icon = Icons.Filled.Tune,
-                      contentDescription = "Filters",
+                      contentDescription = tx(R.string.ui_b_606),
                       badgeCount = filters.activeCount,
                       backdrop = backdrop,
                       group = pressGroup,
@@ -629,31 +696,14 @@ fun SearchScreen(
         }
     }
 
-    if (showFilters) {
-        SearchFilterSheet(
-            filters = filters,
-            sources = searchableSources.let { all ->
-                val sameName = all.groupingBy { it.name }.eachCount()
-                all.map { source ->
-                    source.id to if ((sameName[source.name] ?: 0) > 1 && source.lang.isNotBlank()) "${source.name} (${source.lang})" else source.name
-                }
-            },
-            sourceIds = sourceIds,
-            onApply = { newFilters, newSources ->
-                filters = newFilters
-                container.appearancePrefs.setSearchSources(newSources)
-                showFilters = false
-            },
-            onDismiss = { showFilters = false },
-        )
-    }
+    filterSheet()
 }
 
 /** Small heading above the results: "Trending now" on the landing state, otherwise "Results". */
 @Composable
 private fun ResultsHeader(isTrending: Boolean) {
     Text(
-        text = if (isTrending) "Trending now" else "Results",
+        text = if (isTrending) tx(R.string.ui_b_607) else tx(R.string.ui_b_608),
         style = MaterialTheme.typography.titleMedium,
         color = AnsuColors.TextPrimary,
         fontWeight = FontWeight.Bold,
@@ -672,11 +722,28 @@ private fun SearchField(
     onBack: () -> Unit,
     onFocused: () -> Unit,
     backdrop: BackdropState? = null,
-    hint: String = "Search anime...",
+    hint: String = tx(R.string.ui_b_601),
     modifier: Modifier = Modifier,
 ) {
     val rising = com.ansu.anime.ui.components.rememberRisingLetters(value, AnsuColors.TextPrimary)
     var cursorX by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
+    // TV remote: Up/Down leave the field (it would otherwise hold on to them), and there's a mic to skip typing.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val tv = androidx.compose.runtime.remember { context.isTv() }
+    val tvFocusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    var fieldFocused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val voice = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val spoken = result.data
+            ?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)
+            ?.firstOrNull()
+        if (!spoken.isNullOrBlank()) {
+            onFocused()
+            onValueChange(spoken)
+            onSearch()
+        }
+    }
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -687,13 +754,33 @@ private fun SearchField(
         cursorBrush = SolidColor(AnsuColors.Accent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        modifier = modifier.onFocusChanged { if (it.isFocused) onFocused() },
+        modifier = modifier
+            .onPreviewKeyEvent { event ->
+                val code = event.nativeKeyEvent.keyCode
+                val direction = when (code) {
+                    android.view.KeyEvent.KEYCODE_DPAD_UP -> androidx.compose.ui.focus.FocusDirection.Up
+                    android.view.KeyEvent.KEYCODE_DPAD_DOWN -> androidx.compose.ui.focus.FocusDirection.Down
+                    else -> null
+                }
+                if (!tv || direction == null) return@onPreviewKeyEvent false
+                if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) tvFocusManager.moveFocus(direction)
+                true
+            }
+            .onFocusChanged {
+                fieldFocused = it.isFocused
+                if (it.isFocused) onFocused()
+            },
         decorationBox = { innerTextField ->
             // The same card as the list and filter buttons beside it (page-dark fill, light rim), so the pill is
             // visible on a pure black page too: the old translucent black fill vanished on AMOLED black.
             val blurActive = LocalNavBarBackdropBlur.current && backdropBlurSupported && backdrop != null
             HeavyGlassCard(
-                modifier = Modifier.fillMaxSize().frostedBackdrop(backdrop, LocalNavBarBackdropBlur.current, CircleShape),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .frostedBackdrop(backdrop, LocalNavBarBackdropBlur.current, CircleShape)
+                    .then(
+                        if (tv && fieldFocused) Modifier.border(3.dp, AnsuColors.Accent, CircleShape) else Modifier,
+                    ),
                 shape = CircleShape,
                 tintAlpha = if (blurActive) 0.45f else GlassTuning.cardTintAlpha,
                 sampleBackground = !blurActive,
@@ -708,7 +795,7 @@ private fun SearchField(
                             BouncyIconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Close search",
+                                    contentDescription = tx(R.string.ui_b_609),
                                     tint = AnsuColors.TextPrimary,
                                     modifier = Modifier.size(20.dp),
                                 )
@@ -739,11 +826,32 @@ private fun SearchField(
                         innerTextField()
                         com.ansu.anime.ui.components.DeleteDust(value, if (value.isEmpty()) 0f else cursorX, AnsuColors.TextPrimary, Modifier.matchParentSize())
                     }
+                    if (tv && value.isEmpty()) {
+                        BouncyIconButton(
+                            onClick = {
+                                val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                                    .putExtra(
+                                        android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                                        android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+                                    )
+                                // Some TVs ship without a speech recogniser; the button then does nothing.
+                                runCatching { voice.launch(intent) }
+                            },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Mic,
+                                contentDescription = null,
+                                tint = AnsuColors.TextPrimary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
                     if (value.isNotEmpty()) {
                         BouncyIconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
-                                contentDescription = "Clear search",
+                                contentDescription = tx(R.string.ui_b_610),
                                 tint = AnsuColors.TextSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -860,13 +968,13 @@ private fun SearchPanel(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Search history",
+                                text = tx(R.string.ui_b_611),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = AnsuColors.TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = onClearAll) { Text("Clear all", color = AnsuColors.TextSecondary) }
+                            TextButton(onClick = onClearAll) { Text(tx(R.string.ui_b_600), color = AnsuColors.TextSecondary) }
                         }
                     }
                     items(history, key = { "people-history-$it" }) { entry ->
@@ -878,7 +986,7 @@ private fun SearchPanel(
                         )
                     }
                 } else if (typing && shown.isNotEmpty()) {
-                    item(key = "people-matching-header") { PanelSectionHeader("From your searches") }
+                    item(key = "people-matching-header") { PanelSectionHeader(tx(R.string.ui_b_612)) }
                     items(shown, key = { "people-matching-$it" }) { entry ->
                         SearchHistoryRow(
                             text = entry,
@@ -895,7 +1003,7 @@ private fun SearchPanel(
                         Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
                             com.ansu.anime.ui.components.ErrorGlassCard(
                                 title = "Couldn't search $noun",
-                                message = "Check your connection and try again.",
+                                message = tx(R.string.ui_b_397),
                                 onRetry = onRetryPeople,
                             )
                         }
@@ -906,7 +1014,7 @@ private fun SearchPanel(
             } else if (!typing) {
                 if (history.isEmpty()) {
                     item(key = "empty") {
-                        EmptyPanelText("Your searches will show up here.")
+                        EmptyPanelText(tx(R.string.ui_b_616))
                     }
                 } else {
                     item(key = "header") {
@@ -915,13 +1023,13 @@ private fun SearchPanel(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Search history",
+                                text = tx(R.string.ui_b_611),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = AnsuColors.TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = onClearAll) { Text("Clear all", color = AnsuColors.TextSecondary) }
+                            TextButton(onClick = onClearAll) { Text(tx(R.string.ui_b_600), color = AnsuColors.TextSecondary) }
                         }
                     }
                     items(history, key = { it }) { entry ->
@@ -935,7 +1043,7 @@ private fun SearchPanel(
                 }
             } else {
                 if (shown.isNotEmpty()) {
-                    item(key = "history-header") { PanelSectionHeader("From your searches") }
+                    item(key = "history-header") { PanelSectionHeader(tx(R.string.ui_b_612)) }
                     items(shown, key = { "history-$it" }) { entry ->
                         SearchHistoryRow(
                             text = entry,
@@ -956,7 +1064,7 @@ private fun SearchPanel(
                     }
                 }
                 if (topSearching || topResults.isNotEmpty()) {
-                    item(key = "top-header") { PanelSectionHeader("Top results") }
+                    item(key = "top-header") { PanelSectionHeader(tx(R.string.ui_b_617)) }
                     when {
                         topSearching -> item(key = "top-loading") { PanelSpinner() }
                         isGrid -> item(key = "top-grid") { PanelGrid(topResults, onOpen) }
@@ -968,7 +1076,7 @@ private fun SearchPanel(
                     }
                 }
                 if (shown.isEmpty() && suggestions.isEmpty() && topResults.isEmpty() && !topSearching) {
-                    item(key = "nomatch") { EmptyPanelText("No matching searches.") }
+                    item(key = "nomatch") { EmptyPanelText(tx(R.string.ui_b_618)) }
                 }
             }
         }
@@ -1100,7 +1208,7 @@ private fun SuggestionRow(title: String, onOpen: () -> Unit, onFill: () -> Unit)
         BouncyIconButton(onClick = onFill, modifier = Modifier.size(40.dp)) {
             Icon(
                 imageVector = Icons.Filled.NorthWest,
-                contentDescription = "Use in search bar",
+                contentDescription = tx(R.string.ui_b_619),
                 tint = AnsuColors.TextSecondary,
                 modifier = Modifier.size(18.dp),
             )
@@ -1151,7 +1259,7 @@ private fun SearchHistoryRow(text: String, onPick: () -> Unit, onFill: () -> Uni
         BouncyIconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
             Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = "Remove from history",
+                contentDescription = tx(R.string.ui_b_620),
                 tint = AnsuColors.TextSecondary,
                 modifier = Modifier.size(18.dp),
             )
@@ -1159,7 +1267,7 @@ private fun SearchHistoryRow(text: String, onPick: () -> Unit, onFill: () -> Uni
         BouncyIconButton(onClick = onFill, modifier = Modifier.size(40.dp)) {
             Icon(
                 imageVector = Icons.Filled.NorthWest,
-                contentDescription = "Use in search bar",
+                contentDescription = tx(R.string.ui_b_619),
                 tint = AnsuColors.TextSecondary,
                 modifier = Modifier.size(18.dp),
             )
@@ -1241,7 +1349,7 @@ private fun RemovableChip(label: String, onRemove: () -> Unit) {
         Text(label, color = AnsuColors.TextPrimary, fontSize = 12.sp, maxLines = 1)
         Icon(
             imageVector = Icons.Filled.Close,
-            contentDescription = "Remove $label",
+            contentDescription = tx(R.string.ui_b_621, label),
             tint = AnsuColors.TextSecondary,
             modifier = Modifier.padding(start = 6.dp).size(14.dp),
         )
@@ -1250,7 +1358,7 @@ private fun RemovableChip(label: String, onRemove: () -> Unit) {
 
 /** Grid mode: poster with the age-rating chip top-left and the title over a scrim at the bottom. */
 @Composable
-private fun SearchGridCard(anime: SAnime, onClick: () -> Unit, animateOpen: Boolean = true) {
+internal fun SearchGridCard(anime: SAnime, onClick: () -> Unit, animateOpen: Boolean = true) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -1260,7 +1368,7 @@ private fun SearchGridCard(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
             .let { if (animateOpen) it.posterTransitionOrigin(anime.posterUrl, 14.dp) else it }
             .clip(RoundedCornerShape(14.dp))
             .background(AnsuColors.BackgroundElevated)
-            .clickable(onClick = onClick),
+            .tvReturnFocus(anime.id).clickable(onClick = onClick),
     ) {
         AsyncImage(
             model = anime.posterUrl,
@@ -1356,7 +1464,7 @@ private fun SearchListItem(anime: SAnime, onClick: () -> Unit, animateOpen: Bool
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val episodesText = anime.episodes?.let { if (it == 1) "1 episode" else "$it episodes" }
+            val episodesText = anime.episodes?.let { if (it == 1) tx(R.string.ui_b_173) else "$it episodes" }
             val meta = listOfNotNull(episodesText, anime.format, anime.releaseYear?.toString()).joinToString(" \u2022 ")
             if (meta.isNotEmpty()) {
                 Text(
@@ -1438,7 +1546,7 @@ private fun SearchTabletListItem(anime: SAnime, onClick: () -> Unit, animateOpen
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            val episodesText = anime.episodes?.let { if (it == 1) "1 episode" else "$it episodes" }
+            val episodesText = anime.episodes?.let { if (it == 1) tx(R.string.ui_b_173) else "$it episodes" }
             val meta = listOfNotNull(episodesText, anime.format, anime.releaseYear?.toString()).joinToString(" \u2022 ")
             if (meta.isNotEmpty()) {
                 Text(
@@ -1496,7 +1604,7 @@ private fun LoadMoreFooter(failed: Boolean, onRetry: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
         if (failed) {
             TextButton(onClick = onRetry) {
-                Text("Couldn't load more. Tap to retry", color = AnsuColors.TextSecondary)
+                Text(tx(R.string.ui_b_622), color = AnsuColors.TextSecondary)
             }
         } else {
             ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))

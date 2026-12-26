@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.annotation.SuppressLint
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -78,10 +80,9 @@ fun CaptchaOverlay(modifier: Modifier = Modifier) {
                     ErrorGlassCard(
                         // Swallows taps on the card itself so only the dimmed area around it turns the request away.
                         modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
-                        title = "Verification needed",
-                        message = "${current.host} wants to check that you are human before this source works. " +
-                            "Solve it once and the source carries on by itself.",
-                        retryLabel = "Open verification",
+                        title = tx(R.string.ui_b_139),
+                        message = "${current.host} wants to check that you are human before this source works. Solve it once and the source carries on by itself.",
+                        retryLabel = tx(R.string.ui_b_140),
                         onRetry = { opened = true },
                         onDismiss = { CaptchaCoordinator.finish(current.id, false) },
                     )
@@ -143,7 +144,7 @@ private fun CaptchaWebScreen(request: CaptchaCoordinator.Request, onDone: (solve
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { onDone(false) }) {
-                Icon(Icons.Filled.Close, contentDescription = "Close", tint = AnsuColors.TextPrimary)
+                Icon(Icons.Filled.Close, contentDescription = tx(R.string.ui_b_141), tint = AnsuColors.TextPrimary)
             }
             Text(
                 text = request.host,
@@ -153,7 +154,7 @@ private fun CaptchaWebScreen(request: CaptchaCoordinator.Request, onDone: (solve
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
             Spacer(Modifier.padding(horizontal = 2.dp))
-            TextButton(onClick = { onDone(true) }) { Text("Done", color = AnsuColors.Accent, fontWeight = FontWeight.SemiBold) }
+            TextButton(onClick = { onDone(true) }) { Text(tx(R.string.ui_b_142), color = AnsuColors.Accent, fontWeight = FontWeight.SemiBold) }
         }
         AndroidView(
             modifier = Modifier.weight(1f).fillMaxWidth(),

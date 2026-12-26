@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.GlassModalBottomSheet
@@ -152,7 +154,7 @@ fun TrailerSheet(trailer: Trailer, trailerRepository: TrailerRepository, onDismi
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Trailer", color = AnsuColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(tx(R.string.ui_b_336), color = AnsuColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text(
                         text = trailer.title,
                         color = AnsuColors.TextSecondary,
@@ -164,10 +166,10 @@ fun TrailerSheet(trailer: Trailer, trailerRepository: TrailerRepository, onDismi
                 BouncyIconButton(onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailer.watchUrl))) }
                 }) {
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in YouTube", tint = AnsuColors.TextPrimary)
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = tx(R.string.ui_b_337), tint = AnsuColors.TextPrimary)
                 }
                 BouncyIconButton(onClick = onDismiss) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = AnsuColors.TextPrimary)
+                    Icon(Icons.Filled.Close, contentDescription = tx(R.string.ui_b_141), tint = AnsuColors.TextPrimary)
                 }
             }
             Spacer(Modifier.height(12.dp))

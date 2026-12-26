@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.about
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Box
@@ -102,12 +104,10 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
     if (showStorageInfo) {
         GlassAlertDialog(
             onDismissRequest = { showStorageInfo = false },
-            title = { Text("Downloaded updates") },
+            title = { Text(tx(R.string.ui_set_223e3219)) },
             text = {
                 Text(
-                    text = "Anisu keeps the APKs it downloaded so an install can be retried without " +
-                        "downloading them again. Old files are deleted by themselves, and this row " +
-                        "frees the space now.",
+                    text = tx(R.string.ui_set_de1868de),
                     color = AnsuColors.TextSecondary,
                 )
             },
@@ -125,10 +125,10 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Updates") },
+                title = { Text(tx(R.string.ui_set_9ac41b6a)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
                 actions = {
@@ -139,7 +139,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                         },
                         enabled = !state.isChecking && !state.isDownloading,
                     ) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Check again")
+                        Icon(Icons.Filled.Refresh, contentDescription = tx(R.string.ui_set_7cf37d1b))
                     }
                 },
             )
@@ -168,7 +168,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                 Box(Modifier.graphicsLayer { scaleX = press.value; scaleY = press.value }) {
                     GlassRow(
                         icon = Icons.Filled.Refresh,
-                        title = "Check for updates",
+                        title = tx(R.string.ui_set_eb1b4bb3),
                         description = line,
                         showDivider = false,
                         onClick = {
@@ -182,7 +182,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                 }
                 GlassRow(
                     icon = Icons.Filled.SystemUpdate,
-                    title = "System update",
+                    title = tx(R.string.ui_set_c450204b),
                     trailing = { UpdateTrailing(state) },
                     onClick = {
                         container.diagnostics.log(LogCategory.CLICK, "Updates → system update opened")
@@ -191,7 +191,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                 )
                 GlassRow(
                     icon = Icons.Filled.Info,
-                    title = "App version",
+                    title = tx(R.string.ui_set_93aa6e4b),
                     trailing = { GlassRowValue(BuildConfig.VERSION_NAME) },
                     onClick = {
                         val now = android.os.SystemClock.elapsedRealtime()
@@ -202,7 +202,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                                 versionTaps = 0
                                 container.appearancePrefs.unlockDeveloperOptions()
                                 container.diagnostics.log(LogCategory.CLICK, "Updates → developer options unlocked")
-                                Toast.makeText(context, "Developer options unlocked", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, tx(R.string.ui_set_f52c494c), Toast.LENGTH_SHORT).show()
                             }
                             versionTaps >= 4 && !developerUnlocked ->
                                 Toast.makeText(
@@ -221,16 +221,16 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
             GlassGroup {
                 GlassToggleRow(
                     icon = Icons.Filled.Refresh,
-                    title = "Automatic update check",
-                    description = "Automatically check for updates.",
+                    title = tx(R.string.ui_set_6f900ce2),
+                    description = tx(R.string.ui_set_4d7a18c6),
                     checked = autoCheck,
                     onCheckedChange = { container.updateManager.setAutoCheck(it) },
                     showDivider = false,
                 )
                 GlassToggleRow(
                     icon = Icons.Filled.Update,
-                    title = "Nightly Updates",
-                    description = "Receive nightly builds",
+                    title = tx(R.string.ui_set_b4d8061c),
+                    description = tx(R.string.ui_set_4ae8fcb0),
                     checked = channel == UpdateChannel.NIGHTLY,
                     onCheckedChange = { nightly ->
                         container.diagnostics.log(
@@ -244,9 +244,9 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                 )
                 GlassRow(
                     icon = Icons.Filled.NotificationsActive,
-                    title = "Notification setting",
-                    description = "Configure notification settings.",
-                    trailing = { GlassRowValue(if (notificationsOn) "Enabled" else "Disabled") },
+                    title = tx(R.string.ui_set_f39a7354),
+                    description = tx(R.string.ui_set_64f305a3),
+                    trailing = { GlassRowValue(if (notificationsOn) tx(R.string.ui_set_00d23a76) else tx(R.string.ui_set_b9f5c797)) },
                     onClick = {
                         container.diagnostics.log(LogCategory.CLICK, "Updates → notification settings opened")
                         navController.navigate(Dest.UPDATE_NOTIFICATIONS)
@@ -260,8 +260,8 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
             GlassGroup {
                 GlassRow(
                     icon = Icons.Filled.Delete,
-                    title = "Clear downloaded updates",
-                    description = if (apkCount > 0) "$apkCount APKs found" else "No downloaded APKs",
+                    title = tx(R.string.ui_set_e93e18bb),
+                    description = if (apkCount > 0) "$apkCount APKs found" else tx(R.string.ui_set_b8133ebd),
                     trailing = {
                         BouncyIconButton(
                             onClick = { showStorageInfo = true },
@@ -269,7 +269,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                         ) {
                             Icon(
                                 Icons.Filled.Info,
-                                contentDescription = "What is kept",
+                                contentDescription = tx(R.string.ui_set_2185e958),
                                 tint = AnsuColors.TextSecondary,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -285,7 +285,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                         )
                         Toast.makeText(
                             context,
-                            if (cleared) "Deleted successfully" else "Failed to delete some files",
+                            if (cleared) tx(R.string.ui_set_55df5f27) else tx(R.string.ui_set_c93ffe6e),
                             Toast.LENGTH_SHORT,
                         ).show()
                     },
@@ -298,8 +298,8 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
             GlassGroup {
                 GlassRow(
                     icon = Icons.Filled.History,
-                    title = "Changelog",
-                    description = "View version history",
+                    title = tx(R.string.ui_set_c49182dc),
+                    description = tx(R.string.ui_set_6679184f),
                     showDivider = false,
                     onClick = {
                         container.diagnostics.log(LogCategory.CLICK, "Updates → changelog opened")
@@ -308,8 +308,8 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                 )
                 GlassRow(
                     icon = Icons.Filled.Code,
-                    title = "Commits",
-                    description = "View commit history",
+                    title = tx(R.string.ui_set_7b3e9949),
+                    description = tx(R.string.ui_set_c382c38b),
                     onClick = {
                         container.diagnostics.log(LogCategory.CLICK, "Updates → commits opened")
                         navController.navigate(Dest.UPDATE_COMMITS)
@@ -319,9 +319,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
 
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Builds are published from the official Anisu repository " +
-                    "(github.com/Ansu216/Anisu). Android verifies the signature before installing, " +
-                    "so an update can only ever be Anisu itself.",
+                text = tx(R.string.ui_set_a21f8e17),
                 style = MaterialTheme.typography.labelSmall,
                 color = AnsuColors.TextTertiary,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp),
@@ -334,11 +332,11 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
 @Composable
 private fun UpdateTrailing(state: UpdateState) {
     val (label, color) = when {
-        state.isChecking -> "Checking…" to AnsuColors.TextSecondary
-        state.isDownloading -> "Downloading" to AnsuColors.Accent
-        state.result is UpdateCheckResult.Available -> "Update" to AnsuColors.Error
-        state.result is UpdateCheckResult.Failed -> "Check failed" to AnsuColors.Error
-        else -> "Up to date" to AnsuColors.ScoreGreen
+        state.isChecking -> tx(R.string.ui_b_96) to AnsuColors.TextSecondary
+        state.isDownloading -> tx(R.string.ui_set_c7e71bad) to AnsuColors.Accent
+        state.result is UpdateCheckResult.Available -> tx(R.string.ui_set_06933067) to AnsuColors.Error
+        state.result is UpdateCheckResult.Failed -> tx(R.string.ui_set_85e5e1c7) to AnsuColors.Error
+        else -> tx(R.string.ui_set_092671d6) to AnsuColors.ScoreGreen
     }
     Text(
         text = label,
@@ -368,14 +366,14 @@ internal fun UpdateStatusPill(state: UpdateState, modifier: Modifier = Modifier)
 internal fun updateStatus(state: UpdateState): Pair<String, Color> {
     val failure = state.error
     return when {
-        state.isDownloading -> "Downloading" to AnsuColors.Accent
-        state.isChecking -> "Checking…" to AnsuColors.TextSecondary
-        failure != null -> "Download failed" to AnsuColors.Error
+        state.isDownloading -> tx(R.string.ui_set_c7e71bad) to AnsuColors.Accent
+        state.isChecking -> tx(R.string.ui_b_96) to AnsuColors.TextSecondary
+        failure != null -> tx(R.string.ui_set_0b21d364) to AnsuColors.Error
         else -> when (val result = state.result) {
-            null -> "Not checked" to AnsuColors.TextSecondary
-            is UpdateCheckResult.UpToDate -> "Up to date" to AnsuColors.ScoreGreen
-            is UpdateCheckResult.Failed -> "Check failed" to AnsuColors.Error
-            is UpdateCheckResult.Available -> "Update available" to AnsuColors.Error
+            null -> tx(R.string.ui_set_170635e5) to AnsuColors.TextSecondary
+            is UpdateCheckResult.UpToDate -> tx(R.string.ui_set_092671d6) to AnsuColors.ScoreGreen
+            is UpdateCheckResult.Failed -> tx(R.string.ui_set_85e5e1c7) to AnsuColors.Error
+            is UpdateCheckResult.Available -> tx(R.string.ui_set_217b4168) to AnsuColors.Error
         }
     }
 }

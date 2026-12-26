@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.ui.tv.tvReturnFocus
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.PosterSkeleton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -134,7 +137,7 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
                 },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
             )
@@ -166,8 +169,8 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
             if (state.failed) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "failed") {
                     ErrorGlassCard(
-                        title = "Couldn't load more",
-                        message = "Check your connection and try again.",
+                        title = tx(R.string.ui_b_396),
+                        message = tx(R.string.ui_b_397),
                         onRetry = viewModel::loadMore,
                         compact = true,
                     )
@@ -182,7 +185,7 @@ fun FeedPageScreen(container: AppContainer, navController: NavHostController, fe
 
 @Composable
 private fun FeedPageCard(anime: SAnime, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier = modifier.hoverLift().clickable(onClick = onClick)) {
+    Column(modifier = modifier.hoverLift().tvReturnFocus(anime.id).clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()

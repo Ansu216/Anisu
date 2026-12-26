@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.settings
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ScrollState
@@ -98,15 +100,15 @@ fun HomeLayoutScreen(container: AppContainer, navController: NavHostController) 
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Home layout") },
+                title = { Text(tx(R.string.ui_set_6a3e87b9)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
                 actions = {
-                    val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset home layout?", "Section order and visibility go back to default.") { prefs.reset() }
-                    TextButton(onClick = askReset) { Text("Reset") }
+                    val askReset = com.ansu.anime.ui.components.rememberResetConfirm(tx(R.string.ui_set_6694cc4c), tx(R.string.ui_set_68554e9e)) { prefs.reset() }
+                    TextButton(onClick = askReset) { Text(tx(R.string.ui_set_526d688f)) }
                 },
             )
         },
@@ -123,7 +125,7 @@ fun HomeLayoutScreen(container: AppContainer, navController: NavHostController) 
                 .padding(bottom = 32.dp),
         ) {
             Text(
-                text = "Choose which rows appear on Home. Drag to change the order.",
+                text = tx(R.string.ui_set_3db3fef0),
                 style = MaterialTheme.typography.bodyMedium,
                 color = AnsuColors.TextSecondary,
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 10.dp),
@@ -278,7 +280,7 @@ private fun HomeSectionList(
                     )
                     Icon(
                         Icons.Filled.DragHandle,
-                        contentDescription = "Drag to reorder ${HomeLayoutPrefs.titleFor(sectionKey)}",
+                        contentDescription = tx(R.string.ui_set_14cdf4d8, HomeLayoutPrefs.titleFor(sectionKey)),
                         tint = AnsuColors.TextSecondary,
                         modifier = Modifier
                             .padding(start = 4.dp)

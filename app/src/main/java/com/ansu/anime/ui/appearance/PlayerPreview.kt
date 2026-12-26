@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -131,7 +133,7 @@ internal fun PlayerControlsPreview(style: SeekBarStyle, hideEpisodeButtons: Bool
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Pill { Glyph(Icons.Rounded.ClosedCaption, 22); Glyph(Icons.Rounded.Cloud, 22); Glyph(Icons.Rounded.Speed, 22); Glyph(Icons.AutoMirrored.Rounded.KeyboardArrowRight, 22) }
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Pill { Glyph(Icons.Rounded.VideoLibrary, 20); Label("Episodes", 13) }
+                                Pill { Glyph(Icons.Rounded.VideoLibrary, 20); Label(tx(R.string.ui_set_1036de8f), 13) }
                                 Glyph(Icons.Rounded.ScreenRotation, 24)
                             }
                         }
@@ -147,8 +149,8 @@ internal fun PlayerControlsPreview(style: SeekBarStyle, hideEpisodeButtons: Bool
                             Label(now)
                             Pill {
                                 listOf(
-                                    Icons.Rounded.AspectRatio to "Fit", Icons.Rounded.Speed to "1x", Icons.Rounded.ClosedCaption to "Subs",
-                                    Icons.Rounded.Speaker to "Audio", Icons.Rounded.Cloud to "Sources", Icons.Rounded.VideoLibrary to "Episodes",
+                                    Icons.Rounded.AspectRatio to tx(R.string.ui_set_01e49ee7), Icons.Rounded.Speed to "1x", Icons.Rounded.ClosedCaption to tx(R.string.ui_set_86895ab6),
+                                    Icons.Rounded.Speaker to tx(R.string.ui_set_b22f0418), Icons.Rounded.Cloud to tx(R.string.ui_set_fb61758d), Icons.Rounded.VideoLibrary to tx(R.string.ui_set_1036de8f),
                                 ).forEach { (icon, text) -> Glyph(icon, 18); Label(text, 13) }
                             }
                             Label("24:00")

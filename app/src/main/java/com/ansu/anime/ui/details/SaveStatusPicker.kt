@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -225,7 +227,7 @@ internal fun SaveListButton(
                 .semantics(mergeDescendants = true) {
                     contentDescription = label
                     role = Role.Button
-                    onClick(label = "Choose a list") {
+                    onClick(label = tx(R.string.ui_b_323)) {
                         coords?.let { controller.open(centerOf(it), hold = false, at = null) }
                         true
                     }
@@ -303,7 +305,7 @@ private fun optionsFor(current: String?): List<PickerOption> {
         PickerOption(ListStatus.REPEATING, ListStatus.label(ListStatus.REPEATING), Icons.Outlined.Repeat),
     )
     // The bin is the "remove from list" droplet, so Dropped needs an icon of its own: a ring with a falling arrow.
-    return if (current != null) all + PickerOption(null, "Remove", Icons.Outlined.Delete, remove = true) else all
+    return if (current != null) all + PickerOption(null, tx(R.string.ui_b_324), Icons.Outlined.Delete, remove = true) else all
 }
 
 /** Dropped: an outlined ring with an arrow falling out of it, in the same family as the play, check and pause rings. */

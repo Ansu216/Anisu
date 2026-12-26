@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.auth
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,15 +33,14 @@ fun AniListLoginScreen(container: AppContainer, navController: NavHostController
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("Connect AniList", style = MaterialTheme.typography.headlineMedium)
+        Text(tx(R.string.ui_b_97), style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Anisu uses AniList to sync your watch progress and show your lists on the Library tab. " +
-                "You'll be taken to anilist.co to sign in; nothing is shared with any extension.",
+            "Anisu uses AniList to sync your watch progress and show your lists on the Library tab. You'll be taken to anilist.co to sign in; nothing is shared with any extension.",
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(vertical = 16.dp),
         )
         Button(onClick = { container.aniListRepository.login() }) {
-            Text("Continue to AniList")
+            Text(tx(R.string.ui_b_99))
         }
     }
 }

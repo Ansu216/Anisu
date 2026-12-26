@@ -83,7 +83,8 @@ fun BouncyIconButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.pressBounce(),
+        // hoverLift grows the button under a remote or mouse pointer; a finger never triggers it.
+        modifier = modifier.hoverLift().pressBounce(),
         enabled = enabled,
         colors = colors,
         interactionSource = interactionSource,

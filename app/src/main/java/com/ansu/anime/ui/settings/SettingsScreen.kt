@@ -2,6 +2,9 @@
 
 package com.ansu.anime.ui.settings
 
+import com.ansu.anime.ui.tv.isTv
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.pressBounce
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.CookieShape
@@ -73,15 +76,15 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
     if (confirmLogout) {
         com.ansu.anime.ui.components.GlassAlertDialog(
             onDismissRequest = { confirmLogout = false },
-            title = { Text("Log out of AniList?") },
-            text = { Text("Your list stops syncing. Your progress stays on AniList, and you can connect again any time.") },
+            title = { Text(tx(R.string.ui_set_d2ed03f3)) },
+            text = { Text(tx(R.string.ui_set_e4f75e58)) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     confirmLogout = false
                     container.aniListRepository.logout()
-                }) { Text("Log out") }
+                }) { Text(tx(R.string.ui_set_4394c8d8)) }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmLogout = false }) { Text("Cancel") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmLogout = false }) { Text(tx(R.string.ui_set_ea478870)) } },
         )
     }
     val leave: () -> Unit = {
@@ -202,6 +205,20 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                     onClick = { open(Dest.BACKUP) },
                     selected = openRoute == Dest.BACKUP,
                 )
+                val tvContext = androidx.compose.ui.platform.LocalContext.current
+                if (tvContext.isTv()) {
+                    SettingsRow(
+                        icon = Icons.Filled.Backup,
+                        title = "Set up from phone",
+                        subtitle = "Scan a code to copy your sign-in, settings and extensions",
+                        onClick = {
+                            tvContext.startActivity(
+                                android.content.Intent(tvContext, com.ansu.anime.ui.tv.TvLoginActivity::class.java),
+                            )
+                        },
+                        selected = false,
+                    )
+                }
             }
 
             SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_info)) {

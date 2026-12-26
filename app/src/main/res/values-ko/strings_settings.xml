@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="ui_set_8f7f4c1c" formatted="false">정보</string>
+    <string name="ui_set_0557fa92" formatted="false">뒤로</string>
+    <string name="ui_set_96155d79" formatted="false">숨겨진 옵션이 이미 켜져 있어요</string>
+    <string name="ui_set_5e3982b0" formatted="false">캐스트와 태블릿 모드가 잠금 해제되었어요. 화면 설정(플레이어, 레이아웃)에서 확인하세요</string>
+    <string name="ui_set_e8eedff9" formatted="false">개발자</string>
+    <string name="ui_set_db5eb841" formatted="false">후원</string>
+    <string name="ui_set_b1a89c83" formatted="false">Anisu 응원하기</string>
+    <string name="ui_set_d78a833e" formatted="false">저장소에 스타를 누르고 채널에 참여하세요</string>
+    <string name="ui_set_bd908db5" formatted="false">링크</string>
+    <string name="ui_set_2c19ac87" formatted="false">Anisu 커뮤니티</string>
+    <string name="ui_set_d907b332" formatted="false">텔레그램, 디스코드, 저장소, 라이선스, 이슈</string>
+    <string name="ui_set_784e95e9" formatted="false">프로젝트</string>
+    <string name="ui_set_c20c35ef" formatted="false">다운로드</string>
+    <string name="ui_set_54267002" formatted="false">모든 릴리스의 APK 다운로드 수</string>
+    <string name="ui_set_df27a07c" formatted="false">나이틀리 다운로드</string>
+    <string name="ui_set_934b9970" formatted="false">앱에서 받은 나이틀리 빌드</string>
+    <string name="ui_set_4a6c7893" formatted="false">GitHub 저장소</string>
+    <string name="ui_set_0bea6ccf" formatted="false">개발자 프로필 사진</string>
+    <string name="ui_set_c6e6c4c8" formatted="false">수석 개발자</string>
+    <string name="ui_set_96858cb1" formatted="false">기여자</string>
+    <string name="ui_set_4de6d1d7" formatted="false">Anisu를 만들고 테스트하는 사람들</string>
+    <string name="ui_set_98e96919" formatted="false">코드, 빌드, 라이선스, 그리고 우리가 모이는 곳.</string>
+    <string name="ui_set_16ffeefb" formatted="false">텔레그램을 열었어요</string>
+    <string name="ui_set_c5a57bcd" formatted="false">디스코드를 열었어요</string>
+    <string name="ui_set_33fcf2b3" formatted="false">저장소</string>
+    <string name="ui_set_794df379" formatted="false">라이선스</string>
+    <string name="ui_set_1ed0e75e" formatted="false">문제 신고</string>
+    <string name="ui_set_d3d2e617" formatted="false">닫기</string>
+    <string name="ui_set_029a96fd" formatted="false">개발자 옵션</string>
+    <string name="ui_set_a95548df" formatted="false">숨겨진 옵션이에요. 이 카테고리와 시즌 로고는 개발자 옵션이 켜져 있을 때만 표시돼요.</string>
+    <string name="ui_set_1729a56c" formatted="false">표시</string>
+    <string name="ui_set_285adc79" formatted="false">이 카테고리와 숨겨진 테마를 표시해요. 끄면 다시 숨겨져요.</string>
+    <string name="ui_set_d77f7ba2" formatted="false">AniList 요청 수</string>
+    <string name="ui_set_6e51f142" formatted="false">앱 시작 이후</string>
+    <string name="ui_set_91a363c6" formatted="false">숫자를 눌러 새로고침하세요.</string>
+    <string name="ui_set_13e68596" formatted="false">시작</string>
+    <string name="ui_set_353f80ce" formatted="false">시작 애니메이션</string>
+    <string name="ui_set_5c2316d1" formatted="false">앱을 열 때 Anisu 로고 애니메이션을 재생해요.</string>
+    <string name="ui_set_f1300187" formatted="false">목록 보기</string>
+    <string name="ui_set_ed9d7246" formatted="false">크리스마스 목록 카드</string>
+    <string name="ui_set_59c48393" formatted="false">목록 카드에 꼬마전구, 내리는 눈, 눈 더미와 작은 트리를 표시해요.</string>
+    <string name="ui_set_7c3108cf" formatted="false">크리스마스 애니메이션</string>
+    <string name="ui_set_a7648e95" formatted="false">시즌 테마</string>
+    <string name="ui_set_d7217571" formatted="false">테마</string>
+    <string name="ui_set_a8e97a5c" formatted="false">자동은 날짜에 따라 바뀌고, 끄기는 모든 시즌 테마를 사용하지 않아요. 직접 고른 시즌은 계속 유지돼요.</string>
+    <string name="ui_set_06b9281e" formatted="false">자동</string>
+    <string name="ui_set_d15305d7" formatted="false">끄기</string>
+    <string name="ui_set_b6a6228d" formatted="false">크리스마스 앱 아이콘</string>
+    <string name="ui_set_cdbf9598" formatted="false">홈 화면 아이콘</string>
+    <string name="ui_set_318c5c2a" formatted="false">런처에 반영되기까지 몇 초 걸릴 수 있어요.</string>
+    <string name="ui_set_f3ca130f" formatted="false">크리스마스 아이콘 사용</string>
+    <string name="ui_set_b9f4fff0" formatted="false">배경 애니메이션</string>
+    <string name="ui_set_d6b6b668" formatted="false">애니메이션</string>
+    <string name="ui_set_39d6e3dc" formatted="false">화면 설정에서 숨겨진 시즌 배경까지 모두 선택할 수 있어요.</string>
+    <string name="ui_set_ec0f20df" formatted="false">업데이트의 앱 버전을 7번 눌러 잠금 해제했어요. 개발자 옵션을 끄면 다시 숨겨져요.</string>
+    <string name="ui_set_06933067" formatted="false">업데이트</string>
+    <string name="ui_set_7cf37d1b" formatted="false">다시 확인</string>
+    <string name="ui_set_a6a04307" formatted="false">다운로드됨</string>
+    <string name="ui_set_c7e71bad" formatted="false">다운로드 중</string>
+    <string name="ui_set_dd0df0b7">다운로드 중… %1$s%%</string>
+    <string name="ui_set_349838fb" formatted="false">설치</string>
+    <string name="ui_set_801ab246" formatted="false">다운로드</string>
+    <string name="ui_set_47073791" formatted="false">서명 확인됨 · 설치 준비 완료</string>
+    <string name="ui_set_0a44f6e2" formatted="false">새로운 기능</string>
+    <string name="ui_set_6c01d27d" formatted="false">업데이트를 확인하지 못했어요</string>
+    <string name="ui_set_4da2ec8e" formatted="false">설치할 항목 없음</string>
+    <string name="ui_set_0bd8d96c">%1$s 채널 확인 완료: %2$s이(가) 최신 빌드예요. 새 빌드가 나오면 다음 확인 때 자동으로 표시돼요.</string>
+    <string name="ui_set_6d7c4a54">%1$s 채널 확인 중.</string>
+    <string name="ui_set_a3105b7a" formatted="false">업데이트 확인</string>
+    <string name="ui_set_223e3219" formatted="false">다운로드한 업데이트</string>
+    <string name="ui_set_de1868de" formatted="false">설치를 다시 시도할 수 있도록 다운로드한 APK를 보관해요. </string>
+    <string name="ui_set_9ac41b6a" formatted="false">업데이트</string>
+    <string name="ui_set_eb1b4bb3" formatted="false">업데이트 확인</string>
+    <string name="ui_set_c450204b" formatted="false">시스템 업데이트</string>
+    <string name="ui_set_93aa6e4b" formatted="false">앱 버전</string>
+    <string name="ui_set_f52c494c" formatted="false">개발자 옵션이 잠금 해제되었어요</string>
+    <string name="ui_set_6f900ce2" formatted="false">자동 업데이트 확인</string>
+    <string name="ui_set_4d7a18c6" formatted="false">업데이트를 자동으로 확인해요.</string>
+    <string name="ui_set_b4d8061c" formatted="false">나이틀리 업데이트</string>
+    <string name="ui_set_4ae8fcb0" formatted="false">나이틀리 빌드 받기</string>
+    <string name="ui_set_f39a7354" formatted="false">알림 설정</string>
+    <string name="ui_set_64f305a3" formatted="false">알림을 설정해요.</string>
+    <string name="ui_set_00d23a76" formatted="false">사용</string>
+    <string name="ui_set_b9f5c797" formatted="false">사용 안 함</string>
+    <string name="ui_set_e93e18bb" formatted="false">다운로드한 업데이트 삭제</string>
+    <string name="ui_set_b8133ebd" formatted="false">다운로드한 APK 없음</string>
+    <string name="ui_set_2185e958" formatted="false">보관 중인 파일</string>
+    <string name="ui_set_55df5f27" formatted="false">삭제했어요</string>
+    <string name="ui_set_c93ffe6e" formatted="false">일부 파일을 삭제하지 못했어요</string>
+    <string name="ui_set_c49182dc" formatted="false">변경 내역</string>
+    <string name="ui_set_6679184f" formatted="false">버전 기록 보기</string>
+    <string name="ui_set_7b3e9949" formatted="false">커밋</string>
+    <string name="ui_set_c382c38b" formatted="false">커밋 기록 보기</string>
+    <string name="ui_set_a21f8e17" formatted="false">빌드는 Anisu 공식 저장소에서 배포돼요. </string>
+    <string name="ui_set_85e5e1c7" formatted="false">확인 실패</string>
+    <string name="ui_set_092671d6" formatted="false">최신 버전</string>
+    <string name="ui_set_0b21d364" formatted="false">다운로드 실패</string>
+    <string name="ui_set_170635e5" formatted="false">확인 전</string>
+    <string name="ui_set_217b4168" formatted="false">업데이트 있음</string>
+    <string name="ui_set_effff60d" formatted="false">앱 아이콘</string>
+    <string name="ui_set_2b3950fd" formatted="false">아이콘 선택</string>
+    <string name="ui_set_b2cf4bbd" formatted="false">런처의 아이콘을 바꿔요. 반영까지 몇 초 걸릴 수 있으며, 안 바뀌면 앱을 한 번 닫아 주세요.</string>
+    <string name="ui_set_616b96f1" formatted="false">시작 애니메이션</string>
+    <string name="ui_set_163fffd1" formatted="false">시작 애니메이션 미리보기</string>
+    <string name="ui_set_807f8e3a" formatted="false">아이콘마다 전용 배경으로 앱이 열려요. 선택한 아이콘의 애니메이션을 재생해요.</string>
+    <string name="ui_set_a1c58e94" formatted="false">화면 설정</string>
+    <string name="ui_set_4f2fac7b" formatted="false">모양</string>
+    <string name="ui_set_262be15e" formatted="false">색상, AMOLED 블랙, 배경 애니메이션, 글꼴</string>
+    <string name="ui_set_3e5ee105" formatted="false">내비게이션 바</string>
+    <string name="ui_set_57436c91" formatted="false">하단 바의 둥글기, 불투명도, 블러</string>
+    <string name="ui_set_499084a5" formatted="false">프로스트 블러</string>
+    <string name="ui_set_5ee762fd" formatted="false">앱 전체의 유리 효과 세부 조정</string>
+    <string name="ui_set_ebd9bec4" formatted="false">레이아웃</string>
+    <string name="ui_set_16a6e0e6" formatted="false">태블릿 모드와 상세 페이지</string>
+    <string name="ui_set_a5546b85" formatted="false">홈 화면 아이콘 선택</string>
+    <string name="ui_set_2b81bb9b" formatted="false">프레임</string>
+    <string name="ui_set_c8ebc82f" formatted="false">포스터와 배너용 크리스마스 프레임</string>
+    <string name="ui_set_3627fc6c" formatted="false">시청</string>
+    <string name="ui_set_6a73085e" formatted="false">자막</string>
+    <string name="ui_set_af710bb0" formatted="false">글꼴, 색상, 크기, 위치</string>
+    <string name="ui_set_636da1d3" formatted="false">플레이어</string>
+    <string name="ui_set_1e43d18f" formatted="false">탐색 바, 컨트롤, 플레이어 열기 방식</string>
+    <string name="ui_set_9dffbf69" formatted="false">텍스트</string>
+    <string name="ui_set_4994a8ff" formatted="false">언어</string>
+    <string name="ui_set_03f4637a" formatted="false">앱 언어와 제목 언어</string>
+    <string name="ui_set_526d688f" formatted="false">초기화</string>
+    <string name="ui_set_38a3fc2c" formatted="false">화면 설정을 초기화할까요?</string>
+    <string name="ui_set_5ece8c4c" formatted="false">테마, 내비게이션 바, 블러, 자막 모양이 기본값으로 돌아가요.</string>
+    <string name="ui_set_ba0d7931" formatted="false">화면 설정 초기화</string>
+    <string name="ui_set_babdfede" formatted="false">테마, 내비게이션 바, 블러, 자막 모양을 기본값으로</string>
+    <string name="ui_set_e2131ba4" formatted="false">글꼴 삭제</string>
+    <string name="ui_set_ea478870" formatted="false">취소</string>
+    <string name="ui_set_31fde7b0" formatted="false">미리보기</string>
+    <string name="ui_set_c50cb672" formatted="false">세로 포스터</string>
+    <string name="ui_set_77828b93" formatted="false">포스터 프레임</string>
+    <string name="ui_set_b434c33a" formatted="false">지팡이 사탕: 호랑가시나무가 달린 줄무늬 띠. 얼음 유리: 고드름이 달린 얇은 하늘색 유리.</string>
+    <string name="ui_set_d2a3c220" formatted="false">가로 배너</string>
+    <string name="ui_set_c47785ce" formatted="false">얼음 배너 프레임</string>
+    <string name="ui_set_40ecd639" formatted="false">다음 볼 작품, 신작 애니, 신작 영화 카드에 적용돼요.</string>
+    <string name="ui_set_91579944" formatted="false">포스터</string>
+    <string name="ui_set_6ff29916" formatted="false">배너</string>
+    <string name="ui_set_1c9f0cb2" formatted="false">반투명 유리</string>
+    <string name="ui_set_395f7b97" formatted="false">프로스트 블러를 초기화할까요?</string>
+    <string name="ui_set_d420d378" formatted="false">유리 효과 설정이 기본값으로 돌아가요.</string>
+    <string name="ui_set_3aa01c57" formatted="false">프로스트 블러 초기화</string>
+    <string name="ui_set_97c64eaf" formatted="false">유리 효과를 기본값으로</string>
+    <string name="ui_set_c08969ef" formatted="false">시스템 기본값</string>
+    <string name="ui_set_ac863f34" formatted="false">앱</string>
+    <string name="ui_set_57eeaf8f" formatted="false">앱 언어</string>
+    <string name="ui_set_a83562b6" formatted="false">메뉴와 버튼에 사용할 언어</string>
+    <string name="ui_set_86125790" formatted="false">제목</string>
+    <string name="ui_set_6a2e3d37" formatted="false">제목 언어</string>
+    <string name="ui_set_1f67de2d" formatted="false">제목을 로마자 또는 영어로 표시</string>
+    <string name="ui_set_36384a9e" formatted="false">태블릿</string>
+    <string name="ui_set_ca7ca93c" formatted="false">태블릿 모드</string>
+    <string name="ui_set_63c522b0" formatted="false">측면 내비게이션, 넓은 배너, 큰 포스터, 한 줄에 15개 작품</string>
+    <string name="ui_set_a78aee90" formatted="false">내비게이션을 오른쪽에 배치</string>
+    <string name="ui_set_15d476c8" formatted="false">내비게이션을 오른쪽 끝으로 옮기고 배너도 좌우 반전해요</string>
+    <string name="ui_set_578f2be9" formatted="false">상세 페이지</string>
+    <string name="ui_set_111cffc7" formatted="false">상세 페이지 레이아웃</string>
+    <string name="ui_set_0aa6c8df" formatted="false">클래식은 기존 페이지, 스트리밍은 로고 배너와 빠른 버튼, 탭을 제공해요</string>
+    <string name="ui_set_a3812dd0" formatted="false">세로 대표 배너</string>
+    <string name="ui_set_53703261" formatted="false">가로 배너 대신 세로 표지로 상세 페이지를 열어요</string>
+    <string name="ui_set_7a3f0b3b" formatted="false">플레이어 아래 댓글</string>
+    <string name="ui_set_6066d387" formatted="false">세로 화면에서 설명 아래에 에피소드의 AniList 토론을 표시해요</string>
+    <string name="ui_set_7d0b61c6" formatted="false">실시간 미리보기</string>
+    <string name="ui_set_0acb2359" formatted="false">변경 사항이 바로 반영돼요</string>
+    <string name="ui_set_880c1273" formatted="false">모양</string>
+    <string name="ui_set_52cb2143" formatted="false">스타일 프리셋</string>
+    <string name="ui_set_f25f9b5f" formatted="false">미리 만든 모서리 모양</string>
+    <string name="ui_set_8fd4b146" formatted="false">둥글기</string>
+    <string name="ui_set_5dff70ee" formatted="false">각진 모서리부터 완전한 알약 모양까지</string>
+    <string name="ui_set_aae44179" formatted="false">유리 효과</string>
+    <string name="ui_set_bad6a5dd" formatted="false">불투명도</string>
+    <string name="ui_set_8b52de51" formatted="false">블러</string>
+    <string name="ui_set_0e1af8b8" formatted="false">바 뒤의 내용을 흐리게 해요</string>
+    <string name="ui_set_e1bcf2dd" formatted="false">Android 12 이상 필요</string>
+    <string name="ui_set_42df6e89" formatted="false">내비게이션 바를 초기화할까요?</string>
+    <string name="ui_set_72a5f691" formatted="false">모양, 불투명도, 블러가 기본값으로 돌아가요.</string>
+    <string name="ui_set_b6e105d4" formatted="false">내비게이션 바 초기화</string>
+    <string name="ui_set_34460430" formatted="false">모양, 불투명도, 블러를 기본값으로</string>
+    <string name="ui_set_1c7444be" formatted="false">세로</string>
+    <string name="ui_set_a45da96d" formatted="false">시스템</string>
+    <string name="ui_set_815dff01" formatted="false">가로</string>
+    <string name="ui_set_d1535d55" formatted="false">화면 방향 고정</string>
+    <string name="ui_set_91b442d3" formatted="false">선택됨</string>
+    <string name="ui_set_351b2182" formatted="false">선택한 탐색 바 스타일과 버튼이 있는 컨트롤 바</string>
+    <string name="ui_set_b6a1928d" formatted="false">건너뛰기</string>
+    <string name="ui_set_6407592f" formatted="false">탐색 바</string>
+    <string name="ui_set_1110aafc" formatted="false">탐색 바 스타일</string>
+    <string name="ui_set_fe73f707" formatted="false">플레이어 진행 바의 모양</string>
+    <string name="ui_set_ea234854" formatted="false">건너뛰기 시간</string>
+    <string name="ui_set_8d4d105e" formatted="false">두 번 탭과 건너뛰기 버튼의 이동 시간</string>
+    <string name="ui_set_24b6472f" formatted="false">컨트롤</string>
+    <string name="ui_set_0af39372" formatted="false">이전/다음 버튼 숨기기</string>
+    <string name="ui_set_9d21ae35" formatted="false">플레이어에서 이전/다음 에피소드 버튼을 없애요</string>
+    <string name="ui_set_ac3bbb08" formatted="false">움직이는 아이콘</string>
+    <string name="ui_set_12011d2f" formatted="false">플레이어 버튼을 누르면 짧은 애니메이션이 재생돼요</string>
+    <string name="ui_set_13033407" formatted="false">캐스트 버튼</string>
+    <string name="ui_set_f69eb568" formatted="false">플레이어 상단의 자동 재생 스위치와 잠금 사이에 Chromecast 버튼을 표시해요</string>
+    <string name="ui_set_5a059092" formatted="false">플레이어가 열리는 방향</string>
+    <string name="ui_set_1036de8f" formatted="false">에피소드</string>
+    <string name="ui_set_01e49ee7" formatted="false">화면 맞춤</string>
+    <string name="ui_set_86895ab6" formatted="false">자막</string>
+    <string name="ui_set_b22f0418" formatted="false">오디오</string>
+    <string name="ui_set_fb61758d" formatted="false">소스</string>
+    <string name="ui_set_d476c209" formatted="false">글꼴 파일이 아니에요. .ttf 또는 .otf 파일을 선택하세요.</string>
+    <string name="ui_set_b8588959" formatted="false">변경 사항이 반영되는 예시</string>
+    <string name="ui_set_3749c734" formatted="false">글자 색</string>
+    <string name="ui_set_b512c699" formatted="false">자막 글자 색상</string>
+    <string name="ui_set_185d2662" formatted="false">글자 크기</string>
+    <string name="ui_set_90016583" formatted="false">자막 글자 크기</string>
+    <string name="ui_set_76278e12" formatted="false">세로 위치</string>
+    <string name="ui_set_8f30b40b" formatted="false">영상 아래쪽에서의 거리</string>
+    <string name="ui_set_a9ded1e5" formatted="false">배경</string>
+    <string name="ui_set_172a15a2" formatted="false">배경색</string>
+    <string name="ui_set_40401ee1" formatted="false">글자 뒤 상자</string>
+    <string name="ui_set_96fd2b79" formatted="false">배경 불투명도</string>
+    <string name="ui_set_ac24d0d7" formatted="false">둥근 배경</string>
+    <string name="ui_set_57dafa5f" formatted="false">줄마다 둥근 배경을 표시해요. 끄면 사각형 상자</string>
+    <string name="ui_set_194f5394" formatted="false">글꼴</string>
+    <string name="ui_set_5f6cb462" formatted="false">자막에 다른 글꼴 사용</string>
+    <string name="ui_set_0ab2b0ee" formatted="false">자막이 앱 글꼴 대신 별도의 글꼴을 사용해요</string>
+    <string name="ui_set_f30869a5" formatted="false">자막 글꼴</string>
+    <string name="ui_set_594b2959" formatted="false">자막에만 사용돼요</string>
+    <string name="ui_set_054eab90" formatted="false">자막 글꼴 추가</string>
+    <string name="ui_set_b58ec154" formatted="false">자막 스타일을 초기화할까요?</string>
+    <string name="ui_set_40f1e949" formatted="false">자막 모양이 기본값으로 돌아가요.</string>
+    <string name="ui_set_65496cc4" formatted="false">자막 스타일 초기화</string>
+    <string name="ui_set_7e412ba8" formatted="false">기본 모양으로</string>
+    <string name="ui_set_3055cfb7" formatted="false">색상, 배경, 애니메이션 변경 사항을 바로 보여줘요</string>
+    <string name="ui_set_5699b9bb" formatted="false">UI 색상</string>
+    <string name="ui_set_e41480b6" formatted="false">단색</string>
+    <string name="ui_set_ee94fcf4" formatted="false">버튼, 칩, 스위치, 진행 바에 쓰는 한 가지 색. 기본은 흰색</string>
+    <string name="ui_set_844c3e3b" formatted="false">두 색을 섞어요. 진행 바, 탐색 바, 선택한 항목이 그라데이션으로 표시돼요</string>
+    <string name="ui_set_421aebdf" formatted="false">AMOLED 블랙</string>
+    <string name="ui_set_580e7851" formatted="false">기본 배경 대신 완전한 검정을 사용해요</string>
+    <string name="ui_set_7094b206" formatted="false">화면 뒤에 떠다니는 도형. 포스터와 카드는 불투명하게 유지돼요</string>
+    <string name="ui_set_c62a86cc" formatted="false">앱 글꼴</string>
+    <string name="ui_set_c11ab75b" formatted="false">앱 전체에 원하는 글꼴 사용</string>
+    <string name="ui_set_b2884b1d" formatted="false">글꼴 추가</string>
+    <string name="ui_set_fb8677c8" formatted="false">1화 재생</string>
+    <string name="ui_set_8dc55bfc" formatted="false">재생</string>
+    <string name="ui_set_0694e48a" formatted="false">재생 시작</string>
+    <string name="ui_set_cb5a34c0" formatted="false">소스 자동 선택</string>
+    <string name="ui_set_7b7c968f" formatted="false">에피소드를 누르면 소스 목록 없이 아래의 화질, 언어, 우선순위에 따라 바로 재생해요</string>
+    <string name="ui_set_f85d675f" formatted="false">빠른 시작</string>
+    <string name="ui_set_e9cd7f04" formatted="false">자동 선택 시 상위 소스 몇 개를 동시에 열고 가장 먼저 응답한 것을 재생해요</string>
+    <string name="ui_set_02a16a4c" formatted="false">선호 스트림</string>
+    <string name="ui_set_c6d5d2c7" formatted="false">선호 화질</string>
+    <string name="ui_set_69a1ad85" formatted="false">이 해상도에 가장 가까운 스트림으로 시작해요. \'상관없음\'은 선호 언어 중 가장 먼저 응답한 스트림을 재생해 더 빨리 시작해요</string>
+    <string name="ui_set_ed36a1ef" formatted="false">상관없음</string>
+    <string name="ui_set_934f542c" formatted="false">선호 언어</string>
+    <string name="ui_set_e80155ec" formatted="false">자막</string>
+    <string name="ui_set_037279ac" formatted="false">더빙</string>
+    <string name="ui_set_db23a453" formatted="false">소스 우선순위</string>
+    <string name="ui_set_c28018d5" formatted="false">드래그해서 순위를 정하세요. 해당 화가 있는 가장 높은 순위의 소스가 먼저 재생돼요.</string>
+    <string name="ui_set_9e1f4342" formatted="false">제스처</string>
+    <string name="ui_set_33e77201" formatted="false">밀어서 탐색</string>
+    <string name="ui_set_eec645d0" formatted="false">영상을 오른쪽으로 밀면 앞으로, 왼쪽으로 밀면 뒤로 이동해요</string>
+    <string name="ui_set_d8f8b5ad" formatted="false">밀기 조절</string>
+    <string name="ui_set_11114f78" formatted="false">왼쪽은 밝기, 오른쪽은 음량 조절</string>
+    <string name="ui_set_6b8e577e" formatted="false">PIP 모드</string>
+    <string name="ui_set_e5a53132" formatted="false">앱을 벗어나도 작은 창에서 계속 재생해요</string>
+    <string name="ui_set_5321b35f" formatted="false">Wi-Fi에서만</string>
+    <string name="ui_set_3ab3eb2a" formatted="false">Wi-Fi에서만 다운로드하고 모바일 데이터는 쓰지 않아요</string>
+    <string name="ui_set_f6be59f3" formatted="false">동시 다운로드 수</string>
+    <string name="ui_set_d31c565b" formatted="false">동시에 받을 에피소드 수. 각 에피소드도 여러 조각으로 나눠 받아요</string>
+    <string name="ui_set_a1cab943" formatted="false">다운로드 화질</string>
+    <string name="ui_set_7d498d0b" formatted="false">\'묻기\'는 다운로드할 때마다 선택해요. 화질이 낮을수록 작고 빨라요</string>
+    <string name="ui_set_a0b271a9" formatted="false">묻기</string>
+    <string name="ui_set_c45e9f75" formatted="false">스트리밍과 동일</string>
+    <string name="ui_set_c5f29bb3" formatted="false">개인정보</string>
+    <string name="ui_set_cdb54326" formatted="false">시크릿 모드</string>
+    <string name="ui_set_a53299e1" formatted="false">시청 기록을 저장하거나 동기화하지 않아요. 이어보기, AniList 진행도, 기기 목록에 남지 않아요</string>
+    <string name="ui_set_3f9692f0" formatted="false">설치된 소스가 없어요. 확장 프로그램을 설치하면 여기에 표시돼요.</string>
+    <string name="ui_set_6204491d" formatted="false">확장 프로그램에서 꺼짐</string>
+    <string name="ui_set_9cfb0e72">드래그해서 %1$s 순서 변경</string>
+    <string name="ui_set_68317a4f" formatted="false">소스 순서를 초기화할까요?</string>
+    <string name="ui_set_df5a9e0b" formatted="false">직접 정한 소스 순서가 삭제돼요.</string>
+    <string name="ui_set_3f9e22a2" formatted="false">순서 초기화</string>
+    <string name="ui_set_6a3e87b9" formatted="false">홈 레이아웃</string>
+    <string name="ui_set_6694cc4c" formatted="false">홈 레이아웃을 초기화할까요?</string>
+    <string name="ui_set_68554e9e" formatted="false">섹션 순서와 표시 설정이 기본값으로 돌아가요.</string>
+    <string name="ui_set_3db3fef0" formatted="false">홈에 표시할 줄을 고르고 드래그해서 순서를 바꾸세요.</string>
+    <string name="ui_set_14cdf4d8">드래그해서 %1$s 순서 변경</string>
+    <string name="ui_set_d2ed03f3" formatted="false">AniList에서 로그아웃할까요?</string>
+    <string name="ui_set_e4f75e58" formatted="false">목록 동기화가 중단돼요. 진행도는 AniList에 남아 있고 언제든 다시 연결할 수 있어요.</string>
+    <string name="ui_set_4394c8d8" formatted="false">로그아웃</string>
+    <string name="ui_set_x_pct" formatted="false">0%는 투명, 100%는 불투명</string>
+    <string name="ui_set_x_gpl" formatted="false">GNU GPLv3 · 앱에서 읽기</string>
+    <string name="ui_set_x_subdub" formatted="false">자막 또는 더빙. 없으면 다른 쪽을 사용해요</string>
+</resources>

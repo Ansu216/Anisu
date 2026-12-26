@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.sources
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -73,7 +75,7 @@ class StreamSizeProbe(client: OkHttpClient) {
 
     /** Total size from a one-byte ranged GET, for servers that refuse HEAD. */
     private fun rangedLength(url: String, headers: Map<String, String>): Long? =
-        client.newCall(request(url, headers) { header("Range", "bytes=0-0") }).execute().use { r ->
+        client.newCall(request(url, headers) { header(tx(R.string.ui_b_627), "bytes=0-0") }).execute().use { r ->
             r.header("Content-Range")?.substringAfterLast('/')?.toLongOrNull()?.takeIf { it > 0 }
                 ?: if (r.code == 200) r.header("Content-Length")?.toLongOrNull()?.takeIf { it > 0 } else null
         }

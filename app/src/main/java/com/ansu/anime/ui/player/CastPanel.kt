@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ChristmasProgress
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -83,7 +85,7 @@ internal fun CastPanel(
         }
     }
 
-    PlayerSidePanelFrame(title = "Casting", progress = progress, onClose = onClose, modifier = modifier, sheet = sheet) {
+    PlayerSidePanelFrame(title = tx(R.string.ui_b_444), progress = progress, onClose = onClose, modifier = modifier, sheet = sheet) {
         when {
             state.devices.isNotEmpty() -> LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
@@ -94,13 +96,13 @@ internal fun CastPanel(
             }
             !state.ready -> CastStatus(
                 searching = false,
-                text = "Chromecast isn't available on this device",
+                text = tx(R.string.ui_b_445),
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
             searchedLongEnough -> CastStatus(
                 searching = false,
-                text = "No device found",
-                detail = state.hint ?: "Make sure the TV is on and on the same Wi-Fi as this phone.",
+                text = tx(R.string.ui_b_446),
+                detail = state.hint ?: tx(R.string.ui_b_447),
                 info = state.scanInfo,
                 onRetry = { scanRound++ },
                 modifier = Modifier.fillMaxWidth().weight(1f),
@@ -127,7 +129,7 @@ private fun CastDeviceCard(device: CastDeviceOption, onClick: () -> Unit) {
             Text(device.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val detail = when {
                 device.connecting -> "Connecting\u2026"
-                device.selected -> "Connected"
+                device.selected -> tx(R.string.ui_b_448)
                 else -> device.detail
             }
             if (detail != null) {
@@ -140,7 +142,7 @@ private fun CastDeviceCard(device: CastDeviceOption, onClick: () -> Unit) {
                 modifier = Modifier.size(22.dp).clip(CircleShape).background(AnsuColors.Accent),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Check, contentDescription = "Connected", tint = AnsuColors.OnAccent, modifier = Modifier.size(15.dp))
+                Icon(Icons.Rounded.Check, contentDescription = tx(R.string.ui_b_448), tint = AnsuColors.OnAccent, modifier = Modifier.size(15.dp))
             }
             else -> Box(modifier = Modifier.size(22.dp).clip(CircleShape).border(2.dp, Color.White.copy(alpha = 0.35f), CircleShape))
         }
@@ -219,7 +221,7 @@ private fun CastStatus(
         }
         if (onRetry != null) {
             Text(
-                "Search again",
+                tx(R.string.ui_b_449),
                 color = AnsuColors.Accent,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,

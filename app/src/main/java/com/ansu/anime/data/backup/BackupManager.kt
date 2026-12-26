@@ -85,7 +85,18 @@ class BackupManager(context: Context, val prefs: BackupPrefs) {
         }
     }
 
-    private fun buildBackupFile(directory: File, prefix: String): File? = runCatching {
+    /** A backup plus the extensions Anisu installed itself, for setting up a TV from a phone. */
+    fun buildSetupFile(): File? = buildBackupFile(
+        File(appContext.cacheDir, "backups"),
+        "Anisu-tv-setup-",
+        File(appContext.filesDir, "exts").listFiles()?.filter { it.isFile }.orEmpty(),
+    )
+
+    private fun buildBackupFile(
+        directory: File,
+        prefix: String,
+        extra: List<File> = emptyList(),
+    ): File? = runCatching {
         directory.mkdirs()
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         val file = File(directory, "$prefix$stamp.anisu")
@@ -94,7 +105,7 @@ class BackupManager(context: Context, val prefs: BackupPrefs) {
                 zip.putNextEntry(ZipEntry(MANIFEST_NAME))
                 zip.write(manifest().toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
-                backupFiles().forEach { source ->
+                (backupFiles() + extra).forEach { source ->
                     val relative = source.relativeTo(dataDir).invariantSeparatorsPath
                     zip.putNextEntry(ZipEntry(relative))
                     source.inputStream().use { it.copyTo(zip) }
@@ -116,7 +127,10 @@ class BackupManager(context: Context, val prefs: BackupPrefs) {
                 if (name != MANIFEST_NAME && isSafeEntry(name)) {
                     val target = File(dataDir, name)
                     target.parentFile?.mkdirs()
+                    // Installed extensions are kept read-only, which also blocks overwriting them.
+                    if (target.exists()) target.delete()
                     target.outputStream().use { zip.copyTo(it) }
+                    if (name.startsWith(EXTENSIONS_PREFIX)) target.setReadOnly()
                     written++
                 }
                 zip.closeEntry()
@@ -137,7 +151,7 @@ class BackupManager(context: Context, val prefs: BackupPrefs) {
     private fun backupFiles(): List<File> {
         val sharedPrefs = File(dataDir, "shared_prefs")
             .listFiles()
-            ?.filter { it.isFile && it.name != AUTH_PREFS }
+            ?.filter { it.isFile && it.name != AUTH_PREFS && it.name != "device_link.xml" }
             .orEmpty()
         val database = File(dataDir, "files")
             .listFiles()
@@ -178,6 +192,7 @@ class BackupManager(context: Context, val prefs: BackupPrefs) {
         private const val MANIFEST_NAME = "anisu-backup.json"
         private const val AUTH_PREFS = "kernel_anilist_auth.xml"
         private const val DB_NAME = "ansu.db"
+        private const val EXTENSIONS_PREFIX = "files/exts/"
         private const val MANUAL_PREFIX = "Anisu-backup-"
         private const val AUTO_PREFIX = "Anisu-auto-backup-"
         val INCLUDED_STATE_FILES = setOf("source-matches.json")

@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -99,7 +101,7 @@ fun ApiOutageOverlay(
                     title = text.first,
                     message = text.second,
                     details = outageDetails(shown),
-                    retryLabel = if (retrying) "Checking…" else "Try again",
+                    retryLabel = if (retrying) tx(R.string.ui_b_96) else tx(R.string.ui_b_129),
                     retryEnabled = !retrying,
                     onRetry = {
                         scope.launch {
@@ -128,14 +130,14 @@ fun ApiOutageOverlay(
 
 /** Title and message for each way AniList can be unreachable. */
 private fun outageText(outage: ApiOutage): Pair<String, String> = when (outage.kind) {
-    ApiErrorKind.OFFLINE -> "You're offline" to
-        "Check your Wi-Fi or mobile data. We'll reconnect on our own as soon as you're back."
-    ApiErrorKind.SERVER -> "AniList is down" to
-        "AniList isn't responding right now, so titles, lists and schedules may not load. We'll keep checking."
-    ApiErrorKind.RATE_LIMITED -> "AniList is busy" to
-        "Too many requests are hitting AniList right now. Things will load again in a moment."
-    else -> "Can't reach AniList" to
-        "The connection to AniList is slow or keeps dropping. We'll keep trying."
+    ApiErrorKind.OFFLINE -> tx(R.string.ui_b_130) to
+        tx(R.string.ui_b_131)
+    ApiErrorKind.SERVER -> tx(R.string.ui_b_132) to
+        tx(R.string.ui_b_133)
+    ApiErrorKind.RATE_LIMITED -> tx(R.string.ui_b_134) to
+        tx(R.string.ui_b_135)
+    else -> tx(R.string.ui_b_136) to
+        tx(R.string.ui_b_137)
 }
 
 /** The technical line shown under "Details": the HTTP code and the server's own message, when there are any. */

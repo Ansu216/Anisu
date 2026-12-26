@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.ui.components.tabletRailPadding
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.HomeSkeleton
 import com.ansu.anime.ui.components.shimmer
 import androidx.compose.foundation.background
@@ -163,14 +166,14 @@ fun HomeScreen(
 
                 // Every section after the hero renders in the order chosen in Settings > Home layout;
                 // a section switched off there is skipped here.
-                item(key = "christmas-countdown") { com.ansu.anime.ui.components.ChristmasCountdownChip() }
+                item(key = "christmas-countdown") { Box(Modifier.tabletRailPadding()) { com.ansu.anime.ui.components.ChristmasCountdownChip() } }
                 for (section in layoutOrder) {
                     if (section in hiddenSections) continue
                     when {
                         section == com.ansu.anime.data.prefs.HomeLayoutPrefs.CONTINUE_WATCHING && state.continueWatching.isNotEmpty() -> {
                             item(key = "section:continue") {
-                                Column(Modifier.animateItem()) {
-                                    ShelfHeader("Continue Watching")
+                                Column(Modifier.animateItem().tabletRailPadding()) {
+                                    ShelfHeader(tx(R.string.ui_b_16))
                         ContinueWatchingRow(
                             entries = state.continueWatching,
                             hiddenId = actionTarget?.entry?.anilistId,
@@ -199,7 +202,7 @@ fun HomeScreen(
                                     val number = info.episodeNumber.toInt()
                                     com.ansu.anime.core.model.SEpisode(
                                         id = "${entry.anilistId}-al-$number",
-                                        name = info.title ?: "Episode $number",
+                                        name = info.title ?: tx(R.string.ui_b_322, number),
                                         episodeNumber = info.episodeNumber,
                                         thumbnailUrl = info.thumbnailUrl,
                                     )
@@ -222,7 +225,7 @@ fun HomeScreen(
                         // Titles AniList suggests from the shows the user watches; hidden until there is something to base them on.
                         section == com.ansu.anime.data.prefs.HomeLayoutPrefs.NEXT_WATCH && state.picks.isNotEmpty() -> {
                             item(key = "next-watch") {
-                                NextWatchBanner(picks = state.picks, onClick = selectAnime, modifier = Modifier.animateItem())
+                                NextWatchBanner(picks = state.picks, onClick = selectAnime, modifier = Modifier.animateItem().tabletRailPadding())
                             }
                         }
 
@@ -232,12 +235,12 @@ fun HomeScreen(
                             val feed = AniListFeed.entries.firstOrNull { it.name == section }
                             if (feed != null) {
                                 item(key = "feed:${feed.name}") {
-                                    Column(Modifier.animateItem()) {
+                                    Column(Modifier.animateItem().tabletRailPadding()) {
                                         if (feed == AniListFeed.UPCOMING_ANIME && state.newAnime.isNotEmpty()) {
                                             NextWatchBanner(
                                                 picks = state.newAnime,
                                                 onClick = selectAnime,
-                                                header = "New Anime",
+                                                header = tx(R.string.ui_b_398),
                                                 captionPrefix = "",
                                             )
                                         }
@@ -245,7 +248,7 @@ fun HomeScreen(
                                             NextWatchBanner(
                                                 picks = state.newMovies,
                                                 onClick = selectAnime,
-                                                header = "New Movies",
+                                                header = tx(R.string.ui_b_399),
                                                 captionPrefix = "",
                                             )
                                         }
@@ -265,9 +268,9 @@ fun HomeScreen(
                 state.error?.let { error ->
                     item {
                         Text(
-                            text = com.ansu.anime.ui.components.decodingNumbers("Some sources didn't load: $error"),
+                            text = com.ansu.anime.ui.components.decodingNumbers(tx(R.string.ui_b_400, error)),
                             color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.tabletRailPadding().padding(16.dp),
                         )
                     }
                 }
@@ -303,7 +306,7 @@ fun HomeScreen(
                             val number = info.episodeNumber.toInt()
                             com.ansu.anime.core.model.SEpisode(
                                 id = "${entry.anilistId}-al-$number",
-                                name = info.title ?: "Episode $number",
+                                name = info.title ?: tx(R.string.ui_b_322, number),
                                 episodeNumber = info.episodeNumber,
                                 thumbnailUrl = info.thumbnailUrl,
                             )
@@ -361,8 +364,8 @@ private fun FeedShelf(
         if (row.items.isEmpty()) {
             if (row.loadFailed) {
                 com.ansu.anime.ui.components.ErrorGlassCard(
-                    title = "Couldn't load this row",
-                    message = "Check your connection and try again.",
+                    title = tx(R.string.ui_b_401),
+                    message = tx(R.string.ui_b_397),
                     onRetry = onLoadMore,
                     compact = true,
                     modifier = Modifier.padding(horizontal = 20.dp),

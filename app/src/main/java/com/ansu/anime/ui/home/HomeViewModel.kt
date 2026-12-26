@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.home
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.data.repository.ListStatus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -413,9 +415,9 @@ class HomeViewModel(
 private fun AniListNewRelease.toPick(): WatchPick {
     val days = java.time.temporal.ChronoUnit.DAYS.between(releasedOn, LocalDate.now()).coerceAtLeast(0)
     val caption = when (days) {
-        0L -> "Released today"
-        1L -> "Released yesterday"
-        else -> "Released $days days ago"
+        0L -> tx(R.string.ui_b_402)
+        1L -> tx(R.string.ui_b_403)
+        else -> tx(R.string.ui_b_404, days)
     }
     return WatchPick(media.toSAnime(), caption)
 }

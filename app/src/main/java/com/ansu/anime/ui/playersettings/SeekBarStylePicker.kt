@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.playersettings
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -78,7 +80,7 @@ fun SeekBarStylePicker(
                     Spacer(modifier = Modifier.height(12.dp))
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("Cancel", color = AnsuColors.Accent) }
+                    TextButton(onClick = onDismiss) { Text(tx(R.string.ui_b_5), color = AnsuColors.Accent) }
                 }
             }
         }

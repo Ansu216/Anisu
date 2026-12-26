@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
@@ -101,12 +103,12 @@ fun CommentsSheet(
             ) {
                 if (thread != null) {
                     BouncyIconButton(onClick = viewModel::closeThread) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to discussions", tint = AnsuColors.TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_279), tint = AnsuColors.TextPrimary)
                     }
                 }
                 Column(modifier = Modifier.weight(1f).padding(start = if (thread == null) 12.dp else 0.dp)) {
                     Text(
-                        text = if (thread == null) "Comments" else thread.title,
+                        text = if (thread == null) tx(R.string.ui_b_280) else thread.title,
                         color = AnsuColors.TextPrimary,
                         fontSize = if (thread == null) 20.sp else 16.sp,
                         fontWeight = FontWeight.Bold,
@@ -116,7 +118,7 @@ fun CommentsSheet(
                     Text(
                         text = if (thread == null) {
                             val total = maxOf(state.threadTotal, state.threads.orEmpty().size)
-                            if (state.loadingThreads && total == 0) "Discussions on AniList"
+                            if (state.loadingThreads && total == 0) tx(R.string.ui_b_281)
                             else "$total ${if (total == 1) "discussion" else "discussions"} on AniList"
                         } else {
                             "${thread.replyCount} replies on AniList"
@@ -126,7 +128,7 @@ fun CommentsSheet(
                     )
                 }
                 BouncyIconButton(onClick = onDismiss) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = AnsuColors.TextPrimary)
+                    Icon(Icons.Filled.Close, contentDescription = tx(R.string.ui_b_141), tint = AnsuColors.TextPrimary)
                 }
             }
 
@@ -163,8 +165,8 @@ private fun ThreadList(state: CommentsUiState, signedIn: Boolean, viewModel: Com
     when {
         state.loadingThreads && threads.isEmpty() -> CenteredSpinner()
         state.threadsFailed && threads.isEmpty() -> Message(
-            text = "Could not load the discussions.",
-            action = "Try again",
+            text = tx(R.string.ui_b_282),
+            action = tx(R.string.ui_b_129),
             onAction = viewModel::loadThreads,
         )
         else -> LazyColumn(
@@ -175,7 +177,7 @@ private fun ThreadList(state: CommentsUiState, signedIn: Boolean, viewModel: Com
             if (threads.isEmpty()) {
                 item {
                     Text(
-                        text = "Nobody has started a discussion about this show on AniList yet.",
+                        text = tx(R.string.ui_b_283),
                         color = AnsuColors.TextSecondary,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(vertical = 12.dp),
@@ -203,11 +205,11 @@ private fun ThreadList(state: CommentsUiState, signedIn: Boolean, viewModel: Com
                         colors = ButtonDefaults.buttonColors(containerColor = AnsuColors.Accent, contentColor = AnsuColors.OnAccent),
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     ) {
-                        Text("Start a discussion", fontWeight = FontWeight.Bold)
+                        Text(tx(R.string.ui_b_284), fontWeight = FontWeight.Bold)
                     }
                 } else {
                     Text(
-                        text = "Sign in with AniList (My Space) to start a discussion or comment.",
+                        text = tx(R.string.ui_b_285),
                         color = AnsuColors.TextSecondary,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(top = 8.dp),
@@ -254,8 +256,8 @@ private fun CommentList(state: CommentsUiState, signedIn: Boolean, viewModel: Co
     val rows = remember(state.comments) { flatten(state.comments) }
     when {
         state.loadingComments && state.comments.isEmpty() -> CenteredSpinner()
-        state.commentsFailed -> Message("Could not load the comments.", "Try again", viewModel::retryComments)
-        state.comments.isEmpty() -> Message("No comments yet. Be the first to write one.", null, {})
+        state.commentsFailed -> Message(tx(R.string.ui_b_286), tx(R.string.ui_b_129), viewModel::retryComments)
+        state.comments.isEmpty() -> Message(tx(R.string.ui_b_287), null, {})
         else -> LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -275,7 +277,7 @@ private fun CommentList(state: CommentsUiState, signedIn: Boolean, viewModel: Co
                         if (state.loadingComments) {
                             ChristmasProgress(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
                         } else {
-                            TextButton(onClick = viewModel::loadMore) { Text("Load more comments") }
+                            TextButton(onClick = viewModel::loadMore) { Text(tx(R.string.ui_b_288)) }
                         }
                     }
                 }
@@ -320,7 +322,7 @@ private fun CommentRow(row: CommentLine, canInteract: Boolean, onLike: () -> Uni
                 ) {
                     Icon(
                         imageVector = if (comment.isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = if (comment.isLiked) "Unlike" else "Like",
+                        contentDescription = if (comment.isLiked) tx(R.string.ui_b_171) else tx(R.string.ui_b_172),
                         tint = if (comment.isLiked) AnsuColors.Accent else AnsuColors.TextSecondary,
                         modifier = Modifier.size(16.dp),
                     )
@@ -329,7 +331,7 @@ private fun CommentRow(row: CommentLine, canInteract: Boolean, onLike: () -> Uni
                     }
                 }
                 if (canInteract) {
-                    TextButton(onClick = onReply) { Text("Reply", fontSize = 12.sp, color = AnsuColors.TextSecondary) }
+                    TextButton(onClick = onReply) { Text(tx(R.string.ui_b_289), fontSize = 12.sp, color = AnsuColors.TextSecondary) }
                 }
             }
         }
@@ -359,13 +361,13 @@ private fun Composer(
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp, top = 4.dp)) {
         when {
             !signedIn -> Text(
-                text = "Sign in with AniList (My Space) to write comments.",
+                text = tx(R.string.ui_b_290),
                 color = AnsuColors.TextSecondary,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(8.dp),
             )
             thread.isLocked -> Text(
-                text = "This discussion is locked.",
+                text = tx(R.string.ui_b_291),
                 color = AnsuColors.TextSecondary,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(8.dp),
@@ -374,13 +376,13 @@ private fun Composer(
                 state.replyingTo?.let { target ->
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
                         Text(
-                            text = com.ansu.anime.ui.components.decodingNumbers("Replying to ${target.userName}"),
+                            text = com.ansu.anime.ui.components.decodingNumbers(tx(R.string.ui_b_292, target.userName)),
                             color = AnsuColors.TextSecondary,
                             fontSize = 12.sp,
                             modifier = Modifier.weight(1f),
                         )
                         BouncyIconButton(onClick = onCancelReply, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Filled.Close, contentDescription = "Cancel reply", tint = AnsuColors.TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.Close, contentDescription = tx(R.string.ui_b_293), tint = AnsuColors.TextSecondary, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -389,7 +391,7 @@ private fun Composer(
                 }
                 if (spoiler) {
                     Text(
-                        text = "Spoiler on: everyone sees your comment hidden until they tap it.",
+                        text = tx(R.string.ui_b_294),
                         color = AnsuColors.Accent,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
@@ -399,17 +401,17 @@ private fun Composer(
                     BouncyIconButton(onClick = { onSpoilerChange(!spoiler) }) {
                         Icon(
                             if (spoiler) Icons.Filled.VisibilityOff else Icons.Outlined.VisibilityOff,
-                            contentDescription = if (spoiler) "Spoiler on" else "Mark as spoiler",
+                            contentDescription = if (spoiler) tx(R.string.ui_b_295) else tx(R.string.ui_b_296),
                             tint = if (spoiler) AnsuColors.Accent else AnsuColors.TextSecondary,
                         )
                     }
                     BouncyIconButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = "Attach a picture", tint = AnsuColors.TextSecondary)
+                        Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = tx(R.string.ui_b_297), tint = AnsuColors.TextSecondary)
                     }
                     OutlinedTextField(
                         value = draft,
                         onValueChange = onDraftChange,
-                        placeholder = { Text("Write a comment…") },
+                        placeholder = { Text(tx(R.string.ui_b_298)) },
                         shape = RoundedCornerShape(20.dp),
                         maxLines = 4,
                         modifier = Modifier.weight(1f),
@@ -420,7 +422,7 @@ private fun Composer(
                         BouncyIconButton(onClick = onSend, enabled = canSend) {
                             Icon(
                                 Icons.AutoMirrored.Filled.Send,
-                                contentDescription = "Send",
+                                contentDescription = tx(R.string.ui_b_299),
                                 tint = if (canSend) AnsuColors.Accent else AnsuColors.TextSecondary,
                             )
                         }
@@ -438,7 +440,7 @@ private fun AttachmentPreview(picture: CommentAttachment, onRemove: () -> Unit, 
         Box(modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).background(AnsuColors.BackgroundElevated)) {
             AsyncImage(
                 model = picture.localUri,
-                contentDescription = "Attached picture",
+                contentDescription = tx(R.string.ui_b_300),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -450,16 +452,16 @@ private fun AttachmentPreview(picture: CommentAttachment, onRemove: () -> Unit, 
         }
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
             when {
-                picture.uploading -> Text("Uploading picture…", color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                picture.uploading -> Text(tx(R.string.ui_b_301), color = AnsuColors.TextSecondary, fontSize = 13.sp)
                 picture.failed -> {
-                    Text("Could not upload this picture.", color = AnsuColors.TextSecondary, fontSize = 13.sp)
-                    TextButton(onClick = onRetry) { Text("Try again", fontSize = 13.sp) }
+                    Text(tx(R.string.ui_b_302), color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                    TextButton(onClick = onRetry) { Text(tx(R.string.ui_b_129), fontSize = 13.sp) }
                 }
-                else -> Text("Picture ready, it goes out with your comment.", color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                else -> Text(tx(R.string.ui_b_303), color = AnsuColors.TextSecondary, fontSize = 13.sp)
             }
         }
         BouncyIconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
-            Icon(Icons.Filled.Close, contentDescription = "Remove picture", tint = AnsuColors.TextSecondary, modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Close, contentDescription = tx(R.string.ui_b_304), tint = AnsuColors.TextSecondary, modifier = Modifier.size(16.dp))
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.fadeIn
@@ -140,7 +142,7 @@ fun StartingScreen(
                         .clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
         }

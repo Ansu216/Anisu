@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.about
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import androidx.compose.foundation.background
@@ -75,10 +77,10 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Notification setting") },
+                title = { Text(tx(R.string.ui_b_79)) },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
             )
@@ -95,8 +97,7 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
                 .padding(bottom = 32.dp),
         ) {
             Text(
-                text = "Configure and manage notifications for app updates, nightly releases and download " +
-                    "progress. Disabling notifications stops background status updates from appearing.",
+                text = "Configure and manage notifications for app updates, nightly releases and download progress. Disabling notifications stops background status updates from appearing.",
                 style = MaterialTheme.typography.bodySmall,
                 color = AnsuColors.TextSecondary,
                 modifier = Modifier.padding(top = 16.dp, bottom = 20.dp),
@@ -112,7 +113,7 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Enable Notifications",
+                    text = tx(R.string.ui_b_81),
                     style = MaterialTheme.typography.titleMedium,
                     color = AnsuColors.TextPrimary,
                     modifier = Modifier.weight(1f),
@@ -136,11 +137,11 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
             }
 
             Spacer(Modifier.height(20.dp))
-            GlassGroupLabel("Notifications")
+            GlassGroupLabel(tx(R.string.ui_b_203))
             GlassGroup {
                 GlassToggleRow(
-                    title = "Update Notifications",
-                    description = "Notify when updates are available.",
+                    title = tx(R.string.ui_b_82),
+                    description = tx(R.string.ui_b_83),
                     checked = updatesEnabled && systemEnabled,
                     enabled = systemEnabled,
                     showDivider = false,
@@ -150,8 +151,8 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
                     },
                 )
                 GlassToggleRow(
-                    title = "Download Notifications",
-                    description = "Show progress when downloading update.",
+                    title = tx(R.string.ui_b_84),
+                    description = tx(R.string.ui_b_85),
                     checked = downloadsEnabled && systemEnabled,
                     enabled = systemEnabled,
                     onCheckedChange = {
@@ -160,8 +161,8 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
                     },
                 )
                 GlassToggleRow(
-                    title = "Nightly Notifications",
-                    description = "Notify when a new nightly build is published.",
+                    title = tx(R.string.ui_b_86),
+                    description = tx(R.string.ui_b_87),
                     checked = nightlyEnabled && systemEnabled,
                     enabled = systemEnabled,
                     onCheckedChange = {
@@ -172,11 +173,11 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
             }
 
             Spacer(Modifier.height(20.dp))
-            GlassGroupLabel("Release notifications")
+            GlassGroupLabel(tx(R.string.ui_b_88))
             GlassGroup {
                 GlassToggleRow(
-                    title = "Release Notifications",
-                    description = "New releases and episodes of shows you follow.",
+                    title = tx(R.string.ui_b_89),
+                    description = tx(R.string.ui_b_90),
                     checked = releaseEnabled,
                     showDivider = false,
                     onCheckedChange = { on ->
@@ -189,8 +190,8 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
                     },
                 )
                 GlassToggleRow(
-                    title = "Watching List Alerts",
-                    description = "New episodes of your whole Watching list.",
+                    title = tx(R.string.ui_b_91),
+                    description = tx(R.string.ui_b_92),
                     checked = watchingAlerts && releaseEnabled,
                     enabled = releaseEnabled,
                     onCheckedChange = { container.notificationPrefs.setNewEpisodes(it) },
@@ -199,8 +200,7 @@ fun NotificationsScreen(container: AppContainer, navController: NavHostControlle
 
             Spacer(Modifier.height(20.dp))
             Text(
-                text = "The switch above opens Android's notification settings; the rows above choose " +
-                    "which notifications Anisu asks the system to show.",
+                text = "The switch above opens Android's notification settings; the rows above choose which notifications Anisu asks the system to show.",
                 style = MaterialTheme.typography.bodySmall,
                 color = AnsuColors.TextTertiary,
             )

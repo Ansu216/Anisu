@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.backup
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.app.AlarmManager
 import android.content.Context
@@ -93,7 +95,7 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
     val autoBackup by backupManager.prefs.autoBackup.collectAsStateWithLifecycle()
     val lastRun by backupManager.prefs.lastAutoBackupAt.collectAsStateWithLifecycle()
     val lastRunText = remember(lastRun) {
-        if (lastRun == 0L) "Never yet" else SimpleDateFormat(TIME_FORMAT, Locale.US).format(Date(lastRun))
+        if (lastRun == 0L) tx(R.string.ui_b_100) else SimpleDateFormat(TIME_FORMAT, Locale.US).format(Date(lastRun))
     }
 
     LaunchedEffect(autoBackup) {
@@ -111,7 +113,7 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
     val applyRestore: (Result<Int>) -> Unit = { result ->
         result.fold(
             onSuccess = { count ->
-                backupMessage = "Restored $count files. Restarting Anisu to apply them…"
+                backupMessage = tx(R.string.ui_b_101, count)
                 diagnostics.log(LogCategory.CLICK, "Settings backup restored ($count files)")
             },
             onFailure = { error ->
@@ -137,11 +139,11 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
         if (uri == null) return@rememberLauncherForActivityResult
         val file = backupManager.buildBackupFile()
         if (file == null) {
-            backupMessage = "Could not build the backup."
+            backupMessage = tx(R.string.ui_b_103)
             return@rememberLauncherForActivityResult
         }
         val saved = writeFileTo(context, uri, file)
-        backupMessage = if (saved) "Backup saved (${file.length() / 1024} KB)." else "Could not save the backup."
+        backupMessage = if (saved) tx(R.string.ui_b_104, file.length() / 1024) else tx(R.string.ui_b_105)
         if (saved) diagnostics.log(LogCategory.CLICK, "Settings backup saved (${file.length()} bytes)")
     }
 
@@ -161,10 +163,10 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Backup") },
+                title = { Text(tx(R.string.ui_b_106)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
             )
@@ -183,8 +185,8 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
             GlassGroup(modifier = Modifier.padding(top = 16.dp)) {
                 GlassToggleRow(
                     icon = Icons.Filled.Schedule,
-                    title = "Auto Backup",
-                    description = "Daily copy, last 3 kept",
+                    title = tx(R.string.ui_b_107),
+                    description = tx(R.string.ui_b_108),
                     checked = autoBackup,
                     onCheckedChange = { enabled ->
                         backupManager.setAutoBackup(enabled)
@@ -196,37 +198,37 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
                     // Every row that names an archive carries the same tile, so the summary and the copies
                     // under it read as one list.
                     icon = Icons.Filled.Backup,
-                    title = "Last Backup",
+                    title = tx(R.string.ui_b_109),
                     description = if (autoBackup) {
-                        "The daily job runs even while Anisu is closed"
+                        tx(R.string.ui_b_110)
                     } else {
-                        "Automatic backups are off"
+                        tx(R.string.ui_b_111)
                     },
                     trailing = { GlassRowValue(lastRunText) },
                 )
                 GlassRow(
                     icon = Icons.Filled.Save,
-                    title = "Back Up Now",
-                    description = "Create one right away",
+                    title = tx(R.string.ui_b_112),
+                    description = tx(R.string.ui_b_113),
                     onClick = {
                         val file = backupManager.writeAutoBackup()
                         autoFiles = backupManager.autoBackupFiles()
                         backupMessage = if (file == null) {
-                            "Could not write the backup."
+                            tx(R.string.ui_b_114)
                         } else {
-                            "Automatic backup saved (${file.length() / 1024} KB)."
+                            tx(R.string.ui_b_115, file.length() / 1024)
                         }
                         diagnostics.log(
                             LogCategory.CLICK,
-                            if (file == null) "Automatic backup failed" else "Automatic backup written by hand",
+                            if (file == null) tx(R.string.ui_b_116) else tx(R.string.ui_b_117),
                         )
                     },
                 )
                 if (autoFiles.isEmpty()) {
                     GlassRow(
                         icon = Icons.Filled.Backup,
-                        title = "No automatic backups yet",
-                        description = "The first one appears within a day",
+                        title = tx(R.string.ui_b_118),
+                        description = tx(R.string.ui_b_119),
                     )
                 } else {
                     autoFiles.forEach { file ->
@@ -235,23 +237,20 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
                             title = SimpleDateFormat(TIME_FORMAT, Locale.US).format(Date(file.lastModified())),
                             description = "${file.length() / 1024} KB · ${file.name}",
                             trailing = {
-                                TextButton(onClick = { restoreAutoBackup(file) }) { Text("Restore") }
+                                TextButton(onClick = { restoreAutoBackup(file) }) { Text(tx(R.string.ui_b_120)) }
                             },
                         )
                     }
                 }
                 // What an archive holds is worth reading once, not on every visit, so it waits here.
                 GlassDisclosureRow(
-                    title = "Backup Contents",
-                    description = "Settings, progress and library",
+                    title = tx(R.string.ui_b_121),
+                    description = tx(R.string.ui_b_122),
                     expanded = insideOpen,
                     onExpandedChange = { insideOpen = it },
                 ) {
                     Text(
-                        text = "An .anisu archive holds your settings, your watch progress and your local " +
-                            "library. Restoring it brings everything back and Anisu restarts itself to apply " +
-                            "it; the AniList sign-in is the only thing left out, because it is tied to this " +
-                            "device.",
+                        text = "An .anisu archive holds your settings, your watch progress and your local library. Restoring it brings everything back and Anisu restarts itself to apply it; the AniList sign-in is the only thing left out, because it is tied to this device.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = AnsuColors.TextSecondary,
                         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
@@ -276,7 +275,7 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
                 ) {
                     Icon(Icons.Filled.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(
-                        "Create backup",
+                        tx(R.string.ui_b_124),
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 8.dp),
                     )
@@ -287,25 +286,24 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Restore from backup", modifier = Modifier.padding(start = 8.dp))
+                    Text(tx(R.string.ui_b_125), modifier = Modifier.padding(start = 8.dp))
                 }
             }
             OutlinedButton(
                 onClick = {
                     scope.launch {
                         container.clearAnimeDetailsCache()
-                        backupMessage = "Anime details cache cleared."
+                        backupMessage = tx(R.string.ui_b_126)
                     }
                 },
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             ) {
                 Icon(Icons.Filled.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Clear anime details cache", modifier = Modifier.padding(start = 8.dp))
+                Text(tx(R.string.ui_b_127), modifier = Modifier.padding(start = 8.dp))
             }
             Text(
-                text = "Forgets the saved episode lists, episode titles and thumbnails, logos, backdrops and trailers. " +
-                    "Your lists, progress and settings are not touched; the next details page loads it all again.",
+                text = "Forgets the saved episode lists, episode titles and thumbnails, logos, backdrops and trailers. Your lists, progress and settings are not touched; the next details page loads it all again.",
                 style = MaterialTheme.typography.bodySmall,
                 color = AnsuColors.TextTertiary,
                 modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp),
@@ -340,7 +338,7 @@ private fun toast(context: Context, message: String) {
  * restored setting take effect without the user restarting the app by hand. The alarm is scheduled
  * first so the relaunch survives this process going away.
  */
-private fun restartApp(context: Context) {
+internal fun restartApp(context: Context) {
     val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
     if (launch != null) {
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

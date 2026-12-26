@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_b_5" formatted="false">Abbrechen</string>
+    <string name="ui_b_35" formatted="false">Zurück</string>
+    <string name="ui_b_141" formatted="false">Schließen</string>
+    <string name="ui_b_42" formatted="false">Erneut versuchen</string>
+    <string name="ui_b_189" formatted="false">Herunterladen</string>
+    <string name="ui_b_2" formatted="false">Wird heruntergeladen</string>
+    <string name="ui_b_179" formatted="false">Heruntergeladen</string>
+    <string name="ui_b_343" formatted="false">Löschen</string>
+    <string name="ui_b_316" formatted="false">Speichern</string>
+    <string name="ui_b_413" formatted="false">Einstellungen</string>
+    <string name="ui_b_436" formatted="false">Untertitel</string>
+    <string name="ui_b_534" formatted="false">Audio</string>
+    <string name="ui_b_326" formatted="false">Episoden</string>
+    <string name="ui_b_187" formatted="false">Sprache</string>
+    <string name="ui_b_219" formatted="false">Aktualisieren</string>
+    <string name="ui_b_385" formatted="false">Installieren</string>
+    <string name="ui_b_363" formatted="false">Installiert</string>
+    <string name="ui_b_362" formatted="false">Verfügbar</string>
+    <string name="ui_b_208" formatted="false">Zurücksetzen</string>
+    <string name="ui_b_204" formatted="false">Leeren</string>
+    <string name="ui_b_611" formatted="false">Suchverlauf</string>
+    <string name="ui_b_606" formatted="false">Filter</string>
+    <string name="ui_b_591" formatted="false">Genres</string>
+    <string name="ui_b_608" formatted="false">Ergebnisse</string>
+    <string name="ui_b_332" formatted="false">Teilen</string>
+    <string name="ui_b_203" formatted="false">Benachrichtigungen</string>
+    <string name="ui_b_280" formatted="false">Kommentare</string>
+    <string name="ui_b_289" formatted="false">Antworten</string>
+    <string name="ui_b_299" formatted="false">Senden</string>
+    <string name="ui_b_441" formatted="false">Abspielen</string>
+    <string name="ui_b_440" formatted="false">Pause</string>
+    <string name="ui_b_422" formatted="false">Synchronisieren</string>
+    <string name="ui_b_106" formatted="false">Sicherung</string>
+    <string name="ui_b_120" formatted="false">Wiederherstellen</string>
+    <string name="ui_b_392" formatted="false">Alle</string>
+    <string name="ui_b_438" formatted="false">Aus</string>
+    <string name="ui_b_142" formatted="false">Fertig</string>
+    <string name="ui_b_16" formatted="false">Weiterschauen</string>
+    <string name="ui_b_17" formatted="false">Als Nächstes für dich</string>
+    <string name="ui_b_398" formatted="false">Neue Anime</string>
+    <string name="ui_b_399" formatted="false">Neue Filme</string>
+    <string name="ui_b_553" formatted="false">Sendeplan</string>
+    <string name="ui_b_336" formatted="false">Trailer</string>
+    <string name="ui_b_325" formatted="false">Film</string>
+    <string name="ui_b_329" formatted="false">Filme</string>
+    <string name="ui_b_324" formatted="false">Entfernen</string>
+    <string name="ui_b_256" formatted="false">Benachrichtigen</string>
+    <string name="ui_b_254" formatted="false">Mehr lesen</string>
+    <string name="ui_b_253" formatted="false">Weniger anzeigen</string>
+    <string name="ui_b_330" formatted="false">Favorit</string>
+    <string name="ui_b_180" formatted="false">Episode herunterladen</string>
+    <string name="ui_b_344" formatted="false">Deine Downloads</string>
+    <string name="ui_b_597" formatted="false">Keine Ergebnisse</string>
+    <string name="ui_b_129" formatted="false">Erneut versuchen</string>
+    <string name="ui_b_483" formatted="false">Outro überspringen</string>
+    <string name="ui_b_493" formatted="false">Wiedergabetempo</string>
+    <string name="ui_b_467" formatted="false">Nächste Episode</string>
+    <string name="ui_b_466" formatted="false">Vorherige Episode</string>
+    <string name="ui_b_462" formatted="false">Steuerung sperren</string>
+    <string name="ui_b_607" formatted="false">Gerade im Trend</string>
+    <string name="ui_b_231" formatted="false">Mitwirkende</string>
+    <string name="ui_b_495" formatted="false">Ausgewählt</string>
+    <string name="ui_b_7" formatted="false">Download abgeschlossen</string>
+    <string name="ui_b_9" formatted="false">Download fehlgeschlagen</string>
+    <string name="ui_b_237" formatted="false">Bereits heruntergeladen</string>
+    <string name="ui_b_239" formatted="false">Download gestartet</string>
+    <string name="ui_b_241" formatted="false">Noch keine Episoden</string>
+    <string name="ui_b_248" formatted="false">Als gesehen markiert</string>
+    <string name="ui_b_287" formatted="false">Noch keine Kommentare. Schreib den ersten.</string>
+    <string name="ui_b_286" formatted="false">Kommentare konnten nicht geladen werden.</string>
+    <string name="ui_b_298" formatted="false">Kommentar schreiben…</string>
+    <string name="ui_b_288" formatted="false">Mehr Kommentare laden</string>
+    <string name="ui_b_312" formatted="false">Bewertung abgeben</string>
+    <string name="ui_b_544" formatted="false">Keine abspielbaren Quellen</string>
+    <string name="ui_b_507" formatted="false">Wiedergabe fehlgeschlagen</string>
+    <string name="ui_b_508" formatted="false">Anderen Stream wählen</string>
+    <string name="ui_b_354" formatted="false">Bester Stream wird gesucht…</string>
+    <string name="ui_b_130" formatted="false">Du bist offline</string>
+    <string name="ui_b_132" formatted="false">AniList ist ausgefallen</string>
+    <string name="ui_b_596" formatted="false">Ergebnisse konnten nicht geladen werden</string>
+    <string name="ui_b_348" formatted="false">Noch nichts heruntergeladen. Öffne eine Serie und tippe auf das Download-Symbol.</string>
+    <string name="ui_b_342" formatted="false">Download löschen?</string>
+    <string name="ui_b_215" formatted="false">Update verfügbar</string>
+    <string name="ui_b_518" formatted="false">Hintergrund</string>
+    <string name="ui_b_97" formatted="false">AniList verbinden</string>
+    <string name="ui_b_364" formatted="false">Erweiterung hinzufügen</string>
+    <string name="ui_b_386" formatted="false">Keine Quellen installiert.</string>
+</resources>

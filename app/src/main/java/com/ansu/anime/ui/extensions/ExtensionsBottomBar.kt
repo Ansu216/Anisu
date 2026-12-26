@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.extensions
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -50,7 +52,7 @@ import com.ansu.anime.ui.components.navBarTintAlpha
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlin.math.roundToInt
 
-enum class ExtensionsTab(val label: String) { Available("Available"), Installed("Installed") }
+enum class ExtensionsTab(val label: String) { Available(tx(R.string.ui_b_362)), Installed(tx(R.string.ui_b_363)) }
 
 /** What the little circle beside the tab bar does right now. */
 enum class ExtensionsAction { Add, Download, Close }
@@ -216,9 +218,9 @@ fun ExtensionsActionButton(
         label = "extActionTurn",
     )
     val description = when (action) {
-        ExtensionsAction.Add -> "Add extension"
-        ExtensionsAction.Download -> "Update sources"
-        ExtensionsAction.Close -> "Close"
+        ExtensionsAction.Add -> tx(R.string.ui_b_364)
+        ExtensionsAction.Download -> tx(R.string.ui_b_365)
+        ExtensionsAction.Close -> tx(R.string.ui_b_141)
     }
 
     Box(

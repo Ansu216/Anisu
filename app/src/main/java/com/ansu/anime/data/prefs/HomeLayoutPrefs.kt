@@ -1,5 +1,7 @@
 package com.ansu.anime.data.prefs
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.content.Context
 import com.ansu.anime.anilist.AniListFeed
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,8 +71,8 @@ class HomeLayoutPrefs(context: Context) {
 
         /** Display name for a section key, for the Settings list. */
         fun titleFor(key: String): String = when (key) {
-            CONTINUE_WATCHING -> "Continue Watching"
-            NEXT_WATCH -> "Your Next Watch"
+            CONTINUE_WATCHING -> tx(R.string.ui_b_16)
+            NEXT_WATCH -> tx(R.string.ui_b_17)
             else -> AniListFeed.entries.firstOrNull { it.name == key }?.title ?: key
         }
     }

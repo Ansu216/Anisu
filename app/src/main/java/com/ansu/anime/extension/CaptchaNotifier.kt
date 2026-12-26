@@ -1,5 +1,6 @@
 package com.ansu.anime.extension
 
+import com.ansu.anime.core.util.tx
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -65,8 +66,8 @@ class CaptchaNotifier(
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setLargeIcon(NotificationIcons.largeIcon(context))
-                .setContentTitle(if (named) "$sourceName needs verification" else "A source needs verification")
-                .setContentText("Solve the captcha in Extensions > Installed to use it")
+                .setContentTitle(if (named) "$sourceName needs verification" else tx(R.string.ui_b_26))
+                .setContentText(tx(R.string.ui_b_27))
                 .setStyle(
                     NotificationCompat.BigTextStyle().bigText(
                         "$host is asking for a human check. Open Extensions > Installed and tap Verify on " +
@@ -91,8 +92,8 @@ class CaptchaNotifier(
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Source verification", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Tells you when a source needs a captcha solved before it works."
+            NotificationChannel(CHANNEL_ID, tx(R.string.ui_b_28), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = tx(R.string.ui_b_29)
             },
         )
     }

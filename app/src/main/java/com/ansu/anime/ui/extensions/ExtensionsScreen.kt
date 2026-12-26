@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.extensions
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.runtime.mutableIntStateOf
 import com.ansu.anime.ui.components.BlurFadeHeader
 import com.ansu.anime.ui.components.BouncyIconButton
@@ -240,7 +242,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                     InstalledSource(
                         key = uniqueRowKey("ext:${ext.packageName}"), title = ext.displayName, lang = "", versionName = ext.versionName,
                         icon = icon, source = null, packageName = ext.packageName, sourcesInPackage = 0, enabled = true,
-                        hasUpdate = ext.packageName in updatePkgs, error = ext.loadError ?: "No sources found", settings = null, adult = extAdult,
+                        hasUpdate = ext.packageName in updatePkgs, error = ext.loadError ?: tx(R.string.ui_b_381), settings = null, adult = extAdult,
                     ),
                 )
             } else {
@@ -321,7 +323,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
         installingPkgs = installingPkgs + item.entry.pkg
         repo.downloadApk(item.indexUrl, item.entry)
             .mapCatching { apk -> withContext(Dispatchers.IO) { manager.installPrivate(apk).getOrThrow() } }
-            .onFailure { installError = it.message ?: "Install failed" }
+            .onFailure { installError = it.message ?: tx(R.string.ui_b_382) }
         installingPkgs = installingPkgs - item.entry.pkg
     }
 
@@ -379,7 +381,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         if (shownAvailable.isEmpty()) {
                             item(key = "empty") {
                                 Text(
-                                    if (listedAvailable.isEmpty()) "Nothing here yet. Tap + to add a repo." else "No extension matches \"$q\".",
+                                    if (listedAvailable.isEmpty()) tx(R.string.ui_b_383) else tx(R.string.ui_b_384, q),
                                     color = AnsuColors.TextSecondary,
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(vertical = 24.dp),
@@ -397,7 +399,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                                     subtitle = plainLine(item.entry.version.takeIf { it.isNotBlank() }?.let { "v$it" }, item.entry.lang, adult = item.entry.isAdult()),
                                     trailing = {
                                         OutlineAction(
-                                            text = if (hasUpdate) "Update" else if (isInstalled) "Installed" else "Install",
+                                            text = if (hasUpdate) tx(R.string.ui_b_219) else if (isInstalled) tx(R.string.ui_b_363) else tx(R.string.ui_b_385),
                                             enabled = !isInstalled || hasUpdate,
                                             loading = item.entry.pkg in installingPkgs,
                                             onClick = { scope.launch { installError = null; installOne(item) } },
@@ -445,7 +447,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         if (shownInstalled.isEmpty()) {
                             item(key = "empty") {
                                 Text(
-                                    if (installedRows.isEmpty()) "No sources installed." else "No source matches \"$q\".",
+                                    if (installedRows.isEmpty()) tx(R.string.ui_b_386) else tx(R.string.ui_b_387, q),
                                     color = AnsuColors.TextSecondary,
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(vertical = 24.dp),
@@ -465,7 +467,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                                             it.itemCount?.let { n -> "$n results" },
                                         ).joinToString(" · ")
                                     } else {
-                                        "Failed" + (it.error?.let { e -> " · $e" } ?: "")
+                                        tx(R.string.ui_b_388) + (it.error?.let { e -> " · $e" } ?: "")
                                     }
                                     text to it.ok
                                 } ?: row.source?.id?.let { id ->
@@ -525,7 +527,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                     modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (!com.ansu.anime.ui.components.LocalHideBack.current) BouncyIconButton(onClick = { navController.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                    if (!com.ansu.anime.ui.components.LocalHideBack.current) BouncyIconButton(onClick = { navController.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tx(R.string.ui_b_35)) }
                     Text(
                         "Extensions",
                         style = MaterialTheme.typography.titleLarge,
@@ -536,14 +538,14 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         Icon(Icons.Filled.Search, "Search")
                     }
                     Box {
-                        BouncyIconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, "More") }
+                        BouncyIconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, tx(R.string.ui_b_309)) }
                         GlassDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
                                 text = {
                                     Column {
-                                        Text("Show 18+ sources")
+                                        Text(tx(R.string.ui_b_389))
                                         Text(
-                                            "Off hides them from the Available list",
+                                            tx(R.string.ui_b_390),
                                             color = AnsuColors.TextSecondary,
                                             style = MaterialTheme.typography.bodySmall,
                                         )
@@ -565,7 +567,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Search by name or language") },
+                        placeholder = { Text(tx(R.string.ui_b_391)) },
                         singleLine = true,
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
@@ -579,7 +581,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         FilterChip(
                             selected = tabLangs.none { it in pickedLangs },
                             onClick = { pickLangs(emptySet()) },
-                            label = { Text("All") },
+                            label = { Text(tx(R.string.ui_b_392)) },
                         )
                         tabLangs.forEach { lang ->
                             FilterChip(
@@ -667,7 +669,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                                         }
                                         outcome.fold(
                                             onSuccess = { addMessage = it; addFailed = false; jsonUrl = "" },
-                                            onFailure = { addMessage = it.message ?: "Could not add that URL"; addFailed = true },
+                                            onFailure = { addMessage = it.message ?: tx(R.string.ui_b_393); addFailed = true },
                                         )
                                         isAdding = false
                                     }

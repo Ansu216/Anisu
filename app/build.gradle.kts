@@ -221,6 +221,8 @@ dependencies {
     implementation(libs.quickjs.android)
     // Base of HttpServer, the local proxy some extensions start to serve their streams.
     implementation(libs.nanohttpd)
+    // QR code for signing in on a TV.
+    implementation("com.google.zxing:core:3.5.3")
 
     // CloudStream (.cs3) plugin runtime: MainAPI, extractors and the HTTP client plugins are compiled against.
     implementation(project(":cloudstream"))

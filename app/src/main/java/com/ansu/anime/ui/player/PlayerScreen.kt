@@ -1,5 +1,11 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.ui.tv.isTv
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
@@ -108,7 +114,7 @@ private val FitModes = listOf(
     "Zoom" to AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
 )
 /** What the pill says for each of [FitModes], in the same order: plain words for what the picture now does. */
-private val FitDescriptions = listOf("Fit to screen", "Stretched", "Zoomed to fill")
+private val FitDescriptions get() = listOf(tx(R.string.ui_b_500), tx(R.string.ui_b_501), tx(R.string.ui_b_502))
 
 /** How long the side panel takes to slide in and out; the video, the pill and the seek bar move in step with it. */
 private const val PANEL_ANIMATION_MS = 380
@@ -204,11 +210,11 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
         if (!castState.connected || target == null) return@LaunchedEffect
         viewModel.player.pause()
         if (!isCastableUrl(target.url)) {
-            Toast.makeText(context, "This stream is stored on your phone, so a TV can't play it", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, tx(R.string.ui_b_503), Toast.LENGTH_LONG).show()
             return@LaunchedEffect
         }
         if (target.headers.isNotEmpty()) {
-            Toast.makeText(context, "This source may not play on a TV; if it doesn't, pick another source", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, tx(R.string.ui_b_504), Toast.LENGTH_LONG).show()
         }
         cast.load(
             url = target.url,
@@ -220,7 +226,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
             imageUrl = state.anime?.posterUrl,
             positionMs = viewModel.player.currentPosition,
         ) { ok ->
-            if (!ok) Toast.makeText(context, "The TV could not play this stream", Toast.LENGTH_LONG).show()
+            if (!ok) Toast.makeText(context, tx(R.string.ui_b_505), Toast.LENGTH_LONG).show()
         }
     }
     LaunchedEffect(castState.connected, state.isPlaying) {
@@ -323,6 +329,12 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
         if (panel == PlayerPanel.SOURCES || sheet == PlayerSheet.SOURCES) viewModel.ensureAllSources()
     }
     BackHandler(enabled = panel != null) { panel = null }
+    // TV: Back first puts the controls away, and only the next press leaves the player.
+    val backContext = androidx.compose.ui.platform.LocalContext.current
+    val backOnTv = remember { backContext.isTv() }
+    BackHandler(enabled = backOnTv && state.showControls && state.isPlaying && panel == null && sheet == null) {
+        viewModel.toggleControls()
+    }
     // Picking a TV in the Casting panel connects it; once it is connected the panel has done its job.
     LaunchedEffect(castState.connected) {
         if (castState.connected) {
@@ -550,7 +562,10 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
     androidx.compose.runtime.DisposableEffect(keyView, viewModel) {
         val listener = androidx.core.view.ViewCompat.OnUnhandledKeyEventListenerCompat { _, event ->
             val action: (() -> Unit)? = when (event.keyCode) {
-                android.view.KeyEvent.KEYCODE_SPACE -> ({ viewModel.togglePlayPause() })
+                android.view.KeyEvent.KEYCODE_SPACE,
+                android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> ({ viewModel.togglePlayPause() })
+                android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> ({ viewModel.seekBy(10_000L) })
+                android.view.KeyEvent.KEYCODE_MEDIA_REWIND -> ({ viewModel.seekBy(-10_000L) })
                 android.view.KeyEvent.KEYCODE_DPAD_LEFT -> ({ viewModel.seekBy(-10_000L) })
                 android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> ({ viewModel.seekBy(10_000L) })
                 else -> null
@@ -561,6 +576,13 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
         androidx.core.view.ViewCompat.addOnUnhandledKeyEventListener(keyView, listener)
         onDispose { androidx.core.view.ViewCompat.removeOnUnhandledKeyEventListener(keyView, listener) }
     }
+
+    // TV remote: while the controls are hidden, Left/Right seek, OK plays/pauses (or skips the intro when that button
+    // is up) and Up/Down bring the controls back. With controls showing, the arrows move focus as usual.
+    val tv = remember { keyView.context.isTv() }
+    val tvFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val tvKeysActive = tv && !state.showControls && panel == null && sheet == null && state.error == null
+    androidx.compose.runtime.LaunchedEffect(tvKeysActive) { if (tvKeysActive) runCatching { tvFocus.requestFocus() } }
 
     val actions = PlayerActions(
         onPlayPause = viewModel::togglePlayPause,
@@ -617,6 +639,29 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .onPreviewKeyEvent { event ->
+                val key = event.nativeKeyEvent
+                if (!tvKeysActive) return@onPreviewKeyEvent false
+                val action: (() -> Unit)? = when (key.keyCode) {
+                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> ({ viewModel.seekBy(-10_000L) })
+                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> ({ viewModel.seekBy(10_000L) })
+                    android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                    android.view.KeyEvent.KEYCODE_ENTER -> ({
+                        if (showSkipOutro) viewModel.skipCurrentSegment()
+                        else {
+                            viewModel.togglePlayPause()
+                            viewModel.toggleControls()
+                        }
+                    })
+                    android.view.KeyEvent.KEYCODE_DPAD_UP,
+                    android.view.KeyEvent.KEYCODE_DPAD_DOWN -> ({ viewModel.toggleControls() })
+                    else -> null
+                }
+                if (action != null && key.action == android.view.KeyEvent.ACTION_DOWN) action()
+                action != null
+            }
+            .focusRequester(tvFocus)
+            .then(if (tv) Modifier.focusable() else Modifier)
             // Watches every touch without taking it from anything below (initial pass, nothing consumed): each press
             // and release puts the pause screen's timer back to zero.
             .pointerInput(Unit) {
@@ -958,7 +1003,7 @@ private fun PlaybackErrorCard(
 ) {
     val pickHint = Regex("""\s*(Pick|Choose|Select|Try) another (source|stream)\.?""", RegexOption.IGNORE_CASE)
     val asksForAnother = pickHint.containsMatchIn(message)
-    val detail = message.replace(pickHint, "").trim().ifBlank { "Something went wrong while playing this stream." }
+    val detail = message.replace(pickHint, "").trim().ifBlank { tx(R.string.ui_b_506) }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
     androidx.compose.foundation.layout.Column(
         modifier = modifier
@@ -975,7 +1020,7 @@ private fun PlaybackErrorCard(
             tint = MaterialTheme.colorScheme.error,
             modifier = Modifier.size(32.dp),
         )
-        Text("Playback failed", color = Color.White, style = MaterialTheme.typography.titleMedium)
+        Text(tx(R.string.ui_b_507), color = Color.White, style = MaterialTheme.typography.titleMedium)
         Text(
             detail,
             color = Color.White.copy(alpha = 0.72f),
@@ -986,7 +1031,7 @@ private fun PlaybackErrorCard(
             androidx.compose.material3.Button(
                 onClick = onChooseStream,
                 modifier = Modifier.padding(top = 6.dp),
-            ) { Text("Choose another stream") }
+            ) { Text(tx(R.string.ui_b_508)) }
         }
     }
 }
@@ -1182,7 +1227,7 @@ private fun PlayerSurface(
             // While loading or failed there are no controls, so keep a way out.
             if (state.isLoadingSources || state.error != null) {
                 BouncyIconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = Color.White)
                 }
             }
 

@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -76,11 +78,11 @@ fun rememberAirText(airAtMs: Long): String {
         }
     }
     val diff = airAtMs - now
-    if (diff <= 0) return "Airing now"
+    if (diff <= 0) return tx(R.string.ui_b_209)
     if (diff >= DAY_MS) {
         // Round up so 1.2 days reads "2 days" and the "1 day" step is the one that flips to the clock.
         val days = ((diff + DAY_MS - 1) / DAY_MS).toInt()
-        return if (days == 1) "Airs in 1 day" else "Airs in $days days"
+        return if (days == 1) tx(R.string.ui_b_210) else tx(R.string.ui_b_211, days)
     }
     val h = diff / 3_600_000
     val m = (diff / 60_000) % 60

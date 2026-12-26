@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.contributors
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Intent
@@ -77,15 +79,15 @@ fun ContributorsScreen(container: AppContainer, navController: NavHostController
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Contributors") },
+                title = { Text(tx(R.string.ui_b_231)) },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
                 actions = {
                     BouncyIconButton(onClick = { reload++ }) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Reload")
+                        Icon(Icons.Filled.Refresh, contentDescription = tx(R.string.ui_b_232))
                     }
                 },
             )
@@ -98,8 +100,7 @@ fun ContributorsScreen(container: AppContainer, navController: NavHostController
         ) {
             item {
                 Text(
-                    text = "Anisu exists thanks to these people. The list is read live from the project " +
-                        "repository, so it always reflects who is helping right now.",
+                    text = "Anisu exists thanks to these people. The list is read live from the project repository, so it always reflects who is helping right now.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = AnsuColors.TextSecondary,
                     modifier = Modifier.padding(bottom = 4.dp),
@@ -128,7 +129,7 @@ fun ContributorsScreen(container: AppContainer, navController: NavHostController
             if (!loading && contributors.isEmpty()) {
                 item {
                     Text(
-                        text = "Couldn't load the contributors right now. Pull the refresh button to try again.",
+                        text = tx(R.string.ui_b_235),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AnsuColors.TextSecondary,
                         modifier = Modifier.padding(top = 24.dp),

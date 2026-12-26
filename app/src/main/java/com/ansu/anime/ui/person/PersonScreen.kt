@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.person
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ProfileSkeleton
 import android.content.Intent
 import android.graphics.Bitmap
@@ -150,7 +152,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                         subtitle = null,
                         description = d.description,
                         isFavourite = d.isFavourite,
-                        rowTitle = "Voice Actors",
+                        rowTitle = tx(R.string.ui_b_424),
                         row = d.voiceActors.map { SquareEntry(it.id, PersonKind.STAFF, it.name, it.imageUrl, it.language.ifBlank { null }) },
                         shows = d.shows.map { ShowEntry(it.media, it.role.lowercase().replaceFirstChar { c -> c.uppercase() }) },
                     ),
@@ -206,13 +208,13 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RoundIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(22.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = Color.White, modifier = Modifier.size(22.dp))
                     }
                     Spacer(Modifier.weight(1f))
                     RoundIconButton(
                         onClick = {
                             if (!loggedIn) {
-                                Toast.makeText(context, "Log in to AniList to save favourites", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, tx(R.string.ui_b_425), Toast.LENGTH_SHORT).show()
                             } else if (page != null) {
                                 val before = favourite
                                 favourite = !before
@@ -226,7 +228,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                         com.ansu.anime.ui.components.PopHeart(
                             liked = favourite,
                             icon = if (favourite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            description = if (favourite) "Remove from favourites" else "Add to favourites",
+                            description = if (favourite) tx(R.string.ui_b_426) else tx(R.string.ui_b_427),
                             tint = if (favourite) Color(0xFFFF5A7A) else Color.White,
                             modifier = Modifier.size(22.dp),
                         )
@@ -242,7 +244,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                             context.startActivity(Intent.createChooser(send, null))
                         },
                     ) {
-                        Icon(Icons.Filled.Share, contentDescription = "Share", tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Filled.Share, contentDescription = tx(R.string.ui_b_332), tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -286,8 +288,8 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                 PageState.Failed -> item(key = "failed") {
                     Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 32.dp), contentAlignment = Alignment.Center) {
                         ErrorGlassCard(
-                            title = "Couldn't load this page",
-                            message = "Check your connection and try again.",
+                            title = tx(R.string.ui_b_428),
+                            message = tx(R.string.ui_b_397),
                             onRetry = { retryTick += 1 },
                         )
                     }
@@ -310,7 +312,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                     }
 
                     if (s.page.shows.isNotEmpty()) {
-                        item(key = "shows-title") { SectionTitle("Shows") }
+                        item(key = "shows-title") { SectionTitle(tx(R.string.ui_b_429)) }
                         // Three posters a row; built from rows so no lazy grid sits inside the scrolling list.
                         val rows = s.page.shows.chunked(columns)
                         itemsIndexed(rows, key = { index, _ -> "shows#$index" }) { _, rowItems ->
@@ -364,7 +366,7 @@ private fun SectionTitle(text: String) {
 private fun BioSection(facts: List<BioBlock.Fact>, paragraphs: List<BioBlock.Paragraph>) {
     if (facts.isEmpty() && paragraphs.isEmpty()) {
         Text(
-            "No further bio available.",
+            tx(R.string.ui_b_430),
             style = MaterialTheme.typography.bodyMedium,
             color = AnsuColors.TextSecondary,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),

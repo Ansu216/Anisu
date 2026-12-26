@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ListSkeleton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -109,7 +111,7 @@ class EpisodeCommentsViewModel(
             val id = repository.startThread(
                 mediaId = mediaId,
                 title = title,
-                body = "What did you think of episode $episode of $mediaTitle? Share your thoughts below.",
+                body = tx(R.string.ui_b_450, episode, mediaTitle),
             )
             _state.value = if (id != null) {
                 EpisodeCommentsState(loading = false, thread = AniListThread(id, title, 0, repository.viewer.value?.name, false), threadCount = 1)
@@ -144,7 +146,7 @@ fun EpisodeCommentsSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-            Text("Comments", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(tx(R.string.ui_b_280), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             if (thread != null && thread.replyCount > 0) {
                 Text("  ${thread.replyCount}", color = AnsuColors.TextSecondary, fontSize = 14.sp)
             }
@@ -161,38 +163,38 @@ fun EpisodeCommentsSection(
             when {
                 state.loading -> ListSkeleton(rows = 4, circle = true, sidePadding = 0.dp)
                 state.failed -> {
-                    Text("Couldn't load the comments.", color = AnsuColors.TextSecondary, fontSize = 14.sp)
-                    TextButton(onClick = viewModel::load) { Text("Try again") }
+                    Text(tx(R.string.ui_b_451), color = AnsuColors.TextSecondary, fontSize = 14.sp)
+                    TextButton(onClick = viewModel::load) { Text(tx(R.string.ui_b_129)) }
                 }
                 thread == null -> {
                     Text(
-                        "Nobody has opened a discussion for episode $episode on AniList yet.",
+                        tx(R.string.ui_b_452, episode),
                         color = AnsuColors.TextSecondary,
                         fontSize = 14.sp,
                     )
                     if (signedIn) {
                         TextButton(onClick = viewModel::startDiscussion, enabled = !state.creating) {
-                            Text(if (state.creating) "Starting…" else "Start the discussion")
+                            Text(if (state.creating) tx(R.string.ui_b_453) else tx(R.string.ui_b_454))
                         }
                     } else {
-                        Text("Sign in with AniList (My Space) to start one.", color = AnsuColors.TextTertiary, fontSize = 13.sp)
+                        Text(tx(R.string.ui_b_455), color = AnsuColors.TextTertiary, fontSize = 13.sp)
                     }
                 }
                 else -> {
                     val top = state.comments.sortedByDescending { it.likeCount }.take(PREVIEW_COMMENTS)
                     if (top.isEmpty()) {
-                        Text("No comments yet. Be the first to write one.", color = AnsuColors.TextSecondary, fontSize = 14.sp)
+                        Text(tx(R.string.ui_b_287), color = AnsuColors.TextSecondary, fontSize = 14.sp)
                     }
                     top.forEach { PreviewComment(it) }
                     if (state.threadCount > 1) {
                         Text(
-                            "Showing the busiest of ${state.threadCount} discussions about this episode.",
+                            tx(R.string.ui_b_456, state.threadCount),
                             color = AnsuColors.TextTertiary,
                             fontSize = 12.sp,
                         )
                     }
                     Text(
-                        text = if (state.comments.isEmpty()) "Open discussion" else "View all comments",
+                        text = if (state.comments.isEmpty()) tx(R.string.ui_b_457) else tx(R.string.ui_b_458),
                         color = AnsuColors.Accent,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -244,7 +246,7 @@ private fun PreviewComment(comment: AniListComment) {
             com.ansu.anime.ui.details.firstOpenPicture(comment.text)?.let { url ->
                 AsyncImage(
                     model = url,
-                    contentDescription = "Picture in the comment",
+                    contentDescription = tx(R.string.ui_b_276),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.padding(top = 6.dp).size(64.dp).clip(RoundedCornerShape(10.dp)).background(AnsuColors.BackgroundElevated),
                 )
@@ -314,7 +316,7 @@ class MovieCommentsViewModel(
             val id = repository.startThread(
                 mediaId = mediaId,
                 title = "$mediaTitle - Discussion",
-                body = "What did you think of $mediaTitle? Share your thoughts below.",
+                body = tx(R.string.ui_b_305, mediaTitle),
             )
             if (id != null) load() else _state.value = _state.value.copy(creating = false)
         }
@@ -343,7 +345,7 @@ fun MovieCommentsSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-            Text("Comments", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(tx(R.string.ui_b_280), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             if (state.total > 0) Text("  ${state.total}", color = AnsuColors.TextSecondary, fontSize = 14.sp)
         }
         Column(
@@ -357,17 +359,17 @@ fun MovieCommentsSection(
             when {
                 state.loading -> ListSkeleton(rows = 4, circle = true, sidePadding = 0.dp)
                 state.failed -> {
-                    Text("Couldn't load the discussions.", color = AnsuColors.TextSecondary, fontSize = 14.sp)
-                    TextButton(onClick = viewModel::load) { Text("Try again") }
+                    Text(tx(R.string.ui_b_459), color = AnsuColors.TextSecondary, fontSize = 14.sp)
+                    TextButton(onClick = viewModel::load) { Text(tx(R.string.ui_b_129)) }
                 }
                 state.threads.isEmpty() -> {
-                    Text("Nobody has opened a discussion for this movie on AniList yet.", color = AnsuColors.TextSecondary, fontSize = 14.sp)
+                    Text(tx(R.string.ui_b_460), color = AnsuColors.TextSecondary, fontSize = 14.sp)
                     if (signedIn) {
                         TextButton(onClick = viewModel::startDiscussion, enabled = !state.creating) {
-                            Text(if (state.creating) "Starting…" else "Start the discussion")
+                            Text(if (state.creating) tx(R.string.ui_b_453) else tx(R.string.ui_b_454))
                         }
                     } else {
-                        Text("Sign in with AniList (My Space) to start one.", color = AnsuColors.TextTertiary, fontSize = 13.sp)
+                        Text(tx(R.string.ui_b_455), color = AnsuColors.TextTertiary, fontSize = 13.sp)
                     }
                 }
                 else -> {
@@ -392,7 +394,7 @@ fun MovieCommentsSection(
                         }
                     }
                     Text(
-                        text = "View all discussions",
+                        text = tx(R.string.ui_b_461),
                         color = AnsuColors.Accent,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,

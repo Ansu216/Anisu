@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_set_ea478870" formatted="false">Batal</string>
+    <string name="ui_set_0557fa92" formatted="false">Kembali</string>
+    <string name="ui_set_d3d2e617" formatted="false">Tutup</string>
+    <string name="ui_set_801ab246" formatted="false">Unduh</string>
+    <string name="ui_set_c7e71bad" formatted="false">Mengunduh</string>
+    <string name="ui_set_a6a04307" formatted="false">Diunduh</string>
+    <string name="ui_set_6a73085e" formatted="false">Subtitle</string>
+    <string name="ui_set_b22f0418" formatted="false">Audio</string>
+    <string name="ui_set_fb61758d" formatted="false">Sumber</string>
+    <string name="ui_set_1036de8f" formatted="false">Episode</string>
+    <string name="ui_set_4994a8ff" formatted="false">Bahasa</string>
+    <string name="ui_set_a1c58e94" formatted="false">Tampilan</string>
+    <string name="ui_set_8dc55bfc" formatted="false">Pemutaran</string>
+    <string name="ui_set_636da1d3" formatted="false">Pemutar</string>
+    <string name="ui_set_d7217571" formatted="false">Tema</string>
+    <string name="ui_set_9ac41b6a" formatted="false">Pembaruan</string>
+    <string name="ui_set_06933067" formatted="false">Perbarui</string>
+    <string name="ui_set_8f7f4c1c" formatted="false">Tentang</string>
+    <string name="ui_set_349838fb" formatted="false">Pasang</string>
+    <string name="ui_set_526d688f" formatted="false">Atur ulang</string>
+    <string name="ui_set_d15305d7" formatted="false">Mati</string>
+    <string name="ui_set_96858cb1" formatted="false">Kontributor</string>
+    <string name="ui_set_91b442d3" formatted="false">Dipilih</string>
+    <string name="ui_set_00d23a76" formatted="false">Aktif</string>
+    <string name="ui_set_b9f5c797" formatted="false">Nonaktif</string>
+    <string name="ui_set_1c7444be" formatted="false">Potret</string>
+    <string name="ui_set_815dff01" formatted="false">Lanskap</string>
+    <string name="ui_set_0b21d364" formatted="false">Unduhan gagal</string>
+    <string name="ui_set_eb1b4bb3" formatted="false">Periksa pembaruan</string>
+    <string name="ui_set_217b4168" formatted="false">Pembaruan tersedia</string>
+    <string name="ui_set_092671d6" formatted="false">Sudah terbaru</string>
+    <string name="ui_set_57eeaf8f" formatted="false">Bahasa aplikasi</string>
+    <string name="ui_set_c6d5d2c7" formatted="false">Kualitas pilihan</string>
+    <string name="ui_set_934f542c" formatted="false">Bahasa pilihan</string>
+    <string name="ui_set_cb5a34c0" formatted="false">Sumber otomatis</string>
+    <string name="ui_set_33e77201" formatted="false">Geser untuk melompat</string>
+    <string name="ui_set_6b8e577e" formatted="false">Gambar dalam gambar</string>
+    <string name="ui_set_cdb54326" formatted="false">Mode samaran</string>
+    <string name="ui_set_5321b35f" formatted="false">Hanya Wi-Fi</string>
+    <string name="ui_set_a1cab943" formatted="false">Kualitas unduhan</string>
+    <string name="ui_set_185d2662" formatted="false">Ukuran teks</string>
+    <string name="ui_set_a9ded1e5" formatted="false">Latar belakang</string>
+    <string name="ui_set_4394c8d8" formatted="false">Keluar</string>
+</resources>

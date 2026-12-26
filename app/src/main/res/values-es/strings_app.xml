@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_b_5" formatted="false">Cancelar</string>
+    <string name="ui_b_35" formatted="false">Atrás</string>
+    <string name="ui_b_141" formatted="false">Cerrar</string>
+    <string name="ui_b_42" formatted="false">Reintentar</string>
+    <string name="ui_b_189" formatted="false">Descargar</string>
+    <string name="ui_b_2" formatted="false">Descargando</string>
+    <string name="ui_b_179" formatted="false">Descargado</string>
+    <string name="ui_b_343" formatted="false">Eliminar</string>
+    <string name="ui_b_316" formatted="false">Guardar</string>
+    <string name="ui_b_413" formatted="false">Ajustes</string>
+    <string name="ui_b_436" formatted="false">Subtítulos</string>
+    <string name="ui_b_534" formatted="false">Audio</string>
+    <string name="ui_b_326" formatted="false">Episodios</string>
+    <string name="ui_b_187" formatted="false">Idioma</string>
+    <string name="ui_b_219" formatted="false">Actualizar</string>
+    <string name="ui_b_385" formatted="false">Instalar</string>
+    <string name="ui_b_363" formatted="false">Instaladas</string>
+    <string name="ui_b_362" formatted="false">Disponibles</string>
+    <string name="ui_b_208" formatted="false">Restablecer</string>
+    <string name="ui_b_204" formatted="false">Borrar</string>
+    <string name="ui_b_611" formatted="false">Historial de búsqueda</string>
+    <string name="ui_b_606" formatted="false">Filtros</string>
+    <string name="ui_b_591" formatted="false">Géneros</string>
+    <string name="ui_b_608" formatted="false">Resultados</string>
+    <string name="ui_b_332" formatted="false">Compartir</string>
+    <string name="ui_b_203" formatted="false">Notificaciones</string>
+    <string name="ui_b_280" formatted="false">Comentarios</string>
+    <string name="ui_b_289" formatted="false">Responder</string>
+    <string name="ui_b_299" formatted="false">Enviar</string>
+    <string name="ui_b_441" formatted="false">Reproducir</string>
+    <string name="ui_b_440" formatted="false">Pausar</string>
+    <string name="ui_b_422" formatted="false">Sincronizar</string>
+    <string name="ui_b_106" formatted="false">Copia de seguridad</string>
+    <string name="ui_b_120" formatted="false">Restaurar</string>
+    <string name="ui_b_392" formatted="false">Todo</string>
+    <string name="ui_b_438" formatted="false">Desactivado</string>
+    <string name="ui_b_142" formatted="false">Listo</string>
+    <string name="ui_b_16" formatted="false">Seguir viendo</string>
+    <string name="ui_b_17" formatted="false">Tu próxima serie</string>
+    <string name="ui_b_398" formatted="false">Anime nuevo</string>
+    <string name="ui_b_399" formatted="false">Películas nuevas</string>
+    <string name="ui_b_553" formatted="false">Calendario</string>
+    <string name="ui_b_336" formatted="false">Tráiler</string>
+    <string name="ui_b_325" formatted="false">Película</string>
+    <string name="ui_b_329" formatted="false">Películas</string>
+    <string name="ui_b_324" formatted="false">Quitar</string>
+    <string name="ui_b_256" formatted="false">Avisarme</string>
+    <string name="ui_b_254" formatted="false">Leer más</string>
+    <string name="ui_b_253" formatted="false">Ver menos</string>
+    <string name="ui_b_330" formatted="false">Favorito</string>
+    <string name="ui_b_180" formatted="false">Descargar episodio</string>
+    <string name="ui_b_344" formatted="false">Tus descargas</string>
+    <string name="ui_b_597" formatted="false">Sin resultados</string>
+    <string name="ui_b_129" formatted="false">Reintentar</string>
+    <string name="ui_b_483" formatted="false">Saltar ending</string>
+    <string name="ui_b_493" formatted="false">Velocidad</string>
+    <string name="ui_b_467" formatted="false">Episodio siguiente</string>
+    <string name="ui_b_466" formatted="false">Episodio anterior</string>
+    <string name="ui_b_462" formatted="false">Bloquear controles</string>
+    <string name="ui_b_607" formatted="false">Tendencias</string>
+    <string name="ui_b_231" formatted="false">Colaboradores</string>
+    <string name="ui_b_495" formatted="false">Seleccionado</string>
+    <string name="ui_b_7" formatted="false">Descarga completa</string>
+    <string name="ui_b_9" formatted="false">Error de descarga</string>
+    <string name="ui_b_6" formatted="false">Preparando descarga\u2026</string>
+    <string name="ui_b_237" formatted="false">Ya descargado</string>
+    <string name="ui_b_239" formatted="false">Descarga iniciada</string>
+    <string name="ui_b_241" formatted="false">Aún no hay episodios</string>
+    <string name="ui_b_248" formatted="false">Marcado como visto</string>
+    <string name="ui_b_287" formatted="false">Aún no hay comentarios. Escribe el primero.</string>
+    <string name="ui_b_286" formatted="false">No se pudieron cargar los comentarios.</string>
+    <string name="ui_b_298" formatted="false">Escribe un comentario…</string>
+    <string name="ui_b_288" formatted="false">Cargar más comentarios</string>
+    <string name="ui_b_312" formatted="false">Añade tu puntuación</string>
+    <string name="ui_b_544" formatted="false">No se encontraron fuentes reproducibles</string>
+    <string name="ui_b_507" formatted="false">Error de reproducción</string>
+    <string name="ui_b_508" formatted="false">Elegir otra transmisión</string>
+    <string name="ui_b_526" formatted="false">Buscando fuentes\u2026</string>
+    <string name="ui_b_354" formatted="false">Buscando la mejor transmisión…</string>
+    <string name="ui_b_130" formatted="false">Estás sin conexión</string>
+    <string name="ui_b_132" formatted="false">AniList está caído</string>
+    <string name="ui_b_596" formatted="false">No se pudieron cargar los resultados</string>
+    <string name="ui_b_348" formatted="false">Aún no hay descargas. Abre una serie y toca el icono de descarga de un episodio.</string>
+    <string name="ui_b_342" formatted="false">¿Eliminar descarga?</string>
+    <string name="ui_b_215" formatted="false">Actualización disponible</string>
+    <string name="ui_b_518" formatted="false">Fondo</string>
+    <string name="ui_b_97" formatted="false">Conectar AniList</string>
+    <string name="ui_b_364" formatted="false">Añadir extensión</string>
+    <string name="ui_b_386" formatted="false">No hay fuentes instaladas.</string>
+</resources>

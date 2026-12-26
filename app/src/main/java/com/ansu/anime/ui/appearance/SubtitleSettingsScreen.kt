@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -70,7 +72,7 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val name = withContext(Dispatchers.IO) { appearance.importFont(uri, true) }
-            if (name == null) Toast.makeText(context, "That file is not a font. Pick a .ttf or .otf file.", Toast.LENGTH_LONG).show()
+            if (name == null) Toast.makeText(context, tx(R.string.ui_set_d476c209), Toast.LENGTH_LONG).show()
         }
     }
     val topBackdrop = rememberBackdropState()
@@ -78,10 +80,10 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Subtitles") },
+                title = { Text(tx(R.string.ui_set_6a73085e)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -97,29 +99,29 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("Live preview")
+            GlassGroupLabel(tx(R.string.ui_set_7d0b61c6))
             GlassGroup {
-                GlassContentRow(title = "Preview", description = "A sample that follows your changes", showDivider = false) {
+                GlassContentRow(title = tx(R.string.ui_set_31fde7b0), description = tx(R.string.ui_set_b8588959), showDivider = false) {
                     SubtitlePreview(size = subSize, height = subHeight, textColor = subColor, bgColor = subBgColor, bgOpacity = subBgOpacity, roundedBg = subRoundedBg)
                 }
             }
 
-            GlassGroupLabel("Text")
+            GlassGroupLabel(tx(R.string.ui_set_9dffbf69))
             GlassGroup {
-                GlassContentRow(title = "Text colour", description = "Colour of the subtitle text", showDivider = false) {
+                GlassContentRow(title = tx(R.string.ui_set_3749c734), description = tx(R.string.ui_set_b512c699), showDivider = false) {
                     ColorSwatchRow(SubtitleTextColors, subColor, prefs::setSubtitleColor)
                 }
                 GlassSliderRow(
-                    title = "Text size",
-                    description = "Subtitle text size",
+                    title = tx(R.string.ui_set_185d2662),
+                    description = tx(R.string.ui_set_90016583),
                     valueText = "$subSize sp",
                     value = subSize.toFloat(),
                     valueRange = PlayerPrefs.SUBTITLE_SIZE_RANGE.first.toFloat()..PlayerPrefs.SUBTITLE_SIZE_RANGE.last.toFloat(),
                     onValueChange = { prefs.setSubtitleSize(it.roundToInt()) },
                 )
                 GlassSliderRow(
-                    title = "Vertical position",
-                    description = "Distance from the bottom of the video",
+                    title = tx(R.string.ui_set_76278e12),
+                    description = tx(R.string.ui_set_8f30b40b),
                     valueText = "$subHeight %",
                     value = subHeight.toFloat(),
                     valueRange = PlayerPrefs.SUBTITLE_HEIGHT_RANGE.first.toFloat()..PlayerPrefs.SUBTITLE_HEIGHT_RANGE.last.toFloat(),
@@ -127,41 +129,41 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
                 )
             }
 
-            GlassGroupLabel("Background")
+            GlassGroupLabel(tx(R.string.ui_set_a9ded1e5))
             GlassGroup {
-                GlassContentRow(title = "Background colour", description = "Box behind the text", showDivider = false) {
+                GlassContentRow(title = tx(R.string.ui_set_172a15a2), description = tx(R.string.ui_set_40401ee1), showDivider = false) {
                     ColorSwatchRow(SubtitleBgColors, subBgColor, prefs::setSubtitleBgColor)
                 }
                 GlassSliderRow(
-                    title = "Background opacity",
-                    description = "0% is clear, 100% is solid",
+                    title = tx(R.string.ui_set_96fd2b79),
+                    description = tx(R.string.ui_set_x_pct),
                     valueText = "$subBgOpacity %",
                     value = subBgOpacity.toFloat(),
                     valueRange = 0f..100f,
                     onValueChange = { prefs.setSubtitleBgOpacity(it.roundToInt()) },
                 )
                 GlassToggleRow(
-                    title = "Rounded background",
-                    description = "Soft bars behind each line. Off gives a plain box",
+                    title = tx(R.string.ui_set_ac24d0d7),
+                    description = tx(R.string.ui_set_57dafa5f),
                     checked = subRoundedBg,
                     onCheckedChange = prefs::setSubtitleRoundedBg,
                 )
             }
 
-            GlassGroupLabel("Font")
+            GlassGroupLabel(tx(R.string.ui_set_194f5394))
             GlassGroup {
                 GlassToggleRow(
-                    title = "Use a different font for subtitles",
-                    description = "Subtitles get their own font instead of following the app font",
+                    title = tx(R.string.ui_set_5f6cb462),
+                    description = tx(R.string.ui_set_0ab2b0ee),
                     checked = subtitleFontSeparate,
                     onCheckedChange = { appearance.setSubtitleFontSeparate(it) },
                     showDivider = false,
                 )
                 if (subtitleFontSeparate) {
-                    GlassContentRow(title = "Subtitle font", description = "Used for subtitles only") {
+                    GlassContentRow(title = tx(R.string.ui_set_f30869a5), description = tx(R.string.ui_set_594b2959)) {
                         val name = subtitleFontName
                         if (name == null) {
-                            FontDropBox(label = "Add your subtitle font", hint = ".ttf or .otf", onClick = { subtitleFontPicker.launch(arrayOf("*/*")) })
+                            FontDropBox(label = tx(R.string.ui_set_054eab90), hint = ".ttf or .otf", onClick = { subtitleFontPicker.launch(arrayOf("*/*")) })
                         } else {
                             FontCard(name = name, onDelete = { appearance.clearFont(forSubtitles = true) })
                         }
@@ -169,12 +171,12 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
                 }
             }
 
-            GlassGroupLabel("Reset")
+            GlassGroupLabel(tx(R.string.ui_set_526d688f))
             GlassGroup {
-                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset subtitle style?", "Your subtitle look goes back to default.") { prefs.resetSubtitleStyle() }
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm(tx(R.string.ui_set_b58ec154), tx(R.string.ui_set_40f1e949)) { prefs.resetSubtitleStyle() }
                 GlassRow(
-                    title = "Reset subtitle style",
-                    description = "Back to the default look",
+                    title = tx(R.string.ui_set_65496cc4),
+                    description = tx(R.string.ui_set_7e412ba8),
                     showDivider = false,
                     onClick = askReset,
                 )

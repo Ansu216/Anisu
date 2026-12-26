@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.ui.tv.tvReturnFocus
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import kotlinx.coroutines.flow.first
@@ -214,17 +217,17 @@ fun StreamingDetailsScreen(
             val id = show.anilistId?.let { com.ansu.anime.data.download.downloadKey(it, episode.episodeNumber) }
             when (id?.let { downloadStatuses[it] }?.phase) {
                 com.ansu.anime.data.download.DownloadPhase.Completed ->
-                    android.widget.Toast.makeText(appContext, "Already downloaded", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(appContext, tx(R.string.ui_b_237), android.widget.Toast.LENGTH_SHORT).show()
                 com.ansu.anime.data.download.DownloadPhase.Preparing,
                 com.ansu.anime.data.download.DownloadPhase.Queued,
                 com.ansu.anime.data.download.DownloadPhase.Downloading ->
-                    android.widget.Toast.makeText(appContext, "Already downloading", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(appContext, tx(R.string.ui_b_238), android.widget.Toast.LENGTH_SHORT).show()
                 else -> {
                     if (container.playerPrefs.downloadQuality.value == com.ansu.anime.data.prefs.PlayerPrefs.DOWNLOAD_QUALITY_ASK) {
                         downloadDialog = DownloadDialogTarget(episode)
                     } else {
                         container.downloads.enqueue(show, episode)
-                        android.widget.Toast.makeText(appContext, "Download started", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(appContext, tx(R.string.ui_b_239), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -262,7 +265,7 @@ fun StreamingDetailsScreen(
                     container.diagnostics.log(LogCategory.CLICK, "Notify me ${if (following) "on" else "off"}: ${anime?.title}")
                     android.widget.Toast.makeText(
                         appContext,
-                        if (following) "We'll notify you when it releases" else "Notification turned off",
+                        if (following) tx(R.string.ui_b_242) else tx(R.string.ui_b_243),
                         android.widget.Toast.LENGTH_SHORT,
                     ).show()
                 }
@@ -288,7 +291,7 @@ fun StreamingDetailsScreen(
                         hasPrequel = details?.hasPrequel == true,
                         aniZipSeason = state.artwork.season,
                     ),
-                    playLabel = playTarget?.label ?: if (isMovie) "Movie not available yet" else "No episodes yet",
+                    playLabel = playTarget?.label ?: if (isMovie) tx(R.string.ui_b_240) else tx(R.string.ui_b_241),
                     playEnabled = playTarget != null,
                     notifyMode = notifyMode,
                     notifyOn = notifyOn,
@@ -366,7 +369,7 @@ fun StreamingDetailsScreen(
 
             if (pane == 0) item {
                 PlayDownloadRow(
-                    playLabel = playTarget?.label ?: if (isMovie) "Movie not available yet" else "No episodes yet",
+                    playLabel = playTarget?.label ?: if (isMovie) tx(R.string.ui_b_240) else tx(R.string.ui_b_241),
                     playEnabled = playTarget != null,
                     notifyMode = notifyMode,
                     notifyOn = notifyOn,
@@ -426,7 +429,7 @@ fun StreamingDetailsScreen(
             if (pane == 0) item {
                 DetailsTabs(
                     selected = selectedTab,
-                    episodesLabel = if (isMovie) "Movie" else "Episodes",
+                    episodesLabel = if (isMovie) tx(R.string.ui_b_325) else tx(R.string.ui_b_326),
                     commentsEnabled = anime?.anilistId != null,
                     onSelect = { selectedTab = it },
                     onComments = { showComments = true },
@@ -453,10 +456,10 @@ fun StreamingDetailsScreen(
                     item {
                         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                             director?.let {
-                                Text(text = com.ansu.anime.ui.components.decodingNumbers("Director: ${it.name}"), color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                                Text(text = com.ansu.anime.ui.components.decodingNumbers(tx(R.string.ui_b_327, it.name)), color = AnsuColors.TextSecondary, fontSize = 13.sp)
                             }
                             writer?.let {
-                                Text(text = com.ansu.anime.ui.components.decodingNumbers("Writer: ${it.name}"), color = AnsuColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                                Text(text = com.ansu.anime.ui.components.decodingNumbers(tx(R.string.ui_b_328, it.name)), color = AnsuColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                             }
                         }
                     }
@@ -484,7 +487,7 @@ fun StreamingDetailsScreen(
 
             // Jikan's promo videos; AniList's own trailer stands in when Jikan has none.
             val trailers = (
-                details?.trailerYoutubeId?.let { listOf(com.ansu.anime.data.repository.Trailer(it, "Official Trailer")) }.orEmpty() +
+                details?.trailerYoutubeId?.let { listOf(com.ansu.anime.data.repository.Trailer(it, tx(R.string.ui_b_244))) }.orEmpty() +
                     state.trailers
                 ).distinctBy { it.youtubeId }
             // Overview order after the description: tags, trailer, ratings, popularity, more from this show,
@@ -568,7 +571,7 @@ fun StreamingDetailsScreen(
                             if (state.isLoggedIn) {
                                 showRatingDialog = true
                             } else {
-                                android.widget.Toast.makeText(appContext, "Sign in to AniList to rate this show", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(appContext, tx(R.string.ui_b_245), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         },
                     )
@@ -581,7 +584,7 @@ fun StreamingDetailsScreen(
 
             // A movie has no episode list: its one entry sits on the Movie tab, the same way episodes do.
             if (isMovie && paneTab == 1) {
-                item { if (pane == 2) TabletEpisodesHeader("Movie", anime?.anilistId != null) { showComments = true } else DetailsSectionHeader("Movies") }
+                item { if (pane == 2) TabletEpisodesHeader(tx(R.string.ui_b_325), anime?.anilistId != null) { showComments = true } else DetailsSectionHeader(tx(R.string.ui_b_329)) }
                 if (state.isLoading) {
                     item { com.ansu.anime.ui.components.EpisodeSkeleton(rows = 1) }
                 } else {
@@ -608,13 +611,13 @@ fun StreamingDetailsScreen(
             }
 
             if (!isMovie && paneTab == 1) {
-                item { if (pane == 2) TabletEpisodesHeader("Episodes", anime?.anilistId != null) { showComments = true } else DetailsSectionHeader("Episodes") }
+                item { if (pane == 2) TabletEpisodesHeader(tx(R.string.ui_b_326), anime?.anilistId != null) { showComments = true } else DetailsSectionHeader(tx(R.string.ui_b_326)) }
                 if (state.isLoading) {
                     item { com.ansu.anime.ui.components.EpisodeSkeleton() }
                 } else if (episodes.isEmpty()) {
                     item {
                         Text(
-                            state.error ?: "No episodes found yet.",
+                            state.error ?: tx(R.string.ui_b_246),
                             color = AnsuColors.TextTertiary,
                             modifier = Modifier.padding(horizontal = 20.dp),
                         )
@@ -654,11 +657,11 @@ fun StreamingDetailsScreen(
                                             val before = watchedUpTo
                                             val undo = container.continueWatchingRepository.markWatched(show, number)
                                             if (undo == null) {
-                                                android.widget.Toast.makeText(swipeContext, "Couldn't mark as watched", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(swipeContext, tx(R.string.ui_b_247), android.widget.Toast.LENGTH_SHORT).show()
                                                 return@launch
                                             }
                                             watchedUpTo = maxOf(before, number)
-                                            if (com.ansu.anime.ui.components.AppSnackbar.offerUndo("Marked as watched")) {
+                                            if (com.ansu.anime.ui.components.AppSnackbar.offerUndo(tx(R.string.ui_b_248))) {
                                                 undo()
                                                 watchedUpTo = before
                                             }
@@ -693,7 +696,7 @@ fun StreamingDetailsScreen(
             if (paneTab != 0) return
 
             details?.franchise?.takeIf { it.isNotEmpty() }?.let { franchise ->
-                item { DetailsSectionHeader("More from this Show") }
+                item { DetailsSectionHeader(tx(R.string.ui_b_249)) }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         itemsIndexed(franchise, key = { index, relation -> "fr:${relation.media.id}#$index" }) { _, relation ->
@@ -714,7 +717,7 @@ fun StreamingDetailsScreen(
             characterStaffItems()
 
             details?.related?.takeIf { it.isNotEmpty() }?.let { related ->
-                item { DetailsSectionHeader("More Like This") }
+                item { DetailsSectionHeader(tx(R.string.ui_b_250)) }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         itemsIndexed(related, key = { index, media -> "rl:${media.id}#$index" }) { _, media ->
@@ -809,7 +812,7 @@ fun StreamingDetailsScreen(
                     val single = target.episode
                     if (single != null) {
                         container.downloads.enqueue(show, single, quality = quality, language = language)
-                        android.widget.Toast.makeText(appContext, "Download started", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(appContext, tx(R.string.ui_b_239), android.widget.Toast.LENGTH_SHORT).show()
                     } else {
                         // Every episode from "From ep" to "To ep", skipping what is already saved or on its way.
                         val busy = setOf(
@@ -826,7 +829,7 @@ fun StreamingDetailsScreen(
                                 phase == null || phase !in busy
                             }
                         if (chosen.isEmpty()) {
-                            android.widget.Toast.makeText(appContext, "Nothing left to download in that range", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(appContext, tx(R.string.ui_b_251), android.widget.Toast.LENGTH_SHORT).show()
                         } else {
                             container.downloads.enqueueMany(show, chosen, quality, language)
                             android.widget.Toast.makeText(appContext, "Downloading ${chosen.size} episode${if (chosen.size == 1) "" else "s"}", android.widget.Toast.LENGTH_SHORT).show()
@@ -921,7 +924,7 @@ private fun DetailsHero(title: String, imageUrl: String?, logoUrl: String?, onBa
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.35f)),
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AnsuColors.TextPrimary)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = AnsuColors.TextPrimary)
         }
         TitleLogo(
             title = title,
@@ -1001,7 +1004,7 @@ private fun TabletDetailsHero(
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.35f)),
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AnsuColors.TextPrimary)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = AnsuColors.TextPrimary)
         }
         Column(
             modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.8f).padding(start = 28.dp, end = 12.dp, bottom = 18.dp),
@@ -1054,8 +1057,8 @@ private fun TabletDetailsHero(
                     Text(
                         text = when {
                             !notifyMode -> playLabel
-                            notifyOn -> "Notifying you"
-                            else -> "Notify me"
+                            notifyOn -> tx(R.string.ui_b_255)
+                            else -> tx(R.string.ui_b_256)
                         },
                         color = AnsuColors.OnAccent,
                         fontWeight = FontWeight.Bold,
@@ -1070,7 +1073,7 @@ private fun TabletDetailsHero(
                         BouncyIconButton(onClick = onDownload, enabled = playEnabled, modifier = Modifier.fillMaxSize()) {
                             Icon(
                                 imageVector = Icons.Filled.Download,
-                                contentDescription = "Download",
+                                contentDescription = tx(R.string.ui_b_189),
                                 tint = if (playEnabled) AnsuColors.TextPrimary else AnsuColors.TextTertiary,
                             )
                         }
@@ -1099,7 +1102,7 @@ private fun TabletEpisodesHeader(label: String, commentsEnabled: Boolean, onComm
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null, tint = AnsuColors.TextPrimary, modifier = Modifier.size(18.dp))
-                Text("Comments", color = AnsuColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+                Text(tx(R.string.ui_b_280), color = AnsuColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
@@ -1155,7 +1158,7 @@ private fun Synopsis(blocks: List<SynopsisBlock>, expanded: Boolean, onToggle: (
         }
         if (canExpand) {
             Text(
-                text = if (expanded) "Show Less" else "Read More",
+                text = if (expanded) tx(R.string.ui_b_253) else tx(R.string.ui_b_254),
                 color = AnsuColors.TextPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1204,8 +1207,8 @@ private fun PlayDownloadRow(
             Text(
                 text = when {
                     !notifyMode -> playLabel
-                    notifyOn -> "Notifying you"
-                    else -> "Notify me"
+                    notifyOn -> tx(R.string.ui_b_255)
+                    else -> tx(R.string.ui_b_256)
                 },
                 color = AnsuColors.OnAccent,
                 fontWeight = FontWeight.Bold,
@@ -1217,7 +1220,7 @@ private fun PlayDownloadRow(
                 BouncyIconButton(onClick = onDownload, enabled = playEnabled, modifier = Modifier.fillMaxSize()) {
                     Icon(
                         imageVector = Icons.Filled.Download,
-                        contentDescription = "Download",
+                        contentDescription = tx(R.string.ui_b_189),
                         tint = if (playEnabled) AnsuColors.TextPrimary else AnsuColors.TextTertiary,
                     )
                 }
@@ -1263,11 +1266,11 @@ private fun DetailsActionRow(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ActionItem(label = "Favourite", onClick = onToggleLike) {
+        ActionItem(label = tx(R.string.ui_b_330), onClick = onToggleLike) {
             com.ansu.anime.ui.components.PopHeart(
                 liked = isLiked,
                 icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                description = "Favourite",
+                description = tx(R.string.ui_b_330),
                 tint = if (isLiked) AnsuColors.Accent else AnsuColors.TextPrimary,
             )
         }
@@ -1288,18 +1291,18 @@ private fun DetailsActionRow(
                 )
             }
         }
-        ActionItem(label = "Notify", onClick = onNotify, enabled = notifyEnabled) {
+        ActionItem(label = tx(R.string.ui_b_331), onClick = onNotify, enabled = notifyEnabled) {
             Icon(
                 imageVector = if (notifyOn) Icons.Filled.NotificationsActive else Icons.Outlined.NotificationsNone,
-                contentDescription = "Notify",
+                contentDescription = tx(R.string.ui_b_331),
                 tint = if (notifyOn) AnsuColors.Accent else AnsuColors.TextPrimary,
             )
         }
-        ActionItem(label = "Share", onClick = onShare) {
-            Icon(Icons.Filled.Share, contentDescription = "Share", tint = AnsuColors.TextPrimary)
+        ActionItem(label = tx(R.string.ui_b_332), onClick = onShare) {
+            Icon(Icons.Filled.Share, contentDescription = tx(R.string.ui_b_332), tint = AnsuColors.TextPrimary)
         }
-        ActionItem(label = "Web", onClick = onWeb) {
-            Icon(Icons.Filled.Public, contentDescription = "Open on the web", tint = AnsuColors.TextPrimary)
+        ActionItem(label = tx(R.string.ui_b_333), onClick = onWeb) {
+            Icon(Icons.Filled.Public, contentDescription = tx(R.string.ui_b_334), tint = AnsuColors.TextPrimary)
         }
     }
 }
@@ -1335,7 +1338,7 @@ private fun DetailsTabs(
                 modifier = Modifier.size(15.dp),
             )
             Text(
-                text = "Comments",
+                text = tx(R.string.ui_b_280),
                 color = if (commentsEnabled) AnsuColors.TextPrimary else AnsuColors.TextTertiary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1484,7 +1487,7 @@ private fun EpisodeRow(
         modifier = Modifier
             .fillMaxWidth()
             .pressBounce(0.97f)
-            .combinedClickable(onClick = onClick, onLongClick = {
+            .tvReturnFocus(episode.id).combinedClickable(onClick = onClick, onLongClick = {
                 haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 onLongClick()
             })
@@ -1518,7 +1521,7 @@ private fun EpisodeRow(
                 text = run {
                     val realName = episode.name.takeIf { it.isNotBlank() && !it.startsWith("Episode") }
                     if (realName != null) episode.episodeNumber.formatEpisodeNumber() + ". " + realName
-                    else "Episode " + episode.episodeNumber.formatEpisodeNumber()
+                    else tx(R.string.ui_b_335) + episode.episodeNumber.formatEpisodeNumber()
                 },
                 color = AnsuColors.TextPrimary,
                 fontSize = 15.sp,
@@ -1550,7 +1553,7 @@ private fun EpisodeRow(
         BouncyIconButton(onClick = onDownload, modifier = Modifier.size(36.dp)) {
             Icon(
                 Icons.Filled.Download,
-                contentDescription = "Download episode",
+                contentDescription = tx(R.string.ui_b_180),
                 tint = AnsuColors.TextSecondary,
                 modifier = Modifier.size(20.dp),
             )
@@ -1611,7 +1614,7 @@ private fun MovieRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = releaseDate ?: if (playable) "Release date unknown" else "Not available yet",
+                text = releaseDate ?: if (playable) tx(R.string.ui_b_262) else tx(R.string.ui_b_263),
                 color = AnsuColors.TextTertiary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp),
@@ -1647,13 +1650,13 @@ private fun resolvePlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.d
         return PlayTarget(
             first,
             when {
-                unfinished -> "Continue movie · ${formatClock(resume!!.positionSeconds)}"
-                finished -> "Rewatch movie"
-                else -> "Play movie"
+                unfinished -> tx(R.string.ui_b_264, formatClock(resume!!.positionSeconds))
+                finished -> tx(R.string.ui_b_265)
+                else -> tx(R.string.ui_b_266)
             },
         )
     }
-    fun start(episode: SEpisode) = PlayTarget(episode, "Play Ep. ${episode.episodeNumber.formatEpisodeNumber()}")
+    fun start(episode: SEpisode) = PlayTarget(episode, tx(R.string.ui_b_267, episode.episodeNumber.formatEpisodeNumber()))
     if (resume == null) return start(first)
     val last = sorted.firstOrNull { it.id == resume.episodeId } ?: sorted.firstOrNull { it.episodeNumber == resume.episodeNumber }
         ?: return start(first)
@@ -1665,9 +1668,9 @@ private fun resolvePlayTarget(playable: List<SEpisode>, resume: com.ansu.anime.d
     }
     val next = sorted.firstOrNull { it.episodeNumber > last.episodeNumber }
     return if (next != null) {
-        PlayTarget(next, "Continue Ep. ${next.episodeNumber.formatEpisodeNumber()}")
+        PlayTarget(next, tx(R.string.ui_b_269, next.episodeNumber.formatEpisodeNumber()))
     } else {
-        PlayTarget(first, "Rewatch from Ep. ${first.episodeNumber.formatEpisodeNumber()}")
+        PlayTarget(first, tx(R.string.ui_b_270, first.episodeNumber.formatEpisodeNumber()))
     }
 }
 
@@ -1746,7 +1749,7 @@ private fun UpcomingEpisodeRow(episode: SEpisode) {
             if (title != null) {
                 Text(text = title, color = AnsuColors.TextSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(text = com.ansu.anime.ui.components.decodingNumbers("Airs ${episode.airDate}"), color = AnsuColors.TextTertiary, fontSize = 12.sp)
+            Text(text = com.ansu.anime.ui.components.decodingNumbers(tx(R.string.ui_b_271, episode.airDate)), color = AnsuColors.TextTertiary, fontSize = 12.sp)
         }
     }
 }
@@ -1838,16 +1841,16 @@ private fun EpisodeActionsSheet(
     onDismiss: () -> Unit,
 ) {
     val downloadText = when (download?.phase) {
-        com.ansu.anime.data.download.DownloadPhase.Completed -> "Downloaded"
+        com.ansu.anime.data.download.DownloadPhase.Completed -> tx(R.string.ui_b_179)
         com.ansu.anime.data.download.DownloadPhase.Preparing,
         com.ansu.anime.data.download.DownloadPhase.Queued,
         com.ansu.anime.data.download.DownloadPhase.Downloading -> "Downloading\u2026"
-        else -> "Download"
+        else -> tx(R.string.ui_b_189)
     }
     com.ansu.anime.ui.components.GlassModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             Text(
-                text = titleOverride ?: episode.name.takeIf { it.isNotBlank() && !it.startsWith("Episode") } ?: "Episode ${episode.episodeNumber.toInt()}",
+                text = titleOverride ?: episode.name.takeIf { it.isNotBlank() && !it.startsWith("Episode") } ?: tx(R.string.ui_b_272, episode.episodeNumber.toInt()),
                 color = AnsuColors.TextPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1862,7 +1865,7 @@ private fun EpisodeActionsSheet(
             )
             EpisodeActionRow(
                 icon = Icons.Filled.PlayArrow,
-                text = if (usingAuto) "Play with source picker" else "Play on auto",
+                text = if (usingAuto) tx(R.string.ui_b_273) else tx(R.string.ui_b_274),
                 onClick = onPlayOtherWay,
             )
         }

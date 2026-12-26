@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.downloads
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.animation.togetherWith
 import com.ansu.anime.ui.components.BouncyIconButton
@@ -82,10 +84,10 @@ fun DownloadsScreen(container: AppContainer, navController: NavHostController) {
     var pendingDelete by remember { mutableStateOf<DownloadItem?>(null) }
     pendingDelete?.let { target ->
         val entry = target.entry
-        val label = entry.episodeName.takeIf { it.isNotBlank() } ?: "Episode ${entry.episodeNumber.toInt()}"
+        val label = entry.episodeName.takeIf { it.isNotBlank() } ?: tx(R.string.ui_b_341, entry.episodeNumber.toInt())
         GlassAlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete download?") },
+            title = { Text(tx(R.string.ui_b_342)) },
             text = {
                 Text(
                     text = com.ansu.anime.ui.components.decodingNumbers("${entry.animeTitle} \u00B7 $label will be removed from this device. You can download it again later."),
@@ -96,9 +98,9 @@ fun DownloadsScreen(container: AppContainer, navController: NavHostController) {
                 TextButton(onClick = {
                     container.downloads.remove(entry.id)
                     pendingDelete = null
-                }) { Text("Delete", color = AnsuColors.Error, fontWeight = FontWeight.Bold) }
+                }) { Text(tx(R.string.ui_b_343), color = AnsuColors.Error, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(tx(R.string.ui_b_5)) } },
         )
     }
     val topBackdrop = rememberBackdropState()
@@ -109,14 +111,14 @@ fun DownloadsScreen(container: AppContainer, navController: NavHostController) {
                 backdrop = topBackdrop,
                 title = {
                     Text(
-                        text = "Your downloads",
+                        text = tx(R.string.ui_b_344),
                         style = MaterialTheme.typography.titleLarge,
                         color = AnsuColors.TextPrimary,
                     )
                 },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
                 actions = {
@@ -125,7 +127,7 @@ fun DownloadsScreen(container: AppContainer, navController: NavHostController) {
                         BouncyIconButton(onClick = { container.downloads.setPausedAll(pause != PauseState.User) }) {
                             Icon(
                                 imageVector = if (pause == PauseState.User) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                                contentDescription = if (pause == PauseState.User) "Resume all downloads" else "Pause all downloads",
+                                contentDescription = if (pause == PauseState.User) tx(R.string.ui_b_345) else tx(R.string.ui_b_346),
                                 tint = if (paused) AnsuColors.Accent else AnsuColors.TextSecondary,
                             )
                         }
@@ -141,7 +143,7 @@ fun DownloadsScreen(container: AppContainer, navController: NavHostController) {
         ) {
             item(key = "intro") {
                 Text(
-                    text = "Saved on this device with every subtitle the source offers. They play without a connection.",
+                    text = tx(R.string.ui_b_347),
                     style = MaterialTheme.typography.bodyMedium,
                     color = AnsuColors.TextSecondary,
                     modifier = Modifier.padding(top = 4.dp),
@@ -151,7 +153,7 @@ fun DownloadsScreen(container: AppContainer, navController: NavHostController) {
                 item(key = "empty") {
                     Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 36.dp), contentAlignment = Alignment.TopCenter) {
                         Text(
-                            text = "Nothing downloaded yet. Open a show and tap the download icon next to an episode.",
+                            text = tx(R.string.ui_b_348),
                             color = AnsuColors.TextSecondary,
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyMedium,
@@ -241,19 +243,19 @@ private fun DownloadCard(
             if (status.queuePosition > 0) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     BouncyIconButton(onClick = onMoveToTop, enabled = status.queuePosition > 1, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Filled.VerticalAlignTop, contentDescription = "Download next", tint = if (status.queuePosition > 1) AnsuColors.TextSecondary else AnsuColors.TextTertiary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.VerticalAlignTop, contentDescription = tx(R.string.ui_b_350), tint = if (status.queuePosition > 1) AnsuColors.TextSecondary else AnsuColors.TextTertiary, modifier = Modifier.size(18.dp))
                     }
                     BouncyIconButton(onClick = onMoveUp, enabled = status.queuePosition > 1, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move up", tint = if (status.queuePosition > 1) AnsuColors.TextSecondary else AnsuColors.TextTertiary)
+                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = tx(R.string.ui_b_351), tint = if (status.queuePosition > 1) AnsuColors.TextSecondary else AnsuColors.TextTertiary)
                     }
                     BouncyIconButton(onClick = onMoveDown, enabled = status.queuePosition < waitingCount, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move down", tint = if (status.queuePosition < waitingCount) AnsuColors.TextSecondary else AnsuColors.TextTertiary)
+                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = tx(R.string.ui_b_352), tint = if (status.queuePosition < waitingCount) AnsuColors.TextSecondary else AnsuColors.TextTertiary)
                     }
                 }
             }
             if (status.retryable) {
                 BouncyIconButton(onClick = onRetry) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "Try again", tint = AnsuColors.Accent)
+                    Icon(Icons.Filled.Refresh, contentDescription = tx(R.string.ui_b_129), tint = AnsuColors.Accent)
                 }
             }
             // A ring while downloading that turns into a tick when it is done.
@@ -268,12 +270,12 @@ private fun DownloadCard(
                     DownloadPhase.Downloading, DownloadPhase.Preparing -> androidx.compose.material3.CircularProgressIndicator(
                         color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp),
                     )
-                    DownloadPhase.Completed -> Icon(Icons.Filled.CheckCircle, contentDescription = "Downloaded", tint = AnsuColors.Accent, modifier = Modifier.size(20.dp))
+                    DownloadPhase.Completed -> Icon(Icons.Filled.CheckCircle, contentDescription = tx(R.string.ui_b_179), tint = AnsuColors.Accent, modifier = Modifier.size(20.dp))
                     else -> androidx.compose.foundation.layout.Spacer(Modifier.size(0.dp))
                 }
             }
             BouncyIconButton(onClick = onDelete) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete download", tint = AnsuColors.TextSecondary)
+                Icon(Icons.Filled.Delete, contentDescription = tx(R.string.ui_b_353), tint = AnsuColors.TextSecondary)
             }
         }
     }
@@ -284,11 +286,11 @@ private fun StatusLine(phase: DownloadPhase, percent: Float, bytes: Long, messag
     // The percentage counts up to its new value instead of jumping.
     val counted by androidx.compose.animation.core.animateIntAsState(percent.toInt().coerceAtLeast(0), label = "downloadPercent")
     val text = when (phase) {
-        DownloadPhase.Preparing -> message ?: "Finding the best stream…"
-        DownloadPhase.Queued -> message ?: "Waiting to download"
-        DownloadPhase.Downloading -> if (percent >= 0f) "Downloading ${counted}% · ${formatSize(bytes)}" else "Downloading · ${formatSize(bytes)}"
-        DownloadPhase.Completed -> "Ready to watch offline · ${formatSize(bytes)}"
-        DownloadPhase.Failed -> message ?: "The download failed. Try again or delete it."
+        DownloadPhase.Preparing -> message ?: tx(R.string.ui_b_354)
+        DownloadPhase.Queued -> message ?: tx(R.string.ui_b_355)
+        DownloadPhase.Downloading -> if (percent >= 0f) tx(R.string.ui_b_356, counted, formatSize(bytes)) else tx(R.string.ui_b_357, formatSize(bytes))
+        DownloadPhase.Completed -> tx(R.string.ui_b_358, formatSize(bytes))
+        DownloadPhase.Failed -> message ?: tx(R.string.ui_b_359)
     }
     Text(
         text = text,

@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
@@ -73,10 +74,7 @@ private const val CHRISTMAS_TITLE = "Merry Christmas from Anisu \uD83C\uDF84"
 
 /** The Christmas card's message. */
 private const val CHRISTMAS_MESSAGE =
-    "Ho ho ho! \uD83C\uDF85 Santa checked his list, and you've been very good (we didn't check your watch history).\n\n" +
-        "Your mission today: eat too much, nap proudly, and say \"just one more episode\" at least seven times. " +
-        "\uD83C\uDF6A\n\n" +
-        "May your snacks be endless and your buffering be zero! \u2744\uFE0F"
+    "Ho ho ho! \uD83C\uDF85 Santa checked his list, and you've been very good (we didn't check your watch history).\n\nYour mission today: eat too much, nap proudly, and say \"just one more episode\" at least seven times. \uD83C\uDF6A\n\nMay your snacks be endless and your buffering be zero! \u2744\uFE0F"
 
 /**
  * The one-time welcome card: an [ErrorGlassCard]-style frosted card in the middle of the screen over a
@@ -159,7 +157,7 @@ private fun WelcomeGlassCard(
             ) {
                 RotatingLogoBadge(hat = christmas)
                 Text(
-                    text = if (christmas) CHRISTMAS_TITLE else "Welcome to Anisu \uD83D\uDC4B",
+                    text = if (christmas) CHRISTMAS_TITLE else tx(R.string.ui_b_221),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = AnsuColors.TextPrimary,
@@ -167,18 +165,14 @@ private fun WelcomeGlassCard(
                     modifier = Modifier.padding(top = 22.dp),
                 )
                 Text(
-                    text = if (christmas) CHRISTMAS_MESSAGE else "Hey, and thank you for being here! Anisu is made by anime fans, for anime fans, " +
-                        "and we put a lot of care into every corner of it. Sign in with AniList to sync your lists, " +
-                        "add sources to start streaming, and make the app yours in Settings.\n\n" +
-                        "Found a bug or got an idea? Come hang out with us on Telegram, your feedback shapes what Anisu becomes. " +
-                        "Now grab some snacks and enjoy the watch! \uD83C\uDF7F",
+                    text = if (christmas) CHRISTMAS_MESSAGE else "Hey, and thank you for being here! Anisu is made by anime fans, for anime fans, and we put a lot of care into every corner of it. Sign in with AniList to sync your lists, add sources to start streaming, and make the app yours in Settings.\n\nFound a bug or got an idea? Come hang out with us on Telegram, your feedback shapes what Anisu becomes. Now grab some snacks and enjoy the watch! \uD83C\uDF7F",
                     style = MaterialTheme.typography.bodyLarge,
                     color = AnsuColors.TextSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 10.dp),
                 )
                 Text(
-                    text = if (christmas) "- Team Anisu \uD83C\uDF81" else "With love, Anisu Team \u2764\uFE0F",
+                    text = if (christmas) "- Team Anisu \uD83C\uDF81" else tx(R.string.ui_b_223),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = AnsuColors.TextPrimary,
@@ -190,8 +184,8 @@ private fun WelcomeGlassCard(
                     // Just the two logos, side by side; the big button below is for the star.
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 20.dp)) {
                         listOf(
-                            Triple(R.drawable.ic_telegram, "Join us on Telegram", TELEGRAM_URL),
-                            Triple(R.drawable.ic_discord, "Join us on Discord", DISCORD_URL),
+                            Triple(R.drawable.ic_telegram, tx(R.string.ui_b_224), TELEGRAM_URL),
+                            Triple(R.drawable.ic_discord, tx(R.string.ui_b_225), DISCORD_URL),
                         ).forEach { (logo, label, url) ->
                             OutlinedButton(
                                 onClick = { runCatching { uriHandler.openUri(url) } },
@@ -217,7 +211,7 @@ private fun WelcomeGlassCard(
                             .height(52.dp),
                     ) {
                         Text(
-                            text = if (christmas) "Join the party on Telegram" else "Join us on Telegram",
+                            text = if (christmas) tx(R.string.ui_b_226) else tx(R.string.ui_b_224),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
@@ -233,7 +227,7 @@ private fun WelcomeGlassCard(
                             .height(52.dp),
                     ) {
                         Text(
-                            text = if (christmas) "Join the party on Discord" else "Join us on Discord",
+                            text = if (christmas) tx(R.string.ui_b_227) else tx(R.string.ui_b_225),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
@@ -248,7 +242,7 @@ private fun WelcomeGlassCard(
                         modifier = Modifier.padding(top = 12.dp).fillMaxWidth().height(52.dp),
                     ) {
                         Text(
-                            text = "Pls don't forget to star \u2B50",
+                            text = tx(R.string.ui_b_228),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
@@ -267,7 +261,7 @@ private fun WelcomeGlassCard(
                         .height(58.dp),
                 ) {
                     Text(
-                        text = if (christmas) "Ho ho ho, let's go!" else "Let's go",
+                        text = if (christmas) tx(R.string.ui_b_229) else tx(R.string.ui_b_230),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )

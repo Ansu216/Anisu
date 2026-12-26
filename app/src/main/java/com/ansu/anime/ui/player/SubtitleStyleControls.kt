@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -83,7 +85,7 @@ internal fun ColorSwatchRow(colors: List<Int>, selected: Int, onSelect: (Int) ->
                 if (isSelected) {
                     Icon(
                         Icons.Rounded.Check,
-                        contentDescription = "Selected",
+                        contentDescription = tx(R.string.ui_b_495),
                         tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
                         modifier = Modifier.size(16.dp),
                     )
@@ -115,7 +117,7 @@ internal fun SubtitlePreview(
     ) {
         PreviewScene(Modifier.matchParentSize())
         Text(
-            text = "This is how your subtitles will look",
+            text = tx(R.string.ui_b_551),
             color = Color(textColor),
             fontSize = (size * 0.6f).sp,
             textAlign = TextAlign.Center,

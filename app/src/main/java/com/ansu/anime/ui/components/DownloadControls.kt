@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +54,7 @@ fun EpisodeDownloadButton(status: DownloadStatus?, onClick: () -> Unit, modifier
             )
         } else when (phase) {
             DownloadPhase.Completed ->
-                Icon(Icons.Filled.DownloadDone, contentDescription = "Downloaded", tint = AnsuColors.Accent, modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.DownloadDone, contentDescription = tx(R.string.ui_b_179), tint = AnsuColors.Accent, modifier = Modifier.size(22.dp))
             DownloadPhase.Preparing, DownloadPhase.Queued ->
                 CircularProgressIndicator(color = AnsuColors.Accent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
             DownloadPhase.Downloading -> {
@@ -69,7 +71,7 @@ fun EpisodeDownloadButton(status: DownloadStatus?, onClick: () -> Unit, modifier
                 }
             }
             else ->
-                Icon(Icons.Filled.Download, contentDescription = "Download episode", tint = AnsuColors.TextSecondary, modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.Download, contentDescription = tx(R.string.ui_b_180), tint = AnsuColors.TextSecondary, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -119,7 +121,7 @@ fun DownloadOptionsDialog(
     var quality by remember { mutableStateOf<Int?>(if (bulk) null else defaultQuality) }
     var language by remember { mutableStateOf(if (defaultLanguage == PlayerPrefs.LANGUAGE_DUB) PlayerPrefs.LANGUAGE_DUB else PlayerPrefs.LANGUAGE_SUB) }
     val qualityOptions: List<Pair<Int?, String>> =
-        (if (bulk) listOf<Pair<Int?, String>>(null to "Default") else emptyList()) +
+        (if (bulk) listOf<Pair<Int?, String>>(null to tx(R.string.ui_b_181)) else emptyList()) +
             listOf<Pair<Int?, String>>(0 to "Any", 1080 to "1080p", 720 to "720p", 480 to "480p", 360 to "360p")
     val from = fromText.toIntOrNull()
     val to = toText.toIntOrNull()
@@ -129,22 +131,22 @@ fun DownloadOptionsDialog(
         onDismissRequest = onDismiss,
         containerColor = AnsuColors.BackgroundElevated,
         title = {
-            Text(if (bulk) "Download next episodes" else "Download episode", color = AnsuColors.TextPrimary)
+            Text(if (bulk) tx(R.string.ui_b_182) else tx(R.string.ui_b_180), color = AnsuColors.TextPrimary)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (bulk) {
-                    Text("Which episodes (from and to, both included)", color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                    Text(tx(R.string.ui_b_183), color = AnsuColors.TextSecondary, fontSize = 13.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         EpisodeNumberField(
-                            label = "From ep",
+                            label = tx(R.string.ui_b_184),
                             value = fromText,
                             onChange = { fromText = it },
                             error = from == null || (to != null && from > to),
                             modifier = Modifier.weight(1f),
                         )
                         EpisodeNumberField(
-                            label = "To ep",
+                            label = tx(R.string.ui_b_185),
                             value = toText,
                             onChange = { toText = it },
                             error = to == null || (from != null && from > to),
@@ -152,15 +154,15 @@ fun DownloadOptionsDialog(
                         )
                     }
                     if (maxEpisode > 0) {
-                        Text(com.ansu.anime.ui.components.decodingNumbers("This show has episodes up to $maxEpisode"), color = AnsuColors.TextTertiary, fontSize = 12.sp)
+                        Text(com.ansu.anime.ui.components.decodingNumbers(tx(R.string.ui_b_186, maxEpisode)), color = AnsuColors.TextTertiary, fontSize = 12.sp)
                     }
                 }
-                Text("Language", color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                Text(tx(R.string.ui_b_187), color = AnsuColors.TextSecondary, fontSize = 13.sp)
                 OptionPills(
-                    listOf(PlayerPrefs.LANGUAGE_SUB to "Sub", PlayerPrefs.LANGUAGE_DUB to "Dub"),
+                    listOf(PlayerPrefs.LANGUAGE_SUB to tx(R.string.ui_b_533), PlayerPrefs.LANGUAGE_DUB to tx(R.string.ui_b_532)),
                     language,
                 ) { language = it }
-                Text("Quality", color = AnsuColors.TextSecondary, fontSize = 13.sp)
+                Text(tx(R.string.ui_b_188), color = AnsuColors.TextSecondary, fontSize = 13.sp)
                 OptionPills(qualityOptions, quality) { quality = it }
             }
         },
@@ -169,12 +171,12 @@ fun DownloadOptionsDialog(
                 enabled = rangeValid,
                 onClick = { onConfirm(quality, from ?: 0, to ?: 0, language) },
             ) {
-                Text("Download", color = if (rangeValid) AnsuColors.Accent else AnsuColors.TextTertiary)
+                Text(tx(R.string.ui_b_189), color = if (rangeValid) AnsuColors.Accent else AnsuColors.TextTertiary)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = AnsuColors.TextSecondary)
+                Text(tx(R.string.ui_b_5), color = AnsuColors.TextSecondary)
             }
         },
     )

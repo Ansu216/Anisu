@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.playersettings
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.ansu.anime.ui.components.BouncyIconButton
@@ -108,10 +110,10 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Playback") },
+                title = { Text(tx(R.string.ui_set_8dc55bfc)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -129,28 +131,28 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 .padding(bottom = 32.dp),
         ) {
             // Every block below is the same shape: the heading outside, a box, and a line between its rows.
-            GlassGroupLabel("Starting playback")
+            GlassGroupLabel(tx(R.string.ui_set_0694e48a))
             GlassGroup {
                 GlassToggleRow(
-                    title = "Auto source",
-                    description = "Skip the source list when you tap an episode and start playing on its own, using the quality, language and source priority below",
+                    title = tx(R.string.ui_set_cb5a34c0),
+                    description = tx(R.string.ui_set_7b7c968f),
                     checked = autoSourcePick,
                     onCheckedChange = { prefs.setAutoSourcePick(it) },
                     showDivider = false,
                 )
                 GlassToggleRow(
-                    title = "Faster start",
-                    description = "When a stream is picked for you, the best few sources are opened at once and whichever answers first plays. Slower or broken ones are dropped",
+                    title = tx(R.string.ui_set_f85d675f),
+                    description = tx(R.string.ui_set_e9cd7f04),
                     checked = raceSources,
                     onCheckedChange = prefs::setRaceSources,
                 )
             }
 
-            GlassGroupLabel("Preferred stream")
+            GlassGroupLabel(tx(R.string.ui_set_02a16a4c))
             GlassGroup {
                 GlassContentRow(
-                    title = "Preferred quality",
-                    description = "Playback starts on the closest stream to this resolution. Any starts the first stream that answers, in your language, so it begins sooner",
+                    title = tx(R.string.ui_set_c6d5d2c7),
+                    description = tx(R.string.ui_set_69a1ad85),
                     showDivider = false,
                 ) {
                     // FlowRow, and labels that never wrap: five chips in one Row squeezed "360p" into a narrow
@@ -165,18 +167,18 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                                 selected = preferredQuality == height,
                                 onClick = { prefs.setPreferredQuality(height) },
                                 colors = chipColors,
-                                label = { Text(if (height == PlayerPrefs.QUALITY_ANY) "Any" else "${height}p", maxLines = 1, softWrap = false) },
+                                label = { Text(if (height == PlayerPrefs.QUALITY_ANY) tx(R.string.ui_set_ed36a1ef) else "${height}p", maxLines = 1, softWrap = false) },
                             )
                         }
                     }
                 }
                 GlassContentRow(
-                    title = "Preferred language",
-                    description = "Sub or dub. Falls back to the other when a show has no match",
+                    title = tx(R.string.ui_set_934f542c),
+                    description = tx(R.string.ui_set_x_subdub),
                     showDivider = false,
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        listOf(PlayerPrefs.LANGUAGE_SUB to "Sub", PlayerPrefs.LANGUAGE_DUB to "Dub").forEach { (value, label) ->
+                        listOf(PlayerPrefs.LANGUAGE_SUB to tx(R.string.ui_set_e80155ec), PlayerPrefs.LANGUAGE_DUB to tx(R.string.ui_set_037279ac)).forEach { (value, label) ->
                             FilterChip(
                                 selected = preferredLanguage == value,
                                 onClick = { prefs.setPreferredLanguage(value) },
@@ -188,31 +190,31 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
 
-            GlassGroupLabel("Source priority")
+            GlassGroupLabel(tx(R.string.ui_set_db23a453))
             GlassGroup {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Hint(
-                        "Drag to rank sources. The highest-ranked one with the episode plays first.",
+                        tx(R.string.ui_set_c28018d5),
                     )
                     SourcePriorityList(container, scrollState, autoScroll)
                 }
             }
 
-            GlassGroupLabel("Gestures")
+            GlassGroupLabel(tx(R.string.ui_set_9e1f4342))
             GlassGroup {
                 GlassToggleRow(
-                    title = "Swipe to seek",
-                    description = "Swipe right across the video to go ahead, left to go back",
+                    title = tx(R.string.ui_set_33e77201),
+                    description = tx(R.string.ui_set_eec645d0),
                     checked = swipeSeek,
                     onCheckedChange = prefs::setSwipeSeek,
                     showDivider = false,
                 )
                 GlassToggleRow(
-                    title = "Swipe controls",
-                    description = "Swipe left half for brightness, right half for volume",
+                    title = tx(R.string.ui_set_d8f8b5ad),
+                    description = tx(R.string.ui_set_11114f78),
                     checked = brightness && volume,
                     onCheckedChange = { on ->
                         prefs.setBrightnessGesture(on)
@@ -221,29 +223,29 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 )
             }
 
-            GlassGroupLabel("Picture in picture")
+            GlassGroupLabel(tx(R.string.ui_set_6b8e577e))
             GlassGroup {
                 GlassToggleRow(
-                    title = "Picture in picture",
-                    description = "Keep playing in a floating window when you leave the app",
+                    title = tx(R.string.ui_set_6b8e577e),
+                    description = tx(R.string.ui_set_e5a53132),
                     checked = pip,
                     onCheckedChange = prefs::setPipEnabled,
                     showDivider = false,
                 )
             }
 
-            GlassGroupLabel("Downloads")
+            GlassGroupLabel(tx(R.string.ui_set_c20c35ef))
             GlassGroup {
                 GlassToggleRow(
-                    title = "Wi-Fi only",
-                    description = "Downloads wait for Wi-Fi and never use mobile data",
+                    title = tx(R.string.ui_set_5321b35f),
+                    description = tx(R.string.ui_set_3ab3eb2a),
                     checked = downloadWifiOnly,
                     onCheckedChange = prefs::setDownloadWifiOnly,
                     showDivider = false,
                 )
                 GlassContentRow(
-                    title = "Downloads at once",
-                    description = "How many episodes download at the same time. Each one also fetches several parts of itself in parallel",
+                    title = tx(R.string.ui_set_f6be59f3),
+                    description = tx(R.string.ui_set_d31c565b),
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         PlayerPrefs.DOWNLOAD_PARALLEL_RANGE.forEach { count ->
@@ -257,8 +259,8 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                     }
                 }
                 GlassContentRow(
-                    title = "Download quality",
-                    description = "Ask lets you choose for every download. A lower quality is a smaller, faster download",
+                    title = tx(R.string.ui_set_a1cab943),
+                    description = tx(R.string.ui_set_7d498d0b),
                     showDivider = false,
                 ) {
                     FlowRow(
@@ -274,8 +276,8 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                                 label = {
                                     Text(
                                         when (option) {
-                                            PlayerPrefs.DOWNLOAD_QUALITY_ASK -> "Ask"
-                                            PlayerPrefs.DOWNLOAD_QUALITY_SAME -> "Same as streaming"
+                                            PlayerPrefs.DOWNLOAD_QUALITY_ASK -> tx(R.string.ui_set_a0b271a9)
+                                            PlayerPrefs.DOWNLOAD_QUALITY_SAME -> tx(R.string.ui_set_c45e9f75)
                                             else -> "${option}p"
                                         },
                                         maxLines = 1,
@@ -288,11 +290,11 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
 
-            GlassGroupLabel("Privacy")
+            GlassGroupLabel(tx(R.string.ui_set_c5f29bb3))
             GlassGroup {
                 GlassToggleRow(
-                    title = "Incognito mode",
-                    description = "What you watch is not saved or synced: no Continue Watching, no AniList progress, no local list entry",
+                    title = tx(R.string.ui_set_cdb54326),
+                    description = tx(R.string.ui_set_a53299e1),
                     checked = incognito,
                     onCheckedChange = prefs::setIncognito,
                     showDivider = false,
@@ -342,7 +344,7 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
             .map { RankedSource(it.id, "${it.name} (${it.lang})", it.id !in disabled) }
     }
     if (installed.isEmpty()) {
-        Hint("No sources installed yet. Install an extension and it will show up here.")
+        Hint(tx(R.string.ui_set_3f9692f0))
         return
     }
 
@@ -467,12 +469,12 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
                     Column(modifier = Modifier.weight(1f)) {
                         Text(source.label, style = MaterialTheme.typography.titleSmall, color = AnsuColors.TextPrimary, maxLines = 1)
                         if (!source.enabled) {
-                            Text("Switched off in Extensions", style = MaterialTheme.typography.labelSmall, color = AnsuColors.TextTertiary)
+                            Text(tx(R.string.ui_set_6204491d), style = MaterialTheme.typography.labelSmall, color = AnsuColors.TextTertiary)
                         }
                     }
                     Icon(
                         Icons.Filled.DragHandle,
-                        contentDescription = "Drag to reorder ${source.label}",
+                        contentDescription = tx(R.string.ui_set_9cfb0e72, source.label),
                         tint = AnsuColors.TextSecondary,
                         modifier = Modifier
                             .size(40.dp)
@@ -494,8 +496,8 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
             }
         }
         if (saved.isNotEmpty()) {
-            val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset source order?", "Your custom source order is removed.") { prefs.setSourcePriority(emptyList()) }
-            TextButton(onClick = askReset) { Text("Reset order") }
+            val askReset = com.ansu.anime.ui.components.rememberResetConfirm(tx(R.string.ui_set_68317a4f), tx(R.string.ui_set_df5a9e0b)) { prefs.setSourcePriority(emptyList()) }
+            TextButton(onClick = askReset) { Text(tx(R.string.ui_set_3f9e22a2)) }
         }
     }
 }

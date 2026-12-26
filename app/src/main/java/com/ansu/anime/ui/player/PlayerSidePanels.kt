@@ -1,5 +1,9 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.ui.tv.tvAutoFocus
+import com.ansu.anime.ui.tv.isTv
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.BouncyIconButton
 import com.ansu.anime.ui.components.GlassModalBottomSheet
 import androidx.compose.animation.AnimatedVisibility
@@ -107,6 +111,8 @@ internal fun PlayerSidePanelFrame(
         }
         return
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val tv = remember { context.isTv() }
     Column(
         modifier = modifier
             .fillMaxHeight()
@@ -118,7 +124,11 @@ internal fun PlayerSidePanelFrame(
             .background(PanelBackground)
             .border(BorderStroke(1.dp, PanelCardBorder))
             // Taps on the panel must not fall through to the video's tap layer behind it.
-            .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {},
+            // On a TV the panel takes the remote's focus instead (and must not be a focus stop itself).
+            .then(
+                if (tv) Modifier.tvAutoFocus(trap = true)
+                else Modifier.clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {},
+            ),
     ) {
         PanelHeader(title, onClose, headerExtra)
         content()
@@ -142,7 +152,7 @@ private fun PanelHeader(title: String, onClose: () -> Unit, headerExtra: @Compos
         )
         headerExtra()
         BouncyIconButton(onClick = onClose) {
-            Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(Icons.Filled.Close, contentDescription = tx(R.string.ui_b_141), tint = Color.White, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -175,7 +185,7 @@ internal fun SubtitlesPanel(
     sheet: Boolean = false,
     translation: SubtitleTranslationControls? = null,
 ) {
-    PlayerSidePanelFrame(title = "Subtitle settings", progress = progress, onClose = onClose, modifier = modifier, sheet = sheet) {
+    PlayerSidePanelFrame(title = tx(R.string.ui_b_509), progress = progress, onClose = onClose, modifier = modifier, sheet = sheet) {
         var languagesOpen by remember { mutableStateOf(false) }
         val active = state.textOptions.firstOrNull { it.selected }
         LazyColumn(
@@ -187,7 +197,7 @@ internal fun SubtitlesPanel(
             item {
                 PanelCard(modifier = Modifier.animateContentSize(tween(220))) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text("Subtitles", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(tx(R.string.ui_b_436), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         Switch(
                             checked = state.textEnabled,
                             onCheckedChange = {
@@ -204,14 +214,14 @@ internal fun SubtitlesPanel(
                         )
                     }
                     PanelDivider()
-                    PanelValueRow(label = "Source", value = state.selectedSource?.extensionName ?: state.selectedSource?.label ?: "None")
+                    PanelValueRow(label = tx(R.string.ui_b_510), value = state.selectedSource?.extensionName ?: state.selectedSource?.label ?: tx(R.string.ui_b_511))
                     PanelDivider()
                     PanelValueRow(
-                        label = "Language",
+                        label = tx(R.string.ui_b_187),
                         value = when {
-                            state.textOptions.isEmpty() -> "No subtitles"
-                            !state.textEnabled -> "Off"
-                            else -> active?.label ?: "Select"
+                            state.textOptions.isEmpty() -> tx(R.string.ui_b_512)
+                            !state.textEnabled -> tx(R.string.ui_b_438)
+                            else -> active?.label ?: tx(R.string.ui_b_513)
                         },
                         expandable = state.textOptions.isNotEmpty(),
                         expanded = languagesOpen,
@@ -239,7 +249,7 @@ internal fun SubtitlesPanel(
             // Boxes 2-4: one box per adjustment, as in the sketch.
             item {
                 PanelStepperCard(
-                    title = "Subtitle offset",
+                    title = tx(R.string.ui_b_514),
                     valueText = when {
                         state.subtitleOffsetMs > 0L -> "+${state.subtitleOffsetMs} ms"
                         else -> "${state.subtitleOffsetMs} ms"
@@ -252,7 +262,7 @@ internal fun SubtitlesPanel(
             }
             item {
                 PanelStepperCard(
-                    title = "Subtitle size",
+                    title = tx(R.string.ui_b_515),
                     valueText = "$subtitleSize sp",
                     canDecrease = subtitleSize > com.ansu.anime.data.prefs.PlayerPrefs.SUBTITLE_SIZE_RANGE.first,
                     canIncrease = subtitleSize < com.ansu.anime.data.prefs.PlayerPrefs.SUBTITLE_SIZE_RANGE.last,
@@ -262,7 +272,7 @@ internal fun SubtitlesPanel(
             }
             item {
                 PanelStepperCard(
-                    title = "Subtitle height",
+                    title = tx(R.string.ui_b_516),
                     valueText = "$subtitleHeight %",
                     canDecrease = subtitleHeight > com.ansu.anime.data.prefs.PlayerPrefs.SUBTITLE_HEIGHT_RANGE.first,
                     canIncrease = subtitleHeight < com.ansu.anime.data.prefs.PlayerPrefs.SUBTITLE_HEIGHT_RANGE.last,
@@ -272,17 +282,17 @@ internal fun SubtitlesPanel(
             }
             item {
                 PanelCard {
-                    Text("Text colour", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
+                    Text(tx(R.string.ui_b_517), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
                     ColorSwatchRow(SubtitleTextColors, textColor, onTextColor)
                 }
             }
             item {
                 PanelCard {
-                    Text("Background", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
+                    Text(tx(R.string.ui_b_518), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text("Rounded background", color = Color.White, fontSize = 13.sp)
-                            Text("Off: a plain rectangle box", color = PanelMuted, fontSize = 11.sp)
+                            Text(tx(R.string.ui_b_519), color = Color.White, fontSize = 13.sp)
+                            Text(tx(R.string.ui_b_520), color = PanelMuted, fontSize = 11.sp)
                         }
                         Switch(
                             checked = roundedBg,
@@ -293,7 +303,7 @@ internal fun SubtitlesPanel(
                     }
                     ColorSwatchRow(SubtitleBgColors, bgColor, onBgColor)
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 10.dp)) {
-                        Text("Density", color = PanelMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        Text(tx(R.string.ui_b_521), color = PanelMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         Text("$bgOpacity %", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
@@ -335,8 +345,8 @@ private fun SubtitleTranslationCard(controls: SubtitleTranslationControls) {
     PanelCard(modifier = Modifier.animateContentSize(tween(220))) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                Text("Translate subtitles", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text("Needs an internet connection", color = PanelMuted, fontSize = 11.sp)
+                Text(tx(R.string.ui_b_522), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(tx(R.string.ui_b_523), color = PanelMuted, fontSize = 11.sp)
             }
             Switch(
                 checked = controls.enabled,
@@ -353,7 +363,7 @@ private fun SubtitleTranslationCard(controls: SubtitleTranslationControls) {
         if (controls.enabled) {
             PanelDivider()
             PanelValueRow(
-                label = "Into",
+                label = tx(R.string.ui_b_524),
                 value = SubtitleTranslator.displayName(targetCode),
                 expandable = true,
                 expanded = languagesOpen,
@@ -417,14 +427,14 @@ internal fun SourcesPanel(
     }
 
     PlayerSidePanelFrame(
-        title = "Choose sources",
+        title = tx(R.string.ui_b_525),
         progress = progress,
         onClose = onClose,
         modifier = modifier,
         sheet = sheet,
         headerExtra = {
             BouncyIconButton(onClick = onRetry) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Retry", tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Refresh, contentDescription = tx(R.string.ui_b_42), tint = Color.White, modifier = Modifier.size(22.dp))
             }
         },
     ) {
@@ -433,7 +443,7 @@ internal fun SourcesPanel(
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { PanelChip(text = "All", selected = activeFilter == null, onClick = { filter = null }) }
+            item { PanelChip(text = tx(R.string.ui_b_392), selected = activeFilter == null, onClick = { filter = null }) }
             items(groups) { name -> PanelChip(text = name, selected = activeFilter == name, onClick = { filter = name }) }
         }
         LazyColumn(
@@ -444,7 +454,7 @@ internal fun SourcesPanel(
             if (shown.isEmpty()) {
                 item {
                     Text(
-                        if (state.isLoadingSources) "Looking for sources\u2026" else "No sources found. Tap retry.",
+                        if (state.isLoadingSources) tx(R.string.ui_b_526) else tx(R.string.ui_b_527),
                         color = PanelMuted,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(vertical = 12.dp),
@@ -463,7 +473,7 @@ internal fun SourcesPanel(
             if (state.isCompletingSources && shown.isNotEmpty()) {
                 item {
                     Text(
-                        "Looking for more sources\u2026",
+                        tx(R.string.ui_b_528),
                         color = PanelMuted,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(vertical = 8.dp),
@@ -505,7 +515,7 @@ private fun SourceCard(source: PlayableSource, selected: Boolean, ping: Long?, m
                 modifier = Modifier.weight(1f),
             )
             if (selected) {
-                Icon(Icons.Rounded.Check, contentDescription = "Playing", tint = AnsuColors.Accent, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Check, contentDescription = tx(R.string.ui_b_529), tint = AnsuColors.Accent, modifier = Modifier.size(18.dp))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -546,10 +556,10 @@ internal fun PlayableSource.qualityChip(): String? =
 internal fun PlayableSource.kindChip(): String? {
     val text = label.lowercase()
     return when {
-        "hardsub" in text || "hard sub" in text -> "Hardsub"
-        "softsub" in text || "soft sub" in text -> "Softsub"
-        "dub" in text -> "Dub"
-        "sub" in text -> "Sub"
+        "hardsub" in text || "hard sub" in text -> tx(R.string.ui_b_530)
+        "softsub" in text || "soft sub" in text -> tx(R.string.ui_b_531)
+        "dub" in text -> tx(R.string.ui_b_532)
+        "sub" in text -> tx(R.string.ui_b_533)
         else -> null
     }
 }
@@ -567,7 +577,7 @@ internal fun AudioPanel(
     modifier: Modifier = Modifier,
     sheet: Boolean = false,
 ) {
-    PlayerSidePanelFrame(title = "Audio", progress = progress, onClose = onClose, modifier = modifier, sheet = sheet) {
+    PlayerSidePanelFrame(title = tx(R.string.ui_b_534), progress = progress, onClose = onClose, modifier = modifier, sheet = sheet) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 16.dp),
@@ -576,7 +586,7 @@ internal fun AudioPanel(
             if (options.isEmpty()) {
                 item {
                     Text(
-                        "No audio tracks to choose from for this source.",
+                        tx(R.string.ui_b_535),
                         color = PanelMuted,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(vertical = 12.dp),
@@ -602,7 +612,7 @@ internal fun AudioPanel(
                         }
                     }
                     if (option.selected) {
-                        Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = AnsuColors.Accent, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Check, contentDescription = tx(R.string.ui_b_495), tint = AnsuColors.Accent, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -682,7 +692,7 @@ private fun PanelChoiceRow(text: String, selected: Boolean, onClick: () -> Unit)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (selected) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = AnsuColors.Accent, modifier = Modifier.size(18.dp))
+        if (selected) Icon(Icons.Rounded.Check, contentDescription = tx(R.string.ui_b_495), tint = AnsuColors.Accent, modifier = Modifier.size(18.dp))
     }
 }
 

@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -83,7 +85,7 @@ internal fun DetailsTagsHeader(hasSpoilers: Boolean, showSpoilers: Boolean, onTo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Tags",
+            text = tx(R.string.ui_b_592),
             color = AnsuColors.TextPrimary,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
@@ -91,7 +93,7 @@ internal fun DetailsTagsHeader(hasSpoilers: Boolean, showSpoilers: Boolean, onTo
         )
         if (hasSpoilers) {
             Text(
-                text = if (showSpoilers) "Hide Spoiler" else "Show Spoiler",
+                text = if (showSpoilers) tx(R.string.ui_b_306) else tx(R.string.ui_b_307),
                 color = if (showSpoilers) SpoilerRed else AnsuColors.Accent,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -138,7 +140,7 @@ internal fun DetailsTagsSection(tags: List<AniListTag>, showSpoilers: Boolean = 
                     modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = if (expanded) 180f else 0f },
                 )
                 Text(
-                    text = if (expanded) "Less" else "More",
+                    text = if (expanded) tx(R.string.ui_b_308) else tx(R.string.ui_b_309),
                     color = AnsuColors.Accent,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
@@ -240,7 +242,7 @@ internal fun DetailsRatingsSection(
                 modifier = Modifier.padding(top = 6.dp),
             )
         } else {
-            Text("No ratings yet.", color = AnsuColors.TextTertiary, fontSize = 13.sp)
+            Text(tx(R.string.ui_b_310), color = AnsuColors.TextTertiary, fontSize = 13.sp)
         }
         if (showButton) {
             val shape = RoundedCornerShape(14.dp)
@@ -263,7 +265,7 @@ internal fun DetailsRatingsSection(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = if (rated) "Your rating: ${scoreText(userScore!!)}/10 · Change" else "Add your rating",
+                        text = if (rated) tx(R.string.ui_b_311, scoreText(userScore!!)) else tx(R.string.ui_b_312),
                         color = AnsuColors.TextPrimary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -289,7 +291,7 @@ internal fun RatingDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AnsuColors.BackgroundElevated,
-        title = { Text("Your rating", color = AnsuColors.TextPrimary) },
+        title = { Text(tx(R.string.ui_b_313), color = AnsuColors.TextPrimary) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Row {
@@ -315,7 +317,7 @@ internal fun RatingDialog(
                     }
                 }
                 Text(
-                    text = if (picked > 0f) "${scoreText(picked)}/10" else "Tap a star",
+                    text = if (picked > 0f) "${scoreText(picked)}/10" else tx(R.string.ui_b_314),
                     color = AnsuColors.TextSecondary,
                     fontSize = 14.sp,
                     modifier = Modifier.padding(top = 8.dp),
@@ -324,11 +326,11 @@ internal fun RatingDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(picked) }, enabled = picked != (current ?: 0f)) {
-                Text(if (picked == 0f) "Remove rating" else "Save", color = AnsuColors.Accent)
+                Text(if (picked == 0f) tx(R.string.ui_b_315) else tx(R.string.ui_b_316), color = AnsuColors.Accent)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = AnsuColors.TextSecondary) }
+            TextButton(onClick = onDismiss) { Text(tx(R.string.ui_b_5), color = AnsuColors.TextSecondary) }
         },
     )
 }
@@ -356,7 +358,7 @@ internal fun DetailsPopularitySection(rankings: List<AniListRanking>) {
         rows.forEachIndexed { index, ranking ->
             if (index > 0) Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(AnsuColors.TextTertiary.copy(alpha = 0.3f)))
             val rated = ranking.type == "RATED"
-            val label = if (rated) "Highest rated" else "Most popular"
+            val label = if (rated) tx(R.string.ui_b_317) else tx(R.string.ui_b_318)
             val whenText = when {
                 ranking.allTime -> "all time"
                 ranking.season != null && ranking.year != null ->

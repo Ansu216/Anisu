@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -211,7 +213,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset frosted blur?", "Your glass tuning goes back to default.") {
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm(tx(R.string.ui_b_193), tx(R.string.ui_b_194)) {
                     GlassTuning.resetToPixelOsDefaults(context)
                 }
                 Row(
@@ -220,13 +222,13 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Fine-Tune Frosted Blur",
+                        text = tx(R.string.ui_b_195),
                         color = AnsuColors.TextPrimary,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Reset to Pixel OS",
+                        text = tx(R.string.ui_b_196),
                         color = AnsuColors.TextPrimary.copy(alpha = 0.80f),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -238,7 +240,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                 }
 
                 GlassTuningSliderRow(
-                    label = "Backdrop Blur Radius",
+                    label = tx(R.string.ui_b_197),
                     valueText = "${GlassTuning.blurRadiusDp.roundToInt()} dp",
                     value = GlassTuning.blurRadiusDp,
                     valueRange = 0f..60f,
@@ -249,7 +251,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                 )
 
                 GlassTuningSliderRow(
-                    label = "Card Frosted Opacity",
+                    label = tx(R.string.ui_b_198),
                     valueText = "${(GlassTuning.cardTintAlpha * 100).roundToInt()}%",
                     value = GlassTuning.cardTintAlpha,
                     valueRange = 0.15f..1.0f,
@@ -260,7 +262,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                 )
 
                 GlassTuningSliderRow(
-                    label = "Menu & Sheet Opacity",
+                    label = tx(R.string.ui_b_199),
                     valueText = "${(GlassTuning.popupTintAlpha * 100).roundToInt()}%",
                     value = GlassTuning.popupTintAlpha,
                     valueRange = 0.25f..1.0f,
@@ -271,7 +273,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                 )
 
                 GlassTuningSliderRow(
-                    label = "Window Blur Behind Popups",
+                    label = tx(R.string.ui_b_200),
                     valueText = "${GlassTuning.windowBlurDp.roundToInt()} dp",
                     value = GlassTuning.windowBlurDp,
                     valueRange = 0f..80f,
@@ -282,7 +284,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                 )
 
                 GlassTuningSliderRow(
-                    label = "Top Specular Sheen",
+                    label = tx(R.string.ui_b_201),
                     valueText = "${(GlassTuning.topSheenAlpha * 100).roundToInt()}%",
                     value = GlassTuning.topSheenAlpha,
                     valueRange = 0f..0.30f,
@@ -293,7 +295,7 @@ fun GlassFineTuneCard(modifier: Modifier = Modifier) {
                 )
 
                 GlassTuningSliderRow(
-                    label = "Border Rim Opacity",
+                    label = tx(R.string.ui_b_202),
                     valueText = "${(GlassTuning.borderAlpha * 100).roundToInt()}%",
                     value = GlassTuning.borderAlpha,
                     valueRange = 0f..0.50f,

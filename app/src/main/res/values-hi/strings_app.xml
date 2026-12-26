@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_b_5" formatted="false">रद्द करें</string>
+    <string name="ui_b_35" formatted="false">वापस</string>
+    <string name="ui_b_141" formatted="false">बंद करें</string>
+    <string name="ui_b_42" formatted="false">फिर कोशिश करें</string>
+    <string name="ui_b_189" formatted="false">डाउनलोड करें</string>
+    <string name="ui_b_2" formatted="false">डाउनलोड हो रहा है</string>
+    <string name="ui_b_179" formatted="false">डाउनलोड हो गया</string>
+    <string name="ui_b_343" formatted="false">हटाएँ</string>
+    <string name="ui_b_316" formatted="false">सेव करें</string>
+    <string name="ui_b_413" formatted="false">सेटिंग</string>
+    <string name="ui_b_436" formatted="false">सबटाइटल</string>
+    <string name="ui_b_534" formatted="false">ऑडियो</string>
+    <string name="ui_b_326" formatted="false">एपिसोड</string>
+    <string name="ui_b_187" formatted="false">भाषा</string>
+    <string name="ui_b_219" formatted="false">अपडेट करें</string>
+    <string name="ui_b_385" formatted="false">इंस्टॉल करें</string>
+    <string name="ui_b_363" formatted="false">इंस्टॉल किए गए</string>
+    <string name="ui_b_362" formatted="false">उपलब्ध</string>
+    <string name="ui_b_208" formatted="false">रीसेट</string>
+    <string name="ui_b_204" formatted="false">साफ़ करें</string>
+    <string name="ui_b_611" formatted="false">खोज इतिहास</string>
+    <string name="ui_b_606" formatted="false">फ़िल्टर</string>
+    <string name="ui_b_591" formatted="false">शैलियाँ</string>
+    <string name="ui_b_608" formatted="false">नतीजे</string>
+    <string name="ui_b_332" formatted="false">शेयर करें</string>
+    <string name="ui_b_203" formatted="false">सूचनाएँ</string>
+    <string name="ui_b_280" formatted="false">टिप्पणियाँ</string>
+    <string name="ui_b_289" formatted="false">जवाब दें</string>
+    <string name="ui_b_299" formatted="false">भेजें</string>
+    <string name="ui_b_441" formatted="false">चलाएँ</string>
+    <string name="ui_b_440" formatted="false">रोकें</string>
+    <string name="ui_b_422" formatted="false">सिंक करें</string>
+    <string name="ui_b_106" formatted="false">बैकअप</string>
+    <string name="ui_b_120" formatted="false">रीस्टोर</string>
+    <string name="ui_b_392" formatted="false">सभी</string>
+    <string name="ui_b_438" formatted="false">बंद</string>
+    <string name="ui_b_142" formatted="false">हो गया</string>
+    <string name="ui_b_16" formatted="false">देखना जारी रखें</string>
+    <string name="ui_b_17" formatted="false">आगे क्या देखें</string>
+    <string name="ui_b_398" formatted="false">नए एनीमे</string>
+    <string name="ui_b_399" formatted="false">नई फ़िल्में</string>
+    <string name="ui_b_553" formatted="false">शेड्यूल</string>
+    <string name="ui_b_336" formatted="false">ट्रेलर</string>
+    <string name="ui_b_325" formatted="false">फ़िल्म</string>
+    <string name="ui_b_329" formatted="false">फ़िल्में</string>
+    <string name="ui_b_324" formatted="false">हटाएँ</string>
+    <string name="ui_b_256" formatted="false">मुझे बताएँ</string>
+    <string name="ui_b_254" formatted="false">और पढ़ें</string>
+    <string name="ui_b_253" formatted="false">कम दिखाएँ</string>
+    <string name="ui_b_330" formatted="false">पसंदीदा</string>
+    <string name="ui_b_180" formatted="false">एपिसोड डाउनलोड करें</string>
+    <string name="ui_b_344" formatted="false">आपके डाउनलोड</string>
+    <string name="ui_b_597" formatted="false">कोई नतीजा नहीं</string>
+    <string name="ui_b_129" formatted="false">फिर कोशिश करें</string>
+    <string name="ui_b_483" formatted="false">आउट्रो छोड़ें</string>
+    <string name="ui_b_493" formatted="false">प्लेबैक गति</string>
+    <string name="ui_b_467" formatted="false">अगला एपिसोड</string>
+    <string name="ui_b_466" formatted="false">पिछला एपिसोड</string>
+    <string name="ui_b_462" formatted="false">कंट्रोल लॉक करें</string>
+    <string name="ui_b_607" formatted="false">अभी ट्रेंडिंग</string>
+    <string name="ui_b_231" formatted="false">योगदानकर्ता</string>
+    <string name="ui_b_495" formatted="false">चुना गया</string>
+    <string name="ui_b_7" formatted="false">डाउनलोड पूरा हुआ</string>
+    <string name="ui_b_9" formatted="false">डाउनलोड विफल</string>
+    <string name="ui_b_6" formatted="false">डाउनलोड तैयार हो रहा है\u2026</string>
+    <string name="ui_b_237" formatted="false">पहले से डाउनलोड है</string>
+    <string name="ui_b_239" formatted="false">डाउनलोड शुरू हुआ</string>
+    <string name="ui_b_241" formatted="false">अभी कोई एपिसोड नहीं</string>
+    <string name="ui_b_248" formatted="false">देखा हुआ चिह्नित</string>
+    <string name="ui_b_287" formatted="false">अभी कोई टिप्पणी नहीं। पहली आप लिखें।</string>
+    <string name="ui_b_286" formatted="false">टिप्पणियाँ लोड नहीं हुईं।</string>
+    <string name="ui_b_298" formatted="false">टिप्पणी लिखें…</string>
+    <string name="ui_b_288" formatted="false">और टिप्पणियाँ</string>
+    <string name="ui_b_312" formatted="false">अपनी रेटिंग दें</string>
+    <string name="ui_b_544" formatted="false">चलाने लायक कोई सोर्स नहीं मिला</string>
+    <string name="ui_b_507" formatted="false">प्लेबैक विफल</string>
+    <string name="ui_b_508" formatted="false">दूसरी स्ट्रीम चुनें</string>
+    <string name="ui_b_526" formatted="false">सोर्स खोजे जा रहे हैं\u2026</string>
+    <string name="ui_b_354" formatted="false">सबसे अच्छी स्ट्रीम खोज रहे हैं…</string>
+    <string name="ui_b_130" formatted="false">आप ऑफ़लाइन हैं</string>
+    <string name="ui_b_132" formatted="false">AniList बंद है</string>
+    <string name="ui_b_596" formatted="false">नतीजे लोड नहीं हुए</string>
+    <string name="ui_b_348" formatted="false">अभी कुछ डाउनलोड नहीं। कोई शो खोलकर एपिसोड के पास डाउनलोड आइकन दबाएँ।</string>
+    <string name="ui_b_342" formatted="false">डाउनलोड हटाएँ?</string>
+    <string name="ui_b_215" formatted="false">अपडेट उपलब्ध</string>
+    <string name="ui_b_518" formatted="false">पृष्ठभूमि</string>
+    <string name="ui_b_97" formatted="false">AniList जोड़ें</string>
+    <string name="ui_b_364" formatted="false">एक्सटेंशन जोड़ें</string>
+    <string name="ui_b_386" formatted="false">कोई सोर्स इंस्टॉल नहीं।</string>
+</resources>

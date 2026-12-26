@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.about
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
@@ -86,7 +88,7 @@ fun CommitsScreen(container: AppContainer, navController: NavHostController) {
                 loading = false
             }
             .onFailure {
-                error = it.message ?: "GitHub did not answer"
+                error = it.message ?: tx(R.string.ui_b_33)
                 loading = false
             }
     }
@@ -97,10 +99,10 @@ fun CommitsScreen(container: AppContainer, navController: NavHostController) {
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Commits") },
+                title = { Text(tx(R.string.ui_b_34)) },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
                 actions = {
@@ -108,7 +110,7 @@ fun CommitsScreen(container: AppContainer, navController: NavHostController) {
                         onClick = { refreshes++ },
                         enabled = !loading,
                     ) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Refresh commits")
+                        Icon(Icons.Filled.Refresh, contentDescription = tx(R.string.ui_b_36))
                     }
                 },
             )
@@ -125,12 +127,12 @@ fun CommitsScreen(container: AppContainer, navController: NavHostController) {
                 .padding(bottom = 28.dp),
         ) {
             Spacer(Modifier.height(8.dp))
-            GlassGroupLabel("This build")
+            GlassGroupLabel(tx(R.string.ui_b_37))
             GlassGroup {
                 GlassRow(
                     icon = Icons.Filled.Code,
-                    title = "Current build",
-                    description = "The commit this APK was made from",
+                    title = tx(R.string.ui_b_38),
+                    description = tx(R.string.ui_b_39),
                     showDivider = false,
                     // A local build has no SHA; show "local" instead of cutting "local build" to "local b".
                     trailing = {
@@ -139,19 +141,19 @@ fun CommitsScreen(container: AppContainer, navController: NavHostController) {
                 )
             }
 
-            GlassGroupLabel("Recent commits")
+            GlassGroupLabel(tx(R.string.ui_b_40))
             when {
                 loading -> ListSkeleton(rows = 6, circle = true)
 
                 error != null -> GlassGroup {
                     GlassRow(
                         icon = Icons.Filled.Commit,
-                        title = "Commits did not load",
+                        title = tx(R.string.ui_b_41),
                         description = error,
                         showDivider = false,
                         trailing = {
                             TextButton(onClick = { refreshes++ }) {
-                                Text("Retry", color = AnsuColors.Accent, fontWeight = FontWeight.Bold)
+                                Text(tx(R.string.ui_b_42), color = AnsuColors.Accent, fontWeight = FontWeight.Bold)
                             }
                         },
                     )
@@ -160,8 +162,8 @@ fun CommitsScreen(container: AppContainer, navController: NavHostController) {
                 commits.isEmpty() -> GlassGroup {
                     GlassRow(
                         icon = Icons.Filled.Commit,
-                        title = "No commits yet",
-                        description = "The repository answered with an empty list",
+                        title = tx(R.string.ui_b_43),
+                        description = tx(R.string.ui_b_44),
                         showDivider = false,
                     )
                 }

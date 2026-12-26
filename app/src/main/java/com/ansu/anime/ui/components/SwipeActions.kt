@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -109,7 +111,7 @@ fun SwipeActions(onWatched: () -> Unit, content: @Composable () -> Unit) {
                             if (second > 0f) drawLine(Color.White, corner, lerp(corner, end, second), width, StrokeCap.Round)
                         }
                     }
-                    Text("Watched", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                    Text(tx(R.string.ui_b_214), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                 }
             }
         }

@@ -2,6 +2,7 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,9 +54,9 @@ import com.ansu.anime.ui.player.SeekBarStyle
 import com.ansu.anime.ui.playersettings.SeekBarStylePicker
 
 private fun orientationLabel(key: String) = when (key) {
-    PlayerPrefs.ORIENTATION_PORTRAIT -> "Portrait"
-    PlayerPrefs.ORIENTATION_SYSTEM -> "System"
-    else -> "Landscape"
+    PlayerPrefs.ORIENTATION_PORTRAIT -> tx(R.string.ui_set_1c7444be)
+    PlayerPrefs.ORIENTATION_SYSTEM -> tx(R.string.ui_set_a45da96d)
+    else -> tx(R.string.ui_set_815dff01)
 }
 
 /** Seek bar, controls and how the player opens, with a preview of the control bar. */
@@ -85,7 +86,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
     if (showOrientationSheet) {
         GlassModalBottomSheet(onDismissRequest = { showOrientationSheet = false }) {
             Text(
-                "Orientation lock",
+                tx(R.string.ui_set_d1535d55),
                 style = MaterialTheme.typography.titleLarge,
                 color = AnsuColors.TextPrimary,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -99,7 +100,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                         .padding(horizontal = 24.dp, vertical = 18.dp),
                 ) {
                     Text(orientationLabel(option), style = MaterialTheme.typography.bodyLarge, color = AnsuColors.TextPrimary, modifier = Modifier.weight(1f))
-                    if (option == orientationLock) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = AnsuColors.Accent)
+                    if (option == orientationLock) Icon(Icons.Filled.Check, contentDescription = tx(R.string.ui_set_91b442d3), tint = AnsuColors.Accent)
                 }
             }
             androidx.compose.foundation.layout.Spacer(Modifier.height(24.dp))
@@ -110,10 +111,10 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Player") },
+                title = { Text(tx(R.string.ui_set_636da1d3)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -145,23 +146,23 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                 }
             }
 
-            GlassGroupLabel("Live preview")
+            GlassGroupLabel(tx(R.string.ui_set_7d0b61c6))
             GlassGroup {
-                GlassContentRow(title = "Preview", description = "The control bar with your seek bar style and buttons", showDivider = false) {
+                GlassContentRow(title = tx(R.string.ui_set_31fde7b0), description = tx(R.string.ui_set_351b2182), showDivider = false) {
                     PlayerControlsPreview(style = style, hideEpisodeButtons = hideEpisodeButtons && !minimal, skipSeconds = skipSeconds, minimal = minimal)
                 }
             }
 
-            GlassGroupLabel(if (minimal) "Skipping" else "Seek bar")
+            GlassGroupLabel(if (minimal) tx(R.string.ui_set_b6a1928d) else tx(R.string.ui_set_6407592f))
             GlassGroup {
                 if (!minimal) GlassRow(
-                    title = "Seek bar style",
-                    description = "How the progress bar looks in the player",
+                    title = tx(R.string.ui_set_1110aafc),
+                    description = tx(R.string.ui_set_fe73f707),
                     trailing = { GlassRowValue(style.label) },
                     showDivider = false,
                     onClick = { showSeekBarPicker = true },
                 )
-                GlassContentRow(title = "Skip duration", description = "Jump length for double tap and skip buttons", showDivider = !minimal) {
+                GlassContentRow(title = tx(R.string.ui_set_ea234854), description = tx(R.string.ui_set_8d4d105e), showDivider = !minimal) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         PlayerPrefs.SKIP_OPTIONS.forEach { seconds ->
                             FilterChip(
@@ -175,33 +176,33 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                 }
             }
 
-            GlassGroupLabel("Controls")
+            GlassGroupLabel(tx(R.string.ui_set_24b6472f))
             GlassGroup {
                 if (!minimal) GlassToggleRow(
-                    title = "Hide next and previous",
-                    description = "Remove the previous and next episode buttons from the player controls",
+                    title = tx(R.string.ui_set_0af39372),
+                    description = tx(R.string.ui_set_9d21ae35),
                     checked = hideEpisodeButtons,
                     onCheckedChange = prefs::setHideEpisodeButtons,
                     showDivider = false,
                 )
                 val animatedIcons by prefs.animatedIcons.collectAsStateWithLifecycle()
                 GlassToggleRow(
-                    title = "Animated icons",
-                    description = "Player buttons play a short animation when tapped",
+                    title = tx(R.string.ui_set_ac3bbb08),
+                    description = tx(R.string.ui_set_12011d2f),
                     checked = animatedIcons,
                     onCheckedChange = prefs::setAnimatedIcons,
                 )
                 if (castUnlocked) {
                     GlassToggleRow(
-                        title = "Cast button",
-                        description = "Show a Chromecast button in the player's top bar, between the autoplay switch and the lock",
+                        title = tx(R.string.ui_set_13033407),
+                        description = tx(R.string.ui_set_f69eb568),
                         checked = castButton,
                         onCheckedChange = prefs::setCastButton,
                     )
                 }
                 GlassRow(
-                    title = "Orientation lock",
-                    description = "Which way the player opens",
+                    title = tx(R.string.ui_set_d1535d55),
+                    description = tx(R.string.ui_set_5a059092),
                     onClick = { showOrientationSheet = true },
                     trailing = {
                         GlassRowValue(orientationLabel(orientationLock))

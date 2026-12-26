@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_set_ea478870" formatted="false">Annulla</string>
+    <string name="ui_set_0557fa92" formatted="false">Indietro</string>
+    <string name="ui_set_d3d2e617" formatted="false">Chiudi</string>
+    <string name="ui_set_801ab246" formatted="false">Scarica</string>
+    <string name="ui_set_c7e71bad" formatted="false">Download in corso</string>
+    <string name="ui_set_a6a04307" formatted="false">Scaricato</string>
+    <string name="ui_set_6a73085e" formatted="false">Sottotitoli</string>
+    <string name="ui_set_b22f0418" formatted="false">Audio</string>
+    <string name="ui_set_fb61758d" formatted="false">Sorgenti</string>
+    <string name="ui_set_1036de8f" formatted="false">Episodi</string>
+    <string name="ui_set_4994a8ff" formatted="false">Lingua</string>
+    <string name="ui_set_a1c58e94" formatted="false">Aspetto</string>
+    <string name="ui_set_8dc55bfc" formatted="false">Riproduzione</string>
+    <string name="ui_set_636da1d3" formatted="false">Lettore</string>
+    <string name="ui_set_d7217571" formatted="false">Tema</string>
+    <string name="ui_set_9ac41b6a" formatted="false">Aggiornamenti</string>
+    <string name="ui_set_06933067" formatted="false">Aggiorna</string>
+    <string name="ui_set_8f7f4c1c" formatted="false">Informazioni</string>
+    <string name="ui_set_349838fb" formatted="false">Installa</string>
+    <string name="ui_set_526d688f" formatted="false">Ripristina</string>
+    <string name="ui_set_d15305d7" formatted="false">Disattivato</string>
+    <string name="ui_set_96858cb1" formatted="false">Collaboratori</string>
+    <string name="ui_set_91b442d3" formatted="false">Selezionato</string>
+    <string name="ui_set_00d23a76" formatted="false">Attivato</string>
+    <string name="ui_set_b9f5c797" formatted="false">Disattivato</string>
+    <string name="ui_set_1c7444be" formatted="false">Verticale</string>
+    <string name="ui_set_815dff01" formatted="false">Orizzontale</string>
+    <string name="ui_set_0b21d364" formatted="false">Download non riuscito</string>
+    <string name="ui_set_eb1b4bb3" formatted="false">Controlla aggiornamenti</string>
+    <string name="ui_set_217b4168" formatted="false">Aggiornamento disponibile</string>
+    <string name="ui_set_092671d6" formatted="false">Aggiornato</string>
+    <string name="ui_set_57eeaf8f" formatted="false">Lingua dell\'app</string>
+    <string name="ui_set_c6d5d2c7" formatted="false">Qualità preferita</string>
+    <string name="ui_set_934f542c" formatted="false">Lingua preferita</string>
+    <string name="ui_set_cb5a34c0" formatted="false">Sorgente automatica</string>
+    <string name="ui_set_33e77201" formatted="false">Scorri per avanzare</string>
+    <string name="ui_set_6b8e577e" formatted="false">Picture-in-picture</string>
+    <string name="ui_set_cdb54326" formatted="false">Modalità incognito</string>
+    <string name="ui_set_5321b35f" formatted="false">Solo Wi-Fi</string>
+    <string name="ui_set_a1cab943" formatted="false">Qualità download</string>
+    <string name="ui_set_185d2662" formatted="false">Dimensione testo</string>
+    <string name="ui_set_a9ded1e5" formatted="false">Sfondo</string>
+    <string name="ui_set_4394c8d8" formatted="false">Esci</string>
+</resources>

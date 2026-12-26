@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -124,7 +126,7 @@ fun PausedOverlay(
                 },
         ) {
             Text(
-                text = "You're watching",
+                text = tx(R.string.ui_b_468),
                 color = Color.White.copy(alpha = 0.7f),
                 fontSize = if (compact) 11.sp else 15.sp,
             )

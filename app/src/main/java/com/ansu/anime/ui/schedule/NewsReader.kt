@@ -1,5 +1,15 @@
 package com.ansu.anime.ui.schedule
 
+import android.app.Activity
+import android.content.ContextWrapper
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
+
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCompositionContext
+import androidx.compose.runtime.rememberUpdatedState
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.view.animation.DecelerateInterpolator
@@ -33,14 +43,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -80,8 +87,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.ansu.anime.R
 import com.ansu.anime.ui.theme.AnsuColors
 import java.io.ByteArrayInputStream
@@ -128,22 +133,7 @@ fun NewsReader(url: String, onClose: () -> Unit) {
         ready = true // Not an article, or too slow: show the page as it is.
     }
 
-    // Read from the app window: a dialog does not always report its own system bar insets.
-    val bars = WindowInsets.safeDrawing.asPaddingValues()
-
-    Dialog(
-        onDismissRequest = close,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false, decorFitsSystemWindows = false),
-    ) {
-        // The reader animates itself; the window's own fade and dim would fight it.
-        val dialogView = LocalView.current
-        LaunchedEffect(Unit) {
-            (dialogView.parent as? DialogWindowProvider)?.window?.run {
-                setWindowAnimations(0)
-                setDimAmount(0f)
-                setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            }
-        }
+    FullScreenOverlay {
         // Back walks the page history first, then closes the reader.
         BackHandler {
             val view = web
@@ -158,7 +148,9 @@ fun NewsReader(url: String, onClose: () -> Unit) {
                 }
                 .background(Color.Black)
                 // Keeps the floating bar above the navigation bar and the page below the status bar.
-                .padding(bars),
+                // Takes every touch, so nothing reaches the screen underneath.
+                .pointerInput(Unit) {}
+                .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             // Fills as the article is read (page loading is covered by the skeleton).
             LinearProgressIndicator(
@@ -308,6 +300,31 @@ fun NewsReader(url: String, onClose: () -> Unit) {
                 }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Draws [content] over the whole app inside the activity's own window. A Dialog gets a second window whose size
+ * can run past the bottom of the screen, which cut off the floating bar.
+ */
+@Composable
+private fun FullScreenOverlay(content: @Composable () -> Unit) {
+    var context = LocalContext.current
+    while (context !is Activity && context is ContextWrapper) context = context.baseContext
+    val activity = context as? Activity ?: return
+    val parent = rememberCompositionContext()
+    val latest by rememberUpdatedState(content)
+    DisposableEffect(activity) {
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val view = ComposeView(activity).apply {
+            setParentCompositionContext(parent)
+            setContent { latest() }
+        }
+        root.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        onDispose {
+            view.disposeComposition()
+            root.removeView(view)
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.ansu.anime.data.update
 
+import com.ansu.anime.core.util.tx
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -43,10 +44,10 @@ class UpdateNotifier(
      * that runs before the Android 13 permission is granted must not silence that build for good).
      */
     fun notifyUpdate(update: AvailableUpdate): Boolean {
-        val channelLabel = if (update.channel == UpdateChannel.NIGHTLY) "Nightly build" else "Stable release"
+        val channelLabel = if (update.channel == UpdateChannel.NIGHTLY) tx(R.string.ui_b_18) else tx(R.string.ui_b_19)
         return post(
             id = NOTIFICATION_ID,
-            title = "Anisu ${update.versionName} is available",
+            title = tx(R.string.ui_b_20, update.versionName),
             text = "$channelLabel ready to install · tap to open",
             bigText = update.notes?.take(400)?.takeIf { it.isNotBlank() } ?: "$channelLabel ready to install.",
         )
@@ -59,10 +60,9 @@ class UpdateNotifier(
      */
     fun notifyTest(): Boolean = post(
         id = TEST_NOTIFICATION_ID,
-        title = "Anisu notifications are working",
+        title = tx(R.string.ui_b_21),
         text = "Real system notification · new builds will arrive like this",
-        bigText = "This is a real Android notification, posted by the system through the \"App updates\" " +
-            "channel. A new Anisu build is announced the same way, even when the app is closed.",
+        bigText = "This is a real Android notification, posted by the system through the \"App updates\" channel. A new Anisu build is announced the same way, even when the app is closed.",
     )
 
     /** Removes the "update available" notification once the user is up to date. */
@@ -140,10 +140,10 @@ class UpdateNotifier(
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "App updates",
+            tx(R.string.ui_b_24),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Tells you when a new Anisu build is available."
+            description = tx(R.string.ui_b_25)
         }
         manager.createNotificationChannel(channel)
     }

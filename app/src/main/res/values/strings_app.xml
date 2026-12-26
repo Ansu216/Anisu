@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="ui_b_0" formatted="false">Download results</string>
+    <string name="ui_b_1" formatted="false">Tells you when an episode has finished downloading or could not be downloaded.</string>
+    <string name="ui_b_2" formatted="false">Downloading</string>
+    <string name="ui_b_3" formatted="false">Waiting for a connection\u2026</string>
+    <string name="ui_b_4">Downloading \u00b7 %1$s</string>
+    <string name="ui_b_5" formatted="false">Cancel</string>
+    <string name="ui_b_6" formatted="false">Preparing download\u2026</string>
+    <string name="ui_b_7" formatted="false">Download complete</string>
+    <string name="ui_b_8">Download failed: %1$s</string>
+    <string name="ui_b_9" formatted="false">Download failed</string>
+    <string name="ui_b_10" formatted="false">The anime you were waiting for is out · tap to open</string>
+    <string name="ui_b_11" formatted="false">Has released</string>
+    <string name="ui_b_12">Episode %1$s is out</string>
+    <string name="ui_b_13">Episode %1$s is out · tap to watch</string>
+    <string name="ui_b_14" formatted="false">New episodes &amp; releases</string>
+    <string name="ui_b_15" formatted="false">Tells you when an anime you follow releases or a new episode of your Watching list airs.</string>
+    <string name="ui_b_16" formatted="false">Continue Watching</string>
+    <string name="ui_b_17" formatted="false">Your Next Watch</string>
+    <string name="ui_b_18" formatted="false">Nightly build</string>
+    <string name="ui_b_19" formatted="false">Stable release</string>
+    <string name="ui_b_20">Anisu %1$s is available</string>
+    <string name="ui_b_21" formatted="false">Anisu notifications are working</string>
+    <string name="ui_b_24" formatted="false">App updates</string>
+    <string name="ui_b_25" formatted="false">Tells you when a new Anisu build is available.</string>
+    <string name="ui_b_26" formatted="false">A source needs verification</string>
+    <string name="ui_b_27" formatted="false">Solve the captcha in Extensions > Installed to use it</string>
+    <string name="ui_b_28" formatted="false">Source verification</string>
+    <string name="ui_b_29" formatted="false">Tells you when a source needs a captcha solved before it works.</string>
+    <string name="ui_b_33" formatted="false">GitHub did not answer</string>
+    <string name="ui_b_34" formatted="false">Commits</string>
+    <string name="ui_b_35" formatted="false">Back</string>
+    <string name="ui_b_36" formatted="false">Refresh commits</string>
+    <string name="ui_b_37" formatted="false">This build</string>
+    <string name="ui_b_38" formatted="false">Current build</string>
+    <string name="ui_b_39" formatted="false">The commit this APK was made from</string>
+    <string name="ui_b_40" formatted="false">Recent commits</string>
+    <string name="ui_b_41" formatted="false">Commits did not load</string>
+    <string name="ui_b_42" formatted="false">Retry</string>
+    <string name="ui_b_43" formatted="false">No commits yet</string>
+    <string name="ui_b_44" formatted="false">The repository answered with an empty list</string>
+    <string name="ui_b_79" formatted="false">Notification setting</string>
+    <string name="ui_b_81" formatted="false">Enable Notifications</string>
+    <string name="ui_b_203" formatted="false">Notifications</string>
+    <string name="ui_b_82" formatted="false">Update Notifications</string>
+    <string name="ui_b_83" formatted="false">Notify when updates are available.</string>
+    <string name="ui_b_84" formatted="false">Download Notifications</string>
+    <string name="ui_b_85" formatted="false">Show progress when downloading update.</string>
+    <string name="ui_b_86" formatted="false">Nightly Notifications</string>
+    <string name="ui_b_87" formatted="false">Notify when a new nightly build is published.</string>
+    <string name="ui_b_88" formatted="false">Release notifications</string>
+    <string name="ui_b_89" formatted="false">Release Notifications</string>
+    <string name="ui_b_90" formatted="false">New releases and episodes of shows you follow.</string>
+    <string name="ui_b_91" formatted="false">Watching List Alerts</string>
+    <string name="ui_b_92" formatted="false">New episodes of your whole Watching list.</string>
+    <string name="ui_b_96" formatted="false">Checking…</string>
+    <string name="ui_b_97" formatted="false">Connect AniList</string>
+    <string name="ui_b_99" formatted="false">Continue to AniList</string>
+    <string name="ui_b_100" formatted="false">Never yet</string>
+    <string name="ui_b_101">Restored %1$s files. Restarting Anisu to apply them…</string>
+    <string name="ui_b_103" formatted="false">Could not build the backup.</string>
+    <string name="ui_b_104">Backup saved (%1$s KB).</string>
+    <string name="ui_b_105" formatted="false">Could not save the backup.</string>
+    <string name="ui_b_106" formatted="false">Backup</string>
+    <string name="ui_b_107" formatted="false">Auto Backup</string>
+    <string name="ui_b_108" formatted="false">Daily copy, last 3 kept</string>
+    <string name="ui_b_109" formatted="false">Last Backup</string>
+    <string name="ui_b_110" formatted="false">The daily job runs even while Anisu is closed</string>
+    <string name="ui_b_111" formatted="false">Automatic backups are off</string>
+    <string name="ui_b_112" formatted="false">Back Up Now</string>
+    <string name="ui_b_113" formatted="false">Create one right away</string>
+    <string name="ui_b_114" formatted="false">Could not write the backup.</string>
+    <string name="ui_b_115">Automatic backup saved (%1$s KB).</string>
+    <string name="ui_b_116" formatted="false">Automatic backup failed</string>
+    <string name="ui_b_117" formatted="false">Automatic backup written by hand</string>
+    <string name="ui_b_118" formatted="false">No automatic backups yet</string>
+    <string name="ui_b_119" formatted="false">The first one appears within a day</string>
+    <string name="ui_b_120" formatted="false">Restore</string>
+    <string name="ui_b_121" formatted="false">Backup Contents</string>
+    <string name="ui_b_122" formatted="false">Settings, progress and library</string>
+    <string name="ui_b_124" formatted="false">Create backup</string>
+    <string name="ui_b_125" formatted="false">Restore from backup</string>
+    <string name="ui_b_126" formatted="false">Anime details cache cleared.</string>
+    <string name="ui_b_127" formatted="false">Clear anime details cache</string>
+    <string name="ui_b_129" formatted="false">Try again</string>
+    <string name="ui_b_130" formatted="false">You\'re offline</string>
+    <string name="ui_b_131" formatted="false">Check your Wi-Fi or mobile data. We\'ll reconnect on our own as soon as you\'re back.</string>
+    <string name="ui_b_132" formatted="false">AniList is down</string>
+    <string name="ui_b_133" formatted="false">AniList isn\'t responding right now, so titles, lists and schedules may not load. We\'ll keep checking.</string>
+    <string name="ui_b_134" formatted="false">AniList is busy</string>
+    <string name="ui_b_135" formatted="false">Too many requests are hitting AniList right now. Things will load again in a moment.</string>
+    <string name="ui_b_136" formatted="false">Can\'t reach AniList</string>
+    <string name="ui_b_137" formatted="false">The connection to AniList is slow or keeps dropping. We\'ll keep trying.</string>
+    <string name="ui_b_139" formatted="false">Verification needed</string>
+    <string name="ui_b_140" formatted="false">Open verification</string>
+    <string name="ui_b_141" formatted="false">Close</string>
+    <string name="ui_b_142" formatted="false">Done</string>
+    <string name="ui_b_143" formatted="false">Start-up snow</string>
+    <string name="ui_b_144" formatted="false">The Santa hat wobbles when it lands and snow falls over the logo.</string>
+    <string name="ui_b_145" formatted="false">Snowflake refresh</string>
+    <string name="ui_b_146" formatted="false">Pull to refresh turns a snowflake as you pull and spins it while loading.</string>
+    <string name="ui_b_147" formatted="false">Christmas navigation bar</string>
+    <string name="ui_b_148" formatted="false">Sketched Christmas tab icons with icicles hanging under the bar.</string>
+    <string name="ui_b_149" formatted="false">Header fairy lights</string>
+    <string name="ui_b_150" formatted="false">A twinkling string of lights above each shelf title, like Trending Anime.</string>
+    <string name="ui_b_151" formatted="false">Frosty edges</string>
+    <string name="ui_b_152" formatted="false">Frost creeps in from the corners of Home and Search while they load.</string>
+    <string name="ui_b_153" formatted="false">Details snow and icicles</string>
+    <string name="ui_b_154" formatted="false">Snow drifts over the details banner and icicles hang under the title.</string>
+    <string name="ui_b_155" formatted="false">Player snow and gift chip</string>
+    <string name="ui_b_156" formatted="false">Faint snow over the paused picture, and a gift on the Skip intro/outro chip.</string>
+    <string name="ui_b_157" formatted="false">Download gift</string>
+    <string name="ui_b_158" formatted="false">The episode download button fills a gift with red as it downloads and pops the lid when saved.</string>
+    <string name="ui_b_159" formatted="false">Sleigh Easter egg</string>
+    <string name="ui_b_160" formatted="false">Three quick taps on the logo in About send Santa\'s sleigh across the screen.</string>
+    <string name="ui_b_161" formatted="false">Christmas countdown</string>
+    <string name="ui_b_162" formatted="false">A chip on Home counts the days to Christmas, with confetti on the day.</string>
+    <string name="ui_b_163" formatted="false">Merry Christmas!</string>
+    <string name="ui_b_164" formatted="false">1 day to Christmas</string>
+    <string name="ui_b_165">See all %1$s</string>
+    <string name="ui_b_166" formatted="false">Retry loading more</string>
+    <string name="ui_b_167" formatted="false">Resume</string>
+    <string name="ui_b_168" formatted="false">Next Up</string>
+    <string name="ui_b_169">Episode %1$s</string>
+    <string name="ui_b_170" formatted="false">View Details</string>
+    <string name="ui_b_171" formatted="false">Unlike</string>
+    <string name="ui_b_172" formatted="false">Like</string>
+    <string name="ui_b_173" formatted="false">1 episode</string>
+    <string name="ui_b_174" formatted="false">Remove from Planning</string>
+    <string name="ui_b_175" formatted="false">Save to Planning</string>
+    <string name="ui_b_176">Episode %1$s</string>
+    <string name="ui_b_177" formatted="false">View details</string>
+    <string name="ui_b_178" formatted="false">Play manually</string>
+    <string name="ui_b_324" formatted="false">Remove</string>
+    <string name="ui_b_179" formatted="false">Downloaded</string>
+    <string name="ui_b_180" formatted="false">Download episode</string>
+    <string name="ui_b_181" formatted="false">Default</string>
+    <string name="ui_b_182" formatted="false">Download next episodes</string>
+    <string name="ui_b_183" formatted="false">Which episodes (from and to, both included)</string>
+    <string name="ui_b_184" formatted="false">From ep</string>
+    <string name="ui_b_185" formatted="false">To ep</string>
+    <string name="ui_b_186">This show has episodes up to %1$s</string>
+    <string name="ui_b_187" formatted="false">Language</string>
+    <string name="ui_b_533" formatted="false">Sub</string>
+    <string name="ui_b_532" formatted="false">Dub</string>
+    <string name="ui_b_188" formatted="false">Quality</string>
+    <string name="ui_b_189" formatted="false">Download</string>
+    <string name="ui_b_190" formatted="false">Dismiss</string>
+    <string name="ui_b_193" formatted="false">Reset frosted blur?</string>
+    <string name="ui_b_194" formatted="false">Your glass tuning goes back to default.</string>
+    <string name="ui_b_195" formatted="false">Fine-Tune Frosted Blur</string>
+    <string name="ui_b_196" formatted="false">Reset to Pixel OS</string>
+    <string name="ui_b_197" formatted="false">Backdrop Blur Radius</string>
+    <string name="ui_b_198" formatted="false">Card Frosted Opacity</string>
+    <string name="ui_b_199" formatted="false">Menu &amp; Sheet Opacity</string>
+    <string name="ui_b_200" formatted="false">Window Blur Behind Popups</string>
+    <string name="ui_b_201" formatted="false">Top Specular Sheen</string>
+    <string name="ui_b_202" formatted="false">Border Rim Opacity</string>
+    <string name="ui_b_204" formatted="false">Clear</string>
+    <string name="ui_b_205" formatted="false">Close notifications</string>
+    <string name="ui_b_206" formatted="false">Nothing yet</string>
+    <string name="ui_b_207" formatted="false">Releases and new episodes of shows you follow or are watching will show up here.</string>
+    <string name="ui_b_208" formatted="false">Reset</string>
+    <string name="ui_b_209" formatted="false">Airing now</string>
+    <string name="ui_b_210" formatted="false">Airs in 1 day</string>
+    <string name="ui_b_211">Airs in %1$s days</string>
+    <string name="ui_b_213" formatted="false">Showing saved data · cached copy</string>
+    <string name="ui_b_214" formatted="false">Watched</string>
+    <string name="ui_b_215" formatted="false">Update available</string>
+    <string name="ui_b_217" formatted="false">Nightly</string>
+    <string name="ui_b_218" formatted="false">Release</string>
+    <string name="ui_b_219" formatted="false">Update</string>
+    <string name="ui_b_221" formatted="false">Welcome to Anisu \uD83D\uDC4B</string>
+    <string name="ui_b_223" formatted="false">With love, Anisu Team \u2764\uFE0F</string>
+    <string name="ui_b_224" formatted="false">Join us on Telegram</string>
+    <string name="ui_b_225" formatted="false">Join us on Discord</string>
+    <string name="ui_b_226" formatted="false">Join the party on Telegram</string>
+    <string name="ui_b_227" formatted="false">Join the party on Discord</string>
+    <string name="ui_b_228" formatted="false">Pls don\'t forget to star \u2B50</string>
+    <string name="ui_b_229" formatted="false">Ho ho ho, let\'s go!</string>
+    <string name="ui_b_230" formatted="false">Let\'s go</string>
+    <string name="ui_b_231" formatted="false">Contributors</string>
+    <string name="ui_b_232" formatted="false">Reload</string>
+    <string name="ui_b_235" formatted="false">Couldn\'t load the contributors right now. Pull the refresh button to try again.</string>
+    <string name="ui_b_236">VA: %1$s</string>
+    <string name="ui_b_237" formatted="false">Already downloaded</string>
+    <string name="ui_b_238" formatted="false">Already downloading</string>
+    <string name="ui_b_239" formatted="false">Download started</string>
+    <string name="ui_b_240" formatted="false">Movie not available yet</string>
+    <string name="ui_b_241" formatted="false">No episodes yet</string>
+    <string name="ui_b_242" formatted="false">We\'ll notify you when it releases</string>
+    <string name="ui_b_243" formatted="false">Notification turned off</string>
+    <string name="ui_b_244" formatted="false">Official Trailer</string>
+    <string name="ui_b_245" formatted="false">Sign in to AniList to rate this show</string>
+    <string name="ui_b_280" formatted="false">Comments</string>
+    <string name="ui_b_329" formatted="false">Movies</string>
+    <string name="ui_b_326" formatted="false">Episodes</string>
+    <string name="ui_b_246" formatted="false">No episodes found yet.</string>
+    <string name="ui_b_247" formatted="false">Couldn\'t mark as watched</string>
+    <string name="ui_b_248" formatted="false">Marked as watched</string>
+    <string name="ui_b_249" formatted="false">More from this Show</string>
+    <string name="ui_b_250" formatted="false">More Like This</string>
+    <string name="ui_b_251" formatted="false">Nothing left to download in that range</string>
+    <string name="ui_b_253" formatted="false">Show Less</string>
+    <string name="ui_b_254" formatted="false">Read More</string>
+    <string name="ui_b_255" formatted="false">Notifying you</string>
+    <string name="ui_b_256" formatted="false">Notify me</string>
+    <string name="ui_b_330" formatted="false">Favourite</string>
+    <string name="ui_b_257" formatted="false">Read and join the discussion</string>
+    <string name="ui_b_258" formatted="false">Comments from AniList. Sign in there to write, reply and like.</string>
+    <string name="ui_b_259">More episodes (%1$s)</string>
+    <string name="ui_b_261" formatted="false">Untitled</string>
+    <string name="ui_b_262" formatted="false">Release date unknown</string>
+    <string name="ui_b_263" formatted="false">Not available yet</string>
+    <string name="ui_b_264">Continue movie · %1$s</string>
+    <string name="ui_b_265" formatted="false">Rewatch movie</string>
+    <string name="ui_b_266" formatted="false">Play movie</string>
+    <string name="ui_b_267">Play Ep. %1$s</string>
+    <string name="ui_b_269">Continue Ep. %1$s</string>
+    <string name="ui_b_270">Rewatch from Ep. %1$s</string>
+    <string name="ui_b_271">Airs %1$s</string>
+    <string name="ui_b_272">Episode %1$s</string>
+    <string name="ui_b_273" formatted="false">Play with source picker</string>
+    <string name="ui_b_274" formatted="false">Play on auto</string>
+    <string name="ui_b_275" formatted="false">Spoiler, tap to show</string>
+    <string name="ui_b_276" formatted="false">Picture in the comment</string>
+    <string name="ui_b_277" formatted="false">Spoiler picture, tap to show</string>
+    <string name="ui_b_278" formatted="false">Picture</string>
+    <string name="ui_b_279" formatted="false">Back to discussions</string>
+    <string name="ui_b_281" formatted="false">Discussions on AniList</string>
+    <string name="ui_b_282" formatted="false">Could not load the discussions.</string>
+    <string name="ui_b_283" formatted="false">Nobody has started a discussion about this show on AniList yet.</string>
+    <string name="ui_b_284" formatted="false">Start a discussion</string>
+    <string name="ui_b_285" formatted="false">Sign in with AniList (My Space) to start a discussion or comment.</string>
+    <string name="ui_b_286" formatted="false">Could not load the comments.</string>
+    <string name="ui_b_287" formatted="false">No comments yet. Be the first to write one.</string>
+    <string name="ui_b_288" formatted="false">Load more comments</string>
+    <string name="ui_b_289" formatted="false">Reply</string>
+    <string name="ui_b_290" formatted="false">Sign in with AniList (My Space) to write comments.</string>
+    <string name="ui_b_291" formatted="false">This discussion is locked.</string>
+    <string name="ui_b_292">Replying to %1$s</string>
+    <string name="ui_b_293" formatted="false">Cancel reply</string>
+    <string name="ui_b_294" formatted="false">Spoiler on: everyone sees your comment hidden until they tap it.</string>
+    <string name="ui_b_295" formatted="false">Spoiler on</string>
+    <string name="ui_b_296" formatted="false">Mark as spoiler</string>
+    <string name="ui_b_297" formatted="false">Attach a picture</string>
+    <string name="ui_b_298" formatted="false">Write a comment…</string>
+    <string name="ui_b_299" formatted="false">Send</string>
+    <string name="ui_b_300" formatted="false">Attached picture</string>
+    <string name="ui_b_301" formatted="false">Uploading picture…</string>
+    <string name="ui_b_302" formatted="false">Could not upload this picture.</string>
+    <string name="ui_b_303" formatted="false">Picture ready, it goes out with your comment.</string>
+    <string name="ui_b_304" formatted="false">Remove picture</string>
+    <string name="ui_b_305">What did you think of %1$s? Share your thoughts below.</string>
+    <string name="ui_b_592" formatted="false">Tags</string>
+    <string name="ui_b_306" formatted="false">Hide Spoiler</string>
+    <string name="ui_b_307" formatted="false">Show Spoiler</string>
+    <string name="ui_b_308" formatted="false">Less</string>
+    <string name="ui_b_309" formatted="false">More</string>
+    <string name="ui_b_310" formatted="false">No ratings yet.</string>
+    <string name="ui_b_311">Your rating: %1$s/10 · Change</string>
+    <string name="ui_b_312" formatted="false">Add your rating</string>
+    <string name="ui_b_313" formatted="false">Your rating</string>
+    <string name="ui_b_314" formatted="false">Tap a star</string>
+    <string name="ui_b_315" formatted="false">Remove rating</string>
+    <string name="ui_b_316" formatted="false">Save</string>
+    <string name="ui_b_317" formatted="false">Highest rated</string>
+    <string name="ui_b_318" formatted="false">Most popular</string>
+    <string name="ui_b_319" formatted="false">Nothing selected</string>
+    <string name="ui_b_320" formatted="false">Couldn\'t load this title</string>
+    <string name="ui_b_322">Episode %1$s</string>
+    <string name="ui_b_323" formatted="false">Choose a list</string>
+    <string name="ui_b_325" formatted="false">Movie</string>
+    <string name="ui_b_327">Director: %1$s</string>
+    <string name="ui_b_328">Writer: %1$s</string>
+    <string name="ui_b_331" formatted="false">Notify</string>
+    <string name="ui_b_332" formatted="false">Share</string>
+    <string name="ui_b_333" formatted="false">Web</string>
+    <string name="ui_b_334" formatted="false">Open on the web</string>
+    <string name="ui_b_335" formatted="false">Episode </string>
+    <string name="ui_b_336" formatted="false">Trailer</string>
+    <string name="ui_b_337" formatted="false">Open in YouTube</string>
+    <string name="ui_b_338" formatted="false">Read live from the project\'s repository, newest first.</string>
+    <string name="ui_b_339" formatted="false">Anisu is free software, released under the GNU General Public License v3. The full text follows.</string>
+    <string name="ui_b_341">Episode %1$s</string>
+    <string name="ui_b_342" formatted="false">Delete download?</string>
+    <string name="ui_b_343" formatted="false">Delete</string>
+    <string name="ui_b_344" formatted="false">Your downloads</string>
+    <string name="ui_b_345" formatted="false">Resume all downloads</string>
+    <string name="ui_b_346" formatted="false">Pause all downloads</string>
+    <string name="ui_b_347" formatted="false">Saved on this device with every subtitle the source offers. They play without a connection.</string>
+    <string name="ui_b_348" formatted="false">Nothing downloaded yet. Open a show and tap the download icon next to an episode.</string>
+    <string name="ui_b_350" formatted="false">Download next</string>
+    <string name="ui_b_351" formatted="false">Move up</string>
+    <string name="ui_b_352" formatted="false">Move down</string>
+    <string name="ui_b_353" formatted="false">Delete download</string>
+    <string name="ui_b_354" formatted="false">Finding the best stream…</string>
+    <string name="ui_b_355" formatted="false">Waiting to download</string>
+    <string name="ui_b_356">Downloading %1$s%% · %2$s</string>
+    <string name="ui_b_357">Downloading · %1$s</string>
+    <string name="ui_b_358">Ready to watch offline · %1$s</string>
+    <string name="ui_b_359" formatted="false">The download failed. Try again or delete it.</string>
+    <string name="ui_b_360" formatted="false">This source has no settings.</string>
+    <string name="ui_b_361" formatted="false">Some sources only apply a changed setting after the app is restarted.</string>
+    <string name="ui_b_362" formatted="false">Available</string>
+    <string name="ui_b_363" formatted="false">Installed</string>
+    <string name="ui_b_364" formatted="false">Add extension</string>
+    <string name="ui_b_365" formatted="false">Update sources</string>
+    <string name="ui_b_367" formatted="false">Verify</string>
+    <string name="ui_b_368" formatted="false">Test</string>
+    <string name="ui_b_369" formatted="false">Anisu provides no repos. Only add ones you trust and are allowed to use.</string>
+    <string name="ui_b_370" formatted="false">Your extensions</string>
+    <string name="ui_b_371" formatted="false">No repos added yet.</string>
+    <string name="ui_b_372" formatted="false">Remove repo</string>
+    <string name="ui_b_373" formatted="false">Not now</string>
+    <string name="ui_b_374" formatted="false">Update all</string>
+    <string name="ui_b_375" formatted="false">Configuration</string>
+    <string name="ui_b_376" formatted="false">Verify in browser</string>
+    <string name="ui_b_377" formatted="false">Disable</string>
+    <string name="ui_b_378" formatted="false">Enable</string>
+    <string name="ui_b_379">Delete extension (%1$s sources)</string>
+    <string name="ui_b_380" formatted="false">Delete source</string>
+    <string name="ui_b_381" formatted="false">No sources found</string>
+    <string name="ui_b_382" formatted="false">Install failed</string>
+    <string name="ui_b_383" formatted="false">Nothing here yet. Tap + to add a repo.</string>
+    <string name="ui_b_384">No extension matches \"%1$s\".</string>
+    <string name="ui_b_385" formatted="false">Install</string>
+    <string name="ui_b_386" formatted="false">No sources installed.</string>
+    <string name="ui_b_387">No source matches \"%1$s\".</string>
+    <string name="ui_b_388" formatted="false">Failed</string>
+    <string name="ui_b_389" formatted="false">Show 18+ sources</string>
+    <string name="ui_b_390" formatted="false">Off hides them from the Available list</string>
+    <string name="ui_b_391" formatted="false">Search by name or language</string>
+    <string name="ui_b_392" formatted="false">All</string>
+    <string name="ui_b_393" formatted="false">Could not add that URL</string>
+    <string name="ui_b_396" formatted="false">Couldn\'t load more</string>
+    <string name="ui_b_397" formatted="false">Check your connection and try again.</string>
+    <string name="ui_b_398" formatted="false">New Anime</string>
+    <string name="ui_b_399" formatted="false">New Movies</string>
+    <string name="ui_b_400">Some sources didn\'t load: %1$s</string>
+    <string name="ui_b_401" formatted="false">Couldn\'t load this row</string>
+    <string name="ui_b_402" formatted="false">Released today</string>
+    <string name="ui_b_403" formatted="false">Released yesterday</string>
+    <string name="ui_b_404">Released %1$s days ago</string>
+    <string name="ui_b_405" formatted="false">Because you watched </string>
+    <string name="ui_b_406" formatted="false">Sign in to AniList to sync</string>
+    <string name="ui_b_407" formatted="false">Nothing saved on this device to sync</string>
+    <string name="ui_b_408">Synced %1$s item(s), %2$s failed</string>
+    <string name="ui_b_409" formatted="false">Already up to date with AniList</string>
+    <string name="ui_b_410">Synced %1$s item(s) to AniList</string>
+    <string name="ui_b_411">Nothing in %1$s yet.</string>
+    <string name="ui_b_413" formatted="false">Settings</string>
+    <string name="ui_b_414" formatted="false">My</string>
+    <string name="ui_b_415" formatted="false">List</string>
+    <string name="ui_b_416" formatted="false">Profile picture</string>
+    <string name="ui_b_417" formatted="false">Profile</string>
+    <string name="ui_b_418" formatted="false">AniList connected</string>
+    <string name="ui_b_419" formatted="false">Saved on this device</string>
+    <string name="ui_b_420" formatted="false">Connect</string>
+    <string name="ui_b_421" formatted="false">Syncing</string>
+    <string name="ui_b_422" formatted="false">Sync</string>
+    <string name="ui_b_423">Ep %1$s</string>
+    <string name="ui_b_424" formatted="false">Voice Actors</string>
+    <string name="ui_b_425" formatted="false">Log in to AniList to save favourites</string>
+    <string name="ui_b_426" formatted="false">Remove from favourites</string>
+    <string name="ui_b_427" formatted="false">Add to favourites</string>
+    <string name="ui_b_428" formatted="false">Couldn\'t load this page</string>
+    <string name="ui_b_429" formatted="false">Shows</string>
+    <string name="ui_b_430" formatted="false">No further bio available.</string>
+    <string name="ui_b_434" formatted="false">Cast device</string>
+    <string name="ui_b_436" formatted="false">Subtitles</string>
+    <string name="ui_b_437" formatted="false">Off  \u2713</string>
+    <string name="ui_b_438" formatted="false">Off</string>
+    <string name="ui_b_439">Back %1$s seconds</string>
+    <string name="ui_b_440" formatted="false">Pause</string>
+    <string name="ui_b_441" formatted="false">Play</string>
+    <string name="ui_b_442">Forward %1$s seconds</string>
+    <string name="ui_b_443" formatted="false">Stop casting</string>
+    <string name="ui_b_444" formatted="false">Casting</string>
+    <string name="ui_b_445" formatted="false">Chromecast isn\'t available on this device</string>
+    <string name="ui_b_446" formatted="false">No device found</string>
+    <string name="ui_b_447" formatted="false">Make sure the TV is on and on the same Wi-Fi as this phone.</string>
+    <string name="ui_b_448" formatted="false">Connected</string>
+    <string name="ui_b_449" formatted="false">Search again</string>
+    <string name="ui_b_450">What did you think of episode %1$s of %2$s? Share your thoughts below.</string>
+    <string name="ui_b_451" formatted="false">Couldn\'t load the comments.</string>
+    <string name="ui_b_452">Nobody has opened a discussion for episode %1$s on AniList yet.</string>
+    <string name="ui_b_453" formatted="false">Starting…</string>
+    <string name="ui_b_454" formatted="false">Start the discussion</string>
+    <string name="ui_b_455" formatted="false">Sign in with AniList (My Space) to start one.</string>
+    <string name="ui_b_456">Showing the busiest of %1$s discussions about this episode.</string>
+    <string name="ui_b_457" formatted="false">Open discussion</string>
+    <string name="ui_b_458" formatted="false">View all comments</string>
+    <string name="ui_b_459" formatted="false">Couldn\'t load the discussions.</string>
+    <string name="ui_b_460" formatted="false">Nobody has opened a discussion for this movie on AniList yet.</string>
+    <string name="ui_b_461" formatted="false">View all discussions</string>
+    <string name="ui_b_462" formatted="false">Lock controls</string>
+    <string name="ui_b_463" formatted="false">Rotate screen</string>
+    <string name="ui_b_464">Speed %1$s</string>
+    <string name="ui_b_534" formatted="false">Audio</string>
+    <string name="ui_b_465" formatted="false">Enhance picture</string>
+    <string name="ui_b_466" formatted="false">Previous episode</string>
+    <string name="ui_b_467" formatted="false">Next episode</string>
+    <string name="ui_b_468" formatted="false">You\'re watching</string>
+    <string name="ui_b_470" formatted="false">Crisp Lines</string>
+    <string name="ui_b_471" formatted="false">Deep Black</string>
+    <string name="ui_b_472" formatted="false">AI Fast</string>
+    <string name="ui_b_473" formatted="false">AI Quality</string>
+    <string name="ui_b_474" formatted="false">AI Off</string>
+    <string name="ui_b_475" formatted="false">Upscaling: On</string>
+    <string name="ui_b_476" formatted="false">Upscaling: Off</string>
+    <string name="ui_b_477" formatted="false">Uses more battery. Turn it off if the video stutters.</string>
+    <string name="ui_b_478" formatted="false">Hold to compare</string>
+    <string name="ui_b_479">Episode %1$s</string>
+    <string name="ui_b_480" formatted="false">Cast to TV</string>
+    <string name="ui_b_481" formatted="false">Autoplay on</string>
+    <string name="ui_b_482" formatted="false">Autoplay off</string>
+    <string name="ui_b_483" formatted="false">Skip outro</string>
+    <string name="ui_b_484" formatted="false">Exit fullscreen</string>
+    <string name="ui_b_485" formatted="false">Unlock controls</string>
+    <string name="ui_b_486">Forward %1$s seconds</string>
+    <string name="ui_b_487">Back %1$s seconds</string>
+    <string name="ui_b_488" formatted="false">Player settings</string>
+    <string name="ui_b_490" formatted="false">Now playing</string>
+    <string name="ui_b_491" formatted="false">More episodes</string>
+    <string name="ui_b_492" formatted="false">No other episodes available.</string>
+    <string name="ui_b_493" formatted="false">Playback speed</string>
+    <string name="ui_b_494" formatted="false">Video fit</string>
+    <string name="ui_b_495" formatted="false">Selected</string>
+    <string name="ui_b_496" formatted="false">Show as list</string>
+    <string name="ui_b_497" formatted="false">Show as grid</string>
+    <string name="ui_b_498">Brightness %1$s%%</string>
+    <string name="ui_b_499">Volume %1$s%%</string>
+    <string name="ui_b_500" formatted="false">Fit to screen</string>
+    <string name="ui_b_501" formatted="false">Stretched</string>
+    <string name="ui_b_502" formatted="false">Zoomed to fill</string>
+    <string name="ui_b_503" formatted="false">This stream is stored on your phone, so a TV can\'t play it</string>
+    <string name="ui_b_504" formatted="false">This source may not play on a TV; if it doesn\'t, pick another source</string>
+    <string name="ui_b_505" formatted="false">The TV could not play this stream</string>
+    <string name="ui_b_506" formatted="false">Something went wrong while playing this stream.</string>
+    <string name="ui_b_507" formatted="false">Playback failed</string>
+    <string name="ui_b_508" formatted="false">Choose another stream</string>
+    <string name="ui_b_509" formatted="false">Subtitle settings</string>
+    <string name="ui_b_510" formatted="false">Source</string>
+    <string name="ui_b_511" formatted="false">None</string>
+    <string name="ui_b_512" formatted="false">No subtitles</string>
+    <string name="ui_b_513" formatted="false">Select</string>
+    <string name="ui_b_514" formatted="false">Subtitle offset</string>
+    <string name="ui_b_515" formatted="false">Subtitle size</string>
+    <string name="ui_b_516" formatted="false">Subtitle height</string>
+    <string name="ui_b_517" formatted="false">Text colour</string>
+    <string name="ui_b_518" formatted="false">Background</string>
+    <string name="ui_b_519" formatted="false">Rounded background</string>
+    <string name="ui_b_520" formatted="false">Off: a plain rectangle box</string>
+    <string name="ui_b_521" formatted="false">Density</string>
+    <string name="ui_b_522" formatted="false">Translate subtitles</string>
+    <string name="ui_b_523" formatted="false">Needs an internet connection</string>
+    <string name="ui_b_524" formatted="false">Into</string>
+    <string name="ui_b_525" formatted="false">Choose sources</string>
+    <string name="ui_b_526" formatted="false">Looking for sources\u2026</string>
+    <string name="ui_b_527" formatted="false">No sources found. Tap retry.</string>
+    <string name="ui_b_528" formatted="false">Looking for more sources\u2026</string>
+    <string name="ui_b_529" formatted="false">Playing</string>
+    <string name="ui_b_530" formatted="false">Hardsub</string>
+    <string name="ui_b_531" formatted="false">Softsub</string>
+    <string name="ui_b_535" formatted="false">No audio tracks to choose from for this source.</string>
+    <string name="ui_b_538">Playback failed (%1$s)</string>
+    <string name="ui_b_539" formatted="false">Nothing to play</string>
+    <string name="ui_b_544" formatted="false">No playable sources found</string>
+    <string name="ui_b_545" formatted="false">This download could not be found</string>
+    <string name="ui_b_546">Downloaded · %1$s</string>
+    <string name="ui_b_547">Could not open \'%1$s\'. Pick another source.</string>
+    <string name="ui_b_627" formatted="false">Range</string>
+    <string name="ui_b_548">Track %1$s</string>
+    <string name="ui_b_549" formatted="false">Mono</string>
+    <string name="ui_b_550" formatted="false">Stereo</string>
+    <string name="ui_b_551" formatted="false">This is how your subtitles will look</string>
+    <string name="ui_b_552" formatted="false">Anime News</string>
+    <string name="ui_b_553" formatted="false">Schedule</string>
+    <string name="ui_b_554" formatted="false">Could not load the news. Check your connection and reopen this tab.</string>
+    <string name="ui_b_556">Episode %1$s</string>
+    <string name="ui_b_580">Sort: %1$s</string>
+    <string name="ui_b_606" formatted="false">Filters</string>
+    <string name="ui_b_581" formatted="false">Reset filters?</string>
+    <string name="ui_b_582" formatted="false">All selected filters are cleared.</string>
+    <string name="ui_b_583" formatted="false">Search in sources</string>
+    <string name="ui_b_584" formatted="false">NSFW content</string>
+    <string name="ui_b_585" formatted="false">Show NSFW (18+) titles</string>
+    <string name="ui_b_586" formatted="false">Off by default. When on, adult titles can appear in search results.</string>
+    <string name="ui_b_587" formatted="false">Sort by</string>
+    <string name="ui_b_588" formatted="false">Format</string>
+    <string name="ui_b_589" formatted="false">Status</string>
+    <string name="ui_b_590" formatted="false">Season</string>
+    <string name="ui_b_591" formatted="false">Genres</string>
+    <string name="ui_b_593" formatted="false">Show results</string>
+    <string name="ui_b_594">Collapse %1$s</string>
+    <string name="ui_b_595">Expand %1$s</string>
+    <string name="ui_b_596" formatted="false">Couldn\'t load results</string>
+    <string name="ui_b_597" formatted="false">No results found</string>
+    <string name="ui_b_598" formatted="false">Try a different title or loosen some filters.</string>
+    <string name="ui_b_599">Source: %1$s</string>
+    <string name="ui_b_600" formatted="false">Clear all</string>
+    <string name="ui_b_601" formatted="false">Search anime...</string>
+    <string name="ui_b_602" formatted="false">Search characters...</string>
+    <string name="ui_b_603" formatted="false">Search staff...</string>
+    <string name="ui_b_604" formatted="false">Switch to list view</string>
+    <string name="ui_b_605" formatted="false">Switch to grid view</string>
+    <string name="ui_b_607" formatted="false">Trending now</string>
+    <string name="ui_b_608" formatted="false">Results</string>
+    <string name="ui_b_609" formatted="false">Close search</string>
+    <string name="ui_b_610" formatted="false">Clear search</string>
+    <string name="ui_b_611" formatted="false">Search history</string>
+    <string name="ui_b_612" formatted="false">From your searches</string>
+    <string name="ui_b_616" formatted="false">Your searches will show up here.</string>
+    <string name="ui_b_617" formatted="false">Top results</string>
+    <string name="ui_b_618" formatted="false">No matching searches.</string>
+    <string name="ui_b_619" formatted="false">Use in search bar</string>
+    <string name="ui_b_620" formatted="false">Remove from history</string>
+    <string name="ui_b_621">Remove %1$s</string>
+    <string name="ui_b_622" formatted="false">Couldn\'t load more. Tap to retry</string>
+    <string name="ui_b_623" formatted="false">Tap a source to play it. Hold one to download it.</string>
+    <string name="ui_b_624" formatted="false">Refresh sources</string>
+    <string name="ui_b_625" formatted="false">Stream</string>
+    <string name="ui_b_626" formatted="false">Failed to load sources</string>
+    <string name="ui_b_628" formatted="false">Could not build the diagnostics report</string>
+    <string name="ui_b_629" formatted="false">Report saved</string>
+    <string name="ui_b_630" formatted="false">Could not save the report</string>
+    <string name="ui_b_631" formatted="false">System</string>
+    <string name="ui_b_633" formatted="false">Keep logs</string>
+    <string name="ui_b_634" formatted="false">On · entries older than 7 days are deleted</string>
+    <string name="ui_b_635" formatted="false">Off · nothing new is written</string>
+    <string name="ui_b_636" formatted="false">Share Logs</string>
+    <string name="ui_b_637" formatted="false">Send the report to another app</string>
+    <string name="ui_b_638" formatted="false">No app available to share the report</string>
+    <string name="ui_b_639" formatted="false">Export Anisu logs</string>
+    <string name="ui_b_640" formatted="false">Save Logs</string>
+    <string name="ui_b_641" formatted="false">Save the report to a folder you pick</string>
+    <string name="ui_b_642" formatted="false">Clear Logs</string>
+    <string name="ui_b_643" formatted="false">Delete all current logs</string>
+    <string name="ui_b_644" formatted="false">Private by design</string>
+    <string name="ui_b_645" formatted="false">Entries this session</string>
+    <string name="ui_b_646" formatted="false">On-disk log size</string>
+    <string name="ui_b_647" formatted="false">Last captured crash</string>
+</resources>

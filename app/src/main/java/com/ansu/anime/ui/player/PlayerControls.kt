@@ -2,6 +2,9 @@
 
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.ui.tv.tvAutoFocus
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.IconMotion
 import com.ansu.anime.ui.components.iconMotion
 import com.ansu.anime.ui.components.rememberIconMotion
@@ -96,7 +99,7 @@ internal val ScrimBrush = Brush.verticalGradient(
 /** "Episode 12 · Name", just "Episode 12" without a real name, or empty while no episode is loaded. */
 internal fun episodeLine(episode: SEpisode?): String {
     if (episode == null) return ""
-    val number = "Episode ${episode.episodeNumber.formatEpisodeNumber()}"
+    val number = tx(R.string.ui_b_479, episode.episodeNumber.formatEpisodeNumber())
     val name = episode.name.trim()
     return if (name.isBlank() || name.equals(number, ignoreCase = true)) number else "$number · $name"
 }
@@ -143,7 +146,7 @@ internal fun CastIconButton(actions: PlayerActions, iconSize: Dp) {
     PlayerIconButton(IconMotion.Pulse, onClick = actions.onCast) {
         Icon(
             if (actions.castConnected) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
-            contentDescription = "Cast to TV",
+            contentDescription = tx(R.string.ui_b_480),
             tint = if (actions.castConnected) AnsuColors.Accent else Color.White,
             modifier = Modifier.size(iconSize),
         )
@@ -172,7 +175,7 @@ fun AutoplayToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifie
         ) {
             Icon(
                 if (checked) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                contentDescription = if (checked) "Autoplay on" else "Autoplay off",
+                contentDescription = if (checked) tx(R.string.ui_b_481) else tx(R.string.ui_b_482),
                 tint = Color.Black.copy(alpha = 0.8f),
                 modifier = Modifier.size(14.dp),
             )
@@ -193,7 +196,7 @@ fun PlayerControlsOverlay(
     hasPrev: Boolean,
     hasNext: Boolean,
     showSkipOutro: Boolean,
-    skipLabel: String = "Skip outro",
+    skipLabel: String = tx(R.string.ui_b_483),
     skipProgress: Float = 0f,
     /** 0 = no side panel, 1 = a panel is fully open: the pill has dropped off the bottom and the seek bar followed it. */
     panelProgress: () -> Float = { 0f },
@@ -240,7 +243,7 @@ fun PlayerControlsOverlay(
             // The lock and back buttons are 48dp touch targets; the toggle is centred on that same height so it
             // lines up with the lock icon instead of sitting at the top of the row.
             PlayerIconButton(IconMotion.Pop, onClick = actions.onEnhance) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = "Enhance picture", tint = Color.White, modifier = Modifier.size(26.dp))
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = tx(R.string.ui_b_465), tint = Color.White, modifier = Modifier.size(26.dp))
             }
             Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.Center) {
                 AutoplayToggle(
@@ -251,10 +254,10 @@ fun PlayerControlsOverlay(
             }
             if (actions.showCastButton) CastIconButton(actions, 26.dp)
             PlayerIconButton(IconMotion.Shake, onClick = actions.onLock) {
-                Icon(Icons.Rounded.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(26.dp))
+                Icon(Icons.Rounded.Lock, contentDescription = tx(R.string.ui_b_462), tint = Color.White, modifier = Modifier.size(26.dp))
             }
             PlayerIconButton(IconMotion.NudgeLeft, onClick = actions.onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = Color.White, modifier = Modifier.size(28.dp))
             }
         }
 
@@ -283,7 +286,7 @@ fun PlayerControlsOverlay(
                 horizontalArrangement = Arrangement.End,
             ) {
                 PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Rounded.FullscreenExit, contentDescription = "Exit fullscreen", tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Rounded.FullscreenExit, contentDescription = tx(R.string.ui_b_484), tint = Color.White, modifier = Modifier.size(22.dp))
                 }
             }
             PlayerSeekBar(
@@ -312,7 +315,7 @@ fun PlayerControlsOverlay(
                     modifier = Modifier.align(Alignment.Center),
                 )
                 PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.align(Alignment.CenterEnd)) {
-                    Icon(Icons.Rounded.ScreenRotation, contentDescription = "Rotate screen", tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.ScreenRotation, contentDescription = tx(R.string.ui_b_463), tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
         }
@@ -347,7 +350,7 @@ fun LockedOverlay(onUnlock: () -> Unit, isBuffering: Boolean = false, modifier: 
     Box(modifier = modifier.fillMaxSize()) {
         BufferingIndicator(buffering = isBuffering, modifier = Modifier.align(Alignment.Center))
         BouncyIconButton(onClick = onUnlock, modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
-            Icon(Icons.Rounded.Lock, contentDescription = "Unlock controls", tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(Icons.Rounded.Lock, contentDescription = tx(R.string.ui_b_485), tint = Color.White, modifier = Modifier.size(26.dp))
         }
     }
 }
@@ -371,11 +374,11 @@ private fun TransportRow(
             MinimalTransport(isPlaying, isBuffering, actions, hasPrev, hasNext, iconScale)
             return@Row
         }
-        if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipPrevious, "Previous episode", hasPrev, iconScale, actions.onPrevEpisode)
+        if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipPrevious, tx(R.string.ui_b_466), hasPrev, iconScale, actions.onPrevEpisode)
         SeekGlyph(forward = false, seconds = actions.seekSeconds, scale = iconScale, onClick = { actions.onSeekBy(-actions.seekSeconds * 1000L) })
         PlayPauseGlyph(isPlaying = isPlaying, isBuffering = isBuffering, scale = iconScale, onClick = actions.onPlayPause)
         SeekGlyph(forward = true, seconds = actions.seekSeconds, scale = iconScale, onClick = { actions.onSeekBy(actions.seekSeconds * 1000L) })
-        if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipNext, "Next episode", hasNext, iconScale, actions.onNextEpisode)
+        if (!actions.hideEpisodeButtons) EpisodeSkipButton(Icons.Rounded.SkipNext, tx(R.string.ui_b_467), hasNext, iconScale, actions.onNextEpisode)
     }
 }
 
@@ -415,7 +418,7 @@ private fun SeekGlyph(forward: Boolean, seconds: Int, scale: Float, onClick: () 
     ) {
         Icon(
             Icons.Rounded.Replay,
-            contentDescription = if (forward) "Forward $seconds seconds" else "Back $seconds seconds",
+            contentDescription = if (forward) tx(R.string.ui_b_486, seconds) else tx(R.string.ui_b_487, seconds),
             tint = Color.White,
             modifier = Modifier.size((46 * scale).dp).iconMotion(turn).graphicsLayer { scaleX = if (forward) -1f else 1f },
         )
@@ -450,7 +453,7 @@ private fun SeekGlyph(forward: Boolean, seconds: Int, scale: Float, onClick: () 
 internal fun PlayPauseGlyph(isPlaying: Boolean, isBuffering: Boolean, scale: Float, tint: Color = AnsuColors.Accent, onClick: () -> Unit) {
     val morph = rememberBufferingMorph(isBuffering)
     Box(
-        modifier = Modifier.size((64 * scale).dp).motionOnChange(isPlaying, IconMotion.Pop).clip(CircleShape).clickable(onClick = onClick),
+        modifier = Modifier.size((64 * scale).dp).motionOnChange(isPlaying, IconMotion.Pop).tvAutoFocus().clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         // While it buffers the bars squeeze, curl into a spinner and spring back (see BufferingGlyph.kt).
@@ -459,7 +462,7 @@ internal fun PlayPauseGlyph(isPlaying: Boolean, isBuffering: Boolean, scale: Flo
                 drawBufferingMorph(morph, scale, tint)
             }
         } else {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", tint = tint, modifier = Modifier.size((64 * scale).dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = tx(R.string.ui_b_441), tint = tint, modifier = Modifier.size((64 * scale).dp))
         }
     }
 }
@@ -516,9 +519,9 @@ private fun ControlPill(fitLabel: String, speedLabel: String, actions: PlayerAct
         PillItem(Icons.Rounded.AspectRatio, fitLabel, actions.onFit)
         PillItem(Icons.Rounded.Speed, speedLabel, actions.onSpeed)
         PillItem(Icons.Rounded.ClosedCaption, "Subs", actions.onSubs)
-        PillItem(Icons.Rounded.Speaker, "Audio", actions.onAudio)
+        PillItem(Icons.Rounded.Speaker, tx(R.string.ui_b_534), actions.onAudio)
         PillItem(Icons.Rounded.Cloud, "Sources", actions.onSources)
-        PillItem(Icons.Rounded.VideoLibrary, "Episodes", actions.onEpisodes)
+        PillItem(Icons.Rounded.VideoLibrary, tx(R.string.ui_b_326), actions.onEpisodes)
     }
 }
 
@@ -551,7 +554,7 @@ fun PlayerControlsCompact(
     hasPrev: Boolean,
     hasNext: Boolean,
     showSkipOutro: Boolean,
-    skipLabel: String = "Skip outro",
+    skipLabel: String = tx(R.string.ui_b_483),
     skipProgress: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
@@ -561,16 +564,16 @@ fun PlayerControlsCompact(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PlayerIconButton(IconMotion.NudgeLeft, onClick = actions.onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = Color.White)
             }
             Box(modifier = Modifier.weight(1f))
             AutoplayToggle(checked = actions.autoplayNext, onCheckedChange = actions.onAutoplayNext, modifier = Modifier.padding(horizontal = 6.dp))
             if (actions.showCastButton) CastIconButton(actions, 22.dp)
             PlayerIconButton(IconMotion.Shake, onClick = actions.onLock) {
-                Icon(Icons.Rounded.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Lock, contentDescription = tx(R.string.ui_b_462), tint = Color.White, modifier = Modifier.size(22.dp))
             }
             PlayerIconButton(IconMotion.Spin, onClick = actions.onSettings) {
-                Icon(Icons.Rounded.Settings, contentDescription = "Player settings", tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Settings, contentDescription = tx(R.string.ui_b_488), tint = Color.White, modifier = Modifier.size(22.dp))
             }
         }
 
@@ -612,7 +615,7 @@ fun PlayerControlsCompact(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(formatDuration(state.durationMs / 1000), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Rounded.ScreenRotation, contentDescription = "Rotate screen", tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.ScreenRotation, contentDescription = tx(R.string.ui_b_463), tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
             }

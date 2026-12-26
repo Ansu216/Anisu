@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_set_ea478870" formatted="false">रद्द करें</string>
+    <string name="ui_set_0557fa92" formatted="false">वापस</string>
+    <string name="ui_set_d3d2e617" formatted="false">बंद करें</string>
+    <string name="ui_set_801ab246" formatted="false">डाउनलोड करें</string>
+    <string name="ui_set_c7e71bad" formatted="false">डाउनलोड हो रहा है</string>
+    <string name="ui_set_a6a04307" formatted="false">डाउनलोड हो गया</string>
+    <string name="ui_set_6a73085e" formatted="false">सबटाइटल</string>
+    <string name="ui_set_b22f0418" formatted="false">ऑडियो</string>
+    <string name="ui_set_fb61758d" formatted="false">सोर्स</string>
+    <string name="ui_set_1036de8f" formatted="false">एपिसोड</string>
+    <string name="ui_set_4994a8ff" formatted="false">भाषा</string>
+    <string name="ui_set_a1c58e94" formatted="false">दिखावट</string>
+    <string name="ui_set_8dc55bfc" formatted="false">प्लेबैक</string>
+    <string name="ui_set_636da1d3" formatted="false">प्लेयर</string>
+    <string name="ui_set_d7217571" formatted="false">थीम</string>
+    <string name="ui_set_9ac41b6a" formatted="false">अपडेट</string>
+    <string name="ui_set_06933067" formatted="false">अपडेट करें</string>
+    <string name="ui_set_8f7f4c1c" formatted="false">जानकारी</string>
+    <string name="ui_set_349838fb" formatted="false">इंस्टॉल करें</string>
+    <string name="ui_set_526d688f" formatted="false">रीसेट</string>
+    <string name="ui_set_d15305d7" formatted="false">बंद</string>
+    <string name="ui_set_96858cb1" formatted="false">योगदानकर्ता</string>
+    <string name="ui_set_91b442d3" formatted="false">चुना गया</string>
+    <string name="ui_set_00d23a76" formatted="false">चालू</string>
+    <string name="ui_set_b9f5c797" formatted="false">बंद</string>
+    <string name="ui_set_1c7444be" formatted="false">पोर्ट्रेट</string>
+    <string name="ui_set_815dff01" formatted="false">लैंडस्केप</string>
+    <string name="ui_set_0b21d364" formatted="false">डाउनलोड विफल</string>
+    <string name="ui_set_eb1b4bb3" formatted="false">अपडेट जाँचें</string>
+    <string name="ui_set_217b4168" formatted="false">अपडेट उपलब्ध</string>
+    <string name="ui_set_092671d6" formatted="false">नवीनतम है</string>
+    <string name="ui_set_57eeaf8f" formatted="false">ऐप की भाषा</string>
+    <string name="ui_set_c6d5d2c7" formatted="false">पसंदीदा क्वालिटी</string>
+    <string name="ui_set_934f542c" formatted="false">पसंदीदा भाषा</string>
+    <string name="ui_set_cb5a34c0" formatted="false">अपने-आप सोर्स</string>
+    <string name="ui_set_33e77201" formatted="false">स्वाइप से आगे-पीछे</string>
+    <string name="ui_set_6b8e577e" formatted="false">पिक्चर-इन-पिक्चर</string>
+    <string name="ui_set_cdb54326" formatted="false">गुप्त मोड</string>
+    <string name="ui_set_5321b35f" formatted="false">सिर्फ़ Wi-Fi</string>
+    <string name="ui_set_a1cab943" formatted="false">डाउनलोड क्वालिटी</string>
+    <string name="ui_set_185d2662" formatted="false">अक्षर आकार</string>
+    <string name="ui_set_a9ded1e5" formatted="false">पृष्ठभूमि</string>
+    <string name="ui_set_4394c8d8" formatted="false">लॉग आउट</string>
+</resources>

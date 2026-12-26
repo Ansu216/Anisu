@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_set_ea478870" formatted="false">Отмена</string>
+    <string name="ui_set_0557fa92" formatted="false">Назад</string>
+    <string name="ui_set_d3d2e617" formatted="false">Закрыть</string>
+    <string name="ui_set_801ab246" formatted="false">Скачать</string>
+    <string name="ui_set_c7e71bad" formatted="false">Загрузка</string>
+    <string name="ui_set_a6a04307" formatted="false">Скачано</string>
+    <string name="ui_set_6a73085e" formatted="false">Субтитры</string>
+    <string name="ui_set_b22f0418" formatted="false">Аудио</string>
+    <string name="ui_set_fb61758d" formatted="false">Источники</string>
+    <string name="ui_set_1036de8f" formatted="false">Серии</string>
+    <string name="ui_set_4994a8ff" formatted="false">Язык</string>
+    <string name="ui_set_a1c58e94" formatted="false">Внешний вид</string>
+    <string name="ui_set_8dc55bfc" formatted="false">Воспроизведение</string>
+    <string name="ui_set_636da1d3" formatted="false">Плеер</string>
+    <string name="ui_set_d7217571" formatted="false">Тема</string>
+    <string name="ui_set_9ac41b6a" formatted="false">Обновления</string>
+    <string name="ui_set_06933067" formatted="false">Обновить</string>
+    <string name="ui_set_8f7f4c1c" formatted="false">О приложении</string>
+    <string name="ui_set_349838fb" formatted="false">Установить</string>
+    <string name="ui_set_526d688f" formatted="false">Сбросить</string>
+    <string name="ui_set_d15305d7" formatted="false">Выкл.</string>
+    <string name="ui_set_96858cb1" formatted="false">Участники</string>
+    <string name="ui_set_91b442d3" formatted="false">Выбрано</string>
+    <string name="ui_set_00d23a76" formatted="false">Включено</string>
+    <string name="ui_set_b9f5c797" formatted="false">Отключено</string>
+    <string name="ui_set_1c7444be" formatted="false">Портретная</string>
+    <string name="ui_set_815dff01" formatted="false">Альбомная</string>
+    <string name="ui_set_0b21d364" formatted="false">Ошибка загрузки</string>
+    <string name="ui_set_eb1b4bb3" formatted="false">Проверить обновления</string>
+    <string name="ui_set_217b4168" formatted="false">Доступно обновление</string>
+    <string name="ui_set_092671d6" formatted="false">Обновлений нет</string>
+    <string name="ui_set_57eeaf8f" formatted="false">Язык приложения</string>
+    <string name="ui_set_c6d5d2c7" formatted="false">Предпочитаемое качество</string>
+    <string name="ui_set_934f542c" formatted="false">Предпочитаемый язык</string>
+    <string name="ui_set_cb5a34c0" formatted="false">Автовыбор источника</string>
+    <string name="ui_set_33e77201" formatted="false">Перемотка свайпом</string>
+    <string name="ui_set_6b8e577e" formatted="false">Картинка в картинке</string>
+    <string name="ui_set_cdb54326" formatted="false">Режим инкогнито</string>
+    <string name="ui_set_5321b35f" formatted="false">Только Wi-Fi</string>
+    <string name="ui_set_a1cab943" formatted="false">Качество загрузки</string>
+    <string name="ui_set_185d2662" formatted="false">Размер текста</string>
+    <string name="ui_set_a9ded1e5" formatted="false">Фон</string>
+    <string name="ui_set_4394c8d8" formatted="false">Выйти</string>
+</resources>

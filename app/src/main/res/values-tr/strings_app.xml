@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_b_5" formatted="false">İptal</string>
+    <string name="ui_b_35" formatted="false">Geri</string>
+    <string name="ui_b_141" formatted="false">Kapat</string>
+    <string name="ui_b_42" formatted="false">Tekrar dene</string>
+    <string name="ui_b_189" formatted="false">İndir</string>
+    <string name="ui_b_2" formatted="false">İndiriliyor</string>
+    <string name="ui_b_179" formatted="false">İndirildi</string>
+    <string name="ui_b_343" formatted="false">Sil</string>
+    <string name="ui_b_316" formatted="false">Kaydet</string>
+    <string name="ui_b_413" formatted="false">Ayarlar</string>
+    <string name="ui_b_436" formatted="false">Altyazılar</string>
+    <string name="ui_b_534" formatted="false">Ses</string>
+    <string name="ui_b_326" formatted="false">Bölümler</string>
+    <string name="ui_b_187" formatted="false">Dil</string>
+    <string name="ui_b_219" formatted="false">Güncelle</string>
+    <string name="ui_b_385" formatted="false">Yükle</string>
+    <string name="ui_b_363" formatted="false">Yüklü</string>
+    <string name="ui_b_362" formatted="false">Mevcut</string>
+    <string name="ui_b_208" formatted="false">Sıfırla</string>
+    <string name="ui_b_204" formatted="false">Temizle</string>
+    <string name="ui_b_611" formatted="false">Arama geçmişi</string>
+    <string name="ui_b_606" formatted="false">Filtreler</string>
+    <string name="ui_b_591" formatted="false">Türler</string>
+    <string name="ui_b_608" formatted="false">Sonuçlar</string>
+    <string name="ui_b_332" formatted="false">Paylaş</string>
+    <string name="ui_b_203" formatted="false">Bildirimler</string>
+    <string name="ui_b_280" formatted="false">Yorumlar</string>
+    <string name="ui_b_289" formatted="false">Yanıtla</string>
+    <string name="ui_b_299" formatted="false">Gönder</string>
+    <string name="ui_b_441" formatted="false">Oynat</string>
+    <string name="ui_b_440" formatted="false">Duraklat</string>
+    <string name="ui_b_422" formatted="false">Eşitle</string>
+    <string name="ui_b_106" formatted="false">Yedekleme</string>
+    <string name="ui_b_120" formatted="false">Geri yükle</string>
+    <string name="ui_b_392" formatted="false">Tümü</string>
+    <string name="ui_b_438" formatted="false">Kapalı</string>
+    <string name="ui_b_142" formatted="false">Bitti</string>
+    <string name="ui_b_16" formatted="false">İzlemeye devam et</string>
+    <string name="ui_b_17" formatted="false">Sıradaki önerin</string>
+    <string name="ui_b_398" formatted="false">Yeni animeler</string>
+    <string name="ui_b_399" formatted="false">Yeni filmler</string>
+    <string name="ui_b_553" formatted="false">Yayın takvimi</string>
+    <string name="ui_b_336" formatted="false">Fragman</string>
+    <string name="ui_b_325" formatted="false">Film</string>
+    <string name="ui_b_329" formatted="false">Filmler</string>
+    <string name="ui_b_324" formatted="false">Kaldır</string>
+    <string name="ui_b_256" formatted="false">Haber ver</string>
+    <string name="ui_b_254" formatted="false">Devamını oku</string>
+    <string name="ui_b_253" formatted="false">Daha az göster</string>
+    <string name="ui_b_330" formatted="false">Favori</string>
+    <string name="ui_b_180" formatted="false">Bölümü indir</string>
+    <string name="ui_b_344" formatted="false">İndirmelerin</string>
+    <string name="ui_b_597" formatted="false">Sonuç yok</string>
+    <string name="ui_b_129" formatted="false">Tekrar dene</string>
+    <string name="ui_b_483" formatted="false">Kapanışı atla</string>
+    <string name="ui_b_493" formatted="false">Oynatma hızı</string>
+    <string name="ui_b_467" formatted="false">Sonraki bölüm</string>
+    <string name="ui_b_466" formatted="false">Önceki bölüm</string>
+    <string name="ui_b_462" formatted="false">Kontrolleri kilitle</string>
+    <string name="ui_b_607" formatted="false">Şu an trend</string>
+    <string name="ui_b_231" formatted="false">Katkıda bulunanlar</string>
+    <string name="ui_b_495" formatted="false">Seçili</string>
+    <string name="ui_b_7" formatted="false">İndirme tamamlandı</string>
+    <string name="ui_b_9" formatted="false">İndirme başarısız</string>
+    <string name="ui_b_237" formatted="false">Zaten indirildi</string>
+    <string name="ui_b_239" formatted="false">İndirme başladı</string>
+    <string name="ui_b_241" formatted="false">Henüz bölüm yok</string>
+    <string name="ui_b_248" formatted="false">İzlendi olarak işaretlendi</string>
+    <string name="ui_b_287" formatted="false">Henüz yorum yok. İlkini sen yaz.</string>
+    <string name="ui_b_286" formatted="false">Yorumlar yüklenemedi.</string>
+    <string name="ui_b_298" formatted="false">Yorum yaz…</string>
+    <string name="ui_b_288" formatted="false">Daha fazla yorum</string>
+    <string name="ui_b_312" formatted="false">Puan ver</string>
+    <string name="ui_b_544" formatted="false">Oynatılabilir kaynak yok</string>
+    <string name="ui_b_507" formatted="false">Oynatma başarısız</string>
+    <string name="ui_b_508" formatted="false">Başka yayın seç</string>
+    <string name="ui_b_354" formatted="false">En iyi yayın aranıyor…</string>
+    <string name="ui_b_130" formatted="false">Çevrimdışısın</string>
+    <string name="ui_b_132" formatted="false">AniList çalışmıyor</string>
+    <string name="ui_b_596" formatted="false">Sonuçlar yüklenemedi</string>
+    <string name="ui_b_348" formatted="false">Henüz indirme yok. Bir dizi açıp bölümün yanındaki indirme simgesine dokun.</string>
+    <string name="ui_b_342" formatted="false">İndirme silinsin mi?</string>
+    <string name="ui_b_215" formatted="false">Güncelleme var</string>
+    <string name="ui_b_518" formatted="false">Arka plan</string>
+    <string name="ui_b_97" formatted="false">AniList bağla</string>
+    <string name="ui_b_364" formatted="false">Uzantı ekle</string>
+    <string name="ui_b_386" formatted="false">Yüklü kaynak yok.</string>
+</resources>

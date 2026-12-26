@@ -1,5 +1,6 @@
 package com.ansu.anime.data.download
 
+import com.ansu.anime.core.util.tx
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -59,8 +60,8 @@ object DownloadNotifications {
         }
         if (manager.getNotificationChannel(CHANNEL_RESULT) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_RESULT, "Download results", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Tells you when an episode has finished downloading or could not be downloaded."
+                NotificationChannel(CHANNEL_RESULT, tx(R.string.ui_b_0), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = tx(R.string.ui_b_1)
                 },
             )
         }
@@ -90,7 +91,7 @@ object DownloadNotifications {
         waitingForNetwork: Boolean,
     ): Notification {
         ensureChannels(context)
-        val title = current?.let { episodeText(it) } ?: "Downloading"
+        val title = current?.let { episodeText(it) } ?: tx(R.string.ui_b_2)
         val shown = if (percent >= 0f) percent.coerceIn(0f, 100f) else -1f
         val totalBytes = if (shown >= 1f && bytes > 0L) (bytes * 100.0 / shown).toLong() else 0L
 
@@ -100,9 +101,9 @@ object DownloadNotifications {
             if (etaSeconds >= 0L && speed > 0L) add(etaText(etaSeconds))
         }.joinToString(" \u00b7 ")
         val text = when {
-            waitingForNetwork -> "Waiting for a connection\u2026"
+            waitingForNetwork -> tx(R.string.ui_b_3)
             summary.isNotEmpty() -> summary
-            bytes > 0L -> "Downloading \u00b7 ${formatSize(bytes)}"
+            bytes > 0L -> tx(R.string.ui_b_4, formatSize(bytes))
             else -> "Starting\u2026"
         }
         val detail = when {
@@ -126,7 +127,7 @@ object DownloadNotifications {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setProgress(100, shown.toInt().coerceAtLeast(0), shown < 0f)
         if (total > 1) builder.setSubText("$total episodes in the queue")
-        if (current != null) builder.addAction(0, "Cancel", cancelIntent(context, current.id))
+        if (current != null) builder.addAction(0, tx(R.string.ui_b_5), cancelIntent(context, current.id))
 
         // Android 16 live update: the same notification, promoted. The status bar chip shows the percent.
         builder.extras.putBoolean("android.requestPromotedOngoing", true)
@@ -145,7 +146,7 @@ object DownloadNotifications {
      * "Preparing download": shown while the app is still getting the stream ready. [text] names the step it is on and
      * is posted again at every step, so the notification keeps up with what the Downloads screen shows.
      */
-    fun preparing(context: Context, entry: DownloadEntry, text: String = "Preparing download\u2026") {
+    fun preparing(context: Context, entry: DownloadEntry, text: String = tx(R.string.ui_b_6)) {
         if (!canNotify(context)) return
         ensureChannels(context)
         val builder = NotificationCompat.Builder(context, CHANNEL_RUNNING)
@@ -168,10 +169,10 @@ object DownloadNotifications {
         runCatching { NotificationManagerCompat.from(context).cancel(TAG_PREPARING, id.hashCode()) }
     }
 
-    fun completed(context: Context, entry: DownloadEntry) = result(context, entry, "Download complete")
+    fun completed(context: Context, entry: DownloadEntry) = result(context, entry, tx(R.string.ui_b_7))
 
     fun failed(context: Context, entry: DownloadEntry, reason: String?) =
-        result(context, entry, reason?.takeIf { it.isNotBlank() }?.let { "Download failed: $it" } ?: "Download failed")
+        result(context, entry, reason?.takeIf { it.isNotBlank() }?.let { tx(R.string.ui_b_8, it) } ?: tx(R.string.ui_b_9))
 
     private fun result(context: Context, entry: DownloadEntry, text: String) {
         if (!canNotify(context)) return

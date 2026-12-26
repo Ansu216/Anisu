@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.details
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ansu.anime.anilist.AniListMediaDetails
@@ -77,7 +79,7 @@ class DetailsViewModel(
     init {
         val current = anime.value
         if (current == null) {
-            _uiState.value = _uiState.value.copy(isLoading = false, error = "Nothing selected")
+            _uiState.value = _uiState.value.copy(isLoading = false, error = tx(R.string.ui_b_319))
         } else {
             observeLocalLibrary(current)
             if (current.anilistId == null) _uiState.value = _uiState.value.copy(artworkLoaded = true)
@@ -115,7 +117,7 @@ class DetailsViewModel(
                     isFavourite = details?.isFavourite ?: false,
                     remoteListStatus = details?.listStatus,
                     userScore = details?.userScore,
-                    error = if (_uiState.value.episodes.isEmpty() && !_uiState.value.isLoading && details == null) "Couldn't load this title" else _uiState.value.error,
+                    error = if (_uiState.value.episodes.isEmpty() && !_uiState.value.isLoading && details == null) tx(R.string.ui_b_320) else _uiState.value.error,
                 )
                 // A show AniList knows lists AniList's own episodes: no source is searched to build the page.
                 // Sources are asked only when an episode is played (the player matches them then); a quiet
@@ -211,7 +213,7 @@ class DetailsViewModel(
         _uiState.value = state.copy(
             isLoading = stillLoading,
             episodes = uniqueEpisodes,
-            error = if (finished == true && uniqueEpisodes.isEmpty() && state.aniListDetails == null) "Couldn't load this title" else state.error,
+            error = if (finished == true && uniqueEpisodes.isEmpty() && state.aniListDetails == null) tx(R.string.ui_b_320) else state.error,
         )
     }
 
@@ -384,6 +386,6 @@ internal fun aniListEpisodePlaceholders(
         else -> episodeMeta.keys.maxOrNull() ?: 0
     }
     return (1..count).map { number ->
-        SEpisode(id = "${current.id}-al-$number", name = "Episode $number", episodeNumber = number.toFloat())
+        SEpisode(id = "${current.id}-al-$number", name = tx(R.string.ui_b_322, number), episodeNumber = number.toFloat())
     }
 }

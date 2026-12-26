@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_b_5" formatted="false">Отмена</string>
+    <string name="ui_b_35" formatted="false">Назад</string>
+    <string name="ui_b_141" formatted="false">Закрыть</string>
+    <string name="ui_b_42" formatted="false">Повторить</string>
+    <string name="ui_b_189" formatted="false">Скачать</string>
+    <string name="ui_b_2" formatted="false">Загрузка</string>
+    <string name="ui_b_179" formatted="false">Скачано</string>
+    <string name="ui_b_343" formatted="false">Удалить</string>
+    <string name="ui_b_316" formatted="false">Сохранить</string>
+    <string name="ui_b_413" formatted="false">Настройки</string>
+    <string name="ui_b_436" formatted="false">Субтитры</string>
+    <string name="ui_b_534" formatted="false">Аудио</string>
+    <string name="ui_b_326" formatted="false">Серии</string>
+    <string name="ui_b_187" formatted="false">Язык</string>
+    <string name="ui_b_219" formatted="false">Обновить</string>
+    <string name="ui_b_385" formatted="false">Установить</string>
+    <string name="ui_b_363" formatted="false">Установленные</string>
+    <string name="ui_b_362" formatted="false">Доступные</string>
+    <string name="ui_b_208" formatted="false">Сбросить</string>
+    <string name="ui_b_204" formatted="false">Очистить</string>
+    <string name="ui_b_611" formatted="false">История поиска</string>
+    <string name="ui_b_606" formatted="false">Фильтры</string>
+    <string name="ui_b_591" formatted="false">Жанры</string>
+    <string name="ui_b_608" formatted="false">Результаты</string>
+    <string name="ui_b_332" formatted="false">Поделиться</string>
+    <string name="ui_b_203" formatted="false">Уведомления</string>
+    <string name="ui_b_280" formatted="false">Комментарии</string>
+    <string name="ui_b_289" formatted="false">Ответить</string>
+    <string name="ui_b_299" formatted="false">Отправить</string>
+    <string name="ui_b_441" formatted="false">Смотреть</string>
+    <string name="ui_b_440" formatted="false">Пауза</string>
+    <string name="ui_b_422" formatted="false">Синхронизировать</string>
+    <string name="ui_b_106" formatted="false">Резервная копия</string>
+    <string name="ui_b_120" formatted="false">Восстановить</string>
+    <string name="ui_b_392" formatted="false">Все</string>
+    <string name="ui_b_438" formatted="false">Выкл.</string>
+    <string name="ui_b_142" formatted="false">Готово</string>
+    <string name="ui_b_16" formatted="false">Продолжить просмотр</string>
+    <string name="ui_b_17" formatted="false">Посмотреть дальше</string>
+    <string name="ui_b_398" formatted="false">Новые аниме</string>
+    <string name="ui_b_399" formatted="false">Новые фильмы</string>
+    <string name="ui_b_553" formatted="false">Расписание</string>
+    <string name="ui_b_336" formatted="false">Трейлер</string>
+    <string name="ui_b_325" formatted="false">Фильм</string>
+    <string name="ui_b_329" formatted="false">Фильмы</string>
+    <string name="ui_b_324" formatted="false">Убрать</string>
+    <string name="ui_b_256" formatted="false">Уведомить</string>
+    <string name="ui_b_254" formatted="false">Читать дальше</string>
+    <string name="ui_b_253" formatted="false">Свернуть</string>
+    <string name="ui_b_330" formatted="false">Избранное</string>
+    <string name="ui_b_180" formatted="false">Скачать серию</string>
+    <string name="ui_b_344" formatted="false">Ваши загрузки</string>
+    <string name="ui_b_597" formatted="false">Ничего не найдено</string>
+    <string name="ui_b_129" formatted="false">Повторить</string>
+    <string name="ui_b_483" formatted="false">Пропустить эндинг</string>
+    <string name="ui_b_493" formatted="false">Скорость</string>
+    <string name="ui_b_467" formatted="false">Следующая серия</string>
+    <string name="ui_b_466" formatted="false">Предыдущая серия</string>
+    <string name="ui_b_462" formatted="false">Заблокировать</string>
+    <string name="ui_b_607" formatted="false">Сейчас в тренде</string>
+    <string name="ui_b_231" formatted="false">Участники</string>
+    <string name="ui_b_495" formatted="false">Выбрано</string>
+    <string name="ui_b_7" formatted="false">Загрузка завершена</string>
+    <string name="ui_b_9" formatted="false">Ошибка загрузки</string>
+    <string name="ui_b_237" formatted="false">Уже скачано</string>
+    <string name="ui_b_239" formatted="false">Загрузка началась</string>
+    <string name="ui_b_241" formatted="false">Серий пока нет</string>
+    <string name="ui_b_248" formatted="false">Отмечено как просмотренное</string>
+    <string name="ui_b_287" formatted="false">Комментариев пока нет. Напишите первый.</string>
+    <string name="ui_b_286" formatted="false">Не удалось загрузить комментарии.</string>
+    <string name="ui_b_298" formatted="false">Написать комментарий…</string>
+    <string name="ui_b_288" formatted="false">Ещё комментарии</string>
+    <string name="ui_b_312" formatted="false">Поставить оценку</string>
+    <string name="ui_b_544" formatted="false">Нет доступных источников</string>
+    <string name="ui_b_507" formatted="false">Ошибка воспроизведения</string>
+    <string name="ui_b_508" formatted="false">Выбрать другой поток</string>
+    <string name="ui_b_354" formatted="false">Поиск лучшего потока…</string>
+    <string name="ui_b_130" formatted="false">Нет подключения</string>
+    <string name="ui_b_132" formatted="false">AniList не работает</string>
+    <string name="ui_b_596" formatted="false">Не удалось загрузить результаты</string>
+    <string name="ui_b_348" formatted="false">Пока ничего не скачано. Откройте тайтл и нажмите значок загрузки у серии.</string>
+    <string name="ui_b_342" formatted="false">Удалить загрузку?</string>
+    <string name="ui_b_215" formatted="false">Доступно обновление</string>
+    <string name="ui_b_518" formatted="false">Фон</string>
+    <string name="ui_b_97" formatted="false">Подключить AniList</string>
+    <string name="ui_b_364" formatted="false">Добавить расширение</string>
+    <string name="ui_b_386" formatted="false">Источники не установлены.</string>
+</resources>

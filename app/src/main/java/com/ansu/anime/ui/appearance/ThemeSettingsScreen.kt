@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -87,7 +89,7 @@ fun ThemeSettingsScreen(container: AppContainer, navController: NavHostControlle
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val name = withContext(Dispatchers.IO) { prefs.importFont(uri, false) }
-            if (name == null) Toast.makeText(context, "That file is not a font. Pick a .ttf or .otf file.", Toast.LENGTH_LONG).show()
+            if (name == null) Toast.makeText(context, tx(R.string.ui_set_d476c209), Toast.LENGTH_LONG).show()
         }
     }
     val topBackdrop = rememberBackdropState()
@@ -95,10 +97,10 @@ fun ThemeSettingsScreen(container: AppContainer, navController: NavHostControlle
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Theme") },
+                title = { Text(tx(R.string.ui_set_d7217571)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -114,57 +116,57 @@ fun ThemeSettingsScreen(container: AppContainer, navController: NavHostControlle
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("Live preview")
+            GlassGroupLabel(tx(R.string.ui_set_7d0b61c6))
             GlassGroup {
-                GlassContentRow(title = "Preview", description = "Shows the colour, background and animation as you change them", showDivider = false) {
+                GlassContentRow(title = tx(R.string.ui_set_31fde7b0), description = tx(R.string.ui_set_3055cfb7), showDivider = false) {
                     ThemePreview(amoled = amoled, backgroundStyle = backgroundStyle)
                 }
             }
 
-            GlassGroupLabel("UI colour")
+            GlassGroupLabel(tx(R.string.ui_set_5699b9bb))
             GlassGroup {
                 GlassContentRow(
-                    title = "Solid",
-                    description = "One colour for buttons, chips, switches and the progress bar. White is default",
+                    title = tx(R.string.ui_set_e41480b6),
+                    description = tx(R.string.ui_set_ee94fcf4),
                     showDivider = false,
                 ) {
                     ColourSwatches(AccentPalette.entries.filter { !it.isMulti }, accent) { prefs.setAccent(it) }
                 }
                 GlassContentRow(
                     title = "Multi-colour",
-                    description = "Two colours blended. Progress bars, the player seek bar and selected pills fade from one to the other",
+                    description = tx(R.string.ui_set_844c3e3b),
                 ) {
                     ColourSwatches(AccentPalette.entries.filter { it.isMulti }, accent) { prefs.setAccent(it) }
                 }
             }
 
-            GlassGroupLabel("Background")
+            GlassGroupLabel(tx(R.string.ui_set_a9ded1e5))
             GlassGroup {
                 GlassToggleRow(
-                    title = "AMOLED black",
-                    description = "Pure black background instead of the default near-black",
+                    title = tx(R.string.ui_set_421aebdf),
+                    description = tx(R.string.ui_set_580e7851),
                     checked = amoled,
                     onCheckedChange = { prefs.setAmoledBlack(it) },
                     showDivider = false,
                 )
                 GlassRow(
-                    title = "Background animation",
-                    description = "Shapes that float behind the screens. Posters and cards stay solid",
+                    title = tx(R.string.ui_set_b9f4fff0),
+                    description = tx(R.string.ui_set_7094b206),
                     trailing = { GlassRowValue(backgroundStyle.label) },
                     onClick = { showBackgroundPicker = true },
                 )
             }
 
-            GlassGroupLabel("Font")
+            GlassGroupLabel(tx(R.string.ui_set_194f5394))
             GlassGroup {
                 GlassContentRow(
-                    title = "App font",
-                    description = "Use your own font for all text in the app",
+                    title = tx(R.string.ui_set_c62a86cc),
+                    description = tx(R.string.ui_set_c11ab75b),
                     showDivider = false,
                 ) {
                     val name = appFontName
                     if (name == null) {
-                        FontDropBox(label = "Add your font", hint = ".ttf or .otf", onClick = { appFontPicker.launch(arrayOf("*/*")) })
+                        FontDropBox(label = tx(R.string.ui_set_b2884b1d), hint = ".ttf or .otf", onClick = { appFontPicker.launch(arrayOf("*/*")) })
                     } else {
                         FontCard(name = name, onDelete = { prefs.clearFont(forSubtitles = false) })
                     }
@@ -204,7 +206,7 @@ private fun ThemePreview(amoled: Boolean, backgroundStyle: BackgroundStyle) {
                 ) {
                     Box(
                         modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(16.dp)).background(AnsuColors.AccentBrush).padding(horizontal = 14.dp, vertical = 6.dp),
-                    ) { Text("Play Ep. 1", color = AnsuColors.OnAccent, style = MaterialTheme.typography.labelLarge) }
+                    ) { Text(tx(R.string.ui_set_fb8677c8), color = AnsuColors.OnAccent, style = MaterialTheme.typography.labelLarge) }
                 }
                 Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(modifier = Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AnsuColors.SurfaceGlassBase))

@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,10 +74,10 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Navigation bar") },
+                title = { Text(tx(R.string.ui_set_3e5ee105)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -91,9 +93,9 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("Live preview")
+            GlassGroupLabel(tx(R.string.ui_set_7d0b61c6))
             GlassGroup {
-                GlassContentRow(title = "Preview", description = "Shows each change as you make it", showDivider = false) {
+                GlassContentRow(title = tx(R.string.ui_set_31fde7b0), description = tx(R.string.ui_set_0acb2359), showDivider = false) {
                     // Colourful bands: a translucent bar over a flat colour looks the same at any opacity.
                     Box(
                         modifier = Modifier
@@ -125,9 +127,9 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
                 }
             }
 
-            GlassGroupLabel("Shape")
+            GlassGroupLabel(tx(R.string.ui_set_880c1273))
             GlassGroup {
-                GlassContentRow(title = "Style presets", description = "Ready-made corner shapes", showDivider = false) {
+                GlassContentRow(title = tx(R.string.ui_set_52cb2143), description = tx(R.string.ui_set_f25f9b5f), showDivider = false) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         presets.forEach { value ->
                             val selected = (roundness * 100).roundToInt() == (value * 100).roundToInt()
@@ -144,42 +146,42 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
                     }
                 }
                 GlassSliderRow(
-                    title = "Roundness",
-                    description = "Square corners to a full pill",
+                    title = tx(R.string.ui_set_8fd4b146),
+                    description = tx(R.string.ui_set_5dff70ee),
                     valueText = "${(roundness * 100).roundToInt()}%",
                     value = roundness,
                     onValueChange = { prefs.setNavBarRoundness(it) },
                 )
             }
 
-            GlassGroupLabel("Glass")
+            GlassGroupLabel(tx(R.string.ui_set_aae44179))
             GlassGroup {
                 GlassSliderRow(
-                    title = "Opacity",
-                    description = "0% is clear, 100% is solid",
+                    title = tx(R.string.ui_set_bad6a5dd),
+                    description = tx(R.string.ui_set_x_pct),
                     valueText = "${(frostiness * 100).roundToInt()}%",
                     value = frostiness,
                     onValueChange = { prefs.setNavBarFrostiness(it) },
                     showDivider = false,
                 )
                 GlassToggleRow(
-                    title = "Blur",
-                    description = if (backdropBlurSupported) "Blurs content behind the bar" else "Needs Android 12 or newer",
+                    title = tx(R.string.ui_set_8b52de51),
+                    description = if (backdropBlurSupported) tx(R.string.ui_set_0e1af8b8) else tx(R.string.ui_set_e1bcf2dd),
                     checked = backdropBlur,
                     onCheckedChange = { prefs.setNavBarBackdropBlur(it) },
                 )
             }
 
-            GlassGroupLabel("Reset")
+            GlassGroupLabel(tx(R.string.ui_set_526d688f))
             GlassGroup {
-                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset navigation bar?", "Shape, opacity and blur go back to default.") {
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm(tx(R.string.ui_set_42df6e89), tx(R.string.ui_set_72a5f691)) {
                     prefs.setNavBarRoundness(AppearancePrefs.DEFAULT_NAV_ROUNDNESS)
                     prefs.setNavBarFrostiness(AppearancePrefs.DEFAULT_NAV_FROSTINESS)
                     prefs.setNavBarBackdropBlur(AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR)
                 }
                 GlassRow(
-                    title = "Reset navigation bar",
-                    description = "Shape, opacity and blur back to default",
+                    title = tx(R.string.ui_set_b6e105d4),
+                    description = tx(R.string.ui_set_34460430),
                     showDivider = false,
                     onClick = askReset,
                 )

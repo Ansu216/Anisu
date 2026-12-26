@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
@@ -119,11 +121,11 @@ fun CastOverlay(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BouncyIconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tx(R.string.ui_b_35), tint = Color.White)
             }
             Box(modifier = Modifier.weight(1f))
             BouncyIconButton(onClick = onDevice) {
-                Icon(Icons.Rounded.CastConnected, contentDescription = "Cast device", tint = AnsuColors.Accent)
+                Icon(Icons.Rounded.CastConnected, contentDescription = tx(R.string.ui_b_434), tint = AnsuColors.Accent)
             }
         }
 
@@ -222,13 +224,13 @@ fun CastOverlay(
                         var menuOpen by remember { mutableStateOf(false) }
                         Box {
                             TextButton(onClick = { menuOpen = true }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                Icon(Icons.Rounded.ClosedCaption, contentDescription = "Subtitles", tint = Color.White, modifier = Modifier.size(if (compact) 22.dp else 18.dp))
+                                Icon(Icons.Rounded.ClosedCaption, contentDescription = tx(R.string.ui_b_436), tint = Color.White, modifier = Modifier.size(if (compact) 22.dp else 18.dp))
                                 // The small portrait box has no room for the word, only the icon.
                                 if (!compact) Text("  Subtitles", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
                             }
                             GlassDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                 DropdownMenuItem(
-                                    text = { Text(if (state.activeSubtitleId == null) "Off  \u2713" else "Off") },
+                                    text = { Text(if (state.activeSubtitleId == null) tx(R.string.ui_b_437) else tx(R.string.ui_b_438)) },
                                     onClick = {
                                         onSubtitle(null)
                                         menuOpen = false
@@ -249,7 +251,7 @@ fun CastOverlay(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 20.dp), verticalAlignment = Alignment.CenterVertically) {
                     BouncyIconButton(onClick = { onSeekBy(-seekSeconds * 1000L) }) {
-                        Icon(Icons.Rounded.FastRewind, contentDescription = "Back $seekSeconds seconds", tint = Color.White)
+                        Icon(Icons.Rounded.FastRewind, contentDescription = tx(R.string.ui_b_439, seekSeconds), tint = Color.White)
                     }
                     BouncyIconButton(onClick = onPlayPause, modifier = Modifier.size(if (compact) 44.dp else 52.dp)) {
                         if (state.buffering) {
@@ -257,19 +259,19 @@ fun CastOverlay(
                         } else {
                             Icon(
                                 if (state.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = if (state.playing) "Pause" else "Play",
+                                contentDescription = if (state.playing) tx(R.string.ui_b_440) else tx(R.string.ui_b_441),
                                 tint = Color.White,
                                 modifier = Modifier.size(if (compact) 32.dp else 40.dp),
                             )
                         }
                     }
                     BouncyIconButton(onClick = { onSeekBy(seekSeconds * 1000L) }) {
-                        Icon(Icons.Rounded.FastForward, contentDescription = "Forward $seekSeconds seconds", tint = Color.White)
+                        Icon(Icons.Rounded.FastForward, contentDescription = tx(R.string.ui_b_442, seekSeconds), tint = Color.White)
                     }
                 }
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     TextButton(onClick = onDisconnect, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                        Text("Stop casting", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                        Text(tx(R.string.ui_b_443), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
                     }
                 }
             }

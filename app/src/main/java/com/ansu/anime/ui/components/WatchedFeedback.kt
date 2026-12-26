@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -63,7 +65,7 @@ fun WatchedTick(watched: Boolean, delayMs: Long, modifier: Modifier = Modifier) 
                 .background(Color(0xFF2E9E5B), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.Check, contentDescription = "Watched", tint = Color.White, modifier = Modifier.size(14.dp))
+            Icon(Icons.Filled.Check, contentDescription = tx(R.string.ui_b_214), tint = Color.White, modifier = Modifier.size(14.dp))
         }
     }
 }

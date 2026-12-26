@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.about
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.setValue
 import com.ansu.anime.ui.components.BouncyIconButton
@@ -72,10 +74,10 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Developer options") },
+                title = { Text(tx(R.string.ui_set_029a96fd)) },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -92,19 +94,18 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 .padding(bottom = 28.dp),
         ) {
             Text(
-                text = "These options are hidden. The category and the seasonal logo only exist while " +
-                    "Developer options are on.",
+                text = tx(R.string.ui_set_a95548df),
                 style = MaterialTheme.typography.bodySmall,
                 color = AnsuColors.TextSecondary,
                 modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
             )
 
-            GlassGroupLabel("Visibility")
+            GlassGroupLabel(tx(R.string.ui_set_1729a56c))
             GlassGroup {
                 GlassToggleRow(
                     icon = Icons.Filled.Code,
-                    title = "Developer options",
-                    description = "Show this category and the hidden themes. Turn off to hide them again.",
+                    title = tx(R.string.ui_set_029a96fd),
+                    description = tx(R.string.ui_set_285adc79),
                     checked = true,
                     showDivider = false,
                     onCheckedChange = { on ->
@@ -120,13 +121,13 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 )
             }
 
-            GlassGroupLabel("AniList requests")
+            GlassGroupLabel(tx(R.string.ui_set_d77f7ba2))
             GlassGroup {
                 // Counts since the app process started, retries included.
                 var requests by androidx.compose.runtime.remember {
                     androidx.compose.runtime.mutableStateOf(container.aniListApi.requestSummary())
                 }
-                GlassContentRow(title = "Since the app started", description = "Tap the numbers to refresh.") {
+                GlassContentRow(title = tx(R.string.ui_set_6e51f142), description = tx(R.string.ui_set_91a363c6)) {
                     Text(
                         text = requests,
                         color = AnsuColors.Accent,
@@ -135,12 +136,12 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 }
             }
 
-            GlassGroupLabel("Startup")
+            GlassGroupLabel(tx(R.string.ui_set_13e68596))
             GlassGroup {
                 GlassToggleRow(
                     icon = Icons.Filled.AutoAwesome,
-                    title = "Start-up animation",
-                    description = "Play the Anisu logo animation when the app opens.",
+                    title = tx(R.string.ui_set_353f80ce),
+                    description = tx(R.string.ui_set_5c2316d1),
                     checked = startupAnimation,
                     showDivider = false,
                     onCheckedChange = { on ->
@@ -153,12 +154,12 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 )
             }
 
-            GlassGroupLabel("List view")
+            GlassGroupLabel(tx(R.string.ui_set_f1300187))
             GlassGroup {
                 GlassToggleRow(
                     icon = Icons.Filled.Celebration,
-                    title = "Christmas list cards",
-                    description = "Fairy lights, falling snow, a snow drift and a little tree on list-view cards.",
+                    title = tx(R.string.ui_set_ed9d7246),
+                    description = tx(R.string.ui_set_59c48393),
                     checked = christmasListCards,
                     showDivider = false,
                     onCheckedChange = { on ->
@@ -171,7 +172,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 )
             }
 
-            GlassGroupLabel("Christmas animations")
+            GlassGroupLabel(tx(R.string.ui_set_7c3108cf))
             GlassGroup {
                 com.ansu.anime.ui.components.ChristmasFx.all.forEachIndexed { index, (id, title, description) ->
                     GlassToggleRow(
@@ -191,20 +192,19 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 }
             }
 
-            GlassGroupLabel("Seasonal theme")
+            GlassGroupLabel(tx(R.string.ui_set_a7648e95))
             GlassGroup {
                 GlassContentRow(
-                    title = "Theme",
-                    description = "Auto follows the calendar. Off keeps every season away. A picked " +
-                        "season is forced on for testing.",
+                    title = tx(R.string.ui_set_d7217571),
+                    description = tx(R.string.ui_set_a8e97a5c),
                     showDivider = false,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SeasonalChip("Auto", !seasonalDisabled && seasonalOverride == null) {
+                            SeasonalChip(tx(R.string.ui_set_06b9281e), !seasonalDisabled && seasonalOverride == null) {
                                 container.appearancePrefs.setSeasonalOverride(null)
                             }
-                            SeasonalChip("Off", seasonalDisabled) {
+                            SeasonalChip(tx(R.string.ui_set_d15305d7), seasonalDisabled) {
                                 container.appearancePrefs.setSeasonalDisabled(true)
                             }
                         }
@@ -222,11 +222,11 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 }
             }
 
-            GlassGroupLabel("Christmas app icon")
+            GlassGroupLabel(tx(R.string.ui_set_b6a6228d))
             GlassGroup {
                 GlassContentRow(
-                    title = "Home screen icon",
-                    description = "Your launcher may take a few seconds to redraw.",
+                    title = tx(R.string.ui_set_cdbf9598),
+                    description = tx(R.string.ui_set_318c5c2a),
                     showDivider = false,
                 ) {
                     val context = androidx.compose.ui.platform.LocalContext.current
@@ -234,7 +234,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                         androidx.compose.runtime.mutableStateOf(com.ansu.anime.ui.appearance.AppIcons.current(context))
                     }
                     val christmas = com.ansu.anime.ui.appearance.AppIcon.CHRISTMAS
-                    SeasonalChip("Use Christmas icon", icon == christmas) {
+                    SeasonalChip(tx(R.string.ui_set_f3ca130f), icon == christmas) {
                         // Tapping it again goes back to the Classic icon.
                         icon = if (icon == christmas) com.ansu.anime.ui.appearance.AppIcon.DEFAULT else christmas
                         com.ansu.anime.ui.appearance.AppIcons.apply(context, icon)
@@ -243,12 +243,11 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
             }
 
             Spacer(Modifier.height(16.dp))
-            GlassGroupLabel("Background animation")
+            GlassGroupLabel(tx(R.string.ui_set_b9f4fff0))
             GlassGroup {
                 GlassContentRow(
-                    title = "Animation",
-                    description = "Every background, including the seasonal ones the Appearance picker " +
-                        "keeps hidden. A pick here is saved as your own, like the normal picker.",
+                    title = tx(R.string.ui_set_d6b6b668),
+                    description = tx(R.string.ui_set_39d6e3dc),
                     showDivider = false,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -271,8 +270,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
 
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Unlocked with seven taps on App version in Updates. Turning Developer options " +
-                    "off clears the season choice and hides this page's category from Settings.",
+                text = tx(R.string.ui_set_ec0f20df),
                 style = MaterialTheme.typography.labelSmall,
                 color = AnsuColors.TextTertiary,
                 modifier = Modifier.padding(start = 4.dp),

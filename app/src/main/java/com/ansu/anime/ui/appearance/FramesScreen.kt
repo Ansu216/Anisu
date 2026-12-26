@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -61,10 +63,10 @@ fun FramesScreen(container: AppContainer, navController: NavHostController) {
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Frames") },
+                title = { Text(tx(R.string.ui_set_2b81bb9b)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -80,14 +82,14 @@ fun FramesScreen(container: AppContainer, navController: NavHostController) {
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("Preview")
+            GlassGroupLabel(tx(R.string.ui_set_31fde7b0))
             FramePreview()
 
-            GlassGroupLabel("Vertical posters")
+            GlassGroupLabel(tx(R.string.ui_set_c50cb672))
             GlassGroup {
                 GlassContentRow(
-                    title = "Poster frame",
-                    description = "Candy cane: striped band with holly. Icy glass: thin icy-blue glass with icicles.",
+                    title = tx(R.string.ui_set_77828b93),
+                    description = tx(R.string.ui_set_b434c33a),
                     showDivider = false,
                 ) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -111,12 +113,12 @@ fun FramesScreen(container: AppContainer, navController: NavHostController) {
                 }
             }
 
-            GlassGroupLabel("Horizontal banners")
+            GlassGroupLabel(tx(R.string.ui_set_d2a3c220))
             GlassGroup {
                 GlassToggleRow(
                     icon = Icons.Filled.AcUnit,
-                    title = "Icy banner frame",
-                    description = "For Your Next Watch, New Anime and New Movies cards.",
+                    title = tx(R.string.ui_set_c47785ce),
+                    description = tx(R.string.ui_set_40ecd639),
                     checked = bannerFrame,
                     showDivider = false,
                     onCheckedChange = { on ->
@@ -138,10 +140,10 @@ private fun FramePreview() {
         modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
     ) {
         Box(Modifier.size(140.dp, 210.dp).iceFrame(12.dp).clip(RoundedCornerShape(12.dp)).background(sample), Alignment.Center) {
-            Text("Poster", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text(tx(R.string.ui_set_91579944), color = Color.White, fontWeight = FontWeight.SemiBold)
         }
         Box(Modifier.fillMaxWidth().height(176.dp).bannerIceFrame(20.dp).clip(RoundedCornerShape(20.dp)).background(sample), Alignment.Center) {
-            Text("Banner", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text(tx(R.string.ui_set_6ff29916), color = Color.White, fontWeight = FontWeight.SemiBold)
         }
     }
 }

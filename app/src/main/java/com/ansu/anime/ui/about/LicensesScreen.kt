@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.about
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import android.content.Intent
@@ -190,7 +192,7 @@ fun LicensesScreen(container: AppContainer, navController: NavHostController) {
                 },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
             )
@@ -224,12 +226,7 @@ fun LicensesScreen(container: AppContainer, navController: NavHostController) {
             softwareCredits.forEach { CreditCard(it, context) }
 
             Text(
-                text = "Anisu aggregates metadata from the public AniList API and plays media through third-party sources and extensions. " +
-                    "It is not affiliated with, endorsed by or sponsored by AniList or by any provider you connect. " +
-                    "Anisu is an independent, free project and is not affiliated with, endorsed by or sponsored by any of the services above. " +
-                    "Names, logos and trademarks belong to their respective owners and are used here only to give credit. " +
-                    "Anisu does not host or distribute any video and includes no sources; content comes from third-party extensions you choose to add, " +
-                    "and you are responsible for following the laws where you live.",
+                text = "Anisu aggregates metadata from the public AniList API and plays media through third-party sources and extensions. It is not affiliated with, endorsed by or sponsored by AniList or by any provider you connect. Anisu is an independent, free project and is not affiliated with, endorsed by or sponsored by any of the services above. Names, logos and trademarks belong to their respective owners and are used here only to give credit. Anisu does not host or distribute any video and includes no sources; content comes from third-party extensions you choose to add, and you are responsible for following the laws where you live.",
                 style = MaterialTheme.typography.bodySmall,
                 color = AnsuColors.TextTertiary,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp, bottom = 32.dp),

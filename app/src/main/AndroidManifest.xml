@@ -38,7 +38,13 @@
         </intent>
     </queries>
 
+    <!-- Android TV: none of these may be required, or TVs can't install the app. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+
     <application
+        android:banner="@drawable/tv_banner"
         android:enableOnBackInvokedCallback="true"
         android:name=".AnsuApp"
         android:allowBackup="true"
@@ -56,12 +62,33 @@
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.Ansu">
+            <!-- Android TV home screen. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
             <!-- AniList OAuth implicit-grant redirect: ansu://anilist-auth#access_token=... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ansu" android:host="anilist-auth" />
+            </intent-filter>
+        </activity>
+
+        <!-- QR sign-in: the TV shows the code, the phone approves it. -->
+        <activity
+            android:name=".ui.tv.TvLoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tv.TvApproveActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ansu" android:host="tv-login" />
             </intent-filter>
         </activity>
 

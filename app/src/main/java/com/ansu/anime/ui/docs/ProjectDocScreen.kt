@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.docs
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.TextSkeleton
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.foundation.layout.Arrangement
@@ -82,12 +84,12 @@ fun ProjectDocScreen(doc: ProjectDoc, container: AppContainer, navController: Na
                 },
                 navigationIcon = {
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
                 actions = {
                     BouncyIconButton(onClick = { reload++ }) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Reload")
+                        Icon(Icons.Filled.Refresh, contentDescription = tx(R.string.ui_b_232))
                     }
                 },
             )
@@ -101,9 +103,9 @@ fun ProjectDocScreen(doc: ProjectDoc, container: AppContainer, navController: Na
             item {
                 Text(
                     text = if (doc == ProjectDoc.CHANGELOG) {
-                        "Read live from the project's repository, newest first."
+                        tx(R.string.ui_b_338)
                     } else {
-                        "Anisu is free software, released under the GNU General Public License v3. The full text follows."
+                        tx(R.string.ui_b_339)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = AnsuColors.TextSecondary,

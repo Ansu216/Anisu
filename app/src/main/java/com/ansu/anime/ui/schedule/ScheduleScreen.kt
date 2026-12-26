@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.schedule
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.ListSkeleton
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -123,7 +125,7 @@ fun ScheduleScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             // The title scrolls away with the list (it is the list's first item), so the whole screen is for reading.
             // The list runs up under the status bar, which blurs and fades what passes beneath it.
-            val title = if (tab == ScheduleTab.NEWS) "Anime News" else "Schedule"
+            val title = if (tab == ScheduleTab.NEWS) tx(R.string.ui_b_552) else tx(R.string.ui_b_553)
             val topInset = padding.calculateTopPadding()
             Box(modifier = Modifier.fillMaxSize().backdropSource(backdrop)) {
                 if (state.isLoading) {
@@ -274,7 +276,7 @@ private fun SubTabToggle(
             )
             Row(modifier = Modifier.size(width = slotWidth * 2, height = slotHeight)) {
                 ToggleSegment(
-                    text = "Schedule",
+                    text = tx(R.string.ui_b_553),
                     isSelected = selected == ScheduleTab.SCHEDULE,
                     onClick = { onSelect(ScheduleTab.SCHEDULE) },
                     interactionSource = scheduleSource,
@@ -338,7 +340,7 @@ private fun NewsList(title: String, articles: List<NewsArticle>, loading: Boolea
                 if (loading) {
                     ListSkeleton(Modifier.align(Alignment.TopCenter), rows = 6)
                 } else {
-                    EmptyState(text = "Could not load the news. Check your connection and reopen this tab.")
+                    EmptyState(text = tx(R.string.ui_b_554))
                 }
             }
         }
@@ -559,7 +561,7 @@ private fun ScheduleCard(entry: ScheduleEntry, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = com.ansu.anime.ui.components.decodingNumbers("Episode ${entry.episodeNumber}"),
+                    text = com.ansu.anime.ui.components.decodingNumbers(tx(R.string.ui_b_556, entry.episodeNumber)),
                     color = AnsuColors.TextTertiary,
                     fontSize = 12.sp,
                 )

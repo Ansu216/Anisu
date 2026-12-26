@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -95,23 +97,23 @@ fun UpdateBanner(
                 Icon(Icons.Filled.SystemUpdate, contentDescription = null, tint = AnsuColors.Accent)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Update available",
+                        text = tx(R.string.ui_b_215),
                         style = MaterialTheme.typography.titleSmall,
                         color = AnsuColors.TextPrimary,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = "Anisu ${update.versionName} · " +
-                            if (update.channel == UpdateChannel.NIGHTLY) "Nightly" else "Release",
+                            if (update.channel == UpdateChannel.NIGHTLY) tx(R.string.ui_b_217) else tx(R.string.ui_b_218),
                         style = MaterialTheme.typography.labelSmall,
                         color = AnsuColors.TextSecondary,
                     )
                 }
                 TextButton(onClick = onOpen) {
-                    Text("Update", color = AnsuColors.Accent, fontWeight = FontWeight.Bold)
+                    Text(tx(R.string.ui_b_219), color = AnsuColors.Accent, fontWeight = FontWeight.Bold)
                 }
                 BouncyIconButton(onClick = onDismiss) {
-                    Icon(Icons.Filled.Close, contentDescription = "Dismiss", tint = AnsuColors.TextTertiary)
+                    Icon(Icons.Filled.Close, contentDescription = tx(R.string.ui_b_190), tint = AnsuColors.TextTertiary)
                 }
             }
         }

@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.search
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.GlassModalBottomSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -72,7 +74,7 @@ internal object SearchFilterOptions {
     val formats: List<Pair<String, String>> = listOf(
         "TV" to "TV",
         "TV Short" to "TV_SHORT",
-        "Movie" to "MOVIE",
+        tx(R.string.ui_b_325) to "MOVIE",
         "Special" to "SPECIAL",
         "OVA" to "OVA",
         "ONA" to "ONA",
@@ -130,7 +132,7 @@ internal data class ActiveFilter(val label: String, val remove: (AniListSearchFi
 internal fun activeFilterChips(f: AniListSearchFilters): List<ActiveFilter> = buildList {
     f.sort?.let { s ->
         val name = SearchFilterOptions.sorts.firstOrNull { it.second == s }?.first ?: s
-        add(ActiveFilter("Sort: $name") { it.copy(sort = null) })
+        add(ActiveFilter(tx(R.string.ui_b_580, name)) { it.copy(sort = null) })
     }
     SearchFilterOptions.formats.filter { it.second in f.formats }.forEach { (label, value) ->
         add(ActiveFilter(label) { it.copy(formats = it.formats - value) })
@@ -180,18 +182,18 @@ fun SearchFilterSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Filters",
+                    text = tx(R.string.ui_b_606),
                     style = MaterialTheme.typography.headlineMedium,
                     color = AnsuColors.TextPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                val askReset = com.ansu.anime.ui.components.rememberResetConfirm("Reset filters?", "All selected filters are cleared.") { draft = AniListSearchFilters(); draftSources = emptySet() }
+                val askReset = com.ansu.anime.ui.components.rememberResetConfirm(tx(R.string.ui_b_581), tx(R.string.ui_b_582)) { draft = AniListSearchFilters(); draftSources = emptySet() }
                 TextButton(
                     onClick = askReset,
                     enabled = draft.isActive || draft.nsfw || draftSources.isNotEmpty(),
                     colors = ButtonDefaults.textButtonColors(contentColor = AnsuColors.Accent),
                 ) {
-                    Text("Reset")
+                    Text(tx(R.string.ui_b_208))
                 }
             }
 
@@ -204,9 +206,9 @@ fun SearchFilterSheet(
                 if (sources.isNotEmpty()) {
                     // Off by default: searching one source also matches each of its titles to AniList, which the
                     // normal search never does. The choice is remembered once it has been made.
-                    FilterSection(title = "Search in sources", trailing = countLabel(draftSources.size)) {
+                    FilterSection(title = tx(R.string.ui_b_583), trailing = countLabel(draftSources.size)) {
                         ChipFlow {
-                            OptionChip("All", selected = draftSources.isEmpty()) { draftSources = emptySet() }
+                            OptionChip(tx(R.string.ui_b_392), selected = draftSources.isEmpty()) { draftSources = emptySet() }
                             sources.forEach { (id, name) ->
                                 OptionChip(name, selected = id in draftSources) {
                                     draftSources = if (id in draftSources) draftSources - id else draftSources + id
@@ -216,7 +218,7 @@ fun SearchFilterSheet(
                     }
                 }
 
-                FilterSection(title = "NSFW content") {
+                FilterSection(title = tx(R.string.ui_b_584)) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -227,9 +229,9 @@ fun SearchFilterSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Show NSFW (18+) titles", style = MaterialTheme.typography.bodyLarge, color = AnsuColors.TextPrimary)
+                            Text(tx(R.string.ui_b_585), style = MaterialTheme.typography.bodyLarge, color = AnsuColors.TextPrimary)
                             Text(
-                                "Off by default. When on, adult titles can appear in search results.",
+                                tx(R.string.ui_b_586),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = AnsuColors.TextSecondary,
                             )
@@ -245,7 +247,7 @@ fun SearchFilterSheet(
                     }
                 }
 
-                FilterSection(title = "Sort by") {
+                FilterSection(title = tx(R.string.ui_b_587)) {
                     ChipFlow {
                         SearchFilterOptions.sorts.forEach { (label, value) ->
                             OptionChip(label, selected = draft.sort == value) { draft = draft.copy(sort = value) }
@@ -253,7 +255,7 @@ fun SearchFilterSheet(
                     }
                 }
 
-                FilterSection(title = "Format", trailing = countLabel(draft.formats.size)) {
+                FilterSection(title = tx(R.string.ui_b_588), trailing = countLabel(draft.formats.size)) {
                     ChipFlow {
                         SearchFilterOptions.formats.forEach { (label, value) ->
                             OptionChip(label, selected = value in draft.formats) {
@@ -263,7 +265,7 @@ fun SearchFilterSheet(
                     }
                 }
 
-                FilterSection(title = "Status", trailing = countLabel(draft.statuses.size)) {
+                FilterSection(title = tx(R.string.ui_b_589), trailing = countLabel(draft.statuses.size)) {
                     ChipFlow {
                         SearchFilterOptions.statuses.forEach { (label, value) ->
                             OptionChip(label, selected = value in draft.statuses) {
@@ -273,7 +275,7 @@ fun SearchFilterSheet(
                     }
                 }
 
-                FilterSection(title = "Season") {
+                FilterSection(title = tx(R.string.ui_b_590)) {
                     ChipFlow {
                         SearchFilterOptions.seasons.forEach { (label, value) ->
                             OptionChip(label, selected = draft.season == value) {
@@ -291,7 +293,7 @@ fun SearchFilterSheet(
                     }
                 }
 
-                FilterSection(title = "Genres", trailing = countLabel(draft.genres.size)) {
+                FilterSection(title = tx(R.string.ui_b_591), trailing = countLabel(draft.genres.size)) {
                     ChipFlow {
                         SearchFilterOptions.genres.forEach { genre ->
                             OptionChip(genre, selected = genre in draft.genres) {
@@ -301,7 +303,7 @@ fun SearchFilterSheet(
                     }
                 }
 
-                FilterSection(title = "Tags", trailing = countLabel(draft.tags.size)) {
+                FilterSection(title = tx(R.string.ui_b_592), trailing = countLabel(draft.tags.size)) {
                     SearchFilterOptions.tagGroups.forEachIndexed { index, (category, tags) ->
                         TagCategory(
                             title = category,
@@ -323,7 +325,7 @@ fun SearchFilterSheet(
                     colors = ButtonDefaults.buttonColors(containerColor = AnsuColors.Accent, contentColor = AnsuColors.OnAccent),
                     shape = RoundedCornerShape(25.dp),
                 ) {
-                    Text("Show results", fontWeight = FontWeight.Bold)
+                    Text(tx(R.string.ui_b_593), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -428,7 +430,7 @@ private fun TagCategory(
             }
             Icon(
                 imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                contentDescription = if (expanded) tx(R.string.ui_b_594, title) else tx(R.string.ui_b_595, title),
                 tint = AnsuColors.TextSecondary,
             )
         }

@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.system
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.BouncyIconButton
 import android.content.Context
 import android.content.Intent
@@ -78,11 +80,11 @@ fun SystemScreen(container: AppContainer, navController: NavHostController) {
         if (uri == null) return@rememberLauncherForActivityResult
         val file = diagnostics.buildExportFile()
         if (file == null) {
-            toast(context, "Could not build the diagnostics report")
+            toast(context, tx(R.string.ui_b_628))
             return@rememberLauncherForActivityResult
         }
         val saved = writeFileTo(context, uri, file)
-        toast(context, if (saved) "Report saved" else "Could not save the report")
+        toast(context, if (saved) tx(R.string.ui_b_629) else tx(R.string.ui_b_630))
         if (saved) diagnostics.log(LogCategory.CLICK, "Diagnostics report saved to device (${file.length()} bytes)")
         refresh++
     }
@@ -93,10 +95,10 @@ fun SystemScreen(container: AppContainer, navController: NavHostController) {
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("System") },
+                title = { Text(tx(R.string.ui_b_631)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_b_35))
                     }
                 },
             )
@@ -122,10 +124,7 @@ fun SystemScreen(container: AppContainer, navController: NavHostController) {
             Column {
                 GlassGroupLabel("Diagnostics")
                 Text(
-                    text = "Anisu keeps a local log of crashes, playback, taps, navigation and network " +
-                        "errors. It is on by default and can be switched off at any time; nothing is ever " +
-                        "uploaded, the report is written on this device and only you decide whether to " +
-                        "share or save it. Entries older than 7 days are deleted automatically.",
+                    text = "Anisu keeps a local log of crashes, playback, taps, navigation and network errors. It is on by default and can be switched off at any time; nothing is ever uploaded, the report is written on this device and only you decide whether to share or save it. Entries older than 7 days are deleted automatically.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = AnsuColors.TextSecondary,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
@@ -133,8 +132,8 @@ fun SystemScreen(container: AppContainer, navController: NavHostController) {
                 GlassGroup {
                     GlassToggleRow(
                         icon = Icons.Filled.BugReport,
-                        title = "Keep logs",
-                        description = if (loggingEnabled) "On · entries older than 7 days are deleted" else "Off · nothing new is written",
+                        title = tx(R.string.ui_b_633),
+                        description = if (loggingEnabled) tx(R.string.ui_b_634) else tx(R.string.ui_b_635),
                         checked = loggingEnabled,
                         onCheckedChange = { on ->
                             diagnostics.setEnabled(on)
@@ -144,20 +143,20 @@ fun SystemScreen(container: AppContainer, navController: NavHostController) {
                     )
                     GlassRow(
                         icon = Icons.Filled.FileUpload,
-                        title = "Share Logs",
-                        description = "Send the report to another app",
+                        title = tx(R.string.ui_b_636),
+                        description = tx(R.string.ui_b_637),
                         showDivider = false,
                         onClick = {
                             val file = diagnostics.buildExportFile()
                             if (file == null) {
-                                toast(context, "Could not build the diagnostics report")
+                                toast(context, tx(R.string.ui_b_628))
                             } else {
                                 val intent = diagnostics.exportIntent(file)
                                 if (intent == null) {
-                                    toast(context, "No app available to share the report")
+                                    toast(context, tx(R.string.ui_b_638))
                                 } else {
                                     diagnostics.log(LogCategory.CLICK, "Export logs shared (${file.length()} bytes)")
-                                    runCatching { context.startActivity(Intent.createChooser(intent, "Export Anisu logs")) }
+                                    runCatching { context.startActivity(Intent.createChooser(intent, tx(R.string.ui_b_639))) }
                                     refresh++
                                 }
                             }
@@ -165,14 +164,14 @@ fun SystemScreen(container: AppContainer, navController: NavHostController) {
                     )
                     GlassRow(
                         icon = Icons.Filled.Save,
-                        title = "Save Logs",
-                        description = "Save the report to a folder you pick",
+                        title = tx(R.string.ui_b_640),
+                        description = tx(R.string.ui_b_641),
                         onClick = { saveLogsLauncher.launch("Anisu-diagnostics-${timestampName()}.txt") },
                     )
                     GlassRow(
                         icon = Icons.Filled.Delete,
-                        title = "Clear Logs",
-                        description = "Delete all current logs",
+                        title = tx(R.string.ui_b_642),
+                        description = tx(R.string.ui_b_643),
                         onClick = {
                             container.diagnostics.clear()
                             container.diagnostics.log(LogCategory.CLICK, "Diagnostics log cleared by the user")
@@ -204,16 +203,16 @@ private fun HeaderCard(sessionCount: Int, sizeBytes: Long, lastCrashAt: Long, re
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Shield, contentDescription = null, tint = AnsuColors.TextPrimary, modifier = Modifier.size(28.dp))
                 Text(
-                    "Private by design",
+                    tx(R.string.ui_b_644),
                     style = MaterialTheme.typography.titleLarge,
                     color = AnsuColors.TextPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.padding(start = 12.dp),
                 )
             }
-            InfoLine("Entries this session", sessionCount.toString())
-            InfoLine("On-disk log size", formatBytes(sizeBytes))
-            InfoLine("Last captured crash", if (lastCrashAt > 0L) relativeStamp(lastCrashAt, stamp) else "None")
+            InfoLine(tx(R.string.ui_b_645), sessionCount.toString())
+            InfoLine(tx(R.string.ui_b_646), formatBytes(sizeBytes))
+            InfoLine(tx(R.string.ui_b_647), if (lastCrashAt > 0L) relativeStamp(lastCrashAt, stamp) else tx(R.string.ui_b_511))
         }
     }
 }

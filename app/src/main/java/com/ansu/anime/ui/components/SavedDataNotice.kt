@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,7 +45,7 @@ fun SavedDataNotice(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                text = "Showing saved data · cached copy",
+                text = tx(R.string.ui_b_213),
                 style = MaterialTheme.typography.labelMedium,
                 color = AnsuColors.TextPrimary,
             )

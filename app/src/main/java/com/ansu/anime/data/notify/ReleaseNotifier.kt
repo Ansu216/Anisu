@@ -1,5 +1,6 @@
 package com.ansu.anime.data.notify
 
+import com.ansu.anime.core.util.tx
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -35,18 +36,18 @@ class ReleaseNotifier(
 
     /** An unreleased show has just come out. Returns whether the system was really handed the notification. */
     fun notifyReleased(anilistId: Int, title: String, posterUrl: String?): Boolean {
-        val text = "The anime you were waiting for is out · tap to open"
-        record("release:$anilistId", anilistId, title, "Has released", posterUrl)
+        val text = tx(R.string.ui_b_10)
+        record("release:$anilistId", anilistId, title, tx(R.string.ui_b_11), posterUrl)
         return post(anilistId = anilistId, title = "$title has released", text = text, logTitle = title)
     }
 
     /** A new episode of a show on the Watching list (or followed) has aired. */
     fun notifyEpisode(anilistId: Int, title: String, episode: Int, posterUrl: String?): Boolean {
-        record("episode:$anilistId:$episode", anilistId, title, "Episode $episode is out", posterUrl)
+        record("episode:$anilistId:$episode", anilistId, title, tx(R.string.ui_b_12, episode), posterUrl)
         return post(
             anilistId = anilistId,
             title = title,
-            text = "Episode $episode is out · tap to watch",
+            text = tx(R.string.ui_b_13, episode),
             logTitle = "$title E$episode",
         )
     }
@@ -106,8 +107,8 @@ class ReleaseNotifier(
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "New episodes & releases", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Tells you when an anime you follow releases or a new episode of your Watching list airs."
+            NotificationChannel(CHANNEL_ID, tx(R.string.ui_b_14), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = tx(R.string.ui_b_15)
             },
         )
     }

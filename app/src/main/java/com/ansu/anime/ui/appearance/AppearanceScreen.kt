@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.ui.draw.drawBehind
@@ -75,10 +77,10 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("Appearance") },
+                title = { Text(tx(R.string.ui_set_a1c58e94)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = paneBack ?: { navController.popBackStack(); Unit }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -94,32 +96,32 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("Look")
+            GlassGroupLabel(tx(R.string.ui_set_4f2fac7b))
             GlassGroup {
-                AppearanceTile(Icons.Filled.Palette, "Theme", "Colours, AMOLED black, background animation and fonts", showDivider = false) { navController.navigate(Dest.APPEARANCE_THEME) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
-                AppearanceTile(Icons.Filled.LinearScale, "Navigation bar", "Roundness, opacity and blur of the bottom bar") { navController.navigate(Dest.APPEARANCE_NAV_BAR) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
-                AppearanceTile(Icons.Filled.BlurOn, "Frosted blur", "Fine tune the glass used across the app") { navController.navigate(Dest.APPEARANCE_FROSTED) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
-                AppearanceTile(Icons.Filled.Dashboard, "Layout", "Tablet mode and the details page") { navController.navigate(Dest.APPEARANCE_LAYOUT) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
-                AppearanceTile(Icons.Filled.Apps, "App icon", "Pick the icon on your home screen") { navController.navigate(Dest.APPEARANCE_ICON) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
-                AppearanceTile(Icons.Filled.FilterFrames, "Frames", "Christmas frames for posters and banners") { navController.navigate(Dest.APPEARANCE_FRAMES) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.Palette, tx(R.string.ui_set_d7217571), tx(R.string.ui_set_262be15e), showDivider = false) { navController.navigate(Dest.APPEARANCE_THEME) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.LinearScale, tx(R.string.ui_set_3e5ee105), tx(R.string.ui_set_57436c91)) { navController.navigate(Dest.APPEARANCE_NAV_BAR) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.BlurOn, tx(R.string.ui_set_499084a5), tx(R.string.ui_set_5ee762fd)) { navController.navigate(Dest.APPEARANCE_FROSTED) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.Dashboard, tx(R.string.ui_set_ebd9bec4), tx(R.string.ui_set_16a6e0e6)) { navController.navigate(Dest.APPEARANCE_LAYOUT) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.Apps, tx(R.string.ui_set_effff60d), tx(R.string.ui_set_a5546b85)) { navController.navigate(Dest.APPEARANCE_ICON) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.FilterFrames, tx(R.string.ui_set_2b81bb9b), tx(R.string.ui_set_c8ebc82f)) { navController.navigate(Dest.APPEARANCE_FRAMES) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
             }
 
-            GlassGroupLabel("Watching")
+            GlassGroupLabel(tx(R.string.ui_set_3627fc6c))
             GlassGroup {
-                AppearanceTile(Icons.Filled.Subtitles, "Subtitles", "Font, colours, size and position", showDivider = false) { navController.navigate(Dest.APPEARANCE_SUBTITLES) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
-                AppearanceTile(Icons.Filled.PlayCircle, "Player", "Seek bar, controls and how the player opens") { navController.navigate(Dest.APPEARANCE_PLAYER) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.Subtitles, tx(R.string.ui_set_6a73085e), tx(R.string.ui_set_af710bb0), showDivider = false) { navController.navigate(Dest.APPEARANCE_SUBTITLES) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.PlayCircle, tx(R.string.ui_set_636da1d3), tx(R.string.ui_set_1e43d18f)) { navController.navigate(Dest.APPEARANCE_PLAYER) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
             }
 
-            GlassGroupLabel("Text")
+            GlassGroupLabel(tx(R.string.ui_set_9dffbf69))
             GlassGroup {
-                AppearanceTile(Icons.Filled.Language, "Language", "App language and title language", showDivider = false) { navController.navigate(Dest.APPEARANCE_LANGUAGE) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
+                AppearanceTile(Icons.Filled.Language, tx(R.string.ui_set_4994a8ff), tx(R.string.ui_set_03f4637a), showDivider = false) { navController.navigate(Dest.APPEARANCE_LANGUAGE) { if (paneBack != null) { com.ansu.anime.ui.components.PaneSwitch.sideways = true; navController.currentDestination?.route?.let { popUpTo(it) { inclusive = true } } }; launchSingleTop = true } }
             }
 
-            GlassGroupLabel("Reset")
+            GlassGroupLabel(tx(R.string.ui_set_526d688f))
             GlassGroup {
                 val askReset = com.ansu.anime.ui.components.rememberResetConfirm(
-                    "Reset appearance?",
-                    "Theme, navigation bar, frosted blur and subtitle look go back to default.",
+                    tx(R.string.ui_set_38a3fc2c),
+                    tx(R.string.ui_set_5ece8c4c),
                 ) {
                     val a = container.appearancePrefs
                     a.setNavBarRoundness(AppearancePrefs.DEFAULT_NAV_ROUNDNESS)
@@ -132,8 +134,8 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
                     com.ansu.anime.ui.components.GlassTuning.resetToPixelOsDefaults(context)
                 }
                 GlassRow(
-                    title = "Reset appearance",
-                    description = "Theme, navigation bar, frosted blur and subtitle look back to default",
+                    title = tx(R.string.ui_set_ba0d7931),
+                    description = tx(R.string.ui_set_babdfede),
                     showDivider = false,
                     onClick = askReset,
                 )
@@ -208,7 +210,7 @@ internal fun FontCard(name: String, onDelete: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         BouncyIconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, contentDescription = "Remove font", tint = AnsuColors.Error)
+            Icon(Icons.Filled.Delete, contentDescription = tx(R.string.ui_set_e2131ba4), tint = AnsuColors.Error)
         }
     }
 }

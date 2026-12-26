@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.BouncyIconButton
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
@@ -72,7 +74,7 @@ internal fun EpisodesPanel(
     }
 
     PlayerSidePanelFrame(
-        title = "Episodes",
+        title = tx(R.string.ui_b_326),
         progress = progress,
         onClose = onClose,
         modifier = modifier,
@@ -81,7 +83,7 @@ internal fun EpisodesPanel(
             BouncyIconButton(onClick = { onGridChange(!grid) }) {
                 Icon(
                     imageVector = if (grid) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView,
-                    contentDescription = if (grid) "Show as list" else "Show as grid",
+                    contentDescription = if (grid) tx(R.string.ui_b_496) else tx(R.string.ui_b_497),
                     tint = Color.White,
                     modifier = Modifier.size(22.dp),
                 )
@@ -90,7 +92,7 @@ internal fun EpisodesPanel(
     ) {
         if (episodes.isEmpty()) {
             Text(
-                "No other episodes available.",
+                tx(R.string.ui_b_492),
                 color = Color.White.copy(alpha = 0.6f),
                 fontSize = 13.sp,
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),

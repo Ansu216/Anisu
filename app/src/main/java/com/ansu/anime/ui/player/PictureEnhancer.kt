@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.content.Context
 import android.opengl.GLES20
 import androidx.compose.foundation.border
@@ -37,10 +39,10 @@ private val NEUTRAL = listOf(0f, 0f, 1f, 1f)
 private val RANGES = listOf(0f..1f, 0f..1f, 0.5f..1.8f, 0.5f..1.8f)
 private val LABELS = listOf("Sharpen", "Clarity", "Color", "Contrast")
 private val PRESETS = listOf(
-    "Off" to NEUTRAL,
-    "Crisp Lines" to listOf(0.6f, 0.25f, 1.05f, 1.08f),
+    tx(R.string.ui_b_438) to NEUTRAL,
+    tx(R.string.ui_b_470) to listOf(0.6f, 0.25f, 1.05f, 1.08f),
     "Vivid" to listOf(0.25f, 0.3f, 1.3f, 1.12f),
-    "Deep Black" to listOf(0.2f, 0.2f, 1.1f, 1.28f),
+    tx(R.string.ui_b_471) to listOf(0.2f, 0.2f, 1.1f, 1.28f),
 )
 
 /** Shared by the panel and the shader (which reads it on the GL thread). */
@@ -211,7 +213,7 @@ internal fun EnhancePanel(
 ) {
     val context = LocalContext.current
     val values = Enhancer.values
-    PlayerSidePanelFrame(title = "Enhance picture", progress = progress, onClose = onClose, modifier = modifier, sheet = sheet) {
+    PlayerSidePanelFrame(title = tx(R.string.ui_b_465), progress = progress, onClose = onClose, modifier = modifier, sheet = sheet) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -225,20 +227,20 @@ internal fun EnhancePanel(
                     PanelChip(text = name, selected = values == preset, onClick = { Enhancer.values = preset; Enhancer.save(context) })
                 }
             }
-            val models = remember { listOf(1 to "AI Fast", 2 to "AI Quality").filter { Anime4k.load(context, it.first) != null } }
+            val models = remember { listOf(1 to tx(R.string.ui_b_472), 2 to tx(R.string.ui_b_473)).filter { Anime4k.load(context, it.first) != null } }
             if (models.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (listOf(0 to "AI Off") + models).forEach { (mode, name) ->
+                    (listOf(0 to tx(R.string.ui_b_474)) + models).forEach { (mode, name) ->
                         PanelChip(text = name, selected = Enhancer.ai == mode, onClick = { Enhancer.ai = mode; Enhancer.save(context) })
                     }
                 }
             }
             PanelChip(
-                text = if (Enhancer.upscale) "Upscaling: On" else "Upscaling: Off",
+                text = if (Enhancer.upscale) tx(R.string.ui_b_475) else tx(R.string.ui_b_476),
                 selected = Enhancer.upscale,
                 onClick = { Enhancer.upscale = !Enhancer.upscale; Enhancer.save(context) },
             )
-            Text("Uses more battery. Turn it off if the video stutters.", color = PanelMuted, fontSize = 12.sp)
+            Text(tx(R.string.ui_b_477), color = PanelMuted, fontSize = 12.sp)
             LABELS.forEachIndexed { i, label ->
                 PanelCard {
                     Row {
@@ -270,7 +272,7 @@ internal fun EnhancePanel(
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Hold to compare", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(tx(R.string.ui_b_478), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

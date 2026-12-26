@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -721,7 +723,7 @@ class PlayerViewModel(
                 val list = _uiState.value.sources
                 val next = nextAfter(list, currentIndexIn(list))
                 if (next != null) { userPicked = false; selectSource(next) }
-                else _uiState.value = _uiState.value.copy(error = "Playback failed (${error.errorCodeName})")
+                else _uiState.value = _uiState.value.copy(error = tx(R.string.ui_b_538, error.errorCodeName))
             }
         })
         loadSources()
@@ -769,8 +771,8 @@ class PlayerViewModel(
         val anime = _uiState.value.anime
         val episode = _uiState.value.episode
         if (anime == null || episode == null) {
-            _uiState.value = _uiState.value.copy(isLoadingSources = false, error = "Nothing to play")
-            diagnostics?.log(LogCategory.PLAYBACK, "Nothing to play")
+            _uiState.value = _uiState.value.copy(isLoadingSources = false, error = tx(R.string.ui_b_539))
+            diagnostics?.log(LogCategory.PLAYBACK, tx(R.string.ui_b_539))
             return
         }
 
@@ -968,7 +970,7 @@ class PlayerViewModel(
                 }
             }
             if (collected.isEmpty()) {
-                _uiState.value = _uiState.value.copy(isLoadingSources = false, error = "No playable sources found")
+                _uiState.value = _uiState.value.copy(isLoadingSources = false, error = tx(R.string.ui_b_544))
                 diagnostics?.log(LogCategory.PLAYBACK, "No playable sources found for ${anime.title} E${episode.episodeNumber}")
             } else {
                 diagnostics?.log(LogCategory.PLAYBACK, "${collected.size} source(s) found for ${anime.title}")
@@ -988,7 +990,7 @@ class PlayerViewModel(
         loadJob = viewModelScope.launch {
             val item = repository.offlineMediaItem(downloadId)
             if (item == null) {
-                _uiState.value = _uiState.value.copy(isLoadingSources = false, error = "This download could not be found")
+                _uiState.value = _uiState.value.copy(isLoadingSources = false, error = tx(R.string.ui_b_545))
                 return@launch
             }
             diagnostics?.log(LogCategory.PLAYBACK, "Playing download for ${anime.title} E${episode.episodeNumber}")
@@ -996,8 +998,8 @@ class PlayerViewModel(
             startPositionMs = savedPositionMs(anime, episode)
             val startMs = if (startPositionMs > 0L) startPositionMs else C.TIME_UNSET
             startPositionMs = 0L
-            val label = repository.entryFor(downloadId)?.sourceLabel.orEmpty().ifBlank { "Downloaded" }
-            val offline = PlayableSource(label = "Downloaded · $label", url = item.localConfiguration?.uri?.toString().orEmpty())
+            val label = repository.entryFor(downloadId)?.sourceLabel.orEmpty().ifBlank { tx(R.string.ui_b_179) }
+            val offline = PlayableSource(label = tx(R.string.ui_b_546, label), url = item.localConfiguration?.uri?.toString().orEmpty())
             _uiState.value = _uiState.value.copy(isLoadingSources = false, sources = listOf(offline), selectedSource = offline, error = null)
             val factory = DefaultMediaSourceFactory(repository.offlineDataSourceFactory)
             val subtitleList = item.localConfiguration?.subtitleConfigurations.orEmpty()
@@ -1272,7 +1274,7 @@ class PlayerViewModel(
             else {
                 awaitingPick = false
                 player.stop()
-                _uiState.value = _uiState.value.copy(isStarting = false, isBuffering = false, error = "Could not open '${source.label}'. Pick another source.")
+                _uiState.value = _uiState.value.copy(isStarting = false, isBuffering = false, error = tx(R.string.ui_b_547, source.label))
             }
             return null
         }
@@ -1389,7 +1391,7 @@ class PlayerViewModel(
             val request = okhttp3.Request.Builder()
                 .url(url)
                 .apply { headers.forEach { (name, value) -> header(name, value) } }
-                .header("Range", "bytes=0-1023")
+                .header(tx(R.string.ui_b_627), "bytes=0-1023")
                 .build()
             probeClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@use null
@@ -1574,10 +1576,10 @@ class PlayerViewModel(
                     ?.takeIf { it.isNotBlank() && it != "und" }
                     ?.let { code -> java.util.Locale.forLanguageTag(code).displayLanguage.ifBlank { code } }
                 val label = listOfNotNull(format.label, language).distinct().joinToString(" · ")
-                    .ifBlank { "Track ${out.size + 1}" }
+                    .ifBlank { tx(R.string.ui_b_548, out.size + 1) }
                 val channels = when (format.channelCount) {
-                    1 -> "Mono"
-                    2 -> "Stereo"
+                    1 -> tx(R.string.ui_b_549)
+                    2 -> tx(R.string.ui_b_550)
                     6 -> "5.1"
                     8 -> "7.1"
                     else -> null
@@ -1732,7 +1734,7 @@ class PlayerViewModel(
             val request = okhttp3.Request.Builder()
                 .url(source.url)
                 .apply { source.headers.forEach { (name, value) -> header(name, value) } }
-                .header("Range", "bytes=0-0")
+                .header(tx(R.string.ui_b_627), "bytes=0-0")
                 .build()
             val started = System.nanoTime()
             probeClient.newCall(request).execute().use { response ->

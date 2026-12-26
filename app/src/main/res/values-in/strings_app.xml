@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_b_5" formatted="false">Batal</string>
+    <string name="ui_b_35" formatted="false">Kembali</string>
+    <string name="ui_b_141" formatted="false">Tutup</string>
+    <string name="ui_b_42" formatted="false">Coba lagi</string>
+    <string name="ui_b_189" formatted="false">Unduh</string>
+    <string name="ui_b_2" formatted="false">Mengunduh</string>
+    <string name="ui_b_179" formatted="false">Diunduh</string>
+    <string name="ui_b_343" formatted="false">Hapus</string>
+    <string name="ui_b_316" formatted="false">Simpan</string>
+    <string name="ui_b_413" formatted="false">Setelan</string>
+    <string name="ui_b_436" formatted="false">Subtitle</string>
+    <string name="ui_b_534" formatted="false">Audio</string>
+    <string name="ui_b_326" formatted="false">Episode</string>
+    <string name="ui_b_187" formatted="false">Bahasa</string>
+    <string name="ui_b_219" formatted="false">Perbarui</string>
+    <string name="ui_b_385" formatted="false">Pasang</string>
+    <string name="ui_b_363" formatted="false">Terpasang</string>
+    <string name="ui_b_362" formatted="false">Tersedia</string>
+    <string name="ui_b_208" formatted="false">Atur ulang</string>
+    <string name="ui_b_204" formatted="false">Bersihkan</string>
+    <string name="ui_b_611" formatted="false">Riwayat pencarian</string>
+    <string name="ui_b_606" formatted="false">Filter</string>
+    <string name="ui_b_591" formatted="false">Genre</string>
+    <string name="ui_b_608" formatted="false">Hasil</string>
+    <string name="ui_b_332" formatted="false">Bagikan</string>
+    <string name="ui_b_203" formatted="false">Notifikasi</string>
+    <string name="ui_b_280" formatted="false">Komentar</string>
+    <string name="ui_b_289" formatted="false">Balas</string>
+    <string name="ui_b_299" formatted="false">Kirim</string>
+    <string name="ui_b_441" formatted="false">Putar</string>
+    <string name="ui_b_440" formatted="false">Jeda</string>
+    <string name="ui_b_422" formatted="false">Sinkronkan</string>
+    <string name="ui_b_106" formatted="false">Cadangan</string>
+    <string name="ui_b_120" formatted="false">Pulihkan</string>
+    <string name="ui_b_392" formatted="false">Semua</string>
+    <string name="ui_b_438" formatted="false">Mati</string>
+    <string name="ui_b_142" formatted="false">Selesai</string>
+    <string name="ui_b_16" formatted="false">Lanjutkan Menonton</string>
+    <string name="ui_b_17" formatted="false">Tontonan Berikutnya</string>
+    <string name="ui_b_398" formatted="false">Anime Baru</string>
+    <string name="ui_b_399" formatted="false">Film Baru</string>
+    <string name="ui_b_553" formatted="false">Jadwal</string>
+    <string name="ui_b_336" formatted="false">Trailer</string>
+    <string name="ui_b_325" formatted="false">Film</string>
+    <string name="ui_b_329" formatted="false">Film</string>
+    <string name="ui_b_324" formatted="false">Hapus</string>
+    <string name="ui_b_256" formatted="false">Beri tahu saya</string>
+    <string name="ui_b_254" formatted="false">Selengkapnya</string>
+    <string name="ui_b_253" formatted="false">Ciutkan</string>
+    <string name="ui_b_330" formatted="false">Favorit</string>
+    <string name="ui_b_180" formatted="false">Unduh episode</string>
+    <string name="ui_b_344" formatted="false">Unduhan Anda</string>
+    <string name="ui_b_597" formatted="false">Tidak ada hasil</string>
+    <string name="ui_b_129" formatted="false">Coba lagi</string>
+    <string name="ui_b_483" formatted="false">Lewati outro</string>
+    <string name="ui_b_493" formatted="false">Kecepatan putar</string>
+    <string name="ui_b_467" formatted="false">Episode berikutnya</string>
+    <string name="ui_b_466" formatted="false">Episode sebelumnya</string>
+    <string name="ui_b_462" formatted="false">Kunci kontrol</string>
+    <string name="ui_b_607" formatted="false">Sedang tren</string>
+    <string name="ui_b_231" formatted="false">Kontributor</string>
+    <string name="ui_b_495" formatted="false">Dipilih</string>
+    <string name="ui_b_7" formatted="false">Unduhan selesai</string>
+    <string name="ui_b_9" formatted="false">Unduhan gagal</string>
+    <string name="ui_b_237" formatted="false">Sudah diunduh</string>
+    <string name="ui_b_239" formatted="false">Unduhan dimulai</string>
+    <string name="ui_b_241" formatted="false">Belum ada episode</string>
+    <string name="ui_b_248" formatted="false">Ditandai ditonton</string>
+    <string name="ui_b_287" formatted="false">Belum ada komentar. Jadilah yang pertama.</string>
+    <string name="ui_b_286" formatted="false">Gagal memuat komentar.</string>
+    <string name="ui_b_298" formatted="false">Tulis komentar…</string>
+    <string name="ui_b_288" formatted="false">Muat komentar lain</string>
+    <string name="ui_b_312" formatted="false">Beri rating</string>
+    <string name="ui_b_544" formatted="false">Tidak ada sumber yang bisa diputar</string>
+    <string name="ui_b_507" formatted="false">Pemutaran gagal</string>
+    <string name="ui_b_508" formatted="false">Pilih stream lain</string>
+    <string name="ui_b_354" formatted="false">Mencari stream terbaik…</string>
+    <string name="ui_b_130" formatted="false">Anda sedang offline</string>
+    <string name="ui_b_132" formatted="false">AniList sedang down</string>
+    <string name="ui_b_596" formatted="false">Gagal memuat hasil</string>
+    <string name="ui_b_348" formatted="false">Belum ada unduhan. Buka acara lalu ketuk ikon unduh di samping episode.</string>
+    <string name="ui_b_342" formatted="false">Hapus unduhan?</string>
+    <string name="ui_b_215" formatted="false">Pembaruan tersedia</string>
+    <string name="ui_b_518" formatted="false">Latar belakang</string>
+    <string name="ui_b_97" formatted="false">Hubungkan AniList</string>
+    <string name="ui_b_364" formatted="false">Tambah ekstensi</string>
+    <string name="ui_b_386" formatted="false">Belum ada sumber terpasang.</string>
+</resources>

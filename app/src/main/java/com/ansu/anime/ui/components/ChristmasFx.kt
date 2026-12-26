@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -52,16 +54,16 @@ val LocalChristmasFx = staticCompositionLocalOf<Set<String>> { emptySet() }
 /** The id and label of every Christmas animation, in the order Developer options lists them. */
 object ChristmasFx {
     val all: List<Triple<String, String, String>> = listOf(
-        Triple("startup", "Start-up snow", "The Santa hat wobbles when it lands and snow falls over the logo."),
-        Triple("refresh", "Snowflake refresh", "Pull to refresh turns a snowflake as you pull and spins it while loading."),
-        Triple("tabbar", "Christmas navigation bar", "Sketched Christmas tab icons with icicles hanging under the bar."),
-        Triple("headerlights", "Header fairy lights", "A twinkling string of lights above each shelf title, like Trending Anime."),
-        Triple("frost", "Frosty edges", "Frost creeps in from the corners of Home and Search while they load."),
-        Triple("hero", "Details snow and icicles", "Snow drifts over the details banner and icicles hang under the title."),
-        Triple("player", "Player snow and gift chip", "Faint snow over the paused picture, and a gift on the Skip intro/outro chip."),
-        Triple("gift", "Download gift", "The episode download button fills a gift with red as it downloads and pops the lid when saved."),
-        Triple("sleigh", "Sleigh Easter egg", "Three quick taps on the logo in About send Santa's sleigh across the screen."),
-        Triple("countdown", "Christmas countdown", "A chip on Home counts the days to Christmas, with confetti on the day."),
+        Triple("startup", tx(R.string.ui_b_143), tx(R.string.ui_b_144)),
+        Triple("refresh", tx(R.string.ui_b_145), tx(R.string.ui_b_146)),
+        Triple("tabbar", tx(R.string.ui_b_147), tx(R.string.ui_b_148)),
+        Triple("headerlights", tx(R.string.ui_b_149), tx(R.string.ui_b_150)),
+        Triple("frost", tx(R.string.ui_b_151), tx(R.string.ui_b_152)),
+        Triple("hero", tx(R.string.ui_b_153), tx(R.string.ui_b_154)),
+        Triple("player", tx(R.string.ui_b_155), tx(R.string.ui_b_156)),
+        Triple("gift", tx(R.string.ui_b_157), tx(R.string.ui_b_158)),
+        Triple("sleigh", tx(R.string.ui_b_159), tx(R.string.ui_b_160)),
+        Triple("countdown", tx(R.string.ui_b_161), tx(R.string.ui_b_162)),
     )
 }
 
@@ -181,7 +183,7 @@ fun ChristmasProgress(
     color: Color = AnsuColors.Accent,
     strokeWidth: Dp = 4.dp,
 ) {
-    CircularProgressIndicator(modifier = modifier, color = color, strokeWidth = strokeWidth)
+    SakuraSpinner(modifier = modifier, color = color)
 }
 
 // ---------------------------------------------------------------- 4. Snowy tab bar
@@ -413,8 +415,8 @@ fun ChristmasCountdownChip(modifier: Modifier = Modifier) {
     if (today.monthValue != 12 || today.dayOfMonth > 25) return
     val days = (25 - today.dayOfMonth)
     val label = when (days) {
-        0 -> "Merry Christmas!"
-        1 -> "1 day to Christmas"
+        0 -> tx(R.string.ui_b_163)
+        1 -> tx(R.string.ui_b_164)
         else -> "$days days to Christmas"
     }
     val burst = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (days == 0) 0f else 1f) }

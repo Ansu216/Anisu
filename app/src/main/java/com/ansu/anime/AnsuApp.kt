@@ -1,5 +1,6 @@
 package com.ansu.anime
 
+import com.ansu.anime.ui.tv.isTv
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
@@ -33,12 +34,32 @@ class AnsuApp : Application(), ImageLoaderFactory {
 
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(com.ansu.anime.data.prefs.LanguagePrefs.wrap(base))
+        com.ansu.anime.core.util.AppStrings.res = baseContext.resources
+    }
+
+    /** A TV listens for its paired phone; a phone syncs each time Anisu is opened or left. */
+    private fun linkDevices() {
+        if (isTv()) {
+            com.ansu.anime.ui.tv.DeviceLink.startServer(this, container)
+            return
+        }
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            private fun sync() = com.ansu.anime.ui.tv.DeviceLink.sync(this@AnsuApp, container)
+            override fun onActivityStarted(activity: android.app.Activity) = sync()
+            override fun onActivityStopped(activity: android.app.Activity) = sync()
+            override fun onActivityCreated(activity: android.app.Activity, state: android.os.Bundle?) = Unit
+            override fun onActivityResumed(activity: android.app.Activity) = Unit
+            override fun onActivityPaused(activity: android.app.Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: android.app.Activity, state: android.os.Bundle) = Unit
+            override fun onActivityDestroyed(activity: android.app.Activity) = Unit
+        })
     }
 
     override fun onCreate() {
         super.onCreate()
         com.ansu.anime.ui.components.GlassTuning.load(this)
         container = AppContainer(this)
+        linkDevices()
         // Scheduling touches WorkManager (which initializes on first use) and the disk, so it must not run before
         // the first frame. It starts a few milliseconds later and changes nothing the person can see.
         val notificationsOn = container.notificationPrefs.enabled.value

@@ -186,6 +186,7 @@ fun Modifier.hoverLift(): Modifier {
             hovered.value -> 1.05f
             else -> 1f
         },
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 900f),
         label = "hoverLift",
     )
     return this.onFocusChanged { focused.value = it.hasFocus }

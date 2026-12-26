@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -62,7 +64,7 @@ fun ErrorGlassCard(
     message: String,
     modifier: Modifier = Modifier,
     details: String? = null,
-    retryLabel: String = "Try again",
+    retryLabel: String = tx(R.string.ui_b_129),
     onRetry: (() -> Unit)? = null,
     retryEnabled: Boolean = true,
     onDismiss: (() -> Unit)? = null,
@@ -203,7 +205,7 @@ fun ErrorGlassCard(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = "Dismiss",
+                        contentDescription = tx(R.string.ui_b_190),
                         tint = AnsuColors.TextTertiary,
                         modifier = Modifier.size(18.dp),
                     )

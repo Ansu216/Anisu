@@ -1,5 +1,16 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.ui.tv.isTv
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.outlined.Settings
@@ -175,10 +186,28 @@ fun TabletNavRail(
         }
     }
 
+    // TV: the rail opens to show labels while the remote is inside it, floating over the page.
+    val tv = remember { context.isTv() }
+    var expanded by remember { mutableStateOf(false) }
+    val railWidth by animateDpAsState(
+        targetValue = if (expanded) 260.dp else TabletRailWidth,
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+        label = "railWidth",
+    )
+    val page = AnsuColors.Background
+    // Solid at the screen edge, melting into the page, like the header's fade.
+    val fade = arrayOf(
+        0f to page.copy(alpha = 0.95f),
+        0.45f to page.copy(alpha = 0.80f),
+        0.75f to page.copy(alpha = 0.40f),
+        1f to page.copy(alpha = 0f),
+    )
+
     Column(
         modifier = modifier
             .fillMaxHeight()
-            .width(TabletRailWidth)
+            .width(railWidth)
+            .onFocusChanged { expanded = tv && it.hasFocus }
             // The drag sits outside the moving layer: a drag on a node that moves with the finger would stutter.
             .draggable(
                 state = dragState,
@@ -197,15 +226,21 @@ fun TabletNavRail(
                 },
             )
             .graphicsLayer { translationX = outwardSign * railPx * motion.value }
-            .background(AnsuColors.Background.copy(alpha = 0.92f))
+            .background(
+                Brush.horizontalGradient(
+                    colorStops = if (right) fade.map { (1f - it.first) to it.second }.reversed().toTypedArray() else fade,
+                ),
+            )
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        // Keeps the icons in the same spot near the screen edge while the rail widens.
+        horizontalAlignment = if (right) Alignment.End else Alignment.Start,
     ) {
         // App logo on top, in its own rounded box.
         Box(
             modifier = Modifier
+                .padding(horizontal = 20.dp)
                 .size(48.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .border(1.dp, AnsuColors.StrokeGlass, RoundedCornerShape(14.dp))
@@ -225,13 +260,14 @@ fun TabletNavRail(
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Column(
                 modifier = Modifier
+                    .padding(horizontal = 14.dp)
                     .clip(RoundedCornerShape(28.dp))
                     .border(1.dp, AnsuColors.StrokeGlass, RoundedCornerShape(28.dp))
                     .background(AnsuColors.BackgroundElevated.copy(alpha = 0.6f))
                     .let { if (snowy) it.navBarIcicles(1f) else it }
                     .padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.Start,
             ) {
                 railItems.forEachIndexed { index, item ->
                     RailButton(
@@ -242,6 +278,7 @@ fun TabletNavRail(
                         motion = item.motion,
                         label = androidx.compose.ui.res.stringResource(item.label),
                         selected = currentRoute == item.route,
+                        expanded = expanded,
                         onClick = { pendingRoute.value = item.route },
                     )
                 }
@@ -250,6 +287,8 @@ fun TabletNavRail(
 
         // Settings at the bottom.
         RailButton(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            expanded = expanded,
             icon = Icons.Filled.Settings,
             outlined = Icons.Outlined.Settings,
             motion = IconMotion.Spin,
@@ -269,7 +308,11 @@ private fun RailButton(
     selected: Boolean,
     onClick: () -> Unit,
     christmasIndex: Int? = null,
+    expanded: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val focusIndication = if (remember { context.isTv() }) LocalIndication.current else null
     val tapMotion = rememberIconMotion(motion)
     val tapScope = rememberCoroutineScope()
     val container by animateColorAsState(
@@ -277,14 +320,15 @@ private fun RailButton(
         label = "railSelected",
     )
     val tint = if (selected) AnsuColors.OnAccent else AnsuColors.TextSecondary
-    Box(
-        modifier = Modifier
-            .size(48.dp)
+    Row(
+        modifier = modifier
+            .height(48.dp)
+            .widthIn(min = 48.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(container)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
+                indication = focusIndication,
                 role = Role.Tab,
                 onClick = {
                     // Settings (never "selected") plays its turn on tap; the tabs play theirs on becoming selected.
@@ -292,8 +336,9 @@ private fun RailButton(
                     onClick()
                 },
             ),
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         if (christmasIndex != null) {
             ChristmasNavIcon(christmasIndex, tint, label, Modifier.size(28.dp).iconMotion(tapMotion))
         } else DynamicNavIcon(
@@ -305,5 +350,15 @@ private fun RailButton(
             tint = tint,
             modifier = Modifier.size(24.dp).iconMotion(tapMotion),
         )
+            }
+        AnimatedVisibility(visible = expanded) {
+            Text(
+                text = label,
+                color = tint,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.width(148.dp).padding(start = 6.dp),
+            )
+        }
     }
 }

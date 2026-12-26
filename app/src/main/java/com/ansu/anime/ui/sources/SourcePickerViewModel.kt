@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.sources
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ansu.anime.anilist.AniListRepository
@@ -109,7 +111,7 @@ class SourcePickerViewModel(
         val anime = _state.value.anime
         val episode = _state.value.episode
         if (anime == null || episode == null) {
-            _state.value = _state.value.copy(isLoading = false, error = "Nothing to play")
+            _state.value = _state.value.copy(isLoading = false, error = tx(R.string.ui_b_539))
             return
         }
         job?.cancel()
@@ -141,14 +143,14 @@ class SourcePickerViewModel(
             } catch (e: Throwable) {
                 diagnostics.log(LogCategory.PLAYBACK, "Source picker failed: ${e::class.simpleName}: ${e.message}", e)
                 if (collected.isEmpty()) {
-                    _state.value = _state.value.copy(isLoading = false, error = e.message ?: "Failed to load sources")
+                    _state.value = _state.value.copy(isLoading = false, error = e.message ?: tx(R.string.ui_b_626))
                     return@launch
                 }
             }
             if (collected.isNotEmpty()) PickerCache.put(key, collected.toList())
             _state.value = _state.value.copy(
                 isLoading = false,
-                error = if (collected.isEmpty()) "No playable sources found" else null,
+                error = if (collected.isEmpty()) tx(R.string.ui_b_544) else null,
             )
         }
     }

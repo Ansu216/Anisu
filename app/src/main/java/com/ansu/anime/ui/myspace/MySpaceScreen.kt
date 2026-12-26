@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.myspace
 
+import com.ansu.anime.core.util.tx
 import com.ansu.anime.ui.components.ListSkeleton
 import com.ansu.anime.ui.components.ChristmasProgress
 import com.ansu.anime.ui.components.christmasCard
@@ -212,11 +213,11 @@ fun MySpaceScreen(
                 val result = container.librarySyncRepository.syncToAniList()
                 isSyncing = false
                 val message = when {
-                    result == null -> "Sign in to AniList to sync"
-                    result.checked == 0 -> "Nothing saved on this device to sync"
-                    result.failed > 0 -> "Synced ${result.changed} item(s), ${result.failed} failed"
-                    result.changed == 0 -> "Already up to date with AniList"
-                    else -> "Synced ${result.changed} item(s) to AniList"
+                    result == null -> tx(R.string.ui_b_406)
+                    result.checked == 0 -> tx(R.string.ui_b_407)
+                    result.failed > 0 -> tx(R.string.ui_b_408, result.changed, result.failed)
+                    result.changed == 0 -> tx(R.string.ui_b_409)
+                    else -> tx(R.string.ui_b_410, result.changed)
                 }
                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 if (result != null && result.changed > 0) reloadKey++
@@ -286,7 +287,7 @@ fun MySpaceScreen(
                     }
                     shown.isEmpty() -> item(key = "empty", contentType = "message") {
                         CenteredMessage(
-                            if (isLoggedIn) "Nothing in ${selected.label} yet."
+                            if (isLoggedIn) tx(R.string.ui_b_411, selected.label)
                             else "Nothing in ${selected.label} yet. Open any anime and use the heart or bookmark button to save it on this device.",
                         )
                     }
@@ -326,13 +327,13 @@ private fun MySpaceHeader(
         val shortcuts = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp)
         if (sideBySide) {
             Row(modifier = shortcuts, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Settings, label = "Settings", onClick = onSettings) }
-                Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Download, label = "Your downloads", onClick = onDownloads) }
+                Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Settings, label = tx(R.string.ui_b_413), onClick = onSettings) }
+                Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Download, label = tx(R.string.ui_b_344), onClick = onDownloads) }
             }
         } else {
             Column(modifier = shortcuts, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ShortcutBox(icon = Icons.Filled.Settings, label = "Settings", onClick = onSettings)
-                ShortcutBox(icon = Icons.Filled.Download, label = "Your downloads", onClick = onDownloads)
+                ShortcutBox(icon = Icons.Filled.Settings, label = tx(R.string.ui_b_413), onClick = onSettings)
+                ShortcutBox(icon = Icons.Filled.Download, label = tx(R.string.ui_b_344), onClick = onDownloads)
             }
         }
 
@@ -343,13 +344,13 @@ private fun MySpaceHeader(
         ) {
             // "My [AniList logo] List", as in the sketch.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = "My", style = MaterialTheme.typography.titleMedium, color = AnsuColors.TextPrimary)
+                Text(text = tx(R.string.ui_b_414), style = MaterialTheme.typography.titleMedium, color = AnsuColors.TextPrimary)
                 Image(
                     painter = painterResource(R.drawable.ic_anilist),
                     contentDescription = "AniList",
                     modifier = Modifier.size(22.dp).clip(RoundedCornerShape(5.dp)),
                 )
-                Text(text = "List", style = MaterialTheme.typography.titleMedium, color = AnsuColors.TextPrimary)
+                Text(text = tx(R.string.ui_b_415), style = MaterialTheme.typography.titleMedium, color = AnsuColors.TextPrimary)
             }
             // Only meaningful with an account: uploads what is saved on this device to AniList.
             if (isLoggedIn) {
@@ -402,9 +403,9 @@ private fun ProfileBanner(name: String?, avatarUrl: String?, bannerUrl: String?,
                 contentAlignment = Alignment.Center,
             ) {
                 if (avatarUrl != null) {
-                    AsyncImage(model = avatarUrl, contentDescription = "Profile picture", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    AsyncImage(model = avatarUrl, contentDescription = tx(R.string.ui_b_416), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
-                    Icon(Icons.Filled.Person, contentDescription = "Profile", tint = AnsuColors.TextTertiary, modifier = Modifier.size(44.dp))
+                    Icon(Icons.Filled.Person, contentDescription = tx(R.string.ui_b_417), tint = AnsuColors.TextTertiary, modifier = Modifier.size(44.dp))
                 }
             }
             Column(modifier = Modifier.padding(start = 16.dp).weight(1f)) {
@@ -417,7 +418,7 @@ private fun ProfileBanner(name: String?, avatarUrl: String?, bannerUrl: String?,
                 )
                 // AniList's public API does not expose the account email, so show connection state instead.
                 Text(
-                    text = if (isLoggedIn) "AniList connected" else "Saved on this device",
+                    text = if (isLoggedIn) tx(R.string.ui_b_418) else tx(R.string.ui_b_419),
                     style = MaterialTheme.typography.bodyMedium,
                     color = AnsuColors.TextSecondary,
                 )
@@ -428,7 +429,7 @@ private fun ProfileBanner(name: String?, avatarUrl: String?, bannerUrl: String?,
                     colors = ButtonDefaults.buttonColors(containerColor = AnsuColors.Accent, contentColor = AnsuColors.OnAccent),
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier.pressBounce(),
-                ) { Text("Connect", fontWeight = FontWeight.Bold) }
+                ) { Text(tx(R.string.ui_b_420), fontWeight = FontWeight.Bold) }
             }
         }
     }
@@ -500,7 +501,7 @@ private fun SyncButton(syncing: Boolean, onClick: () -> Unit) {
             } else {
                 Icon(Icons.Filled.Sync, contentDescription = null, tint = AnsuColors.TextPrimary, modifier = Modifier.size(16.dp))
             }
-            Text(if (syncing) "Syncing" else "Sync", color = AnsuColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(if (syncing) tx(R.string.ui_b_421) else tx(R.string.ui_b_422), color = AnsuColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -583,7 +584,7 @@ private fun ListItemRow(media: AniListMedia, onDetails: () -> Unit) {
                 )
                 // Episodes, type and year, as in the Search list.
                 val details = listOfNotNull(
-                    media.episodes?.takeIf { it > 0 }?.let { if (it == 1) "1 episode" else "$it episodes" },
+                    media.episodes?.takeIf { it > 0 }?.let { if (it == 1) tx(R.string.ui_b_173) else "$it episodes" },
                     formatLabel(media.format),
                     media.year?.toString(),
                 ).joinToString(" • ")
@@ -622,7 +623,7 @@ private fun WatchProgress(watched: Int, total: Int?, airedSoFar: Int?) {
     val denominator = known ?: airedSoFar?.takeIf { it > 0 }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
-            text = if (known != null) "$watched/$known" else "Ep $watched",
+            text = if (known != null) "$watched/$known" else tx(R.string.ui_b_423, watched),
             color = AnsuColors.TextSecondary,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,

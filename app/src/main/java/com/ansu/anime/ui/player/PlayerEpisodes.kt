@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.player
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import com.ansu.anime.ui.components.GlassModalBottomSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -112,7 +114,7 @@ fun EpisodeRow(
             if (current) {
                 Icon(
                     Icons.Rounded.PlayArrow,
-                    contentDescription = "Now playing",
+                    contentDescription = tx(R.string.ui_b_490),
                     tint = Color.White,
                     modifier = Modifier.align(Alignment.Center).size(32.dp),
                 )
@@ -120,7 +122,7 @@ fun EpisodeRow(
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                episode.name.ifBlank { "Episode $number" },
+                episode.name.ifBlank { tx(R.string.ui_b_322, number) },
                 color = Color.White,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -160,17 +162,17 @@ fun EpisodeInfoPane(
         val show = state.anime ?: return
         when (keyOf(episode)?.let { statuses[it] }?.phase) {
             com.ansu.anime.data.download.DownloadPhase.Completed ->
-                android.widget.Toast.makeText(context, "Already downloaded", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, tx(R.string.ui_b_237), android.widget.Toast.LENGTH_SHORT).show()
             com.ansu.anime.data.download.DownloadPhase.Preparing,
             com.ansu.anime.data.download.DownloadPhase.Queued,
             com.ansu.anime.data.download.DownloadPhase.Downloading ->
-                android.widget.Toast.makeText(context, "Already downloading", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, tx(R.string.ui_b_238), android.widget.Toast.LENGTH_SHORT).show()
             else ->
                 if (playerPrefs.downloadQuality.value == com.ansu.anime.data.prefs.PlayerPrefs.DOWNLOAD_QUALITY_ASK) {
                     downloadDialogFor = episode
                 } else {
                     downloads.enqueue(show, episode)
-                    android.widget.Toast.makeText(context, "Download started", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, tx(R.string.ui_b_239), android.widget.Toast.LENGTH_SHORT).show()
                 }
         }
     }
@@ -184,7 +186,7 @@ fun EpisodeInfoPane(
                 downloadDialogFor = null
                 state.anime?.let { show ->
                     downloads.enqueue(show, episode, quality = quality, language = language)
-                    android.widget.Toast.makeText(context, "Download started", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, tx(R.string.ui_b_239), android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
         )
@@ -233,7 +235,7 @@ fun EpisodeInfoPane(
                         modifier = Modifier.padding(top = 8.dp),
                     )
                     Text(
-                        if (descriptionExpanded) "Less" else "More",
+                        if (descriptionExpanded) tx(R.string.ui_b_308) else tx(R.string.ui_b_309),
                         color = AnsuColors.Accent,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -269,7 +271,7 @@ fun EpisodeInfoPane(
                 }
                 if (episodes.isNotEmpty()) {
                     Text(
-                        "More episodes",
+                        tx(R.string.ui_b_491),
                         color = Color.White,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
@@ -308,13 +310,13 @@ fun EpisodeListSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Text(
-            "Episodes",
+            tx(R.string.ui_b_326),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
         if (episodes.isEmpty()) {
             Text(
-                "No other episodes available.",
+                tx(R.string.ui_b_492),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
             )
@@ -357,16 +359,16 @@ fun SettingsMenuSheet(
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             Text(
-                "Player settings",
+                tx(R.string.ui_b_488),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
-            SheetRow("Subtitles", onClick = { onDismiss(); actions.onSubs() })
-            SheetRow("Audio", onClick = { onDismiss(); actions.onAudio() })
+            SheetRow(tx(R.string.ui_b_436), onClick = { onDismiss(); actions.onSubs() })
+            SheetRow(tx(R.string.ui_b_534), onClick = { onDismiss(); actions.onAudio() })
             SheetRow("Sources", onClick = { onDismiss(); actions.onSources() })
-            SheetRow("Playback speed", trailing = speedLabel, onClick = actions.onSpeed)
-            SheetRow("Video fit", trailing = fitLabel, onClick = actions.onFit)
-            SheetRow("Enhance picture", onClick = { onDismiss(); actions.onEnhance() })
+            SheetRow(tx(R.string.ui_b_493), trailing = speedLabel, onClick = actions.onSpeed)
+            SheetRow(tx(R.string.ui_b_494), trailing = fitLabel, onClick = actions.onFit)
+            SheetRow(tx(R.string.ui_b_465), onClick = { onDismiss(); actions.onEnhance() })
         }
     }
 }
@@ -382,6 +384,6 @@ private fun SheetRow(label: String, selected: Boolean = false, trailing: String?
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodyMedium)
-        if (selected) Icon(Icons.Rounded.Check, contentDescription = "Selected", modifier = Modifier.size(20.dp))
+        if (selected) Icon(Icons.Rounded.Check, contentDescription = tx(R.string.ui_b_495), modifier = Modifier.size(20.dp))
     }
 }

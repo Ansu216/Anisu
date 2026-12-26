@@ -2,6 +2,8 @@
 
 package com.ansu.anime.ui.appearance
 
+import com.ansu.anime.core.util.tx
+import com.ansu.anime.R
 import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,10 +64,10 @@ fun AppIconScreen(container: AppContainer, navController: NavHostController) {
         topBar = {
             FadingTopAppBar(
                 backdrop = topBackdrop,
-                title = { Text("App icon") },
+                title = { Text(tx(R.string.ui_set_effff60d)) },
                 navigationIcon = { if (!com.ansu.anime.ui.components.LocalHideBack.current)
                     BouncyIconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx(R.string.ui_set_0557fa92))
                     }
                 },
             )
@@ -81,11 +83,11 @@ fun AppIconScreen(container: AppContainer, navController: NavHostController) {
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            GlassGroupLabel("Choose an icon")
+            GlassGroupLabel(tx(R.string.ui_set_2b3950fd))
             GlassGroup {
                 GlassContentRow(
-                    title = "Home screen icon",
-                    description = "Changes the icon on your launcher. Your launcher may take a few seconds to redraw, or close the app once",
+                    title = tx(R.string.ui_set_cdbf9598),
+                    description = tx(R.string.ui_set_b2cf4bbd),
                     showDivider = false,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
@@ -112,11 +114,11 @@ fun AppIconScreen(container: AppContainer, navController: NavHostController) {
                 }
             }
 
-            GlassGroupLabel("Opening animation")
+            GlassGroupLabel(tx(R.string.ui_set_616b96f1))
             GlassGroup {
                 GlassRow(
-                    title = "Preview opening animation",
-                    description = "Each icon opens the app on its own background. This plays the one you picked",
+                    title = tx(R.string.ui_set_163fffd1),
+                    description = tx(R.string.ui_set_807f8e3a),
                     showDivider = false,
                     onClick = { previewing = true },
                 )
