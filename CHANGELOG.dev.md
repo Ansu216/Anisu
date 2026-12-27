@@ -20,6 +20,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- [APK] **Welcome card on Android TV.** The remote now stays on the card instead of scrolling the screen behind it. Not build-tested.
+- [APK] **Player panels on Android TV.** Closing a panel returns the remote to the button that opened it. Not build-tested.
+- [APK] **4K upscaling on Android TV.** The video layer is now requested at 4K on 4K screens, so the upscaled frame is no longer shrunk to 1080p. Not build-tested.
+- [APK] **Saved picture effects apply when the player opens.** They are now set before the first prepare. Not build-tested.
+
+### Changed
+
+- [APK] **Smoother TV animations.**
+  Cached TV detection, shine gradient, shapes and ripple strokes; fewer recompositions in the backdrop and pause screen. Not build-tested.
+- [APK] **Lighter phone animations.** Shimmer, spinner, header lights, refresh flake, frost and poster entrance redo less work per frame. Not build-tested.
+- [APK] **Less work during playback and at launch.** The player no longer recomposes as a whole on each position tick; rarely used services in `AppContainer` are created on first use. Not build-tested.
+
 ### Added
 
 - [APK] **AI upscaling (Anime4K) in the player.**

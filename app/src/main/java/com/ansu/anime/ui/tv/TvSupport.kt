@@ -40,6 +40,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
@@ -47,14 +49,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-fun Context.isTv(): Boolean {
+// Asked by every card as it scrolls in, and the answer cannot change while the app runs.
+@Volatile private var tvDevice: Boolean? = null
+
+fun Context.isTv(): Boolean = tvDevice ?: detectTv().also { tvDevice = it }
+
+private fun Context.detectTv(): Boolean {
     val uiMode = getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
     return uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
         packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
 }
 
+/** True on a television; used to leave out options that only make sense on a phone. */
+@Composable
+fun rememberIsTv(): Boolean {
+    val context = LocalContext.current
+    return remember { context.isTv() }
+}
+
 /** On a TV, draws a ring around whatever the remote has focused. Phones are left exactly as they were. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun ProvideTvFocus(content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -66,6 +80,7 @@ fun ProvideTvFocus(content: @Composable () -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
     CompositionLocalProvider(
         LocalIndication provides remember(accent) { FocusRing(accent) },
+        androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides TvGlide,
         // Material buttons bring their own ripple, so make its focus tint strong enough to see from a sofa.
         LocalRippleConfiguration provides RippleConfiguration(
             rippleAlpha = RippleAlpha(draggedAlpha = 0.16f, focusedAlpha = 0.4f, hoveredAlpha = 0.08f, pressedAlpha = 0.2f),
@@ -84,6 +99,11 @@ private class FocusRingNode(
 ) : Modifier.Node(), DrawModifierNode {
     // 0 = nothing, 1 = fully focused; a mouse or air-remote pointer hovering gets a softer version.
     private val level = Animatable(0f)
+    // One sweep of light across a poster each time it takes focus.
+    private val shine = Animatable(1f)
+    // Built once per size and slid across, instead of a new gradient on every frame.
+    private var shineBrush: androidx.compose.ui.graphics.Brush? = null
+    private var shineSize = Size.Zero
 
     override fun onAttach() {
         coroutineScope.launch {
@@ -97,6 +117,12 @@ private class FocusRingNode(
                     is HoverInteraction.Exit -> hovered = false
                     else -> return@collect
                 }
+                if (it is FocusInteraction.Focus) {
+                    launch {
+                        shine.snapTo(0f)
+                        shine.animateTo(1f, androidx.compose.animation.core.tween(700))
+                    }
+                }
                 val target = if (focused) 1f else if (hovered) 0.55f else 0f
                 // A new animation cancels the running one, so fast D-pad presses never queue up.
                 launch {
@@ -108,9 +134,31 @@ private class FocusRingNode(
 
     // Reading level here redraws every animation frame without recomposing anything.
     override fun ContentDrawScope.draw() {
-        drawContent()
         val p = level.value.coerceAtLeast(0f)
-        if (p <= 0.01f) return
+        if (p <= 0.01f) {
+            drawContent()
+            return
+        }
+        // Posters (tall items) lift; wide rows and buttons stay their size.
+        val poster = size.height > size.width * 1.2f
+        scale(if (poster) 1f + 0.06f * p else 1f) {
+            this@draw.drawContent()
+            if (poster && shine.value < 1f) {
+                val full = size
+                val brush = shineBrush.takeIf { shineSize == full }
+                    ?: androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
+                        start = Offset.Zero,
+                        end = Offset(full.width * 0.5f, full.height * 0.35f),
+                    ).also { shineBrush = it; shineSize = full }
+                val x = full.width * (shine.value * 2.4f - 0.7f)
+                translate(left = x) { drawRect(brush, topLeft = Offset(-x, 0f), size = full) }
+            }
+            ring(p)
+        }
+    }
+
+    private fun ContentDrawScope.ring(p: Float) {
         val alpha = p.coerceAtMost(1f)
         val stroke = 3.dp.toPx()
         // The ring starts slightly inside and settles onto the edge.
@@ -134,6 +182,15 @@ private class FocusRingNode(
         )
     }
 }
+
+/** Keeps the remote inside a card that sits over the app, until the card is closed. */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.tvTrapFocus(): Modifier = focusProperties { exit = { FocusRequester.Cancel } }.focusGroup()
+
+/** Stops the remote reaching what is behind such a card. */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.tvBlockFocus(blocked: Boolean): Modifier =
+    if (blocked) focusProperties { enter = { FocusRequester.Cancel } }.focusGroup() else this
 
 /**
  * On a TV, moves the remote's focus into this element (or its first focusable child) when it appears. Content often
@@ -173,11 +230,13 @@ fun Modifier.tvReturnFocus(id: Any?): Modifier {
     val context = LocalContext.current
     if (!remember { context.isTv() }) return this
     // The position in the UI is part of the key: the same show can sit in two rows.
-    val key = "${currentCompositeKeyHash}:$id"
+    val hash = currentCompositeKeyHash
+    val key = remember(hash, id) { "$hash:$id" }
     val screen = LocalLifecycleOwner.current
     val requester = remember { FocusRequester() }
-    LaunchedEffect(key) {
-        if (lastFocused[screen] == key) {
+    // Only the card being returned to starts a coroutine.
+    if (remember(key) { lastFocused[screen] == key }) {
+        LaunchedEffect(key) {
             delay(250)
             runCatching { requester.requestFocus() }
         }

@@ -12,6 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- [APK] **Welcome card on Android TV.**
+- [APK] **Player panels on Android TV.**
+- [APK] **4K upscaling on Android TV.**
+- [APK] **Saved picture effects apply when the player opens.**
+
+### Changed
+
+- [APK] **Smoother TV animations.**
+- [APK] **Lighter phone animations.**
+- [APK] **Less work during playback and at launch.**
+
 ### Added
 
 - [APK] **AI upscaling (Anime4K) in the player.**

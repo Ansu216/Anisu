@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.ui.draw.drawWithCache
 import com.ansu.anime.core.util.tx
 import com.ansu.anime.R
 import androidx.compose.animation.core.LinearEasing
@@ -147,8 +148,13 @@ fun LogoSnow(modifier: Modifier = Modifier, alpha: Float = 0.9f) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SnowflakeRefreshIndicator(state: PullToRefreshState, isRefreshing: Boolean, modifier: Modifier = Modifier) {
-    val clock = rememberInfiniteTransition(label = "refreshFlake")
-    val spin by clock.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "spin")
+    // The clock only exists while reloading; otherwise it would tick every frame behind a hidden flake.
+    val spin = if (isRefreshing) {
+        rememberInfiniteTransition(label = "refreshFlake")
+            .animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "spin")
+    } else {
+        null
+    }
     Canvas(
         modifier
             .size(40.dp)
@@ -157,7 +163,7 @@ fun SnowflakeRefreshIndicator(state: PullToRefreshState, isRefreshing: Boolean, 
                 val shown = if (isRefreshing) 1f else pull.coerceIn(0f, 1f)
                 alpha = shown
                 translationY = (if (isRefreshing) 1f else pull.coerceIn(0f, 1.3f)) * 44.dp.toPx() - 20.dp.toPx()
-                rotationZ = if (isRefreshing) spin else pull * 270f
+                rotationZ = spin?.value ?: (pull * 270f)
                 val s = 0.6f + 0.4f * shown
                 scaleX = s
                 scaleY = s
@@ -195,8 +201,7 @@ fun Modifier.fairyLights(): Modifier = composed {
     if (!christmasFxOn("headerlights")) return@composed Modifier
     val clock = rememberInfiniteTransition(label = "headerLights")
     val t by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(3000, easing = LinearEasing), RepeatMode.Restart), label = "t")
-    Modifier.drawWithContent {
-        drawContent()
+    Modifier.drawWithCache {
         val d = density
         val w = size.width
         val n = (w / (30f * d)).toInt().coerceAtLeast(4)
@@ -206,13 +211,17 @@ fun Modifier.fairyLights(): Modifier = composed {
             moveTo(0f, y0)
             for (i in 0 until n) quadraticBezierTo(w * (i + 0.5f) / n, y0 + sag * 2f, w * (i + 1f) / n, y0)
         }
-        drawPath(wire, Color.White.copy(alpha = 0.35f), style = Stroke(width = 0.9f * d))
+        val wireStroke = Stroke(width = 0.9f * d)
+        onDrawWithContent {
+        drawContent()
+        drawPath(wire, Color.White.copy(alpha = 0.35f), style = wireStroke)
         for (i in 0 until n) {
             val cx = w * (i + 0.5f) / n
             val glow = (0.55f + 0.45f * sin(((t * 3f + i.toFloat() / n) * 2f * PI).toFloat())).coerceIn(0.25f, 1f)
             val c = BulbPalette[i % BulbPalette.size]
             drawCircle(c.copy(alpha = 0.22f * glow), 5.5f * d, Offset(cx, y0 + sag + 2.5f * d))
             drawCircle(c.copy(alpha = glow), 2.3f * d, Offset(cx, y0 + sag + 2.5f * d))
+        }
         }
     }
 }
@@ -223,11 +232,13 @@ fun Modifier.fairyLights(): Modifier = composed {
 @Composable
 fun FrostEdges(active: Boolean, modifier: Modifier = Modifier) {
     if (!christmasFxOn("frost")) return
-    val amount by androidx.compose.animation.core.animateFloatAsState(
+    val frost = androidx.compose.animation.core.animateFloatAsState(
         if (active) 1f else 0f, tween(if (active) 900 else 1400), label = "frost",
     )
-    if (amount <= 0.01f) return
+    val gone by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { frost.value <= 0.01f } }
+    if (gone) return
     Canvas(modifier.fillMaxSize()) {
+        val amount = frost.value
         val d = density
         val reach = size.minDimension * 0.62f * amount
         val ice = Color(0xFFDDF0FF)

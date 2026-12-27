@@ -173,8 +173,10 @@ internal fun MinimalControlsOverlay(
                         )
                         Text(stringResource(R.string.player_episodes), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    Box(modifier = Modifier.clip(CircleShape).background(Glass)) {
-                        PillIcon(Icons.Rounded.ScreenRotation, tx(R.string.ui_b_463), actions.onRotate)
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                        Box(modifier = Modifier.clip(CircleShape).background(Glass)) {
+                            PillIcon(Icons.Rounded.ScreenRotation, tx(R.string.ui_b_463), actions.onRotate)
+                        }
                     }
                 }
             }

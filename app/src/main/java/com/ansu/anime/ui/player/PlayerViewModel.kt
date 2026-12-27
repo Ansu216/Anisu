@@ -378,6 +378,12 @@ class PlayerViewModel(
         )
         .build()
 
+    // The picture effects only work on a player that has them before its first prepare().
+    private val enhancerSetUp = player.also {
+        Enhancer.load(context)
+        Enhancer.attach(it, context)
+    }
+
     /** True while the app is out of sight (not in picture-in-picture): a stream that finishes loading then must not start by itself. */
     @Volatile
     private var backgrounded = false
@@ -671,7 +677,9 @@ class PlayerViewModel(
                     startWatchdog?.cancel()
                     _uiState.value.selectedSource?.let { StreamFailures.clear(it.sourceId, it.serverName) }
                 }
-                if (state == Player.STATE_ENDED && playerPrefs?.autoplayNext?.value != false && !backgrounded) {
+                if (state == Player.STATE_ENDED && playerPrefs?.autoplayNext?.value != false && !backgrounded &&
+                    autoNextCancelledFor != _uiState.value.episode?.id
+                ) {
                     nextEpisode()?.let { playEpisode(it) }
                 }
                 if (state == Player.STATE_READY) awaitingPick = false
@@ -1804,6 +1812,9 @@ class PlayerViewModel(
         diagnostics?.log(LogCategory.CLICK, if (player.isPlaying) "Pause pressed" else "Play pressed")
         if (player.isPlaying) player.pause() else player.play()
     }
+
+    /** The episode whose "up next" card was dismissed on TV: it ends without moving on. */
+    var autoNextCancelledFor: String? = null
 
     fun seekBy(deltaMs: Long) {
         player.seekTo((player.currentPosition + deltaMs).coerceIn(0, player.duration.coerceAtLeast(0)))

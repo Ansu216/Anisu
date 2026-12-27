@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -67,8 +68,9 @@ fun PausedOverlay(
     onTouch: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    backdrop: String? = null,
 ) {
-    val fade by animateFloatAsState(
+    val fadeState = animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = tween(durationMillis = if (visible) 450 else 220, easing = FastOutSlowInEasing),
         label = "pauseFade",
@@ -79,7 +81,26 @@ fun PausedOverlay(
         animationSpec = tween(durationMillis = if (visible) 650 else 220, delayMillis = if (visible) 120 else 0, easing = FastOutSlowInEasing),
         label = "pauseRise",
     )
-    if (fade <= 0f && !visible) return
+    // Only "fully gone" is read while composing, so the fade redraws without recomposing every frame.
+    val gone by remember { androidx.compose.runtime.derivedStateOf { fadeState.value <= 0f } }
+    if (gone && !visible) return
+    val tv = com.ansu.anime.ui.tv.rememberIsTv()
+    // TV: the backdrop drifts closer and the lines arrive one after another.
+    val zoom = remember { androidx.compose.animation.core.Animatable(1f) }
+    val lines = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(visible) {
+        if (visible && tv) {
+            kotlinx.coroutines.coroutineScope {
+                launch { zoom.animateTo(1.12f, tween(12_000)) }
+                lines.animateTo(1f, tween(1_100, delayMillis = 150))
+            }
+        }
+    }
+    fun Modifier.arrive(order: Int): Modifier = if (!tv) this else graphicsLayer {
+        val t = ((lines.value - order * 0.2f) / 0.4f).coerceIn(0f, 1f)
+        alpha = t
+        translationY = (1f - t) * 20.dp.toPx()
+    }
 
     val startPadding = if (compact) 16.dp else 48.dp
     val bottomPadding = if (compact) 14.dp else 44.dp
@@ -87,10 +108,21 @@ fun PausedOverlay(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .graphicsLayer { alpha = fade }
+            .graphicsLayer { alpha = fadeState.value }
             // Taps must not fall through to the gesture layer below while the screen is up.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTouch),
     ) {
+        if (tv && backdrop != null) {
+            AsyncImage(
+                model = backdrop,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    scaleX = zoom.value
+                    scaleY = zoom.value
+                },
+            )
+        }
         // Dims the whole picture a little, darker on the left where the words sit, and darker again at the bottom.
         Box(
             modifier = Modifier
@@ -138,6 +170,7 @@ fun PausedOverlay(
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.CenterStart,
                     modifier = Modifier
+                        .arrive(0)
                         .heightIn(max = if (compact) 30.dp else 64.dp)
                         .widthIn(max = if (compact) 150.dp else 300.dp),
                 )
@@ -149,6 +182,7 @@ fun PausedOverlay(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.arrive(0),
                 )
             }
             info.episodeLabel?.let { label ->
@@ -157,6 +191,7 @@ fun PausedOverlay(
                     text = label,
                     color = Color.White.copy(alpha = 0.7f),
                     fontSize = if (compact) 12.sp else 18.sp,
+                    modifier = Modifier.arrive(1),
                 )
             }
             info.episodeName?.takeIf { it.isNotBlank() }?.let { name ->
@@ -168,6 +203,7 @@ fun PausedOverlay(
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.arrive(1),
                 )
             }
             info.synopsis?.takeIf { it.isNotBlank() }?.let { text ->
@@ -178,6 +214,7 @@ fun PausedOverlay(
                     fontSize = if (compact) 11.sp else 16.sp,
                     lineHeight = if (compact) 15.sp else 23.sp,
                     maxLines = if (compact) 2 else 3,
+                    modifier = Modifier.arrive(2),
                     overflow = TextOverflow.Ellipsis,
                 )
             }

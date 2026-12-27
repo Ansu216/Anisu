@@ -4,6 +4,8 @@ import com.ansu.anime.ui.tv.isTv
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.focusable
+import kotlinx.coroutines.flow.first
+import androidx.compose.foundation.focusGroup
 import com.ansu.anime.core.util.tx
 import com.ansu.anime.R
 import androidx.compose.ui.draw.clip
@@ -66,6 +68,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.runtime.structuralEqualityPolicy
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -193,7 +199,12 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
             }
         },
     )
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val fullState = viewModel.uiState.collectAsStateWithLifecycle()
+    // Everything except the clock, so the once-a-second position tick does not recompose the whole player.
+    // Read the position and buffer from [fullState], never from [state] (they are always 0 there).
+    val state by remember(fullState) {
+        derivedStateOf(structuralEqualityPolicy()) { fullState.value.copy(positionMs = 0L, bufferedMs = 0L) }
+    }
     val castButtonEnabled by container.playerPrefs.castButton.collectAsStateWithLifecycle()
     val castUnlocked by container.playerPrefs.castUnlocked.collectAsStateWithLifecycle()
     val cast = remember { CastController(context.applicationContext).also { it.diagnostics = container.diagnostics } }
@@ -366,7 +377,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
         }
     }
     // Home / the gesture enters picture-in-picture only while a video is actually playing and the setting is on.
-    val pipEligible = pipEnabled && state.isPlaying && state.error == null
+    val pipEligible = !backOnTv && pipEnabled && state.isPlaying && state.error == null
     DisposableEffect(pipEligible, state.isPlaying) {
         (activity as? MainActivity)?.setPipState(pipEligible, state.isPlaying)
         onDispose { (activity as? MainActivity)?.setPipState(false, false) }
@@ -395,7 +406,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
     // switches to the portrait layout (player on top, episode info and list below).
     // Settings > Appearance > Player > Orientation lock picks the way it opens: landscape (default), portrait, or the phone's own rotation.
     DisposableEffect(Unit) {
-        activity?.requestedOrientation = when (container.playerPrefs.orientationLock.value) {
+        activity?.requestedOrientation = if (backOnTv) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else when (container.playerPrefs.orientationLock.value) {
             PlayerPrefs.ORIENTATION_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
             PlayerPrefs.ORIENTATION_SYSTEM -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -453,11 +464,13 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
             viewModel.toggleControls()
         }
     }
-    LaunchedEffect(pauseEligible, state.positionMs, pauseTouchTick) {
-        pauseIdle = false
-        if (pauseEligible) {
-            delay(PAUSE_SCREEN_DELAY_MS)
-            pauseIdle = true
+    LaunchedEffect(pauseEligible, pauseTouchTick) {
+        snapshotFlow { fullState.value.positionMs }.collectLatest {
+            pauseIdle = false
+            if (pauseEligible) {
+                delay(PAUSE_SCREEN_DELAY_MS)
+                pauseIdle = true
+            }
         }
     }
     val showPauseScreen = pauseEligible && pauseIdle
@@ -532,7 +545,12 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
     val hasNext = remember(state.episode, state.episodes) { viewModel.nextEpisode() != null }
     // The skip button only appears inside an intro/outro/recap segment that AniSkip has timed. It shows for
     // 10 seconds (the bar in the button fills up over that time), then hides; tapping the screen brings it back.
-    val activeSegment = state.skipSegments.firstOrNull { state.positionMs in it.startMs until it.endMs - 500 }
+    val activeSegment = remember(fullState) {
+        derivedStateOf {
+            val now = fullState.value
+            now.skipSegments.firstOrNull { now.positionMs in it.startMs until it.endMs - 500 }
+        }
+    }.value
     var skipShown by remember { mutableStateOf(false) }
     var skipTapTick by remember { mutableIntStateOf(0) }
     val skipProgress = remember { Animatable(0f) }
@@ -584,6 +602,31 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
     val tvKeysActive = tv && !state.showControls && panel == null && sheet == null && state.error == null
     androidx.compose.runtime.LaunchedEffect(tvKeysActive) { if (tvKeysActive) runCatching { tvFocus.requestFocus() } }
 
+    // TV: closing a side panel puts the remote back on the button that opened it.
+    val controlsFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    if (tv) ReturnFocusAfterPanel(controlsFocus, open = panel != null, panelShowing = { panelVisible })
+
+    var seekPulse by remember { mutableStateOf(SeekPulse(0, true, 10_000L)) }
+    // TV: the last 20 seconds show an "up next" card. OK plays it now, Back keeps watching to the end.
+    var dismissedNext by remember(state.episode?.id) { mutableStateOf(false) }
+    // Only moves in the last 20 seconds, when the next-episode card needs it.
+    val remainingMs = remember(fullState) {
+        derivedStateOf { (fullState.value.durationMs - fullState.value.positionMs).takeIf { it in 1..20_000L } ?: 0L }
+    }.value
+    val upNext = if (tvKeysActive && autoplayNext && !dismissedNext && state.durationMs > 0 && remainingMs in 1..20_000L) {
+        viewModel.nextEpisode()
+    } else {
+        null
+    }
+    BackHandler(enabled = tv && showPauseScreen) {
+        pauseTouchTick++
+        onPauseScreenTouch()
+    }
+    BackHandler(enabled = upNext != null) {
+        dismissedNext = true
+        viewModel.autoNextCancelledFor = state.episode?.id
+    }
+
     val actions = PlayerActions(
         onPlayPause = viewModel::togglePlayPause,
         onSeekBy = viewModel::seekBy,
@@ -623,7 +666,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
         hideEpisodeButtons = hideEpisodeButtons,
         minimal = minimalPlayer,
         seekBarStyle = SeekBarStyle.fromKey(seekBarStyleKey),
-        showCastButton = castButtonEnabled && castUnlocked,
+        showCastButton = !backOnTv && castButtonEnabled && castUnlocked,
         castConnected = castState.connected,
         // The Casting panel (a bottom sheet in portrait) lists the TVs, or says it is searching / found none.
         onCast = { if (isLandscape) panel = PlayerPanel.CAST else sheet = PlayerSheet.CAST },
@@ -641,20 +684,55 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
             .background(Color.Black)
             .onPreviewKeyEvent { event ->
                 val key = event.nativeKeyEvent
+                // TV: the remote counts like a touch for the pause screen. The first press only wakes it (OK also
+                // resumes). Back has its own handler, and volume keys are left to the TV.
+                val remoteKey = tv && key.keyCode != android.view.KeyEvent.KEYCODE_BACK &&
+                    key.keyCode != android.view.KeyEvent.KEYCODE_VOLUME_UP &&
+                    key.keyCode != android.view.KeyEvent.KEYCODE_VOLUME_DOWN &&
+                    key.keyCode != android.view.KeyEvent.KEYCODE_VOLUME_MUTE
+                if (remoteKey && key.action == android.view.KeyEvent.ACTION_DOWN) {
+                    pauseTouchTick++
+                    if (showPauseScreen) {
+                        when (key.keyCode) {
+                            android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                            android.view.KeyEvent.KEYCODE_ENTER,
+                            android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> viewModel.togglePlayPause()
+                            else -> onPauseScreenTouch()
+                        }
+                        return@onPreviewKeyEvent true
+                    }
+                }
                 if (!tvKeysActive) return@onPreviewKeyEvent false
+                // Holding Left or Right seeks faster the longer it is held. Repeats arrive quickly, so only every
+                // fourth one counts.
+                val held = key.repeatCount
+                val step = if (held < 12) 10_000L else if (held < 32) 30_000L else 60_000L
                 val action: (() -> Unit)? = when (key.keyCode) {
-                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> ({ viewModel.seekBy(-10_000L) })
-                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> ({ viewModel.seekBy(10_000L) })
+                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> ({
+                        if (held % 4 == 0) {
+                            viewModel.seekBy(-step)
+                            seekPulse = SeekPulse(seekPulse.count + 1, false, step)
+                        }
+                    })
+                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> ({
+                        if (held % 4 == 0) {
+                            viewModel.seekBy(step)
+                            seekPulse = SeekPulse(seekPulse.count + 1, true, step)
+                        }
+                    })
                     android.view.KeyEvent.KEYCODE_DPAD_CENTER,
                     android.view.KeyEvent.KEYCODE_ENTER -> ({
-                        if (showSkipOutro) viewModel.skipCurrentSegment()
+                        if (upNext != null) viewModel.playEpisode(upNext)
+                        else if (showSkipOutro) viewModel.skipCurrentSegment()
                         else {
                             viewModel.togglePlayPause()
                             viewModel.toggleControls()
                         }
                     })
-                    android.view.KeyEvent.KEYCODE_DPAD_UP,
-                    android.view.KeyEvent.KEYCODE_DPAD_DOWN -> ({ viewModel.toggleControls() })
+                    android.view.KeyEvent.KEYCODE_DPAD_UP -> ({ viewModel.toggleControls() })
+                    android.view.KeyEvent.KEYCODE_DPAD_DOWN -> ({
+                        if (isLandscape) panel = PlayerPanel.EPISODES else viewModel.toggleControls()
+                    })
                     else -> null
                 }
                 if (action != null && key.action == android.view.KeyEvent.ACTION_DOWN) action()
@@ -676,6 +754,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
     ) {
         if (isLandscape) {
             PlayerSurface(
+                clock = { fullState.value.positionMs },
                 modifier = Modifier.fillMaxSize(),
                 onChooseStream = { panel = PlayerPanel.SOURCES },
                 viewModel = viewModel,
@@ -721,18 +800,22 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
                 } else if (locked) {
                     LockedOverlay(onUnlock = { locked = false }, isBuffering = state.isBuffering)
                 } else {
-                    PlayerControlsOverlay(
-                        state = state,
-                        actions = actions,
-                        fitLabel = fitLabel,
-                        speedLabel = speedLabel,
-                        hasPrev = hasPrev,
-                        hasNext = hasNext,
-                        showSkipOutro = showSkipOutro,
-                        skipLabel = skipLabel,
-                        skipProgress = skipProgress.value,
-                        panelProgress = { panelProgress.value },
-                    )
+                    Box(Modifier.fillMaxSize().focusRequester(controlsFocus).focusGroup()) {
+                        WithClock(fullState) { live ->
+                            PlayerControlsOverlay(
+                                state = live,
+                                actions = actions,
+                                fitLabel = fitLabel,
+                                speedLabel = speedLabel,
+                                hasPrev = hasPrev,
+                                hasNext = hasNext,
+                                showSkipOutro = showSkipOutro,
+                                skipLabel = skipLabel,
+                                skipProgress = skipProgress.value,
+                                panelProgress = { panelProgress.value },
+                            )
+                        }
+                    }
                 }
             }
         } else {
@@ -745,6 +828,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
             Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
                 Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 PlayerSurface(
+                    clock = { fullState.value.positionMs },
                     modifier = Modifier.fillMaxSize(),
                     onChooseStream = { sheet = PlayerSheet.SOURCES },
                     viewModel = viewModel,
@@ -789,15 +873,17 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
                     } else if (locked) {
                         LockedOverlay(onUnlock = { locked = false }, isBuffering = state.isBuffering)
                     } else {
-                        PlayerControlsCompact(
-                            state = state,
-                            actions = actions,
-                            hasPrev = hasPrev,
-                            hasNext = hasNext,
-                            showSkipOutro = showSkipOutro,
-                        skipLabel = skipLabel,
-                        skipProgress = skipProgress.value,
-                        )
+                        WithClock(fullState) { live ->
+                            PlayerControlsCompact(
+                                state = live,
+                                actions = actions,
+                                hasPrev = hasPrev,
+                                hasNext = hasNext,
+                                showSkipOutro = showSkipOutro,
+                            skipLabel = skipLabel,
+                            skipProgress = skipProgress.value,
+                            )
+                        }
                     }
                 }
                 PausedOverlay(visible = showPauseScreen, info = pausedInfo, onTouch = onPauseScreenTouch, compact = true)
@@ -827,7 +913,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
         }
 
         if (isLandscape) {
-            PausedOverlay(visible = showPauseScreen, info = pausedInfo, onTouch = onPauseScreenTouch)
+            PausedOverlay(visible = showPauseScreen, info = pausedInfo, onTouch = onPauseScreenTouch, backdrop = state.anime?.bannerUrl)
             if (com.ansu.anime.ui.components.christmasFxOn("player") && showPauseScreen) com.ansu.anime.ui.components.LogoSnow(Modifier.fillMaxSize(), alpha = 0.5f)
             ModeHintPill(modeHint)
             StartingScreen(
@@ -837,6 +923,20 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
                 title = startingInfo.title,
                 onBack = { navController.popBackStack() },
                 steps = startingSteps,
+            )
+        }
+
+        if (tv) {
+            androidx.compose.runtime.key(state.episode?.id) { TvPlayTransition(state.episode?.thumbnailUrl ?: state.anime?.bannerUrl) }
+            if (seekPulse.count > 0 && !state.showControls) WithClock(fullState) { live -> TvSeekPreview(seekPulse, live.positionMs, live.durationMs) }
+        }
+
+        if (upNext != null) {
+            TvUpNextCard(
+                episode = upNext,
+                fallbackImage = state.anime?.bannerUrl ?: state.anime?.posterUrl,
+                remainingMs = remainingMs,
+                modifier = Modifier.align(Alignment.TopCenter),
             )
         }
 
@@ -994,6 +1094,35 @@ private const val SUBTITLE_MAX_SCALE = 1.6f
  * message asks for another source ("Pick another source."), that sentence is dropped from the text and becomes a
  * button that opens the manual stream selector.
  */
+/** Remembers the focused control while a panel is open, and goes back to it once the panel has slid away. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun ReturnFocusAfterPanel(
+    controls: androidx.compose.ui.focus.FocusRequester,
+    open: Boolean,
+    panelShowing: () -> Boolean,
+) {
+    var saved by remember { mutableStateOf(false) }
+    LaunchedEffect(open) {
+        if (open) {
+            // Runs before the panel takes focus. False when nothing in the controls had it.
+            if (runCatching { controls.saveFocusedChild() }.getOrDefault(false)) saved = true
+        } else if (saved) {
+            // Wait until the panel is gone: it holds on to the focus while it is still on screen.
+            snapshotFlow(panelShowing).first { !it }
+            androidx.compose.runtime.withFrameNanos { }
+            if (!runCatching { controls.restoreFocusedChild() }.getOrDefault(false)) {
+                runCatching { controls.requestFocus() }
+            }
+            saved = false
+        }
+    }
+}
+
+/** Its own recompose scope: only what is inside redraws when the position ticks. */
+@Composable
+private fun WithClock(source: State<PlayerUiState>, content: @Composable (PlayerUiState) -> Unit) = content(source.value)
+
 @Composable
 private fun PlaybackErrorCard(
     message: String,
@@ -1040,6 +1169,7 @@ private fun PlaybackErrorCard(
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun PlayerSurface(
+    clock: () -> Long,
     modifier: Modifier,
     viewModel: PlayerViewModel,
     state: PlayerUiState,
@@ -1105,9 +1235,13 @@ private fun PlayerSurface(
                         // Subtitles are drawn by the SubtitleView below, so they can be delayed, resized and raised.
                         subtitleView?.visibility = View.GONE
                         onPlayerView(this)
+                        videoSurfaceView?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post { fitVideoBuffer() } }
                     }
                 },
-                update = { it.resizeMode = resizeMode },
+                update = {
+                    it.resizeMode = resizeMode
+                    it.fitVideoBuffer()
+                },
                 modifier = Modifier.fillMaxSize(),
             )
             // Most subtitle formats (WebVTT, ASS) give every cue its own line position, and the view then ignores its
@@ -1202,7 +1336,7 @@ private fun PlayerSurface(
                 onTap = onTap,
                 onSeekBy = onSeekBy,
                 onHoldSpeed = onHoldSpeed,
-                positionMs = { state.positionMs },
+                positionMs = clock,
                 durationMs = { state.durationMs },
             )
 

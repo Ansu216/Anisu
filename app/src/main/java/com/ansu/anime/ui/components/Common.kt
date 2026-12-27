@@ -1,6 +1,9 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.translate
 import com.ansu.anime.ui.tv.tvReturnFocus
+import com.ansu.anime.ui.tv.tvSpotlight
 import com.ansu.anime.core.util.tx
 import com.ansu.anime.R
 import androidx.compose.animation.core.animateFloat
@@ -232,7 +235,7 @@ fun PagedPosterRow(
 
 @Composable
 fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).aniEntrance().hoverLift().pressBounce(0.94f).tvReturnFocus(anime.id).clickable(onClick = onClick)) {
+    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).aniEntrance().hoverLift().pressBounce(0.94f).tvReturnFocus(anime.id).tvSpotlight(anime.anilistId, anime.title, anime.bannerUrl ?: anime.posterUrl).clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -444,7 +447,7 @@ fun ContinueWatchingCard(
                 scaleY = pressScale
                 alpha = if (hidden) 0f else 1f
             }
-            .tvReturnFocus(entry.anilistId).combinedClickable(
+            .tvReturnFocus(entry.anilistId).tvSpotlight(entry.anilistId, entry.title, entry.bannerUrl ?: entry.posterUrl).combinedClickable(
                 interactionSource = interaction,
                 indication = null,
                 onClick = {
@@ -1330,16 +1333,18 @@ fun Modifier.shimmer(): Modifier {
     )
     val glow = AnsuColors.TextPrimary.copy(alpha = 0.08f)
     // The value is read while drawing, so the sweep does not recompose the screen on every frame.
-    return this.drawWithContent {
-        drawContent()
-        val x = size.width * progress.value
-        drawRect(
-            androidx.compose.ui.graphics.Brush.linearGradient(
-                listOf(androidx.compose.ui.graphics.Color.Transparent, glow, androidx.compose.ui.graphics.Color.Transparent),
-                start = androidx.compose.ui.geometry.Offset(x - size.width / 2, 0f),
-                end = androidx.compose.ui.geometry.Offset(x + size.width / 2, size.height / 2),
-            ),
+    return this.drawWithCache {
+        // One gradient per size, slid across, instead of a new one for every placeholder on every frame.
+        val brush = androidx.compose.ui.graphics.Brush.linearGradient(
+            listOf(androidx.compose.ui.graphics.Color.Transparent, glow, androidx.compose.ui.graphics.Color.Transparent),
+            start = androidx.compose.ui.geometry.Offset(-size.width / 2, 0f),
+            end = androidx.compose.ui.geometry.Offset(size.width / 2, size.height / 2),
         )
+        onDrawWithContent {
+            drawContent()
+            val x = size.width * progress.value
+            translate(left = x) { drawRect(brush, topLeft = androidx.compose.ui.geometry.Offset(-x, 0f), size = this@onDrawWithContent.size) }
+        }
     }
 }
 

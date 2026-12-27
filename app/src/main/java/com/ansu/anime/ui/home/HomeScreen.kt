@@ -112,6 +112,7 @@ fun HomeScreen(
 
     var actionTarget by remember { mutableStateOf<ContinueWatchingActionTarget?>(null) }
     Box(modifier = Modifier.fillMaxSize()) {
+        if (com.ansu.anime.ui.tv.rememberIsTv()) com.ansu.anime.ui.tv.TvBackdrop(container)
         com.ansu.anime.ui.components.FrostEdges(active = state.isLoading)
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,

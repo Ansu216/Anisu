@@ -242,16 +242,18 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                         )
                     },
                 )
-                GlassRow(
-                    icon = Icons.Filled.NotificationsActive,
-                    title = tx(R.string.ui_set_f39a7354),
-                    description = tx(R.string.ui_set_64f305a3),
-                    trailing = { GlassRowValue(if (notificationsOn) tx(R.string.ui_set_00d23a76) else tx(R.string.ui_set_b9f5c797)) },
-                    onClick = {
-                        container.diagnostics.log(LogCategory.CLICK, "Updates → notification settings opened")
-                        navController.navigate(Dest.UPDATE_NOTIFICATIONS)
-                    },
-                )
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                    GlassRow(
+                        icon = Icons.Filled.NotificationsActive,
+                        title = tx(R.string.ui_set_f39a7354),
+                        description = tx(R.string.ui_set_64f305a3),
+                        trailing = { GlassRowValue(if (notificationsOn) tx(R.string.ui_set_00d23a76) else tx(R.string.ui_set_b9f5c797)) },
+                        onClick = {
+                            container.diagnostics.log(LogCategory.CLICK, "Updates → notification settings opened")
+                            navController.navigate(Dest.UPDATE_NOTIFICATIONS)
+                        },
+                    )
+                }
             }
 
             Spacer(Modifier.height(10.dp))

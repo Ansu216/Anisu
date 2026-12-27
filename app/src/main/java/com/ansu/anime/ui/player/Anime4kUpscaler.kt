@@ -33,10 +33,38 @@ internal object Anime4k {
     }
 }
 
+private fun Context.displayMode() =
+    (getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)
+        ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.mode
+
+private fun Context.panelLongSide() = displayMode()?.let { maxOf(it.physicalWidth, it.physicalHeight) } ?: 0
+
+private fun Context.panelShortSide() = displayMode()?.let { minOf(it.physicalWidth, it.physicalHeight) } ?: 0
+
+/**
+ * Asks for a 4K video layer while upscaling is on, on a 4K screen whose menus are smaller than that.
+ * Without it the upscaled frame is shrunk back to the menus' size before it reaches the screen.
+ */
+internal fun androidx.media3.ui.PlayerView.fitVideoBuffer() {
+    val sharp = Enhancer.upscale || Enhancer.ai > 0
+    val surface = videoSurfaceView as? android.view.SurfaceView ?: return
+    val metrics = resources.displayMetrics
+    val panel = context.panelLongSide()
+    val scale = panel / maxOf(metrics.widthPixels, metrics.heightPixels).toFloat()
+    if (sharp && panel >= 3840 && scale > 1.2f && surface.width > 0) {
+        surface.holder.setFixedSize((surface.width * scale).toInt(), (surface.height * scale).toInt())
+    } else {
+        surface.holder.setSizeFromLayout()
+    }
+}
+
 internal class Anime4kEffect(private val passes: List<Anime4k.Pass>) : GlEffect {
     override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram {
         val screen = context.resources.displayMetrics
-        return Anime4kProgram(useHdr, passes, maxOf(screen.widthPixels, screen.heightPixels), minOf(screen.widthPixels, screen.heightPixels))
+        // A 4K TV draws its menus at 1080p, so ask for the panel's real size too.
+        val long = maxOf(screen.widthPixels, screen.heightPixels, context.panelLongSide())
+        val short = maxOf(minOf(screen.widthPixels, screen.heightPixels), context.panelShortSide())
+        return Anime4kProgram(useHdr, passes, long, short)
     }
 }
 

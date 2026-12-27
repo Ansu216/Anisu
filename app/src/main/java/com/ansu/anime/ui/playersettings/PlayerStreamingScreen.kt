@@ -203,49 +203,56 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
 
-            GlassGroupLabel(tx(R.string.ui_set_9e1f4342))
-            GlassGroup {
-                GlassToggleRow(
-                    title = tx(R.string.ui_set_33e77201),
-                    description = tx(R.string.ui_set_eec645d0),
-                    checked = swipeSeek,
-                    onCheckedChange = prefs::setSwipeSeek,
-                    showDivider = false,
-                )
-                GlassToggleRow(
-                    title = tx(R.string.ui_set_d8f8b5ad),
-                    description = tx(R.string.ui_set_11114f78),
-                    checked = brightness && volume,
-                    onCheckedChange = { on ->
-                        prefs.setBrightnessGesture(on)
-                        prefs.setVolumeGesture(on)
-                    },
-                )
+            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                GlassGroupLabel(tx(R.string.ui_set_9e1f4342))
+                GlassGroup {
+                    GlassToggleRow(
+                        title = tx(R.string.ui_set_33e77201),
+                        description = tx(R.string.ui_set_eec645d0),
+                        checked = swipeSeek,
+                        onCheckedChange = prefs::setSwipeSeek,
+                        showDivider = false,
+                    )
+                    GlassToggleRow(
+                        title = tx(R.string.ui_set_d8f8b5ad),
+                        description = tx(R.string.ui_set_11114f78),
+                        checked = brightness && volume,
+                        onCheckedChange = { on ->
+                            prefs.setBrightnessGesture(on)
+                            prefs.setVolumeGesture(on)
+                        },
+                    )
+                }
             }
 
-            GlassGroupLabel(tx(R.string.ui_set_6b8e577e))
-            GlassGroup {
-                GlassToggleRow(
-                    title = tx(R.string.ui_set_6b8e577e),
-                    description = tx(R.string.ui_set_e5a53132),
-                    checked = pip,
-                    onCheckedChange = prefs::setPipEnabled,
-                    showDivider = false,
-                )
+            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                GlassGroupLabel(tx(R.string.ui_set_6b8e577e))
+                GlassGroup {
+                    GlassToggleRow(
+                        title = tx(R.string.ui_set_6b8e577e),
+                        description = tx(R.string.ui_set_e5a53132),
+                        checked = pip,
+                        onCheckedChange = prefs::setPipEnabled,
+                        showDivider = false,
+                    )
+                }
             }
 
             GlassGroupLabel(tx(R.string.ui_set_c20c35ef))
             GlassGroup {
-                GlassToggleRow(
-                    title = tx(R.string.ui_set_5321b35f),
-                    description = tx(R.string.ui_set_3ab3eb2a),
-                    checked = downloadWifiOnly,
-                    onCheckedChange = prefs::setDownloadWifiOnly,
-                    showDivider = false,
-                )
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                    GlassToggleRow(
+                        title = tx(R.string.ui_set_5321b35f),
+                        description = tx(R.string.ui_set_3ab3eb2a),
+                        checked = downloadWifiOnly,
+                        onCheckedChange = prefs::setDownloadWifiOnly,
+                        showDivider = false,
+                    )
+                }
                 GlassContentRow(
                     title = tx(R.string.ui_set_f6be59f3),
                     description = tx(R.string.ui_set_d31c565b),
+                    showDivider = !com.ansu.anime.ui.tv.rememberIsTv(),
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         PlayerPrefs.DOWNLOAD_PARALLEL_RANGE.forEach { count ->

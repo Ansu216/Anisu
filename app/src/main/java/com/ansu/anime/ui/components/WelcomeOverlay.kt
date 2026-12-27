@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.ui.tv.isTv
+import com.ansu.anime.ui.tv.tvAutoFocus
+import com.ansu.anime.ui.tv.tvTrapFocus
 import com.ansu.anime.core.util.tx
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.PaddingValues
@@ -132,7 +135,7 @@ private fun WelcomeGlassCard(
     modifier: Modifier = Modifier,
 ) {
     HeavyGlassCard(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().tvTrapFocus(),
         shape = RoundedCornerShape(32.dp),
         tintAlpha = 0.88f,
         overlay = true,
@@ -155,7 +158,9 @@ private fun WelcomeGlassCard(
                     .padding(horizontal = 24.dp, vertical = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                RotatingLogoBadge(hat = christmas)
+                // Left off on TV: the screen is short, and the title must still show with Close focused.
+                val context = androidx.compose.ui.platform.LocalContext.current
+                if (!remember { context.isTv() }) RotatingLogoBadge(hat = christmas)
                 Text(
                     text = if (christmas) CHRISTMAS_TITLE else tx(R.string.ui_b_221),
                     style = MaterialTheme.typography.headlineSmall,
@@ -255,10 +260,12 @@ private fun WelcomeGlassCard(
                         containerColor = Color.White.copy(alpha = 0.16f),
                         contentColor = AnsuColors.TextPrimary,
                     ),
+                    // The remote starts here, so a press of OK closes the card instead of opening a link.
                     modifier = Modifier
                         .padding(top = 12.dp)
                         .fillMaxWidth()
-                        .height(58.dp),
+                        .height(58.dp)
+                        .tvAutoFocus(),
                 ) {
                     Text(
                         text = if (christmas) tx(R.string.ui_b_229) else tx(R.string.ui_b_230),

@@ -285,8 +285,10 @@ fun PlayerControlsOverlay(
                 modifier = Modifier.fillMaxWidth().clipToBounds().growVertically(panelProgress),
                 horizontalArrangement = Arrangement.End,
             ) {
-                PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Rounded.FullscreenExit, contentDescription = tx(R.string.ui_b_484), tint = Color.White, modifier = Modifier.size(22.dp))
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                    PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Rounded.FullscreenExit, contentDescription = tx(R.string.ui_b_484), tint = Color.White, modifier = Modifier.size(22.dp))
+                    }
                 }
             }
             PlayerSeekBar(
@@ -314,8 +316,10 @@ fun PlayerControlsOverlay(
                     actions = actions,
                     modifier = Modifier.align(Alignment.Center),
                 )
-                PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.align(Alignment.CenterEnd)) {
-                    Icon(Icons.Rounded.ScreenRotation, contentDescription = tx(R.string.ui_b_463), tint = Color.White, modifier = Modifier.size(24.dp))
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                    PlayerIconButton(IconMotion.Quarter, onClick = actions.onRotate, modifier = Modifier.align(Alignment.CenterEnd)) {
+                        Icon(Icons.Rounded.ScreenRotation, contentDescription = tx(R.string.ui_b_463), tint = Color.White, modifier = Modifier.size(24.dp))
+                    }
                 }
             }
         }

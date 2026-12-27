@@ -351,7 +351,13 @@ private fun RailButton(
             modifier = Modifier.size(24.dp).iconMotion(tapMotion),
         )
             }
-        AnimatedVisibility(visible = expanded) {
+        // On TV the labels unfold one after another.
+        val wait = if (focusIndication != null) motion.ordinal * 45 else 0
+        AnimatedVisibility(
+            visible = expanded,
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220, wait)) +
+                androidx.compose.animation.expandHorizontally(androidx.compose.animation.core.tween(220, wait)),
+        ) {
             Text(
                 text = label,
                 color = tint,

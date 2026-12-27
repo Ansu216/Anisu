@@ -51,6 +51,7 @@ import com.ansu.anime.ui.navigation.AnsuNavGraph
 import com.ansu.anime.ui.navigation.Dest
 import com.ansu.anime.ui.tv.ProvideTvFocus
 import com.ansu.anime.ui.tv.isTv
+import com.ansu.anime.ui.tv.tvBlockFocus
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -206,7 +207,8 @@ class MainActivity : FragmentActivity() {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .then(if (outageBlur.value > 0f) Modifier.blur(outageBlur) else Modifier),
+                                .then(if (outageBlur.value > 0f) Modifier.blur(outageBlur) else Modifier)
+                                .tvBlockFocus(welcomeVisible || christmasVisible),
                         ) {
                             AnsuNavGraph(container = container, navController = navController)
                         }

@@ -71,22 +71,25 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            if (tabletUnlocked) {
+            if (tabletUnlocked || com.ansu.anime.ui.tv.rememberIsTv()) {
                 GlassGroupLabel(tx(R.string.ui_set_36384a9e))
                 GlassGroup {
-                    GlassToggleRow(
-                        title = tx(R.string.ui_set_ca7ca93c),
-                        description = tx(R.string.ui_set_63c522b0),
-                        checked = tabletMode,
-                        onCheckedChange = { prefs.setTabletMode(it) },
-                        showDivider = false,
-                    )
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                        GlassToggleRow(
+                            title = tx(R.string.ui_set_ca7ca93c),
+                            description = tx(R.string.ui_set_63c522b0),
+                            checked = tabletMode,
+                            onCheckedChange = { prefs.setTabletMode(it) },
+                            showDivider = false,
+                        )
+                    }
                     GlassToggleRow(
                         title = tx(R.string.ui_set_a78aee90),
                         description = tx(R.string.ui_set_15d476c8),
                         checked = railRight,
                         onCheckedChange = { prefs.setTabletRailRight(it) },
                         enabled = tabletMode,
+                        showDivider = !com.ansu.anime.ui.tv.rememberIsTv(),
                     )
                 }
             }

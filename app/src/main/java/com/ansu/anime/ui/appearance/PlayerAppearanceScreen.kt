@@ -192,7 +192,7 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                     checked = animatedIcons,
                     onCheckedChange = prefs::setAnimatedIcons,
                 )
-                if (castUnlocked) {
+                if (castUnlocked && !com.ansu.anime.ui.tv.rememberIsTv()) {
                     GlassToggleRow(
                         title = tx(R.string.ui_set_13033407),
                         description = tx(R.string.ui_set_f69eb568),
@@ -200,15 +200,17 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                         onCheckedChange = prefs::setCastButton,
                     )
                 }
-                GlassRow(
-                    title = tx(R.string.ui_set_d1535d55),
-                    description = tx(R.string.ui_set_5a059092),
-                    onClick = { showOrientationSheet = true },
-                    trailing = {
-                        GlassRowValue(orientationLabel(orientationLock))
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = AnsuColors.TextTertiary)
-                    },
-                )
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                    GlassRow(
+                        title = tx(R.string.ui_set_d1535d55),
+                        description = tx(R.string.ui_set_5a059092),
+                        onClick = { showOrientationSheet = true },
+                        trailing = {
+                            GlassRowValue(orientationLabel(orientationLock))
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = AnsuColors.TextTertiary)
+                        },
+                    )
+                }
             }
         }
     }

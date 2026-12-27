@@ -69,15 +69,14 @@ class AppContainer(context: Context) {
         .build()
 
     /** Hosts a picture attached to an AniList comment (AniList itself only stores the link). */
-    val imageUploader: com.ansu.anime.data.upload.ImageUploader = com.ansu.anime.data.upload.ImageUploader(appContext, okHttpClient)
-
+    val imageUploader: com.ansu.anime.data.upload.ImageUploader by lazy { com.ansu.anime.data.upload.ImageUploader(appContext, okHttpClient) }
     val database: AppDatabase = AppDatabase.build(appContext)
 
     val extensionManager: ExtensionManager = ExtensionManager(appContext).also { it.diagnostics = diagnostics }
     val extensionRepo: ExtensionRepo = ExtensionRepo(appContext, okHttpClient)
-    val newsRepository: com.ansu.anime.data.news.NewsRepository = com.ansu.anime.data.news.NewsRepository(okHttpClient)
+    val newsRepository: com.ansu.anime.data.news.NewsRepository by lazy { com.ansu.anime.data.news.NewsRepository(okHttpClient) }
     val sourceHealth: com.ansu.anime.extension.SourceHealth = com.ansu.anime.extension.SourceHealth(appContext)
-    val sourceTester: SourceTester = SourceTester(okHttpClient, sourceHealth, diagnostics)
+    val sourceTester: SourceTester by lazy { SourceTester(okHttpClient, sourceHealth, diagnostics) }
     val captchaNotifier: com.ansu.anime.extension.CaptchaNotifier = com.ansu.anime.extension.CaptchaNotifier(appContext, diagnostics)
 
     init {
@@ -94,11 +93,11 @@ class AppContainer(context: Context) {
     val homeLayoutPrefs: com.ansu.anime.data.prefs.HomeLayoutPrefs = com.ansu.anime.data.prefs.HomeLayoutPrefs(appContext)
     val welcomePrefs: com.ansu.anime.data.prefs.WelcomePrefs = com.ansu.anime.data.prefs.WelcomePrefs(appContext)
     val playerPrefs: com.ansu.anime.data.prefs.PlayerPrefs = com.ansu.anime.data.prefs.PlayerPrefs(appContext)
-    val searchHistory: com.ansu.anime.data.prefs.SearchHistoryPrefs = com.ansu.anime.data.prefs.SearchHistoryPrefs(appContext)
-    val characterSearchHistory: com.ansu.anime.data.prefs.SearchHistoryPrefs =
-        com.ansu.anime.data.prefs.SearchHistoryPrefs(appContext, com.ansu.anime.data.prefs.SearchHistoryPrefs.CHARACTERS_FILE)
-    val staffSearchHistory: com.ansu.anime.data.prefs.SearchHistoryPrefs =
-        com.ansu.anime.data.prefs.SearchHistoryPrefs(appContext, com.ansu.anime.data.prefs.SearchHistoryPrefs.STAFF_FILE)
+    val searchHistory: com.ansu.anime.data.prefs.SearchHistoryPrefs by lazy { com.ansu.anime.data.prefs.SearchHistoryPrefs(appContext) }
+    val characterSearchHistory: com.ansu.anime.data.prefs.SearchHistoryPrefs by lazy {
+        com.ansu.anime.data.prefs.SearchHistoryPrefs(appContext, com.ansu.anime.data.prefs.SearchHistoryPrefs.CHARACTERS_FILE) }
+    val staffSearchHistory: com.ansu.anime.data.prefs.SearchHistoryPrefs by lazy {
+        com.ansu.anime.data.prefs.SearchHistoryPrefs(appContext, com.ansu.anime.data.prefs.SearchHistoryPrefs.STAFF_FILE) }
     val searchSession: com.ansu.anime.ui.search.SearchSession = com.ansu.anime.ui.search.SearchSession()
 
     val aniListApi: AniListApi = AniListApi(
@@ -110,12 +109,10 @@ class AppContainer(context: Context) {
     ) { appearancePrefs.titleLanguage.value }
     val aniListRepository: AniListRepository = AniListRepository(aniListApi, aniListAuthManager, apiErrorHandler)
 
-    val aniSkipRepository: com.ansu.anime.data.repository.AniSkipRepository =
-        com.ansu.anime.data.repository.AniSkipRepository(okHttpClient)
-
-    val trailerRepository: com.ansu.anime.data.repository.TrailerRepository =
-        com.ansu.anime.data.repository.TrailerRepository(okHttpClient)
-
+    val aniSkipRepository: com.ansu.anime.data.repository.AniSkipRepository by lazy {
+        com.ansu.anime.data.repository.AniSkipRepository(okHttpClient) }
+    val trailerRepository: com.ansu.anime.data.repository.TrailerRepository by lazy {
+        com.ansu.anime.data.repository.TrailerRepository(okHttpClient) }
     val localListRepository: LocalListRepository = LocalListRepository(database.localListDao())
 
     val librarySyncRepository: LibrarySyncRepository = LibrarySyncRepository(localListRepository, aniListRepository)
@@ -137,24 +134,20 @@ class AppContainer(context: Context) {
 
     val selectionHolder: SelectionHolder = SelectionHolder()
 
-    val contributorsRepository: ContributorsRepository = ContributorsRepository(appContext, okHttpClient, apiErrorHandler)
-
+    val contributorsRepository: ContributorsRepository by lazy { ContributorsRepository(appContext, okHttpClient, apiErrorHandler) }
     /** The changelog and the licence, read live from the repository the way the contributors are. */
-    val projectDocs: com.ansu.anime.data.docs.ProjectDocsRepository =
-        com.ansu.anime.data.docs.ProjectDocsRepository(appContext, okHttpClient, apiErrorHandler)
-
+    val projectDocs: com.ansu.anime.data.docs.ProjectDocsRepository by lazy {
+        com.ansu.anime.data.docs.ProjectDocsRepository(appContext, okHttpClient, apiErrorHandler) }
     /** The counter behind About's nightly row: GitHub has no download count for a branch. */
     val nightlyDownloads: com.ansu.anime.data.update.NightlyDownloads =
         com.ansu.anime.data.update.NightlyDownloads(okHttpClient)
 
     /** The downloads and stars counters About shows; read once per app run from the public GitHub API. */
-    val gitHubStats: com.ansu.anime.data.update.GitHubStats =
-        com.ansu.anime.data.update.GitHubStats(okHttpClient)
-
+    val gitHubStats: com.ansu.anime.data.update.GitHubStats by lazy {
+        com.ansu.anime.data.update.GitHubStats(okHttpClient) }
     /** The commit list the Commits screen shows, newest first, also from the public GitHub API. */
-    val gitHubCommits: com.ansu.anime.data.update.GitHubCommits =
-        com.ansu.anime.data.update.GitHubCommits(okHttpClient)
-
+    val gitHubCommits: com.ansu.anime.data.update.GitHubCommits by lazy {
+        com.ansu.anime.data.update.GitHubCommits(okHttpClient) }
     val updateManager: UpdateManager = UpdateManager(appContext, okHttpClient, diagnostics, nightlyDownloads)
 
     /** What the user asked to be notified about (followed shows, Watching-list episodes) and the master switch. */
@@ -194,8 +187,7 @@ class AppContainer(context: Context) {
         com.ansu.anime.data.backup.BackupManager(appContext, backupPrefs)
 
     /** Shared on-disk media cache, read and written by the player. */
-    val mediaCache: com.ansu.anime.data.player.MediaCache = com.ansu.anime.data.player.MediaCache(appContext, streamClient)
-
+    val mediaCache: com.ansu.anime.data.player.MediaCache by lazy { com.ansu.anime.data.player.MediaCache(appContext, streamClient) }
     /**
      * The client the downloader fetches with. [streamClient] speaks HTTP/2, which puts every parallel segment on one
      * TCP connection to the CDN, so a download is capped by what that single connection can carry (and by any

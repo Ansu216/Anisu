@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -33,9 +35,9 @@ fun SakuraSpinner(modifier: Modifier = Modifier, color: Color) {
     val turn by clock.animateFloat(
         0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "turn",
     )
-    Canvas(modifier.progressSemantics().size(40.dp)) {
+    Box(modifier.progressSemantics().size(40.dp).drawWithCache {
         val r = size.minDimension / 2f
-        val c = center
+        val c = Offset(size.width / 2f, size.height / 2f)
         // One petal pointing up, with the little notch at its tip.
         val petal = Path().apply {
             moveTo(c.x, c.y - r * 0.14f)
@@ -45,13 +47,15 @@ fun SakuraSpinner(modifier: Modifier = Modifier, color: Color) {
             cubicTo(c.x + r * 0.40f, c.y - r * 0.98f, c.x + r * 0.52f, c.y - r * 0.42f, c.x, c.y - r * 0.14f)
             close()
         }
-        rotate(turn * 360f, c) {
-            repeat(5) { i ->
-                val wave = (turn * 2f + i / 5f) % 1f
-                rotate(i * 72f, Offset(c.x, c.y)) { drawPath(petal, color.copy(alpha = 0.3f + 0.7f * wave)) }
+        onDrawBehind {
+            rotate(turn * 360f, c) {
+                repeat(5) { i ->
+                    val wave = (turn * 2f + i / 5f) % 1f
+                    rotate(i * 72f, c) { drawPath(petal, color.copy(alpha = 0.3f + 0.7f * wave)) }
+                }
             }
         }
-    }
+    })
 }
 
 /** A poster rises and fades in the first time it is shown, and stays put when scrolled back to. */
@@ -60,6 +64,8 @@ fun Modifier.aniEntrance(): Modifier {
     var shown by rememberSaveable { mutableStateOf(false) }
     val progress = remember { Animatable(if (shown) 1f else 0f) }
     LaunchedEffect(Unit) {
+        // Already shown: nothing to animate, so scrolling back costs no frames.
+        if (progress.value == 1f) return@LaunchedEffect
         shown = true
         progress.animateTo(1f, tween(260, easing = FastOutSlowInEasing))
     }
