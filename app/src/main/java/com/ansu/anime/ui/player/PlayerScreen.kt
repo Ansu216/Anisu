@@ -144,7 +144,7 @@ private const val ARTWORK_RETRY_DELAY_MS = 2_500L
  * empty artwork that is not kept, so the logo, the backdrop and the season would stay missing for the whole
  * session; asking again a few times, a little later each time, fills them in once the network cooperates.
  */
-private suspend fun ArtworkRepository.getWithRetry(anilistId: Int): AnimeArtwork {
+internal suspend fun ArtworkRepository.getWithRetry(anilistId: Int): AnimeArtwork {
     var art = get(anilistId)
     var attempt = 0
     while (art == AnimeArtwork() && attempt < ARTWORK_RETRIES) {

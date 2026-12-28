@@ -94,6 +94,7 @@ class MainActivity : FragmentActivity() {
         com.ansu.anime.core.util.AppStrings.res = baseContext.resources
     }
 
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, androidx.compose.ui.InternalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Cast framework must start with the Activity (before the player opens), or it never sees the app come

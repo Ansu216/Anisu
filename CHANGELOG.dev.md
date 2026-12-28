@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- [APK] **Build failure.** Corrected the `AppContainer` import in `TvMotion` and the focus ring call in `TvSupport`.
+- [APK] **Build failure.** Corrected the `AppContainer` import in `TvMotion` and the focus ring call in `TvSupport`. Made the artwork retry helper visible to `TvMotion` and opted in to the recomposer API.
 
 ### Added
 

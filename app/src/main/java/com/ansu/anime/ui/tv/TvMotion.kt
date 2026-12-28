@@ -28,6 +28,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.ansu.anime.di.AppContainer
+import com.ansu.anime.ui.player.getWithRetry
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
 
