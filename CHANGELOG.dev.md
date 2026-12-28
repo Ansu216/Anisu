@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- [APK] Version is now 1.4.1.
+
+### Changed
+
+- [APK] **Livelier anime picker.** Curved wheel with a sliding highlight and ticks, a spinning poster arc, a flip reveal and turning step transitions. Not build-tested.
+
 ### Fixed
 
 - [APK] **Build failure.** Corrected the `AppContainer` import in `TvMotion` and the focus ring call in `TvSupport`. Made the artwork retry helper visible to `TvMotion` and opted in to the recomposer API.

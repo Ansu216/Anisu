@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- [APK] Version is now 1.4.1.
+
+### Changed
+
+- [APK] **Livelier anime picker.**
+
 ### Fixed
 
 - [APK] **Build failure.**
