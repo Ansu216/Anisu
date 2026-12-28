@@ -71,7 +71,10 @@ fun BackgroundAnimation(
     // without recomposing anything.
     val frameNanos = remember { mutableLongStateOf(0L) }
     val owner = LocalContext.current as? LifecycleOwner
-    LaunchedEffect(style, owner) {
+    val motionOff = AppMotion.off
+    LaunchedEffect(style, owner, motionOff) {
+        // The shapes are still drawn, they just hold still.
+        if (motionOff) return@LaunchedEffect
         // These shapes drift a few pixels a second, so 30 fps looks exactly the same as 60. Publishing the clock
         // only every other frame halves the full-screen redraws the animation costs, which is what it does all
         // the time the app is on screen.

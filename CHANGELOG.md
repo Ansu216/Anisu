@@ -14,6 +14,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [APK] **Build failure.**
+
+### Added
+
+- [APK] **Quick settings.**
+
+### Changed
+
+- [APK] **Search typing animation**.
+
+### Added
+
+- [APK] **Anime picker.**
+
+### Fixed
+
 - [APK] **Welcome card on Android TV.**
 - [APK] **Player panels on Android TV.**
 - [APK] **4K upscaling on Android TV.**

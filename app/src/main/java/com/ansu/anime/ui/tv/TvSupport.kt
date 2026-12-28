@@ -154,7 +154,7 @@ private class FocusRingNode(
                 val x = full.width * (shine.value * 2.4f - 0.7f)
                 translate(left = x) { drawRect(brush, topLeft = Offset(-x, 0f), size = full) }
             }
-            ring(p)
+            this@draw.ring(p)
         }
     }
 

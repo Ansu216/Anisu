@@ -726,6 +726,15 @@ private fun SearchField(
     modifier: Modifier = Modifier,
 ) {
     val rising = com.ansu.anime.ui.components.rememberRisingLetters(value, AnsuColors.TextPrimary)
+    // As in the reference: the cursor rests yellow and turns blue while letters are going in.
+    var typing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val opened = androidx.compose.runtime.remember { value }
+    androidx.compose.runtime.LaunchedEffect(value) {
+        if (value == opened && !typing) return@LaunchedEffect
+        typing = true
+        kotlinx.coroutines.delay(600)
+        typing = false
+    }
     var cursorX by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
     // TV remote: Up/Down leave the field (it would otherwise hold on to them), and there's a mic to skip typing.
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -750,8 +759,11 @@ private fun SearchField(
         visualTransformation = rising,
         onTextLayout = { cursorX = it.getCursorRect(it.layoutInput.text.length).left.coerceAtMost(it.size.width.toFloat()) },
         singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = AnsuColors.TextPrimary),
-        cursorBrush = SolidColor(AnsuColors.Accent),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = AnsuColors.TextPrimary,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        ),
+        cursorBrush = SolidColor(androidx.compose.ui.graphics.Color(if (typing) 0xFF1877E8 else 0xFFF5B81F)),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
         modifier = modifier

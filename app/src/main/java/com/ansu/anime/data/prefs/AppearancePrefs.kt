@@ -406,6 +406,27 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putBoolean(KEY_STARTUP_ANIMATION, value).apply()
     }
 
+    private val _animationsOff = MutableStateFlow(prefs.getBoolean("animations_off", false))
+
+    /** Turns the app's animations off, for older devices. */
+    val animationsOff: StateFlow<Boolean> = _animationsOff
+
+    fun setAnimationsOff(value: Boolean) {
+        _animationsOff.value = value
+        com.ansu.anime.ui.components.AppMotion.off = value
+        prefs.edit().putBoolean("animations_off", value).apply()
+    }
+
+    private val _animePicker = MutableStateFlow(prefs.getBoolean("anime_picker", false))
+
+    /** The anime picker, hidden from the public until it is switched on in Developer options. */
+    val animePicker: StateFlow<Boolean> = _animePicker
+
+    fun setAnimePicker(value: Boolean) {
+        _animePicker.value = value
+        prefs.edit().putBoolean("anime_picker", value).apply()
+    }
+
     private val _seasonalOverride = MutableStateFlow(
         SeasonalTheme.fromKey(prefs.getString(KEY_SEASONAL_OVERRIDE, null)),
     )

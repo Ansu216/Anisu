@@ -64,8 +64,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
     val seasonalOverride by container.appearancePrefs.seasonalOverride.collectAsStateWithLifecycle()
     val seasonalDisabled by container.appearancePrefs.seasonalDisabled.collectAsStateWithLifecycle()
     val startupAnimation by container.appearancePrefs.startupAnimation.collectAsStateWithLifecycle()
-    val christmasListCards by container.appearancePrefs.christmasListCards.collectAsStateWithLifecycle()
-    val christmasFx by container.appearancePrefs.christmasFx.collectAsStateWithLifecycle()
+    val animePicker by container.appearancePrefs.animePicker.collectAsStateWithLifecycle()
     val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
 
     val topBackdrop = rememberBackdropState()
@@ -154,42 +153,16 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                 )
             }
 
-            GlassGroupLabel(tx(R.string.ui_set_f1300187))
+            GlassGroupLabel("Testing")
             GlassGroup {
                 GlassToggleRow(
-                    icon = Icons.Filled.Celebration,
-                    title = tx(R.string.ui_set_ed9d7246),
-                    description = tx(R.string.ui_set_59c48393),
-                    checked = christmasListCards,
+                    icon = Icons.Filled.AutoAwesome,
+                    title = "Anime picker",
+                    description = "Random anime by genre and year. Not public yet.",
+                    checked = animePicker,
                     showDivider = false,
-                    onCheckedChange = { on ->
-                        container.appearancePrefs.setChristmasListCards(on)
-                        container.diagnostics.log(
-                            LogCategory.CLICK,
-                            "Developer options → Christmas list cards ${if (on) "on" else "off"}",
-                        )
-                    },
+                    onCheckedChange = { container.appearancePrefs.setAnimePicker(it) },
                 )
-            }
-
-            GlassGroupLabel(tx(R.string.ui_set_7c3108cf))
-            GlassGroup {
-                com.ansu.anime.ui.components.ChristmasFx.all.forEachIndexed { index, (id, title, description) ->
-                    GlassToggleRow(
-                        icon = Icons.Filled.AcUnit,
-                        title = title,
-                        description = description,
-                        checked = id in christmasFx,
-                        showDivider = index < com.ansu.anime.ui.components.ChristmasFx.all.size - 1,
-                        onCheckedChange = { on ->
-                            container.appearancePrefs.setChristmasFx(id, on)
-                            container.diagnostics.log(
-                                LogCategory.CLICK,
-                                "Developer options → Christmas animation $id ${if (on) "on" else "off"}",
-                            )
-                        },
-                    )
-                }
             }
 
             GlassGroupLabel(tx(R.string.ui_set_a7648e95))
@@ -209,7 +182,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SeasonalTheme.entries.forEach { theme ->
+                            SeasonalTheme.entries.filter { it != SeasonalTheme.CHRISTMAS }.forEach { theme ->
                                 SeasonalChip(
                                     label = theme.label,
                                     selected = !seasonalDisabled && seasonalOverride == theme,
@@ -218,26 +191,6 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                                 }
                             }
                         }
-                    }
-                }
-            }
-
-            GlassGroupLabel(tx(R.string.ui_set_b6a6228d))
-            GlassGroup {
-                GlassContentRow(
-                    title = tx(R.string.ui_set_cdbf9598),
-                    description = tx(R.string.ui_set_318c5c2a),
-                    showDivider = false,
-                ) {
-                    val context = androidx.compose.ui.platform.LocalContext.current
-                    var icon by androidx.compose.runtime.remember {
-                        androidx.compose.runtime.mutableStateOf(com.ansu.anime.ui.appearance.AppIcons.current(context))
-                    }
-                    val christmas = com.ansu.anime.ui.appearance.AppIcon.CHRISTMAS
-                    SeasonalChip(tx(R.string.ui_set_f3ca130f), icon == christmas) {
-                        // Tapping it again goes back to the Classic icon.
-                        icon = if (icon == christmas) com.ansu.anime.ui.appearance.AppIcon.DEFAULT else christmas
-                        com.ansu.anime.ui.appearance.AppIcons.apply(context, icon)
                     }
                 }
             }

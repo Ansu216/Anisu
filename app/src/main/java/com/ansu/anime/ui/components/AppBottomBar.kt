@@ -140,6 +140,7 @@ fun AppBottomBar(
     currentRoute: String?,
     backdrop: BackdropState? = null,
     modifier: Modifier = Modifier,
+    showPicker: Boolean = false,
 ) {
     // One tab move at a time. A tab tapped while the previous move is still sliding only replaces this
     // pending destination, and it is applied the moment that slide ends: asking the NavHost for a second
@@ -183,15 +184,35 @@ fun AppBottomBar(
             .padding(bottom = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        NavBarSurface(
-            currentRoute = currentRoute,
-            roundness = LocalNavBarRoundness.current,
-            frostiness = LocalNavBarFrostiness.current,
-            backdropBlur = LocalNavBarBackdropBlur.current,
-            backdrop = backdrop,
-            // Tapping only queues the tab; the single mover above performs the move and spaces them out.
-            onItemClick = { route -> pendingRoute.value = route },
-        )
+        // Centred as a pair: as the picker dot grows in, the bar glides left to make room for it.
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+            NavBarSurface(
+                currentRoute = currentRoute,
+                roundness = LocalNavBarRoundness.current,
+                frostiness = LocalNavBarFrostiness.current,
+                backdropBlur = LocalNavBarBackdropBlur.current,
+                backdrop = backdrop,
+                // Tapping only queues the tab; the single mover above performs the move and spaces them out.
+                onItemClick = { route -> pendingRoute.value = route },
+            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showPicker && currentRoute == Dest.SEARCH,
+                enter = androidx.compose.animation.expandHorizontally(spring(dampingRatio = 0.75f, stiffness = 400f), expandFrom = Alignment.Start, clip = false) +
+                    androidx.compose.animation.scaleIn() + androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.shrinkHorizontally(shrinkTowards = Alignment.Start, clip = false) +
+                    androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut(),
+            ) {
+                androidx.compose.material3.Surface(
+                    onClick = { navController.navigate(Dest.PICKER) { launchSingleTop = true } },
+                    modifier = Modifier.padding(start = 8.dp).size(NavSlotHeight + 10.dp),
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    color = com.ansu.anime.ui.theme.AnsuColors.BackgroundElevated.copy(alpha = 0.92f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f)),
+                ) {
+                    Box(contentAlignment = Alignment.Center) { androidx.compose.material3.Text("🎲", fontSize = androidx.compose.ui.unit.TextUnit(20f, androidx.compose.ui.unit.TextUnitType.Sp)) }
+                }
+            }
+        }
     }
 }
 

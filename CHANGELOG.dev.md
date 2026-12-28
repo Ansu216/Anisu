@@ -22,6 +22,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [APK] **Build failure.** Corrected the `AppContainer` import in `TvMotion` and the focus ring call in `TvSupport`.
+
+### Added
+
+- [APK] **Quick settings.** Incognito mode and a switch to turn off animations, at the top of Settings. Not build-tested.
+
+### Changed
+
+- [APK] **Search typing animation** matches the reference video. The anime picker is now behind a Developer options switch, and the Christmas controls are gone from that screen. Not build-tested.
+
+### Added
+
+- [APK] **Anime picker.** Choose a genre and year on a curved wheel and get a random show. On phones it opens from a circle that appears beside the bottom bar on Search. Not build-tested.
+
+### Fixed
+
 - [APK] **Welcome card on Android TV.** The remote now stays on the card instead of scrolling the screen behind it. Not build-tested.
 - [APK] **Player panels on Android TV.** Closing a panel returns the remote to the button that opened it. Not build-tested.
 - [APK] **4K upscaling on Android TV.** The video layer is now requested at 4K on 4K screens, so the upscaled frame is no longer shrunk to 1080p. Not build-tested.

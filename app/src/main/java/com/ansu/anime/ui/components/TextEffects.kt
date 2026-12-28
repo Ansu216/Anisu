@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.components
 
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -28,35 +29,44 @@ import kotlin.random.Random
 @Composable
 fun rememberRisingLetters(value: String, color: Color): VisualTransformation {
     var previous by remember { mutableStateOf(value) }
-    var range by remember { mutableStateOf(0 to 0) }
-    val progress = remember { Animatable(1f) }
+    val letters = remember { mutableListOf<RisingLetter>() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Worked out while composing, so a new letter is never drawn full size for one frame first.
     if (value != previous) {
         val start = previous.commonPrefixWith(value).length
-        range = start to (start + (value.length - previous.length).coerceAtLeast(0))
+        letters.removeAll { it.index >= start || it.progress.value >= 1f }
+        for (i in start until start + (value.length - previous.length).coerceAtLeast(0)) letters += RisingLetter(i)
         previous = value
     }
     LaunchedEffect(value) {
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(170))
+        letters.filter { !it.started }.forEach { letter ->
+            letter.started = true
+            scope.launch { letter.progress.animateTo(1f, tween(230, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+        }
     }
-    val p = progress.value
-    val (from, to) = range
+    val moving = letters.map { it.index to it.progress.value }.filter { it.second < 1f }
     return VisualTransformation { text ->
         val styled = AnnotatedString.Builder(text)
-        if (p < 1f && from < to && to <= text.length) {
-            styled.addStyle(
-                SpanStyle(
-                    color = color.copy(alpha = 0.25f + 0.75f * p),
-                    fontSize = (0.6f + 0.4f * p).em,
-                    baselineShift = BaselineShift(-0.45f * (1f - p)),
-                ),
-                from,
-                to,
-            )
+        moving.forEach { (i, p) ->
+            if (i < text.length) {
+                styled.addStyle(
+                    SpanStyle(
+                        color = color.copy(alpha = 0.2f + 0.8f * p),
+                        fontSize = (0.55f + 0.45f * p).em,
+                        baselineShift = BaselineShift(-0.55f * (1f - p)),
+                    ),
+                    i,
+                    i + 1,
+                )
+            }
         }
         TransformedText(styled.toAnnotatedString(), OffsetMapping.Identity)
     }
+}
+
+private class RisingLetter(val index: Int) {
+    val progress = Animatable(0f)
+    var started = false
 }
 
 private class TypeDust(val x: Float, val y: Float, val dx: Float, val dy: Float, val r: Float)

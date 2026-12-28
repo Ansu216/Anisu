@@ -1,5 +1,7 @@
 package com.ansu.anime
 
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
+import androidx.compose.ui.platform.compositionContext
 import android.Manifest
 import com.ansu.anime.cast.CastBootstrap
 import android.content.Intent
@@ -113,6 +115,14 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { container.aniListRepository.keepListsWarm() }
         }
+
+        // Our own recomposer, so the "Animations" switch can set the speed for the whole app.
+        com.ansu.anime.ui.components.AppMotion.off = container.appearancePrefs.animationsOff.value
+        com.ansu.anime.ui.components.AppMotion.system = android.provider.Settings.Global.getFloat(
+            contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+        )
+        window.decorView.compositionContext =
+            window.decorView.createLifecycleAwareWindowRecomposer(com.ansu.anime.ui.components.AppMotion, lifecycle)
 
         setContent {
             com.ansu.anime.ui.components.ProvideSoftHaptics {
@@ -298,7 +308,11 @@ class MainActivity : FragmentActivity() {
 
                         // Above everything, the app loads underneath it.
                         if (showStartup) {
-                            com.ansu.anime.ui.components.StartupAnimation(onFinished = { showStartup = false }, season = season)
+                            if (com.ansu.anime.ui.components.AppMotion.off) {
+                                androidx.compose.runtime.LaunchedEffect(Unit) { showStartup = false }
+                            } else {
+                                com.ansu.anime.ui.components.StartupAnimation(onFinished = { showStartup = false }, season = season)
+                            }
                         }
                     }
                 }

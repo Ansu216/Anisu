@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.navigation
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.ansu.anime.data.repository.toSAnime
 import com.ansu.anime.ui.tv.tvAutoFocus
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -74,6 +77,7 @@ object Dest {
     const val HOME = "home"
     const val SEARCH = "search"
     const val SCHEDULE = "schedule"
+    const val PICKER = "picker"
     /** Tablet mode only: News as its own rail tab (on a phone it is a tab inside Schedule). */
     const val NEWS = "news"
     const val SETTINGS = "settings"
@@ -206,6 +210,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     val tabletSetting by container.appearancePrefs.tabletMode.collectAsStateWithLifecycle()
     // A narrow window (split screen) gets the phone layout even with Tablet mode on.
     val tabletMode = tabletSetting && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+    val animePicker by container.appearancePrefs.animePicker.collectAsStateWithLifecycle()
     val railRight by container.appearancePrefs.tabletRailRight.collectAsStateWithLifecycle()
 
     // Every route change is written to the diagnostics log, so an exported report shows where the
@@ -343,6 +348,28 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                     backdrop = backdrop,
                     onAnimeSelected = { anime ->
                         container.selectionHolder.selectAnime(anime)
+                        navController.navigate(Dest.DETAILS)
+                    },
+                )
+                // Phones open the picker from the dot beside the bottom bar; the side rail has no bar.
+                if (tabletMode && animePicker) {
+                    androidx.compose.material3.ExtendedFloatingActionButton(
+                        onClick = { navController.navigate(Dest.PICKER) },
+                        modifier = Modifier
+                            .align(androidx.compose.ui.Alignment.BottomEnd)
+                            .navigationBarsPadding()
+                            .padding(end = 20.dp, bottom = 24.dp),
+                    ) { androidx.compose.material3.Text("🎲 Pick for me") }
+                }
+            }
+        }
+        composable(Dest.PICKER) {
+            Box(modifier = Modifier.fillMaxSize().tvAutoFocus()) {
+                com.ansu.anime.ui.picker.AnimePickerScreen(
+                    container = container,
+                    onBack = { navController.popBackStack() },
+                    onOpen = { media ->
+                        container.selectionHolder.selectAnime(media.toSAnime())
                         navController.navigate(Dest.DETAILS)
                     },
                 )
@@ -635,6 +662,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                     navController = navController,
                     currentRoute = if (barShown) currentRoute else lastTabRoute,
                     backdrop = backdrop,
+                    showPicker = animePicker,
                 )
             }
         }

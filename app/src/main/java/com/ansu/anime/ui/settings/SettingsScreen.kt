@@ -132,6 +132,24 @@ fun SettingsScreen(container: AppContainer, navController: NavHostController) {
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
+            val incognito by container.playerPrefs.incognito.collectAsStateWithLifecycle()
+            val animationsOff by container.appearancePrefs.animationsOff.collectAsStateWithLifecycle()
+            SettingsGroup(title = "Quick settings") {
+                com.ansu.anime.ui.components.GlassToggleRow(
+                    title = "Incognito mode",
+                    description = "Watch without saving history or progress.",
+                    checked = incognito,
+                    onCheckedChange = container.playerPrefs::setIncognito,
+                )
+                com.ansu.anime.ui.components.GlassToggleRow(
+                    title = "Turn off animations",
+                    description = "For older or slower devices.",
+                    checked = animationsOff,
+                    onCheckedChange = container.appearancePrefs::setAnimationsOff,
+                    showDivider = false,
+                )
+            }
+
             SettingsGroup(title = stringResource(com.ansu.anime.R.string.group_account)) {
                 AccountRow(
                     name = viewer?.name,
