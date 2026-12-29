@@ -163,16 +163,9 @@ private class FocusRingNode(
         val stroke = 3.dp.toPx()
         // The ring starts slightly inside and settles onto the edge.
         val inset = stroke / 2 + 5.dp.toPx() * (1f - alpha)
-        val corner = CornerRadius(12.dp.toPx())
+        // Short items (rail entries, chips) are pills, so their ring is too; cards keep the poster corner.
+        val corner = CornerRadius(if (size.height <= 52.dp.toPx()) size.height / 2 else 12.dp.toPx())
         drawRoundRect(color.copy(alpha = 0.14f * alpha), cornerRadius = corner)
-        // Soft glow just inside the ring.
-        drawRoundRect(
-            color = color.copy(alpha = 0.28f * alpha),
-            topLeft = Offset(inset + stroke, inset + stroke),
-            size = Size(size.width - 2 * (inset + stroke), size.height - 2 * (inset + stroke)),
-            cornerRadius = corner,
-            style = Stroke(stroke),
-        )
         drawRoundRect(
             color = color.copy(alpha = alpha),
             topLeft = Offset(inset, inset),

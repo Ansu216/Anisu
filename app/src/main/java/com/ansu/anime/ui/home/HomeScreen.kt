@@ -112,7 +112,17 @@ fun HomeScreen(
 
     var actionTarget by remember { mutableStateOf<ContinueWatchingActionTarget?>(null) }
     Box(modifier = Modifier.fillMaxSize()) {
-        if (com.ansu.anime.ui.tv.rememberIsTv()) com.ansu.anime.ui.tv.TvBackdrop(container)
+        val tv = com.ansu.anime.ui.tv.rememberIsTv()
+        if (tv) {
+            com.ansu.anime.ui.tv.TvBackdrop(container)
+            // Something to show before the remote has moved.
+            LaunchedEffect(trending.firstOrNull()?.id) {
+                val first = trending.firstOrNull()
+                if (first != null && com.ansu.anime.ui.tv.TvSpotlight.current == null) {
+                    com.ansu.anime.ui.tv.TvSpotlight.current = com.ansu.anime.ui.tv.Spotlight(first.anilistId, first.title, first.bannerUrl ?: first.posterUrl, description = first.description)
+                }
+            }
+        }
         com.ansu.anime.ui.components.FrostEdges(active = state.isLoading)
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -127,13 +137,15 @@ fun HomeScreen(
                 // No top padding: the hero banner runs behind the status bar, edge to edge.
                 modifier = Modifier
                     .fillMaxSize()
+                    // TV: rows scroll below the focused title's details.
+                    .padding(top = if (tv) 230.dp else 0.dp)
                     .backdropSource(backdrop),
                 // Content runs behind the floating bar; the padding lets the last row scroll clear of it.
                 contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp),
             ) {
                 // The hero mirrors what's airing/trending right now.
                 val heroSource = trending
-                if (heroSource.isNotEmpty()) {
+                if (!tv && heroSource.isNotEmpty()) {
                     item {
                         HeroCarousel(
                             items = heroSource,

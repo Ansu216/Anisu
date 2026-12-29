@@ -89,8 +89,10 @@ fun NextWatchBanner(
     // while a finger is on the banner.
     // It also waits for the home screen to be in front, so a slide never starts while a details page opens over it.
     val resumed = rememberIsResumed()
+    // On TV the auto slide fought the remote focus (the banner jumped back and forth).
+    val tv = com.ansu.anime.ui.tv.rememberIsTv()
     LaunchedEffect(picks, pagerState.settledPage) {
-        if (!loops) return@LaunchedEffect
+        if (!loops || tv) return@LaunchedEffect
         delay(AUTO_ADVANCE_MS)
         if (!resumed.value) {
             snapshotFlow { resumed.value }.first { it }

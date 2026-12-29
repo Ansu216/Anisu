@@ -88,6 +88,8 @@ fun TvLoginScreen(url: String?) {
                     listOf("Connect this TV to Wi-Fi or Ethernet", "Press Back and open this screen again")
                 }
                 steps.forEachIndexed { i, step -> Step(i + 1, step, colors) }
+                // Shown so it can be typed into the phone's browser to test the connection.
+                url?.let { Text("Address: ${it.substringBefore("/#")}", color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp) }
             }
         }
     }

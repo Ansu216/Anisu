@@ -59,7 +59,8 @@ fun BackgroundAnimation(
      */
     settledOnly: Boolean = false,
 ) {
-    if (style == BackgroundStyle.NONE) {
+    // No background animations on TV (they made it lag).
+    if (com.ansu.anime.ui.tv.rememberIsTv() || style == BackgroundStyle.NONE) {
         // Still an (empty) element that carries [modifier]: the glass cards read a recorded, blurred copy of this
         // element, and that copy is only refreshed while the element draws. Returning with nothing left the last frame
         // of the old animation stuck in every blurred card.

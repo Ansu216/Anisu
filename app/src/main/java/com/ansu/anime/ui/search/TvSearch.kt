@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.search
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.foundation.layout.Spacer
 import android.content.Intent
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -38,9 +40,8 @@ import com.ansu.anime.core.model.SAnime
 import com.ansu.anime.ui.theme.AnsuColors
 import com.ansu.anime.ui.tv.tvAutoFocus
 
-private val KeyRows = "abcdefghijklmnopqrstuvwxyz1234567890".toList().chunked(9)
 
-/** TV search, laid out for a remote: suggestions and history left, keyboard right, results underneath. */
+/** TV search, laid out for a remote: search bar on top, the TV keyboard for typing. */
 @Composable
 internal fun TvSearch(
     query: String,
@@ -63,62 +64,63 @@ internal fun TvSearch(
     val voice = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let(onQueryChange)
     }
-    // Before anything is typed the list is the history; while typing, matching history first, then titles.
-    val words = (history.filter { it.contains(query.trim(), ignoreCase = true) }.take(6).map { it to "History" } +
-        suggestions.map { it.title to "Suggestion" }).distinctBy { it.first.lowercase() }
-
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
-        Text(
-            query.ifEmpty { "Search anime" },
-            color = if (query.isEmpty()) AnsuColors.TextPrimary.copy(alpha = 0.5f) else AnsuColors.TextPrimary,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
-                .background(AnsuColors.BackgroundElevated).padding(horizontal = 22.dp, vertical = 10.dp),
-        )
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    Column(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (mode == SearchPanelMode.ANIME) Chip("Filters", selected = filtersOn, onClick = onFilters)
+            Chip("\uD83C\uDFA4", selected = false) {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                // Some TVs have no speech recogniser; the button then does nothing.
+                runCatching { voice.launch(intent) }
+            }
+            // Selecting the field opens the TV's own keyboard.
+            androidx.compose.foundation.text.BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = AnsuColors.TextPrimary, fontSize = 20.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(AnsuColors.Accent),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }),
+                modifier = Modifier.weight(1f).tvAutoFocus()
+                    .onPreviewKeyEvent { event ->
+                        // A text field keeps Up and Down to itself; pass them on so the remote can leave it.
+                        val direction = when (event.nativeKeyEvent.keyCode) {
+                            android.view.KeyEvent.KEYCODE_DPAD_UP -> androidx.compose.ui.focus.FocusDirection.Up
+                            android.view.KeyEvent.KEYCODE_DPAD_DOWN -> androidx.compose.ui.focus.FocusDirection.Down
+                            else -> return@onPreviewKeyEvent false
+                        }
+                        if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) focus.moveFocus(direction)
+                        true
+                    },
+                decorationBox = { field ->
+                    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(AnsuColors.BackgroundElevated).padding(horizontal = 20.dp, vertical = 14.dp)) {
+                        if (query.isEmpty()) Text("Search anime & movies", color = AnsuColors.TextPrimary.copy(alpha = 0.5f), fontSize = 20.sp)
+                        field()
+                    }
+                },
+            )
+        }
+        Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 SearchPanelMode.ANIME to "Anime",
                 SearchPanelMode.CHARACTERS to "Characters",
                 SearchPanelMode.STAFF to "Staff",
             ).forEach { (option, label) -> Chip(label, selected = mode == option) { onMode(option) } }
-            // Filters and sources only narrow anime.
-            if (mode == SearchPanelMode.ANIME) Chip("Filters and sources", selected = filtersOn, onClick = onFilters)
-            if (history.isNotEmpty()) Chip("Clear history", selected = false, onClick = onClearHistory)
+            Spacer(Modifier.weight(1f))
+            if (query.isEmpty() && history.isNotEmpty()) Chip("Clear history", selected = false, onClick = onClearHistory)
         }
-        Row(Modifier.padding(vertical = 8.dp).height(202.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            LazyColumn(Modifier.weight(1f)) {
-                items(words) { (word, kind) ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Row(
-                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { onQueryChange(word) }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(word, color = AnsuColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Text(kind, color = AnsuColors.TextPrimary.copy(alpha = 0.45f), fontSize = 11.sp)
-                        }
-                        // Press Right on a past search to reach its remove button.
-                        if (kind == "History") Chip("Remove", selected = false) { onRemoveHistory(word) }
-                    }
-                }
-            }
-            Column(Modifier.width(360.dp).tvAutoFocus(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                KeyRows.forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        row.forEach { letter -> Key(letter.toString(), Modifier.weight(1f)) { onQueryChange(query + letter) } }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Key("Space", Modifier.weight(1f)) { if (query.isNotEmpty()) onQueryChange("$query ") }
-                    Key("Delete", Modifier.weight(1f)) { onQueryChange(query.dropLast(1)) }
-                    Key("Clear", Modifier.weight(1f)) { onQueryChange("") }
-                    Key("Voice", Modifier.weight(1f)) {
-                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        // Some TVs have no speech recogniser; the key then does nothing.
-                        runCatching { voice.launch(intent) }
+        if (query.isEmpty() && history.isNotEmpty()) {
+            Text("Recent searches", color = AnsuColors.TextPrimary, fontWeight = FontWeight.Bold)
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(history) { word ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(
+                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(AnsuColors.BackgroundElevated)
+                                .clickable { onQueryChange(word) }.padding(horizontal = 18.dp, vertical = 12.dp),
+                        ) { Text(word, color = AnsuColors.TextPrimary) }
+                        Chip("\u2715", selected = false) { onRemoveHistory(word) }
                     }
                 }
             }
@@ -126,7 +128,7 @@ internal fun TvSearch(
         if (status != null) {
             Text(status, color = AnsuColors.TextPrimary.copy(alpha = 0.6f), modifier = Modifier.padding(bottom = 6.dp))
         }
-        LazyVerticalGrid(
+        if (query.isNotEmpty() || history.isEmpty()) LazyVerticalGrid(
             columns = GridCells.Adaptive(110.dp),
             state = gridState,
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -145,15 +147,6 @@ internal fun TvSearch(
     }
 }
 
-@Composable
-private fun Key(label: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(
-        modifier.height(31.dp).clip(RoundedCornerShape(8.dp)).background(AnsuColors.BackgroundElevated).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = AnsuColors.TextPrimary, fontSize = 14.sp)
-    }
-}
 
 @Composable
 private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {

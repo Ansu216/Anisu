@@ -157,6 +157,15 @@ fun TabletListDetail(list: @Composable () -> Unit, deeper: Boolean = false, onBa
             }
         }
         androidx.activity.compose.BackHandler(enabled = deeper) { back() }
+        // The new right panel fades in while rising a little and settles without bouncing.
+        val arrive = androidx.compose.runtime.remember { Animatable(0f) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            arrive.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+        }
+        val paneMotion = Modifier.graphicsLayer {
+            alpha = arrive.value * (1f - exit.value)
+            translationY = (1f - arrive.value) * 24.dp.toPx()
+        }
         Box(
             modifier = Modifier.width(listWidth).fillMaxHeight().zIndex(1f)
                 .graphicsLayer { translationX = exit.value * listWidth.toPx() }
@@ -164,7 +173,7 @@ fun TabletListDetail(list: @Composable () -> Unit, deeper: Boolean = false, onBa
         ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalPaneBack provides if (deeper) back else null) { list() }
         }
-        Box(modifier = Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = 1f - exit.value }.tabletEnter(slide = if (deeper) 0.dp else 40.dp)) {
+        Box(modifier = Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = 1f - exit.value }.then(paneMotion)) {
             // Only the left pane keeps a back button.
             androidx.compose.runtime.CompositionLocalProvider(LocalHideBack provides true) { detail() }
         }
@@ -174,6 +183,8 @@ fun TabletListDetail(list: @Composable () -> Unit, deeper: Boolean = false, onBa
 /** Lifts a card a little while a mouse or stylus hovers over it. Touch never triggers it. */
 @Composable
 fun Modifier.hoverLift(): Modifier {
+    // On TV the highlight already lifts the poster; lifting twice made it spill over its neighbours.
+    if (com.ansu.anime.ui.tv.rememberIsTv()) return this
     val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val hovered = source.collectIsHoveredAsState()
     val focused = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }

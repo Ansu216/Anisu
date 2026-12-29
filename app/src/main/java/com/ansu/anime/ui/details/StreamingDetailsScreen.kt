@@ -130,6 +130,7 @@ fun StreamingDetailsScreen(
     /** Plays an episode in a chosen mode: true = the player picks the stream (Auto), false = the source picker opens. */
     onEpisodePlayWith: (SEpisode, Boolean) -> Unit,
 ) {
+    val tvRow = com.ansu.anime.ui.tv.rememberIsTv()
     val viewModel: DetailsViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -643,7 +644,15 @@ fun StreamingDetailsScreen(
                     val visible = fullGroup
                     // Upcoming episodes with no announced date carry no information; they collapse into one line.
                     val undated = visible.filter { it.id in upcomingIds && it.airDate.isNullOrBlank() }
-                    itemsIndexed(visible.filterNot { it in undated }, key = { index, episode -> "ep:${episode.id}#$index" }) { _, episode ->
+                    if (tvRow) item(key = "tv-episodes") {
+                        com.ansu.anime.ui.tv.TvEpisodeRow(
+                            episodes = visible.filterNot { it.id in upcomingIds },
+                            fallbackImage = details?.bannerUrl ?: anime?.bannerUrl ?: details?.posterUrl ?: anime?.posterUrl,
+                            watchedUpTo = watchedUpTo.toFloat(),
+                            onClick = onEpisodeSelected,
+                            onLongClick = { episodeMenu = it },
+                        )
+                    } else itemsIndexed(visible.filterNot { it in undated }, key = { index, episode -> "ep:${episode.id}#$index" }) { _, episode ->
                         if (episode.id in upcomingIds) {
                             UpcomingEpisodeRow(episode)
                         } else {

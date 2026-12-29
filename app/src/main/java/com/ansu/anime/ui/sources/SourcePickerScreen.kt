@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ansu.anime.ui.tv.tvAutoFocus
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -130,6 +131,60 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
             }
         }
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+    if (com.ansu.anime.ui.tv.rememberIsTv()) {
+        var logo by remember { mutableStateOf<String?>(null) }
+        androidx.compose.runtime.LaunchedEffect(anime?.anilistId) {
+            logo = anime?.anilistId?.let { container.artworkRepository.get(it) }?.logoUrl
+        }
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            AsyncImage(anime?.bannerUrl ?: episode?.thumbnailUrl ?: anime?.posterUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.5f)
+            Row(Modifier.fillMaxSize().padding(32.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                Column(
+                    Modifier.weight(0.4f).fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (logo != null) {
+                        AsyncImage(logo, anime?.title, Modifier.fillMaxWidth().height(110.dp), contentScale = ContentScale.Fit)
+                    } else {
+                        Text(anime?.title.orEmpty(), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 3)
+                    }
+                    episode?.let {
+                        Text("E${formatNumber(it.episodeNumber)}", color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(top = 20.dp))
+                        Text(it.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                    }
+                }
+                Column(
+                    Modifier.weight(0.6f).fillMaxSize().clip(RoundedCornerShape(24.dp))
+                        .background(Color.Black.copy(alpha = 0.65f)).padding(16.dp),
+                ) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        RefreshChip(loading = state.isLoading, onClick = { viewModel.refresh() })
+                        FilterChip(text = tx(R.string.ui_b_392), selected = activeFilter == null, onClick = { filter = null })
+                        groups.keys.forEach { name -> FilterChip(text = name, selected = activeFilter == name, onClick = { filter = name }) }
+                    }
+                    val shown = groups.filterKeys { activeFilter == null || it == activeFilter }.values.flatMap { it.byQualityDescending() }
+                    if (shown.isEmpty()) {
+                        Text(
+                            if (state.isLoading) "Finding sources…" else state.error ?: tx(R.string.ui_b_544),
+                            color = Color.White,
+                            modifier = Modifier.padding(12.dp),
+                        )
+                    } else {
+                        // Keyed on having results, so the first card takes focus when they arrive.
+                        LazyColumn(Modifier.tvAutoFocus(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(shown.size) { i ->
+                                val source = shown[i]
+                                SourceCard(source = source, size = state.sizes[source.url], onClick = { play(source) }, onLongClick = { download(source) })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
     }
 
     val pickerBackdrop = com.ansu.anime.ui.components.rememberBackdropState()

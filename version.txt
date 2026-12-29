@@ -1,5 +1,5 @@
 1.4.1
-2026122507
+2026122508
 nightly
 # version.txt - the release metadata, read by app/build.gradle.kts and by the
 # workflows. Three value lines, then these notes:

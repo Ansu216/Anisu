@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -116,6 +117,8 @@ import androidx.compose.runtime.setValue
 fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> Unit)? = null) {
     // With [onSeeAll] an arrow sits at the right end of the header, level with the name; the whole header opens
     // the vertical page of that row.
+    @Suppress("NAME_SHADOWING")
+    val onSeeAll = if (com.ansu.anime.ui.tv.rememberIsTv()) null else onSeeAll
     val press = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by press.collectIsPressedAsState()
     val turn by androidx.compose.animation.core.animateFloatAsState(
@@ -235,11 +238,14 @@ fun PagedPosterRow(
 
 @Composable
 fun AnimeCard(anime: SAnime, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).aniEntrance().hoverLift().pressBounce(0.94f).tvReturnFocus(anime.id).tvSpotlight(anime.anilistId, anime.title, anime.bannerUrl ?: anime.posterUrl).clickable(onClick = onClick)) {
+    // The remote highlight goes round the poster only, not round the title under it.
+    val press = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Column(modifier = modifier.width(if (LocalTabletMode.current) tabletPosterWidth() else 130.dp).aniEntrance().hoverLift().pressBounce(0.94f).tvReturnFocus(anime.id).tvSpotlight(anime.anilistId, anime.title, anime.bannerUrl ?: anime.posterUrl, listOfNotNull(anime.format, anime.releaseYear?.toString(), anime.genres.take(3).joinToString().ifEmpty { null }).joinToString("  •  "), anime.description).clickable(interactionSource = press, indication = null, onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(com.ansu.anime.ui.components.posterRatio())
+                .indication(press, androidx.compose.foundation.LocalIndication.current)
                 .iceFrame(12.dp)
                 .posterTransitionOrigin(anime.posterUrl, 12.dp)
                 .clip(RoundedCornerShape(12.dp))

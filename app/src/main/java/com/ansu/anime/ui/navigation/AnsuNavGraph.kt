@@ -277,10 +277,17 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     // Switching between the four bottom-bar tabs is a cross-fade: the page you leave fades out while the
     // page you open fades in, in place. The same fade is used whether the move pushes or pops (tab
     // changes do both, through `popUpTo`), so the two can never disagree.
+    // Beside-each-other settings pages: the screen itself must not slide, only the right panel changes (TabletListDetail).
+    val paneRoutes = setOf(Dest.SETTINGS, Dest.APPEARANCE, Dest.APPEARANCE_THEME, Dest.APPEARANCE_SUBTITLES, Dest.APPEARANCE_NAV_BAR, Dest.APPEARANCE_FROSTED, Dest.APPEARANCE_PLAYER, Dest.APPEARANCE_LAYOUT, Dest.APPEARANCE_ICON, Dest.APPEARANCE_FRAMES, Dest.APPEARANCE_LANGUAGE, Dest.HOME_LAYOUT, Dest.PLAYER_STREAMING, Dest.ABOUT, Dest.DEVELOPER_OPTIONS, Dest.LICENSES, Dest.UPDATES, Dest.SYSTEM, Dest.BACKUP, Dest.EXTENSIONS)
+    val splitScreen = tabletMode && !com.ansu.anime.ui.components.isTabletPortrait()
+    fun paneSwitch(from: String?, to: String?) = splitScreen && from in paneRoutes && to in paneRoutes
     NavHost(
         navController = navController,
         startDestination = Dest.HOME,
         enterTransition = {
+            if (paneSwitch(initialState.destination.route, targetState.destination.route)) {
+                EnterTransition.None
+            } else {
             if (tabSlideDirection(initialState.destination.route, targetState.destination.route) != 0) {
                 fadeIn(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS - TAB_FADE_OUT_MILLIS, delayMillis = TAB_FADE_OUT_MILLIS, easing = LinearOutSlowInEasing))
             } else if (targetState.destination.route == Dest.DETAILS || targetState.destination.route == Dest.PLAYER) {
@@ -289,10 +296,14 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                 // Sub-pages drift in from the right while fading.
                 slideInHorizontally(tween(250, easing = FastOutSlowInEasing)) { it / 6 } + fadeIn(tween(200))
             }
+            }
         },
         // The page under a details page stays put (only dimmed) while the details page grows out of the
         // tapped poster and shrinks back into it, so the poster has something to grow out of.
         exitTransition = {
+            if (paneSwitch(initialState.destination.route, targetState.destination.route)) {
+                ExitTransition.None
+            } else {
             when {
                 targetState.destination.route == Dest.DETAILS ->
                     fadeOut(targetAlpha = 0.55f, animationSpec = tween(durationMillis = PosterTransition.OPEN_MILLIS))
@@ -300,8 +311,12 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                     fadeOut(animationSpec = tween(durationMillis = TAB_FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
                 else -> fadeOut(animationSpec = tween(durationMillis = 150))
             }
+            }
         },
         popEnterTransition = {
+            if (paneSwitch(initialState.destination.route, targetState.destination.route)) {
+                EnterTransition.None
+            } else {
             when {
                 initialState.destination.route == Dest.DETAILS ->
                     fadeIn(initialAlpha = 0.55f, animationSpec = tween(durationMillis = PosterTransition.CLOSE_MILLIS))
@@ -309,16 +324,21 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                     fadeIn(animationSpec = tween(durationMillis = TAB_TRANSITION_MILLIS - TAB_FADE_OUT_MILLIS, delayMillis = TAB_FADE_OUT_MILLIS, easing = LinearOutSlowInEasing))
                 else -> fadeIn(animationSpec = tween(durationMillis = 150))
             }
+            }
         },
         // A tab move can pop (see `popUpTo` in the bar), so the leaving screen fades the same way
         // the entering one does; everything else keeps the plain quick fade.
         popExitTransition = {
+            if (paneSwitch(initialState.destination.route, targetState.destination.route)) {
+                ExitTransition.None
+            } else {
             if (tabSlideDirection(initialState.destination.route, targetState.destination.route) != 0) {
                 fadeOut(animationSpec = tween(durationMillis = TAB_FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
             } else if (initialState.destination.route == Dest.DETAILS || initialState.destination.route == Dest.PLAYER) {
                 fadeOut(animationSpec = tween(durationMillis = 150))
             } else {
                 slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 6 } + fadeOut(tween(180))
+            }
             }
         },
     ) {

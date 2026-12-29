@@ -127,6 +127,7 @@ private fun DrawScope.flake(c: Offset, r: Float, color: Color, stroke: Float) {
 /** Snow drifting down over the logo while the start-up animation plays. */
 @Composable
 fun LogoSnow(modifier: Modifier = Modifier, alpha: Float = 0.9f) {
+    if (com.ansu.anime.ui.tv.rememberIsTv()) return // lags on TV
     val clock = rememberInfiniteTransition(label = "logoSnow")
     val t by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(5000, easing = LinearEasing), RepeatMode.Restart), label = "t")
     Canvas(modifier) {
@@ -198,7 +199,7 @@ fun ChristmasProgress(
 
 /** A sagging string of twinkling bulbs along the top of a section header. Only does anything when "headerlights" is on. */
 fun Modifier.fairyLights(): Modifier = composed {
-    if (!christmasFxOn("headerlights")) return@composed Modifier
+    if (com.ansu.anime.ui.tv.rememberIsTv() || !christmasFxOn("headerlights")) return@composed Modifier
     val clock = rememberInfiniteTransition(label = "headerLights")
     val t by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(3000, easing = LinearEasing), RepeatMode.Restart), label = "t")
     Modifier.drawWithCache {
@@ -231,7 +232,7 @@ fun Modifier.fairyLights(): Modifier = composed {
 /** Frost that creeps in from the screen corners while [active] (something is loading) and melts away after. */
 @Composable
 fun FrostEdges(active: Boolean, modifier: Modifier = Modifier) {
-    if (!christmasFxOn("frost")) return
+    if (com.ansu.anime.ui.tv.rememberIsTv() || !christmasFxOn("frost")) return
     val frost = androidx.compose.animation.core.animateFloatAsState(
         if (active) 1f else 0f, tween(if (active) 900 else 1400), label = "frost",
     )

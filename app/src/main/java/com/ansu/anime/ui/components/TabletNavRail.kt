@@ -4,6 +4,7 @@ import com.ansu.anime.ui.tv.isTv
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
@@ -203,8 +204,26 @@ fun TabletNavRail(
         1f to page.copy(alpha = 0f),
     )
 
+    // TV: the key pointing back at the page (Right, or Left with the rail on the right) closes the rail.
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val railScope = rememberCoroutineScope()
+    val closeKey = if (right) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+    val towardsPage = if (right) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right
+
     Column(
         modifier = modifier
+            .onPreviewKeyEvent { event ->
+                if (!tv || event.nativeKeyEvent.keyCode != closeKey) return@onPreviewKeyEvent false
+                if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
+                    expanded = false
+                    railScope.launch {
+                        // Wait for the rail to narrow, or the open rail still covers what focus should move to.
+                        kotlinx.coroutines.delay(350)
+                        if (!focusManager.moveFocus(towardsPage)) focusManager.clearFocus(force = true)
+                    }
+                }
+                true
+            }
             .fillMaxHeight()
             .width(railWidth)
             .onFocusChanged { expanded = tv && it.hasFocus }
@@ -264,7 +283,7 @@ fun TabletNavRail(
                     .clip(RoundedCornerShape(28.dp))
                     .border(1.dp, AnsuColors.StrokeGlass, RoundedCornerShape(28.dp))
                     .background(AnsuColors.BackgroundElevated.copy(alpha = 0.6f))
-                    .let { if (snowy) it.navBarIcicles(1f) else it }
+                    .let { if (snowy && !tv) it.navBarIcicles(1f) else it }
                     .padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalAlignment = Alignment.Start,

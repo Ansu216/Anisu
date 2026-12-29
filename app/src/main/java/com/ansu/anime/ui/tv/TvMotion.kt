@@ -33,16 +33,16 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
 
 /** What the remote is resting on; the Home backdrop follows it. */
-data class Spotlight(val anilistId: Int?, val title: String, val image: String?)
+data class Spotlight(val anilistId: Int?, val title: String, val image: String?, val meta: String = "", val description: String? = null)
 
 object TvSpotlight {
     var current by mutableStateOf<Spotlight?>(null)
 }
 
-fun Modifier.tvSpotlight(anilistId: Int?, title: String, image: String?): Modifier =
-    onFocusChanged { if (it.hasFocus) TvSpotlight.current = Spotlight(anilistId, title, image) }
+fun Modifier.tvSpotlight(anilistId: Int?, title: String, image: String?, meta: String = "", description: String? = null): Modifier =
+    onFocusChanged { if (it.hasFocus) TvSpotlight.current = Spotlight(anilistId, title, image, meta, description) }
 
-private val BackdropShade = Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))
+private val BackdropShade = Brush.verticalGradient(0f to Color.Transparent, 0.4f to Color.Black.copy(alpha = 0.3f), 1f to Color.Black.copy(alpha = 0.95f))
 
 /** The focused show's banner behind Home, with its title logo sliding in. */
 @Composable
@@ -56,7 +56,7 @@ fun TvBackdrop(container: AppContainer) {
             shown = it
         }
     }
-    Crossfade(shown, animationSpec = tween(600), label = "tvBackdrop") { spot ->
+    Crossfade(shown, animationSpec = androidx.compose.animation.core.snap(), label = "tvBackdrop") { spot ->
         if (spot == null) return@Crossfade
         var logo by remember { mutableStateOf<String?>(null) }
         val slide = remember { Animatable(0f) }
@@ -65,19 +65,38 @@ fun TvBackdrop(container: AppContainer) {
             slide.animateTo(1f, tween(450))
         }
         Box(Modifier.fillMaxSize()) {
-            AsyncImage(spot.image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.45f)
+            AsyncImage(spot.image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.85f), 0.65f to Color.Transparent)))
             Box(Modifier.fillMaxSize().background(BackdropShade))
-            AsyncImage(
-                logo,
-                spot.title,
-                Modifier.align(Alignment.TopEnd).padding(36.dp).width(240.dp).height(80.dp).graphicsLayer {
+            androidx.compose.foundation.layout.Column(
+                Modifier.padding(start = 110.dp, top = 24.dp).width(420.dp).graphicsLayer {
                     alpha = slide.value
-                    translationX = (1f - slide.value) * 60.dp.toPx()
+                    translationX = (1f - slide.value) * -40.dp.toPx()
                 },
-                contentScale = ContentScale.Fit,
-            )
+            ) {
+                if (logo != null) {
+                    AsyncImage(logo, spot.title, Modifier.width(260.dp).height(84.dp), alignment = Alignment.CenterStart, contentScale = ContentScale.Fit)
+                } else {
+                    Line(spot.title, 28, 2)
+                }
+                if (spot.meta.isNotEmpty()) Line(spot.meta, 13, 1)
+                // AniList descriptions carry HTML tags.
+                spot.description?.let { Line(it.replace(Regex("<[^>]*>"), "").trim(), 13, 3) }
+            }
         }
     }
+}
+
+@Composable
+private fun Line(text: String, size: Int, lines: Int) {
+    androidx.compose.material3.Text(
+        text,
+        Modifier.padding(top = 6.dp),
+        color = Color.White,
+        fontSize = androidx.compose.ui.unit.TextUnit(size.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),
+        maxLines = lines,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+    )
 }
 
 /** Keeps the focused item a fifth of the way in, so the row or page glides underneath it. */

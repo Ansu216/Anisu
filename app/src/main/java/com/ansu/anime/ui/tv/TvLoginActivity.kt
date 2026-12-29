@@ -41,8 +41,10 @@ class TvLoginActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val ip = localIp()
-        val started = ip?.let { runCatching { LoginServer().apply { start() } }.getOrNull() }
+        val started = ip?.let { runCatching { LoginServer(47822).apply { start(60_000, false) } }.getOrNull()
+            ?: runCatching { LoginServer(0).apply { start(60_000, false) } }.getOrNull() }
         if (ip == null || started == null) {
             setContent { TvLoginScreen(url = null) }
             return
@@ -61,7 +63,8 @@ class TvLoginActivity : ComponentActivity() {
 
     private fun localIp(): String? = runCatching {
         NetworkInterface.getNetworkInterfaces().toList()
-            .filter { it.isUp && !it.isLoopback }
+            .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+            .sortedBy { n -> if (n.name.startsWith("wlan")) 0 else if (n.name.startsWith("eth")) 1 else 2 }
             .flatMap { it.inetAddresses.toList() }
             .firstOrNull { it is Inet4Address && it.isSiteLocalAddress }
             ?.hostAddress
@@ -70,7 +73,7 @@ class TvLoginActivity : ComponentActivity() {
     @Volatile
     private var setupReceived = false
 
-    private inner class LoginServer : NanoHTTPD(0) {
+    private inner class LoginServer(port: Int) : NanoHTTPD(port) {
         private fun receiveSetup(session: NanoHTTPD.IHTTPSession): NanoHTTPD.Response {
             val ok = runCatching {
                 val length = session.headers.getValue("content-length").toInt()
