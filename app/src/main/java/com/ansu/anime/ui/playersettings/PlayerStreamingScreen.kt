@@ -432,7 +432,7 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
                     if (lastIndex != index) {
                         if (!dragging) {
                             slide.snapTo((lastIndex - index) * rowPx)
-                            slide.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 600f))
+                            slide.animateTo(0f, spring(dampingRatio = 1f, stiffness = 600f))
                         }
                         lastIndex = index
                     }
@@ -444,7 +444,7 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
                         slide.snapTo(residual)
                         draggingId = null
                         dragOffset = 0f
-                        slide.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 600f))
+                        slide.animateTo(0f, spring(dampingRatio = 1f, stiffness = 600f))
                     }
                     if (save) prefs.setSourcePriority(order.map { it.id })
                 }

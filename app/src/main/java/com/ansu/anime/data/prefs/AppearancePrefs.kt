@@ -28,19 +28,6 @@ class AppearancePrefs(context: Context) {
         prefs.edit().putFloat(KEY_NAV_ROUNDNESS, v).apply()
     }
 
-    private val _navBarFrostiness = MutableStateFlow(
-        prefs.getFloat(KEY_NAV_FROSTINESS, DEFAULT_NAV_FROSTINESS).coerceIn(0f, 1f),
-    )
-
-    /** Frostiness / opacity: 0f = clear glass (background shows through), 1f = fully opaque solid bar. */
-    val navBarFrostiness: StateFlow<Float> = _navBarFrostiness
-
-    fun setNavBarFrostiness(value: Float) {
-        val v = value.coerceIn(0f, 1f)
-        _navBarFrostiness.value = v
-        prefs.edit().putFloat(KEY_NAV_FROSTINESS, v).apply()
-    }
-
     private val _navBarBackdropBlur = MutableStateFlow(prefs.getBoolean(KEY_NAV_BACKDROP_BLUR, DEFAULT_NAV_BACKDROP_BLUR))
 
     /**
@@ -540,8 +527,6 @@ class AppearancePrefs(context: Context) {
         private const val KEY_NAV_ROUNDNESS = "nav_bar_roundness"
         const val DEFAULT_NAV_ROUNDNESS = 0.7f // ≈ the previous fixed 24dp corners
 
-        private const val KEY_NAV_FROSTINESS = "nav_bar_frostiness"
-        const val DEFAULT_NAV_FROSTINESS = 0.5f // = the previous fixed 0.5 tint alpha
 
         private const val KEY_NAV_BACKDROP_BLUR = "nav_bar_backdrop_blur"
         const val DEFAULT_NAV_BACKDROP_BLUR = true

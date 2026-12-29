@@ -126,7 +126,7 @@ private class FocusRingNode(
                 val target = if (focused) 1f else if (hovered) 0.55f else 0f
                 // A new animation cancels the running one, so fast D-pad presses never queue up.
                 launch {
-                    level.animateTo(target, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium))
+                    level.animateTo(target, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium))
                 }
             }
         }

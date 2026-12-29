@@ -356,7 +356,7 @@ fun GiftGlyph(modifier: Modifier = Modifier, open: Boolean = false) {
 fun GiftProgress(progress: Float?, done: Boolean, modifier: Modifier = Modifier) {
     val lift by androidx.compose.animation.core.animateFloatAsState(
         if (done) 1f else 0f,
-        androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 300f),
+        androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 300f),
         label = "giftLift",
     )
     val clock = rememberInfiniteTransition(label = "giftHop")

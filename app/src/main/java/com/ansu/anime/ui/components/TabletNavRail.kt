@@ -173,7 +173,7 @@ fun TabletNavRail(
             withTimeoutOrNull(600L) { snapshotFlow { rightNow }.first { it == target } }
             withFrameNanos { }
             // 3. In from the opposite edge, pushing the screen along; a small settle at the end.
-            motion.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow))
+            motion.animateTo(0f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessLow))
             switching = false
         }
     }
@@ -191,7 +191,7 @@ fun TabletNavRail(
     var expanded by remember { mutableStateOf(false) }
     val railWidth by animateDpAsState(
         targetValue = if (expanded) 260.dp else TabletRailWidth,
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
         label = "railWidth",
     )
     val page = AnsuColors.Background
@@ -219,7 +219,7 @@ fun TabletNavRail(
                             switchSides()
                         } else {
                             scope.launch {
-                                motion.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium))
+                                motion.animateTo(0f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium))
                             }
                         }
                     }

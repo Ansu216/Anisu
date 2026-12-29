@@ -69,7 +69,7 @@ internal fun TvUpNextCard(
     modifier: Modifier = Modifier,
 ) {
     val enter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { enter.animateTo(1f, spring(dampingRatio = 0.75f, stiffness = 300f)) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, spring(dampingRatio = 1f, stiffness = 300f)) }
     // The position arrives in steps; this keeps the ring draining smoothly between them.
     val left by animateFloatAsState(
         (remainingMs / 20_000f).coerceIn(0f, 1f),

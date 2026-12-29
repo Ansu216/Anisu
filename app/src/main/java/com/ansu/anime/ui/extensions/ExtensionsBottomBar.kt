@@ -41,14 +41,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.ansu.anime.ui.components.BackdropState
 import com.ansu.anime.ui.components.FrostedGlassCard
+import com.ansu.anime.ui.components.GlassTuning
 import com.ansu.anime.ui.components.LocalNavBarBackdropBlur
-import com.ansu.anime.ui.components.LocalNavBarFrostiness
 import com.ansu.anime.ui.components.LocalNavBarRoundness
 import com.ansu.anime.ui.components.backdropBlurSupported
 import com.ansu.anime.ui.components.frostedBackdrop
 import com.ansu.anime.ui.components.navBarShape
 import com.ansu.anime.ui.components.pillCornerRadius
-import com.ansu.anime.ui.components.navBarTintAlpha
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlin.math.roundToInt
 
@@ -65,7 +64,7 @@ val ExtensionsBarHeight = TabSlotHeight + 10.dp
 
 /**
  * The floating Available / Installed bar. It is the Home nav bar's twin: the same frosted glass (following
- * the Appearance roundness / frostiness / blur settings) and wider slots that carry words instead of icons.
+ * the Appearance roundness and the Frosted blur settings) and wider slots that carry words instead of icons.
  * The pill moves like the Schedule / News switch: one spring that overshoots a touch, stretching a little as it
  * travels, with a swell while a finger is held on it. Tabs switch by tapping.
  */
@@ -77,7 +76,6 @@ fun ExtensionsTabBar(
     modifier: Modifier = Modifier,
 ) {
     val roundness = LocalNavBarRoundness.current
-    val frostiness = LocalNavBarFrostiness.current
     val backdropBlur = LocalNavBarBackdropBlur.current
     val shape = navBarShape(roundness)
     val tabs = ExtensionsTab.entries
@@ -89,19 +87,19 @@ fun ExtensionsTabBar(
     val held = sources.any { it.collectIsPressedAsState().value }
     val holdAmount = animateFloatAsState(
         targetValue = if (held) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = spring(dampingRatio = 1f, stiffness = 500f),
         label = "extTabHold",
     )
     // Same motion as the Schedule / News switch: one spring that overshoots a touch.
     val position = animateFloatAsState(
         targetValue = targetIndex.toFloat(),
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f),
+        animationSpec = spring(dampingRatio = 1f, stiffness = 420f),
         label = "extTabPosition",
     )
     val activeIndex = targetIndex
 
     val blurActive = backdropBlur && backdropBlurSupported
-    val tintAlpha = navBarTintAlpha(frostiness) * (if (blurActive) 0.6f else 1f)
+    val tintAlpha = GlassTuning.cardTintAlpha // the Frosted blur "card" slider
 
     Box(
         modifier = modifier.graphicsLayer {
@@ -111,7 +109,7 @@ fun ExtensionsTabBar(
         },
     ) {
         FrostedGlassCard(
-            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur, shape),
+            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur && GlassTuning.blurRadiusDp > 0.5f, shape, GlassTuning.blurRadiusDp.dp),
             shape = shape,
             tintAlpha = tintAlpha,
             sampleBackground = !blurActive,
@@ -198,16 +196,15 @@ fun ExtensionsActionButton(
     backdrop: BackdropState,
     modifier: Modifier = Modifier,
 ) {
-    val frostiness = LocalNavBarFrostiness.current
     val backdropBlur = LocalNavBarBackdropBlur.current
     val blurActive = backdropBlur && backdropBlurSupported
-    val tintAlpha = navBarTintAlpha(frostiness) * (if (blurActive) 0.6f else 1f)
+    val tintAlpha = GlassTuning.cardTintAlpha // the Frosted blur "card" slider
 
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press = animateFloatAsState(
         targetValue = if (pressed) 0.9f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 520f),
+        animationSpec = spring(dampingRatio = 1f, stiffness = 520f),
         label = "extActionPress",
     )
     val plusAlpha = animateFloatAsState(if (action == ExtensionsAction.Download) 0f else 1f, tween(160), label = "extPlusAlpha")
@@ -232,7 +229,7 @@ fun ExtensionsActionButton(
             .semantics { contentDescription = description },
     ) {
         FrostedGlassCard(
-            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur, CircleShape),
+            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur && GlassTuning.blurRadiusDp > 0.5f, CircleShape, GlassTuning.blurRadiusDp.dp),
             shape = CircleShape,
             tintAlpha = tintAlpha,
             sampleBackground = !blurActive,

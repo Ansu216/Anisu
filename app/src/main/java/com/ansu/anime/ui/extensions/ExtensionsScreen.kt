@@ -338,7 +338,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
         if (sheet == null) focusManager.clearFocus(force = true)
         if (sheet != null) {
             shownSheet = sheet
-            sheetProgress.animateTo(1f, spring(dampingRatio = 0.9f, stiffness = 420f))
+            sheetProgress.animateTo(1f, spring(dampingRatio = 1f, stiffness = 420f))
         } else {
             sheetProgress.animateTo(0f, tween(230, easing = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.6f, 1f)))
         }

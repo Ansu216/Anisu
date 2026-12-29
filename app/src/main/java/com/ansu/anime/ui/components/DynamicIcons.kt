@@ -147,7 +147,7 @@ fun DynamicNavIcon(
         }
         // Switching tabs cancels this effect, which can leave a half-played motion frozen on the icon (it stuck
         // mid-hop). An icon that is not selected is always put back at rest.
-        if (selected) state.play() else state.progress.snapTo(1f)
+        if (selected) kotlinx.coroutines.withContext(NavMotion) { state.play() } else state.progress.snapTo(1f)
     }
     Box(modifier = modifier.iconMotion(state), contentAlignment = Alignment.Center) {
         Crossfade(targetState = selected, label = "navIconFill") { on ->

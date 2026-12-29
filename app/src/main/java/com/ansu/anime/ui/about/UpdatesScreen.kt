@@ -174,7 +174,7 @@ fun UpdatesScreen(container: AppContainer, navController: NavHostController) {
                         onClick = {
                             scope.launch {
                                 press.animateTo(0.95f, androidx.compose.animation.core.tween(90))
-                                press.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.5f))
+                                press.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 1f))
                             }
                             if (!state.isChecking && !state.isDownloading) container.updateManager.check()
                         },

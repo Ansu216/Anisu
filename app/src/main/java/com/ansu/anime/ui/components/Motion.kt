@@ -47,7 +47,7 @@ private class BounceNode(private val source: InteractionSource, rippleNode: Dele
                     is PressInteraction.Release, is PressInteraction.Cancel -> launch {
                         // A quick tap still dips before it springs back.
                         scale.animateTo(0.95f, tween(60))
-                        scale.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
+                        scale.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium))
                     }
                 }
             }

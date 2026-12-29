@@ -15,6 +15,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -394,6 +396,15 @@ internal fun ListStatusPickerOverlay(
     val d = density.density
     val scope = rememberCoroutineScope()
 
+    // With animations turned off, a plain list replaces the droplets.
+    if (com.ansu.anime.ui.components.AppMotion.off) {
+        StatusListDialog(options, currentStatus, onPick) {
+            controller.startClosing()
+            controller.finished()
+        }
+        return
+    }
+
     var rootOrigin by remember { mutableStateOf(Offset.Zero) }
     var stickyPress by remember { mutableStateOf<Offset?>(null) }
     var closing by remember { mutableStateOf(false) }
@@ -417,12 +428,12 @@ internal fun ListStatusPickerOverlay(
 
     LaunchedEffect(Unit) {
         launch { bg.animateTo(1f, tween(170, easing = FastOutSlowInEasing)) }
-        launch { buttonAmp.animateTo(COOKIE_AMP, spring(dampingRatio = 0.6f, stiffness = 800f)) }
+        launch { buttonAmp.animateTo(COOKIE_AMP, spring(dampingRatio = 1f, stiffness = 800f)) }
         // The droplet nearest the button comes out first, whichever way the curve runs.
         drops.forEachIndexed { i, drop ->
             launch {
                 delay(10L + i * 22L)
-                drop.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 460f))
+                drop.animateTo(1f, spring(dampingRatio = 1f, stiffness = 460f))
             }
         }
     }
@@ -541,7 +552,7 @@ internal fun ListStatusPickerOverlay(
             val selected = option.status != null && option.status == currentStatus
             val hover by animateFloatAsState(
                 targetValue = if (hovered || selected) COOKIE_AMP else 0f,
-                animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
+                animationSpec = spring(dampingRatio = 1f, stiffness = 900f),
                 label = "hoverAmp$i",
             )
             StatusDroplet(
@@ -573,6 +584,46 @@ internal fun ListStatusPickerOverlay(
                 },
                 alpha = { ((drops[i].value - 0.6f) / 0.4f).coerceIn(0f, 1f) },
             )
+        }
+    }
+}
+
+/** The same choices as the droplets, as an ordinary list. */
+@Composable
+private fun StatusListDialog(
+    options: List<PickerOption>,
+    current: String?,
+    onPick: (String?) -> Unit,
+    onClose: () -> Unit,
+) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
+        androidx.compose.foundation.layout.Column(
+            Modifier
+                .clip(RoundedCornerShape(24.dp))
+                .background(AnsuColors.BackgroundElevated)
+                .padding(vertical = 8.dp),
+        ) {
+            options.forEach { option ->
+                val selected = option.status != null && option.status == current
+                val tint = when {
+                    option.remove -> RemoveRed
+                    selected -> AnsuColors.Accent
+                    else -> AnsuColors.TextPrimary
+                }
+                androidx.compose.foundation.layout.Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onPick(option.status)
+                            onClose()
+                        }
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(option.icon, contentDescription = null, tint = tint)
+                    Text(option.label, color = tint, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp))
+                }
+            }
         }
     }
 }

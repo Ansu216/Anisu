@@ -48,7 +48,6 @@ import com.ansu.anime.ui.about.UpdatesScreen
 import com.ansu.anime.ui.appearance.AppearanceScreen
 import com.ansu.anime.ui.components.AppBottomBar
 import com.ansu.anime.ui.components.LocalNavBarBackdropBlur
-import com.ansu.anime.ui.components.LocalNavBarFrostiness
 import com.ansu.anime.ui.components.LocalNavBarRoundness
 import com.ansu.anime.ui.components.PosterExpandContainer
 import com.ansu.anime.ui.components.PosterTransition
@@ -204,7 +203,6 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         else com.ansu.anime.data.prefs.PosterFrameStyle.Off
     val bannerFrameOn = bannerFrame ?: christmasDay
     val christmasCardsOn = christmasDay || (developerUnlocked && christmasListCards)
-    val navBarFrostiness by container.appearancePrefs.navBarFrostiness.collectAsStateWithLifecycle()
     val navBarBackdropBlur by container.appearancePrefs.navBarBackdropBlur.collectAsStateWithLifecycle()
     val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
     val tabletSetting by container.appearancePrefs.tabletMode.collectAsStateWithLifecycle()
@@ -242,11 +240,13 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         }
     }
     LaunchedEffect(backStackEntry?.destination?.route) { barHidden = false }
-    val barHide = animateFloatAsState(
-        targetValue = if (barHidden) 1f else 0f,
-        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
-        label = "navBarHide",
-    )
+    val barHideAnim = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(barHidden) {
+        kotlinx.coroutines.withContext(com.ansu.anime.ui.components.NavMotion) {
+            barHideAnim.animateTo(if (barHidden) 1f else 0f, tween(durationMillis = 220, easing = FastOutSlowInEasing))
+        }
+    }
+    val barHide = barHideAnim.asState()
 
     // One recorded + blurred copy of the animated background, shared by every frosted card (Pixel OS glass).
     val glassBackground = com.ansu.anime.ui.components.rememberGlassBackground()
@@ -256,7 +256,6 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
         com.ansu.anime.ui.components.LocalPosterFrame provides posterFrameOn,
         com.ansu.anime.ui.components.LocalBannerFrame provides bannerFrameOn,
         com.ansu.anime.ui.components.LocalChristmasCards provides christmasCardsOn,
-        LocalNavBarFrostiness provides navBarFrostiness,
         LocalNavBarBackdropBlur provides navBarBackdropBlur,
         com.ansu.anime.ui.components.LocalNavBarHide provides barHide,
         LocalTabletMode provides tabletMode,

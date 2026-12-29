@@ -120,7 +120,7 @@ fun ShelfHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> U
     val pressed by press.collectIsPressedAsState()
     val turn by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 45f else 0f,
-        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 300f),
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 300f),
         label = "seeAllTurn",
     )
     androidx.compose.foundation.layout.Row(
@@ -435,7 +435,7 @@ fun ContinueWatchingCard(
     // A gentle squeeze while the finger is down tells the person the hold is being read.
     val pressScale by animateFloatAsState(
         targetValue = if (pressed && onLongPress != null) 0.96f else 1f,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = 600f),
+        animationSpec = spring(dampingRatio = 1f, stiffness = 600f),
         label = "continueCardPress",
     )
     val coords = remember { CardCoordinates() }
@@ -1322,15 +1322,16 @@ private val SeeAllShapes = listOf(
 /** A soft band of light that sweeps across a loading placeholder. */
 @Composable
 fun Modifier.shimmer(): Modifier {
-    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer")
-    val progress = transition.animateFloat(
-        initialValue = -1f,
-        targetValue = 2f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.LinearEasing),
-        ),
-        label = "shimmerProgress",
-    )
+    // Driven by hand so the loading sweep keeps going when "Turn off animations" is on.
+    val progress = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(-1f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(NavMotion) {
+            while (true) {
+                progress.snapTo(-1f)
+                progress.animateTo(2f, androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.LinearEasing))
+            }
+        }
+    }
     val glow = AnsuColors.TextPrimary.copy(alpha = 0.08f)
     // The value is read while drawing, so the sweep does not recompose the screen on every frame.
     return this.drawWithCache {

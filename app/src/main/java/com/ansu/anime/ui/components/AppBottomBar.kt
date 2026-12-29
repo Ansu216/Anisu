@@ -5,6 +5,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.draw.drawBehind
@@ -57,7 +58,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import com.ansu.anime.data.prefs.AppearancePrefs
 import com.ansu.anime.ui.navigation.Dest
@@ -87,12 +87,6 @@ private val barItems = listOf(
 val LocalNavBarRoundness = compositionLocalOf { AppearancePrefs.DEFAULT_NAV_ROUNDNESS }
 
 /**
- * Current nav bar frostiness / opacity (0f clear … 1f fully opaque), provided next to
- * [LocalNavBarRoundness] so the real bar follows the setting live.
- */
-val LocalNavBarFrostiness = compositionLocalOf { AppearancePrefs.DEFAULT_NAV_FROSTINESS }
-
-/**
  * Whether the bar blurs the content scrolling behind it (the "Frosted blur" toggle in Appearance), provided next
  * to the other two so the real bar follows the setting live. Real blur needs Android 12+; below that the bar
  * keeps its plain frosted glass.
@@ -107,9 +101,6 @@ val LocalNavBarHide = compositionLocalOf<androidx.compose.runtime.State<Float>?>
 
 /** The distance the bar (and whatever floats with it) travels when hidden. */
 val NavBarHideDistance = 220.dp
-
-/** Maps frostiness/opacity 0..1 to the background tint opacity: 0.05 (nearly see-through) … 1.0 (solid). */
-fun navBarTintAlpha(frostiness: Float): Float = 0.05f + frostiness.coerceIn(0f, 1f) * 0.95f
 
 /** Maps roundness 0..1 to a corner radius that scales with the bar's own height (50% = full pill). */
 fun navBarShape(roundness: Float): RoundedCornerShape =
@@ -189,7 +180,6 @@ fun AppBottomBar(
             NavBarSurface(
                 currentRoute = currentRoute,
                 roundness = LocalNavBarRoundness.current,
-                frostiness = LocalNavBarFrostiness.current,
                 backdropBlur = LocalNavBarBackdropBlur.current,
                 backdrop = backdrop,
                 // Tapping only queues the tab; the single mover above performs the move and spaces them out.
@@ -197,19 +187,22 @@ fun AppBottomBar(
             )
             androidx.compose.animation.AnimatedVisibility(
                 visible = showPicker && currentRoute == Dest.SEARCH,
-                enter = androidx.compose.animation.expandHorizontally(spring(dampingRatio = 0.75f, stiffness = 400f), expandFrom = Alignment.Start, clip = false) +
+                enter = androidx.compose.animation.expandHorizontally(spring(dampingRatio = 1f, stiffness = 400f), expandFrom = Alignment.Start, clip = false) +
                     androidx.compose.animation.scaleIn() + androidx.compose.animation.fadeIn(),
                 exit = androidx.compose.animation.shrinkHorizontally(shrinkTowards = Alignment.Start, clip = false) +
                     androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut(),
             ) {
-                androidx.compose.material3.Surface(
-                    onClick = { navController.navigate(Dest.PICKER) { launchSingleTop = true } },
-                    modifier = Modifier.padding(start = 8.dp).size(NavSlotHeight + 10.dp),
+                FrostedGlassCard(
+                    modifier = Modifier.padding(start = 8.dp).size(NavSlotHeight + 10.dp)
+                        .frostedBackdrop(backdrop, LocalNavBarBackdropBlur.current && GlassTuning.blurRadiusDp > 0.5f, androidx.compose.foundation.shape.CircleShape, GlassTuning.blurRadiusDp.dp),
                     shape = androidx.compose.foundation.shape.CircleShape,
-                    color = com.ansu.anime.ui.theme.AnsuColors.BackgroundElevated.copy(alpha = 0.92f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f)),
+                    tintAlpha = GlassTuning.cardTintAlpha,
+                    sampleBackground = !(backdrop != null && LocalNavBarBackdropBlur.current && backdropBlurSupported),
                 ) {
-                    Box(contentAlignment = Alignment.Center) { androidx.compose.material3.Text("🎲", fontSize = androidx.compose.ui.unit.TextUnit(20f, androidx.compose.ui.unit.TextUnitType.Sp)) }
+                    Box(
+                        Modifier.size(NavSlotHeight + 10.dp).clickable { navController.navigate(Dest.PICKER) { launchSingleTop = true } },
+                        contentAlignment = Alignment.Center,
+                    ) { androidx.compose.material3.Text("🎲", fontSize = androidx.compose.ui.unit.TextUnit(20f, androidx.compose.ui.unit.TextUnitType.Sp)) }
                 }
             }
         }
@@ -264,8 +257,8 @@ internal class PillMotion(initialLeft: Float, private val slotPx: Float) {
 
     suspend fun animateTo(targetLeft: Float) {
         val movingRight = targetLeft + slotPx >= rightEdge.value
-        val leading = spring<Float>(dampingRatio = 0.64f, stiffness = 520f)
-        val trailing = spring<Float>(dampingRatio = 0.82f, stiffness = 170f)
+        val leading = spring<Float>(dampingRatio = 1f, stiffness = 520f)
+        val trailing = spring<Float>(dampingRatio = 1f, stiffness = 170f)
         coroutineScope {
             launch { leftEdge.animateTo(targetLeft, if (movingRight) trailing else leading) }
             launch { rightEdge.animateTo(targetLeft + slotPx, if (movingRight) leading else trailing) }
@@ -286,7 +279,6 @@ internal class PillMotion(initialLeft: Float, private val slotPx: Float) {
 fun NavBarSurface(
     currentRoute: String?,
     roundness: Float,
-    frostiness: Float,
     modifier: Modifier = Modifier,
     backdropBlur: Boolean = AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR,
     backdrop: BackdropState? = null,
@@ -313,24 +305,25 @@ fun NavBarSurface(
     // The pill's spring values change every frame, so they are never read while composing: reading them
     // here used to recompose the whole bar on each frame, which is what made the move stutter. They are
     // read only in the offset/draw/graphics-layer lambdas below, so a tab change just updates those.
-    val holdAmount = animateFloatAsState(
-        targetValue = if (held) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
-        label = "navPillHold",
-    )
+    val holdAmount = remember { Animatable(0f) }
+    LaunchedEffect(held) {
+        kotlinx.coroutines.withContext(NavMotion) {
+            holdAmount.animateTo(if (held) 1f else 0f, spring(stiffness = 500f))
+        }
+    }
     // The index whose icon is highlighted: the finger's slot while pressed, the target tab otherwise.
     val activeIndex = pressIndex ?: targetIndex
 
     LaunchedEffect(targetIndex) {
         // Only travel when the pill is not already parked on the target. Animating unconditionally re-ran
         // the same run whenever this value and the pill already agreed, which made the pill replay its move.
-        if (abs(pill.left - targetIndex * slotPx) > 0.5f) pill.animateTo(targetIndex * slotPx)
+        if (abs(pill.left - targetIndex * slotPx) > 0.5f) kotlinx.coroutines.withContext(NavMotion) { pill.animateTo(targetIndex * slotPx) }
     }
 
     val shiftPx = with(LocalDensity.current) { NavBarDragShift.toPx() }
     // With a backdrop to blur, the glass tint is thinner so the blurred content actually shows through it.
     val blurActive = backdrop != null && backdropBlur && backdropBlurSupported
-    val tintAlpha = navBarTintAlpha(frostiness) * (if (blurActive) 0.6f else 1f)
+    val tintAlpha = GlassTuning.cardTintAlpha // the Frosted blur "card" slider
     // The bar's glass is clipped to its shape, but the held pill has to swell past the bar's edges, so the pill and
     // the icons are drawn on top of the glass instead of inside it.
     Box(
@@ -347,7 +340,7 @@ fun NavBarSurface(
         }.let { if (snowyBar) it.navBarIcicles(roundness) else it },
     ) {
         FrostedGlassCard(
-            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur, shape),
+            modifier = Modifier.frostedBackdrop(backdrop, backdropBlur && GlassTuning.blurRadiusDp > 0.5f, shape, GlassTuning.blurRadiusDp.dp),
             shape = shape,
             tintAlpha = tintAlpha,
             sampleBackground = !blurActive,
@@ -369,7 +362,7 @@ fun NavBarSurface(
                         // made it look like it teleported once the finger moved a little.
                         val pressed = (lastX / slotPx).toInt().coerceIn(0, maxIndex)
                         pressIndex = pressed
-                        scope.launch { pill.animateTo(pressed * slotPx) }
+                        scope.launch(NavMotion) { pill.animateTo(pressed * slotPx) }
                         while (true) {
                             val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                             lastX = change.position.x
@@ -381,7 +374,7 @@ fun NavBarSurface(
                                 // Only the pill's target follows the finger; its springs carry it there, so the
                                 // hand-over from the press position is smooth.
                                 val target = (lastX - slotPx / 2).coerceIn(0f, maxLeft)
-                                scope.launch { pill.animateTo(target) }
+                                scope.launch(NavMotion) { pill.animateTo(target) }
                                 change.consume()
                             }
                         }
@@ -392,7 +385,7 @@ fun NavBarSurface(
                         // Settle on the released slot at once: a queued tab move can start late, and the pill must not
                         // hang between two slots meanwhile. The shared `targetIndex` effect skips its own move when
                         // the pill is already parked there, so the pill does not travel twice.
-                        scope.launch { pill.animateTo(index * slotPx) }
+                        scope.launch(NavMotion) { pill.animateTo(index * slotPx) }
                         if (route != currentRoute) onItemClick(route)
                     }
                 },

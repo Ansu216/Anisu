@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
 
 /** How far a pressed button shrinks; it springs back past 1 a little, which is the bounce. */
-private const val PRESSED_SCALE = 0.86f
+private const val PRESSED_SCALE = 0.94f
 
 /**
  * A small bounce on press: the element dips while a finger is down and springs back with a slight overshoot when it
@@ -39,7 +39,7 @@ fun Modifier.pressBounce(pressedScale: Float = PRESSED_SCALE): Modifier = compos
     var pressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
-        animationSpec = spring(dampingRatio = 0.38f, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium),
         label = "pressBounce",
     )
     this
@@ -136,7 +136,7 @@ fun Modifier.pressGroupWidth(
     }
     val width by animateDpAsState(
         targetValue = target,
-        animationSpec = spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
         label = "pressGroupWidth",
     )
     return this.width(width).pressGroupMember(group, index)
@@ -149,17 +149,18 @@ fun Modifier.popOnSelect(selected: Boolean): Modifier = composed {
     androidx.compose.runtime.LaunchedEffect(selected) {
         if (selected && !wasSelected) {
             progress.snapTo(0f)
-            progress.animateTo(1f, androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.LinearEasing))
+            kotlinx.coroutines.withContext(NavMotion) {
+                progress.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.LinearEasing))
+            }
         }
         wasSelected = selected
         if (!selected) progress.snapTo(1f)
     }
     graphicsLayer {
         val p = progress.value
-        // A damped wave: dips first, overshoots, then settles.
-        val wave = kotlin.math.sin(p * 3f * Math.PI.toFloat()) * (1f - p)
-        scaleX = 1f - 0.3f * wave
-        scaleY = 1f - 0.22f * wave
-        rotationZ = 14f * kotlin.math.sin(p * 4f * Math.PI.toFloat()) * (1f - p)
+        // One soft dip and back, no wobble.
+        val dip = kotlin.math.sin(p * Math.PI.toFloat())
+        scaleX = 1f - 0.12f * dip
+        scaleY = 1f - 0.12f * dip
     }
 }

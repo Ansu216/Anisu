@@ -112,7 +112,7 @@ fun NewsReader(url: String, onClose: () -> Unit) {
     var barShown by remember { mutableStateOf(true) }
     val scrolledFar by remember { derivedStateOf { read > 0.2f } }
     LaunchedEffect(Unit) {
-        enter.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 300f))
+        enter.animateTo(1f, spring(dampingRatio = 1f, stiffness = 300f))
         settled = true
     }
     val close: () -> Unit = {
@@ -236,7 +236,7 @@ fun NewsReader(url: String, onClose: () -> Unit) {
                     transitionSpec = {
                         (fadeIn(tween(200, delayMillis = 60)) + scaleIn(tween(260, delayMillis = 40), initialScale = 0.6f))
                             .togetherWith(fadeOut(tween(90)))
-                            .using(SizeTransform(clip = true) { _, _ -> spring(dampingRatio = 0.75f, stiffness = 380f) })
+                            .using(SizeTransform(clip = true) { _, _ -> spring(dampingRatio = 1f, stiffness = 380f) })
                     },
                     contentAlignment = Alignment.Center,
                     label = "readerBar",
@@ -333,7 +333,7 @@ private fun FullScreenOverlay(content: @Composable () -> Unit) {
 private fun PillButton(icon: ImageVector, label: Int, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val scale = animateFloatAsState(if (pressed) 0.78f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "press")
+    val scale = animateFloatAsState(if (pressed) 0.78f else 1f, spring(dampingRatio = 1f, stiffness = 600f), label = "press")
     IconButton(onClick = onClick, interactionSource = source) {
         Icon(
             icon,

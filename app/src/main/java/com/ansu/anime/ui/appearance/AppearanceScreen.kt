@@ -125,7 +125,6 @@ fun AppearanceScreen(container: AppContainer, navController: NavHostController) 
                 ) {
                     val a = container.appearancePrefs
                     a.setNavBarRoundness(AppearancePrefs.DEFAULT_NAV_ROUNDNESS)
-                    a.setNavBarFrostiness(AppearancePrefs.DEFAULT_NAV_FROSTINESS)
                     a.setNavBarBackdropBlur(AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR)
                     a.setAmoledBlack(AppearancePrefs.DEFAULT_AMOLED)
                     a.clearThemeChoice()

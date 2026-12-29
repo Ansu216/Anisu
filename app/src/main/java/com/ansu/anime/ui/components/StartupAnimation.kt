@@ -133,15 +133,15 @@ fun StartupAnimation(
         coroutineScope {
             launch { logoAlpha.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
             launch { logoScale.animateTo(1f, tween(600, easing = FastOutSlowInEasing)) }
-            if (bread) launch { pop.animateTo(1f, spring(0.5f, Spring.StiffnessMediumLow)) }
+            if (bread) launch { pop.animateTo(1f, spring(1f, Spring.StiffnessMediumLow)) }
         }
-        if (christmas) launch { hatDrop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
-        if (appIcon == AppIcon.KITTY) launch { earPop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) }
+        if (christmas) launch { hatDrop.animateTo(1f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessLow)) }
+        if (appIcon == AppIcon.KITTY) launch { earPop.animateTo(1f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)) }
         delay(200)
         if (bread) launch { toastOut.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
         // ...then the letters follow, which moves the A left because the row stays centred as it grows.
         reveal.animateTo(1f, tween(1000, easing = LinearEasing))
-        if (christmas) treeGrow.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
+        if (christmas) treeGrow.animateTo(1f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessLow))
         delay(if (christmas) 900 else 450)
         fade.animateTo(0f, tween(300))
         onFinished()

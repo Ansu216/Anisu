@@ -53,7 +53,7 @@ fun WatchedTick(watched: Boolean, delayMs: Long, modifier: Modifier = Modifier) 
     LaunchedEffect(watched) {
         if (watched) {
             if (scale.value < 1f) delay(delayMs)
-            scale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f))
+            scale.animateTo(1f, spring(dampingRatio = 1f, stiffness = 500f))
         } else {
             scale.snapTo(0f)
         }

@@ -80,7 +80,7 @@ internal fun TvSeekPreview(pulse: SeekPulse, positionMs: Long, durationMs: Long)
     LaunchedEffect(pulse.count) {
         visible = true
         pop.snapTo(1.25f)
-        pop.animateTo(1f, spring(dampingRatio = 0.5f))
+        pop.animateTo(1f, spring(dampingRatio = 1f))
         delay(900)
         visible = false
     }

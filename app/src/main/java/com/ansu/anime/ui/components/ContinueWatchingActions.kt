@@ -258,10 +258,10 @@ fun ContinueWatchingActionOverlay(
 
     LaunchedEffect(Unit) {
         launch { bg.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
-        launch { open.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 330f)) }
+        launch { open.animateTo(1f, spring(dampingRatio = 1f, stiffness = 330f)) }
         launch {
             delay(90)
-            menu.animateTo(1f, spring(dampingRatio = 0.86f, stiffness = 420f))
+            menu.animateTo(1f, spring(dampingRatio = 1f, stiffness = 420f))
         }
     }
 

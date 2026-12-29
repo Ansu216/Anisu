@@ -39,7 +39,7 @@ fun PopHeart(
         wasLiked.value = liked
         if (turnedOn) {
             scale.animateTo(1.35f, tween(120))
-            scale.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
+            scale.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium))
         } else {
             scale.snapTo(1f)
         }

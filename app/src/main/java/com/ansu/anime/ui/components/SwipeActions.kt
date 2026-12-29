@@ -68,7 +68,7 @@ fun SwipeActions(onWatched: () -> Unit, content: @Composable () -> Unit) {
         if (armed) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             tick.snapTo(0f)
-            tick.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f))
+            tick.animateTo(1f, spring(dampingRatio = 1f, stiffness = 300f))
         }
     }
     val drag = rememberDraggableState { delta ->

@@ -220,7 +220,7 @@ fun GlassDropdownMenu(
         val progress by transition.animateFloat(
             transitionSpec = {
                 if (targetState) {
-                    spring(dampingRatio = 0.80f, stiffness = 420f)
+                    spring(dampingRatio = 1f, stiffness = 420f)
                 } else {
                     tween(durationMillis = 190, easing = FastOutLinearInEasing)
                 }

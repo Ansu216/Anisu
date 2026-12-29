@@ -66,7 +66,7 @@ class BufferingMorph {
             val upright = ceil(spin.value / 360f - 0.0001f) * 360f
             launch { spin.animateTo(upright, tween(420, easing = FastOutSlowInEasing)) }
             bend.animateTo(0f, tween(420, easing = FastOutSlowInEasing))
-            squeeze.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 380f))
+            squeeze.animateTo(0f, spring(dampingRatio = 1f, stiffness = 380f))
             spin.snapTo(0f)
         }
     }

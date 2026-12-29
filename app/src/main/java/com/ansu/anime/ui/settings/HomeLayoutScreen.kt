@@ -224,7 +224,7 @@ private fun HomeSectionList(
                     if (lastIndex != index) {
                         if (!dragging) {
                             slide.snapTo((lastIndex - index) * rowPx)
-                            slide.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 600f))
+                            slide.animateTo(0f, spring(dampingRatio = 1f, stiffness = 600f))
                         }
                         lastIndex = index
                     }
@@ -235,7 +235,7 @@ private fun HomeSectionList(
                         slide.snapTo(residual)
                         draggingKey = null
                         dragOffset = 0f
-                        slide.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 600f))
+                        slide.animateTo(0f, spring(dampingRatio = 1f, stiffness = 600f))
                     }
                     if (commit) onSaveOrder(order.toList()) else {
                         order.clear()

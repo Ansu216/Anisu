@@ -66,7 +66,6 @@ private val previewBackdropColors = listOf(
 fun NavBarSettingsScreen(container: AppContainer, navController: NavHostController) {
     val prefs = container.appearancePrefs
     val roundness by prefs.navBarRoundness.collectAsStateWithLifecycle()
-    val frostiness by prefs.navBarFrostiness.collectAsStateWithLifecycle()
     val backdropBlur by prefs.navBarBackdropBlur.collectAsStateWithLifecycle()
     val previewBackdrop = rememberBackdropState()
     val topBackdrop = rememberBackdropState()
@@ -119,7 +118,6 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
                         NavBarSurface(
                             currentRoute = Dest.HOME,
                             roundness = roundness,
-                            frostiness = frostiness,
                             backdropBlur = backdropBlur,
                             backdrop = previewBackdrop,
                         )
@@ -156,19 +154,12 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
 
             GlassGroupLabel(tx(R.string.ui_set_aae44179))
             GlassGroup {
-                GlassSliderRow(
-                    title = tx(R.string.ui_set_bad6a5dd),
-                    description = tx(R.string.ui_set_x_pct),
-                    valueText = "${(frostiness * 100).roundToInt()}%",
-                    value = frostiness,
-                    onValueChange = { prefs.setNavBarFrostiness(it) },
-                    showDivider = false,
-                )
                 GlassToggleRow(
                     title = tx(R.string.ui_set_8b52de51),
                     description = if (backdropBlurSupported) tx(R.string.ui_set_0e1af8b8) else tx(R.string.ui_set_e1bcf2dd),
                     checked = backdropBlur,
                     onCheckedChange = { prefs.setNavBarBackdropBlur(it) },
+                    showDivider = false,
                 )
             }
 
@@ -176,7 +167,6 @@ fun NavBarSettingsScreen(container: AppContainer, navController: NavHostControll
             GlassGroup {
                 val askReset = com.ansu.anime.ui.components.rememberResetConfirm(tx(R.string.ui_set_42df6e89), tx(R.string.ui_set_72a5f691)) {
                     prefs.setNavBarRoundness(AppearancePrefs.DEFAULT_NAV_ROUNDNESS)
-                    prefs.setNavBarFrostiness(AppearancePrefs.DEFAULT_NAV_FROSTINESS)
                     prefs.setNavBarBackdropBlur(AppearancePrefs.DEFAULT_NAV_BACKDROP_BLUR)
                 }
                 GlassRow(

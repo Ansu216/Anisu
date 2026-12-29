@@ -14,3 +14,8 @@ object AppMotion : MotionDurationScale {
 
     override val scaleFactor: Float get() = if (off) 0f else system
 }
+
+/** The navigation bar keeps moving when "Turn off animations" is on; only Android's own scale applies to it. */
+object NavMotion : MotionDurationScale {
+    override val scaleFactor: Float get() = AppMotion.system
+}

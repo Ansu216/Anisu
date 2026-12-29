@@ -213,7 +213,7 @@ internal fun StyledSeekVisual(
     val flower = remember { lobedPath(lobes = 5, amplitude = 0.24f) }
     val pop by animateFloatAsState(
         targetValue = if (dragging) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium),
         label = "seekPop",
     )
     // The inner shape starts above the handle each time a finger lands and drops into it.
@@ -221,7 +221,7 @@ internal fun StyledSeekVisual(
     LaunchedEffect(dragging) {
         if (dragging) {
             drop.snapTo(-1.5f)
-            drop.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = 320f))
+            drop.animateTo(0f, spring(dampingRatio = 1f, stiffness = 320f))
         }
     }
     val f = fraction.coerceIn(0f, 1f)

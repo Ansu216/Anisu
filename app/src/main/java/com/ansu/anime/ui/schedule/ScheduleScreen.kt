@@ -21,13 +21,11 @@ import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import com.ansu.anime.ui.components.BackdropState
 import com.ansu.anime.ui.components.LocalNavBarBackdropBlur
-import com.ansu.anime.ui.components.LocalNavBarFrostiness
 import com.ansu.anime.ui.components.LocalNavBarRoundness
 import com.ansu.anime.ui.components.backdropBlurSupported
 import com.ansu.anime.ui.components.frostedBackdrop
 import com.ansu.anime.ui.components.navBarShape
 import com.ansu.anime.ui.components.pillCornerRadius
-import com.ansu.anime.ui.components.navBarTintAlpha
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -173,7 +171,7 @@ fun ScheduleScreen(
 
 /**
  * The floating Schedule / News switch. It shares the bottom navigation bar's look and settings: the same
- * roundness, frostiness and live backdrop blur, a glass indicator that slides (stretching a little as it
+ * roundness, the Frosted blur settings and live backdrop blur, a glass indicator that slides (stretching a little as it
  * travels) with the same accent glow, and the same swell while a finger is held on it.
  */
 @Composable
@@ -184,24 +182,23 @@ private fun SubTabToggle(
     modifier: Modifier = Modifier,
 ) {
     val roundness = LocalNavBarRoundness.current
-    val frostiness = LocalNavBarFrostiness.current
     val backdropBlur = LocalNavBarBackdropBlur.current
     val shape = navBarShape(roundness)
     val blurActive = backdropBlur && backdropBlurSupported
-    val tintAlpha = navBarTintAlpha(frostiness) * (if (blurActive) 0.6f else 1f)
+    val tintAlpha = com.ansu.anime.ui.components.GlassTuning.cardTintAlpha
 
     val scheduleSource = remember { MutableInteractionSource() }
     val newsSource = remember { MutableInteractionSource() }
     val held = scheduleSource.collectIsPressedAsState().value || newsSource.collectIsPressedAsState().value
     val holdAmount by animateFloatAsState(
         targetValue = if (held) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        animationSpec = spring(dampingRatio = 1f, stiffness = 500f),
         label = "scheduleToggleHold",
     )
     // 0 = Schedule, 1 = News; the spring overshoots a touch, like the nav pill.
     val position by animateFloatAsState(
         targetValue = if (selected == ScheduleTab.SCHEDULE) 0f else 1f,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f),
+        animationSpec = spring(dampingRatio = 1f, stiffness = 420f),
         label = "scheduleTogglePosition",
     )
 
@@ -228,7 +225,7 @@ private fun SubTabToggle(
             modifier = Modifier
                 .width(barWidth)
                 .height(barHeight)
-                .frostedBackdrop(backdrop, backdropBlur, shape),
+                .frostedBackdrop(backdrop, backdropBlur && com.ansu.anime.ui.components.GlassTuning.blurRadiusDp > 0.5f, shape, com.ansu.anime.ui.components.GlassTuning.blurRadiusDp.dp),
             shape = shape,
             tintAlpha = tintAlpha,
             sampleBackground = !blurActive,
