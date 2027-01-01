@@ -42,6 +42,7 @@ import com.ansu.anime.ui.theme.AnsuColors
 /** The download icon beside an episode: an arrow to start, a ring while it downloads, a tick when it is saved. */
 @Composable
 fun EpisodeDownloadButton(status: DownloadStatus?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    if (com.ansu.anime.ui.tv.rememberIsTv()) return
     val phase = status?.phase
     BouncyIconButton(onClick = onClick, modifier = modifier.size(40.dp)) {
         val giftOn = com.ansu.anime.ui.components.christmasFxOn("gift")

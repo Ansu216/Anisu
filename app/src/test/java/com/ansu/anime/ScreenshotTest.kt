@@ -125,16 +125,6 @@ class ScreenshotTest {
     }
 
     @Test
-    fun aboutChristmas() {
-        container.appearancePrefs.setSeasonalOverride(SeasonalTheme.CHRISTMAS)
-        screen {
-            val nav = rememberNavController()
-            AboutScreen(container = container, navController = nav)
-        }
-        shot("about-christmas.png")
-    }
-
-    @Test
     fun aboutHalloween() {
         container.appearancePrefs.setSeasonalOverride(SeasonalTheme.HALLOWEEN)
         screen {

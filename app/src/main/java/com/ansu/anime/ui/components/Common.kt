@@ -1,9 +1,11 @@
 package com.ansu.anime.ui.components
 
+import com.ansu.anime.ui.tv.tvRememberRow
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.translate
 import com.ansu.anime.ui.tv.tvReturnFocus
 import com.ansu.anime.ui.tv.tvSpotlight
+import com.ansu.anime.ui.tv.isTv
 import com.ansu.anime.core.util.tx
 import com.ansu.anime.R
 import androidx.compose.animation.core.animateFloat
@@ -202,7 +204,7 @@ fun PagedPosterRow(
 
     LazyRow(
         state = listState,
-        modifier = modifier,
+        modifier = modifier.tvRememberRow(),
         contentPadding = PaddingValues(horizontal = tabletDp(20.dp, 32.dp)),
         horizontalArrangement = Arrangement.spacedBy(tabletDp(12.dp, TabletPosterGap)),
     ) {
@@ -356,7 +358,7 @@ fun ContinueWatchingThumbnail(
     var thumbFailed by remember(episodeThumb) { mutableStateOf(false) }
     val url = if (episodeThumb != null && !thumbFailed) episodeThumb else banner
     val request = remember(url) {
-        ImageRequest.Builder(context).data(url).size(coil.size.Size(720, 405)).build()
+        ImageRequest.Builder(context).data(url).size(coil.size.Size(720, 405)).crossfade(if (context.isTv()) 0 else 300).build()
     }
     val overlayCard = info is ResumeCardInfo.NextUp || info is ResumeCardInfo.Countdown
     Box(modifier = modifier.background(AnsuColors.BackgroundElevated)) {
@@ -511,7 +513,7 @@ fun ContinueWatchingRow(
     nextInfo: Map<Int, ResumeCardInfo> = emptyMap(),
 ) {
     LazyRow(
-        modifier = modifier,
+        modifier = modifier.tvRememberRow(),
         contentPadding = PaddingValues(horizontal = tabletDp(20.dp, 32.dp)),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -1272,7 +1274,7 @@ fun StatItem(
 /** A clickable person card used for both the Characters and Staff grids on the details page. */
 @Composable
 fun PersonCard(imageUrl: String?, name: String, role: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(88.dp).tvReturnFocus(name).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier = modifier.width(88.dp).pressBounce(0.94f).tvReturnFocus(name).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(88.dp)
@@ -1280,7 +1282,7 @@ fun PersonCard(imageUrl: String?, name: String, role: String, onClick: () -> Uni
                 .background(AnsuColors.BackgroundElevated),
         ) {
             if (imageUrl != null) {
-                AsyncImage(model = imageUrl, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                AsyncImage(model = fadingImage(imageUrl), contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
         }
         Text(
@@ -1360,6 +1362,6 @@ fun Modifier.shimmer(): Modifier {
 fun fadingImage(url: String?): coil.request.ImageRequest {
     val context = androidx.compose.ui.platform.LocalContext.current
     return androidx.compose.runtime.remember(context, url) {
-        coil.request.ImageRequest.Builder(context).data(url).crossfade(300).build()
+        coil.request.ImageRequest.Builder(context).data(url).crossfade(if (context.isTv()) 0 else 300).build()
     }
 }

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ansu.anime.ui.theme.AnsuColors
+import com.ansu.anime.ui.tv.tvAutoFocus
 
 /**
  * The app's error card, laid out as one centred column: a caution-triangle badge, a bold title, a grey
@@ -76,7 +77,8 @@ fun ErrorGlassCard(
     val badgeIcon = if (compact) 26.dp else 40.dp
 
     HeavyGlassCard(
-        modifier = modifier.fillMaxWidth(),
+        // TV: a full-page card takes the remote; cards inside lists wait to be scrolled to.
+        modifier = (if (compact) modifier else modifier.tvAutoFocus()).fillMaxWidth(),
         shape = shape,
         tintAlpha = 0.88f,
         overlay = true,

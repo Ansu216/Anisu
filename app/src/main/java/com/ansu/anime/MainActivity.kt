@@ -145,16 +145,7 @@ class MainActivity : FragmentActivity() {
                 // The welcome card shows once, on the first launch, after the start-up animation has finished.
                 var welcomePending by rememberSaveable { mutableStateOf(!container.welcomePrefs.hasSeenWelcome()) }
                 val welcomeVisible = welcomePending && !showStartup
-                // The Christmas card shows once per Christmas season (1 December to 6 January), after the welcome
-                // card if that is due as well.
                 val season = remember { container.appearancePrefs.seasonalTheme.value }
-                var christmasPending by rememberSaveable {
-                    mutableStateOf(
-                        season == com.ansu.anime.data.prefs.SeasonalTheme.CHRISTMAS &&
-                            !container.welcomePrefs.hasSeenChristmas(),
-                    )
-                }
-                val christmasVisible = christmasPending && !showStartup && !welcomeVisible
 
                 // The in-app banner is a heads-up: it hides itself after four seconds so it never
                 // stays pinned over the screen. Dismissing it by hand does the same thing earlier.
@@ -211,7 +202,7 @@ class MainActivity : FragmentActivity() {
                     Box(modifier = Modifier.fillMaxSize()) {
                         // The whole app blurs behind the outage card (Android 12+; older versions just dim it).
                         val outageBlur by animateDpAsState(
-                            targetValue = if ((outageShowing || welcomeVisible || christmasVisible) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 22.dp else 0.dp,
+                            targetValue = if ((outageShowing || welcomeVisible) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 22.dp else 0.dp,
                             animationSpec = tween(280),
                             label = "outageBlur",
                         )
@@ -219,7 +210,7 @@ class MainActivity : FragmentActivity() {
                             modifier = Modifier
                                 .fillMaxSize()
                                 .then(if (outageBlur.value > 0f) Modifier.blur(outageBlur) else Modifier)
-                                .tvBlockFocus(welcomeVisible || christmasVisible),
+                                .tvBlockFocus(welcomeVisible),
                         ) {
                             AnsuNavGraph(container = container, navController = navController)
                         }
@@ -291,18 +282,6 @@ class MainActivity : FragmentActivity() {
                                 container.welcomePrefs.markWelcomeSeen()
                                 welcomePending = false
                                 container.diagnostics.log(LogCategory.CLICK, "Welcome card closed")
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-
-                        // The Christmas card, same look as the welcome card.
-                        com.ansu.anime.ui.components.WelcomeOverlay(
-                            visible = christmasVisible,
-                            christmas = true,
-                            onDismiss = {
-                                container.welcomePrefs.markChristmasSeen()
-                                christmasPending = false
-                                container.diagnostics.log(LogCategory.CLICK, "Christmas card closed")
                             },
                             modifier = Modifier.fillMaxSize(),
                         )

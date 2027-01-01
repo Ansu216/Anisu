@@ -176,6 +176,21 @@ fun PlayerAppearanceScreen(container: AppContainer, navController: NavHostContro
                 }
             }
 
+            // The snow is not drawn on TV, so the option is not offered there.
+            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
+                val pauseSnow by prefs.pauseSnow.collectAsStateWithLifecycle()
+                GlassGroupLabel(stringResource(R.string.pause_effects))
+                GlassGroup {
+                    GlassToggleRow(
+                        title = stringResource(R.string.pause_effect_snow),
+                        description = stringResource(R.string.pause_effect_snow_desc),
+                        checked = pauseSnow,
+                        onCheckedChange = prefs::setPauseSnow,
+                        showDivider = false,
+                    )
+                }
+            }
+
             GlassGroupLabel(tx(R.string.ui_set_24b6472f))
             GlassGroup {
                 if (!minimal) GlassToggleRow(

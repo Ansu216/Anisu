@@ -259,7 +259,8 @@ fun StreamingDetailsScreen(
         )
         // pane: 0 = the phone's single column, 1 = the tablet's left pane (the show), 2 = its right pane (episodes).
         fun LazyListScope.detailsItems(pane: Int) {
-            val paneTab = when (pane) { 1 -> 0; 2 -> 1; else -> selectedTab }
+            // TV: one full-width page, no tabs, with the episode row straight under the show's details.
+            val paneTab = when (pane) { 1 -> 0; 2 -> 1; else -> if (tvRow) 0 else selectedTab }
             val toggleNotify: () -> Unit = {
                 anime?.anilistId?.let { id ->
                     val following = container.toggleFollow(id, details?.status)
@@ -427,7 +428,7 @@ fun StreamingDetailsScreen(
             } }
             if (pane == 0) actionRowItem()
 
-            if (pane == 0) item {
+            if (pane == 0 && !tvRow) item {
                 DetailsTabs(
                     selected = selectedTab,
                     episodesLabel = if (isMovie) tx(R.string.ui_b_325) else tx(R.string.ui_b_326),
@@ -494,7 +495,7 @@ fun StreamingDetailsScreen(
             // Overview order after the description: tags, trailer, ratings, popularity, more from this show,
             // more like this, characters, staff, studio.
             val tagItems: LazyListScope.() -> Unit = {
-                if (paneTab == 0 && !details?.tags.isNullOrEmpty()) {
+                if (!tvRow && paneTab == 0 && !details?.tags.isNullOrEmpty()) {
                     item {
                         DetailsTagsHeader(
                             hasSpoilers = details?.tags.orEmpty().any { it.isSpoiler },
@@ -506,7 +507,7 @@ fun StreamingDetailsScreen(
                 }
             }
             val trailerItems: LazyListScope.() -> Unit = {
-                if (paneTab == 0 && trailers.isNotEmpty()) {
+                if (!tvRow && paneTab == 0 && trailers.isNotEmpty()) {
                     item { DetailsSectionHeader("Trailers") }
                     item { TrailersRow(trailers = trailers, onPlay = { playingTrailer = it }) }
                 }
@@ -561,7 +562,7 @@ fun StreamingDetailsScreen(
             }
             tagItems()
             trailerItems()
-            if (paneTab == 0 && details != null && details.status != "NOT_YET_RELEASED") {
+            if (!tvRow && paneTab == 0 && details != null && details.status != "NOT_YET_RELEASED") {
                 item { DetailsSectionHeader("Ratings") }
                 item {
                     DetailsRatingsSection(
@@ -578,13 +579,13 @@ fun StreamingDetailsScreen(
                     )
                 }
             }
-            if (paneTab == 0 && details != null && details.rankings.isNotEmpty()) {
+            if (!tvRow && paneTab == 0 && details != null && details.rankings.isNotEmpty()) {
                 item { DetailsSectionHeader("Popularity") }
                 item { DetailsPopularitySection(rankings = details.rankings) }
             }
 
             // A movie has no episode list: its one entry sits on the Movie tab, the same way episodes do.
-            if (isMovie && paneTab == 1) {
+            if (isMovie && (paneTab == 1 || (tvRow && pane == 0))) {
                 item { if (pane == 2) TabletEpisodesHeader(tx(R.string.ui_b_325), anime?.anilistId != null) { showComments = true } else DetailsSectionHeader(tx(R.string.ui_b_329)) }
                 if (state.isLoading) {
                     item { com.ansu.anime.ui.components.EpisodeSkeleton(rows = 1) }
@@ -611,7 +612,7 @@ fun StreamingDetailsScreen(
                 }
             }
 
-            if (!isMovie && paneTab == 1) {
+            if (!isMovie && (paneTab == 1 || (tvRow && pane == 0))) {
                 item { if (pane == 2) TabletEpisodesHeader(tx(R.string.ui_b_326), anime?.anilistId != null) { showComments = true } else DetailsSectionHeader(tx(R.string.ui_b_326)) }
                 if (state.isLoading) {
                     item { com.ansu.anime.ui.components.EpisodeSkeleton() }
@@ -750,7 +751,7 @@ fun StreamingDetailsScreen(
 
         }
         // Upright there is no room for two panes: one column, like the phone.
-        if (tablet && !com.ansu.anime.ui.components.isTabletPortrait()) {
+        if (tablet && !tvRow && !com.ansu.anime.ui.components.isTabletPortrait()) {
             Row(modifier = Modifier.fillMaxSize().blurWhile(listPicker.active)) {
                 LazyColumn(
                     modifier = Modifier.weight(0.6f).fillMaxHeight(),
@@ -1077,7 +1078,7 @@ private fun TabletDetailsHero(
                 }
                 // Save: tap opens the list menu, hold pours the list droplets (same button as the phone's).
                 if (showSave) SaveListButton(controller = listPicker, listStatus = listStatus, modifier = Modifier.size(48.dp))
-                if (showDownload) {
+                if (showDownload && !com.ansu.anime.ui.tv.rememberIsTv()) {
                     HeavyGlassCard(modifier = Modifier.size(48.dp), shape = CircleShape, tintAlpha = 0.5f) {
                         BouncyIconButton(onClick = onDownload, enabled = playEnabled, modifier = Modifier.fillMaxSize()) {
                             Icon(
@@ -1101,7 +1102,7 @@ private fun TabletEpisodesHeader(label: String, commentsEnabled: Boolean, onComm
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = label, color = AnsuColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        if (commentsEnabled) {
+        if (commentsEnabled && !com.ansu.anime.ui.tv.rememberIsTv()) {
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
@@ -1224,7 +1225,7 @@ private fun PlayDownloadRow(
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
-        if (!notifyMode) {
+        if (!notifyMode && !com.ansu.anime.ui.tv.rememberIsTv()) {
             HeavyGlassCard(modifier = Modifier.size(50.dp), shape = CircleShape, tintAlpha = 0.5f) {
                 BouncyIconButton(onClick = onDownload, enabled = playEnabled, modifier = Modifier.fillMaxSize()) {
                     Icon(
@@ -1307,11 +1308,15 @@ private fun DetailsActionRow(
                 tint = if (notifyOn) AnsuColors.Accent else AnsuColors.TextPrimary,
             )
         }
+        if (!com.ansu.anime.ui.tv.rememberIsTv()) {
         ActionItem(label = tx(R.string.ui_b_332), onClick = onShare) {
             Icon(Icons.Filled.Share, contentDescription = tx(R.string.ui_b_332), tint = AnsuColors.TextPrimary)
         }
+        }
+        if (!com.ansu.anime.ui.tv.rememberIsTv()) {
         ActionItem(label = tx(R.string.ui_b_333), onClick = onWeb) {
             Icon(Icons.Filled.Public, contentDescription = tx(R.string.ui_b_334), tint = AnsuColors.TextPrimary)
+        }
         }
     }
 }
@@ -1332,6 +1337,7 @@ private fun DetailsTabs(
     ) {
         DetailsTabPill(text = "Overview", selected = selected == 0, onClick = { onSelect(0) })
         DetailsTabPill(text = episodesLabel, selected = selected == 1, onClick = { onSelect(1) })
+        if (!com.ansu.anime.ui.tv.rememberIsTv()) {
         Row(
             modifier = Modifier
                 .clip(CircleShape)
@@ -1353,6 +1359,7 @@ private fun DetailsTabs(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 6.dp),
             )
+        }
         }
     }
 }
@@ -1559,6 +1566,7 @@ private fun EpisodeRow(
                 )
             }
         }
+        if (!com.ansu.anime.ui.tv.rememberIsTv()) {
         BouncyIconButton(onClick = onDownload, modifier = Modifier.size(36.dp)) {
             Icon(
                 Icons.Filled.Download,
@@ -1566,6 +1574,7 @@ private fun EpisodeRow(
                 tint = AnsuColors.TextSecondary,
                 modifier = Modifier.size(20.dp),
             )
+        }
         }
     }
 }
@@ -1867,11 +1876,13 @@ private fun EpisodeActionsSheet(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
             )
+            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
             EpisodeActionRow(
                 icon = Icons.Filled.Download,
                 text = downloadText,
                 onClick = onDownload,
             )
+            }
             EpisodeActionRow(
                 icon = Icons.Filled.PlayArrow,
                 text = if (usingAuto) tx(R.string.ui_b_273) else tx(R.string.ui_b_274),

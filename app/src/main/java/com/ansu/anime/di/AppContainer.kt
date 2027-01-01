@@ -49,7 +49,12 @@ class AppContainer(context: Context) {
     val diagnostics: Diagnostics = Diagnostics(appContext)
 
     val okHttpClient: OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor(HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC })
+        .addInterceptor(
+            HttpLoggingInterceptor().apply {
+                // Request logging is for debug builds only.
+                level = if (com.ansu.anime.BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
+            },
+        )
         .build()
 
     /**

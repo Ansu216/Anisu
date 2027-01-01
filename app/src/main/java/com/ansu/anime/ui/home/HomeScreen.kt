@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import kotlinx.coroutines.launch
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -133,12 +136,31 @@ fun HomeScreen(
                 return@Scaffold
             }
 
+            // TV: Back away from the top returns there first; a second Back leaves as before.
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+            val listFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            val scrolledDown by remember(listState) {
+                androidx.compose.runtime.derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
+            }
+            androidx.activity.compose.BackHandler(enabled = tv && scrolledDown) {
+                scope.launch {
+                    listState.scrollToItem(0)
+                    // One frame, so the top row exists before the remote is put on it.
+                    androidx.compose.runtime.withFrameNanos { }
+                    runCatching { listFocus.requestFocus() }
+                }
+            }
+
             LazyColumn(
+                state = listState,
                 // No top padding: the hero banner runs behind the status bar, edge to edge.
                 modifier = Modifier
                     .fillMaxSize()
                     // TV: rows scroll below the focused title's details.
                     .padding(top = if (tv) 230.dp else 0.dp)
+                    .focusRequester(listFocus)
+                    .then(if (tv) Modifier.focusGroup() else Modifier)
                     .backdropSource(backdrop),
                 // Content runs behind the floating bar; the padding lets the last row scroll clear of it.
                 contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp),

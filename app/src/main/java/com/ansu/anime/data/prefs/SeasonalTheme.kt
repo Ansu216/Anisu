@@ -6,9 +6,8 @@ import java.time.LocalDate
 
 /**
  * The hidden seasonal themes. Each one dresses the app in its own accent colour, background animation
- * and logo emblem, and comes back on its own every year:
+ * and logo emblem, and comes back on its own every year (the Christmas theme is retired and never turns on):
  *
- *  - Christmas: 1 December to 6 January
  *  - Halloween: 20 October to 2 November
  *  - Easter:    the week before and after Easter Sunday
  *
@@ -27,7 +26,6 @@ enum class SeasonalTheme(
      */
     @DrawableRes val emblemRes: Int,
 ) {
-    CHRISTMAS("christmas", "Christmas", AccentPalette.RED, BackgroundStyle.CHRISTMAS, R.drawable.ic_emblem_christmas),
     HALLOWEEN("halloween", "Halloween", AccentPalette.ORANGE, BackgroundStyle.HALLOWEEN, R.drawable.ic_emblem_halloween),
     EASTER("easter", "Easter", AccentPalette.SAKURA, BackgroundStyle.EASTER, R.drawable.ic_emblem_easter);
 
@@ -36,7 +34,6 @@ enum class SeasonalTheme(
 
         /** The season whose window contains [date], or null when no season is on. */
         fun activeOn(date: LocalDate): SeasonalTheme? = when {
-            date.monthValue == 12 || (date.monthValue == 1 && date.dayOfMonth <= 6) -> CHRISTMAS
             (date.monthValue == 10 && date.dayOfMonth >= 20) ||
                 (date.monthValue == 11 && date.dayOfMonth <= 2) -> HALLOWEEN
             isEasterWindow(date) -> EASTER

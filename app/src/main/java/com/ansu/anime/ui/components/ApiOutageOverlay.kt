@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.ui.focus.focusProperties
+import com.ansu.anime.ui.tv.tvTrapFocus
 import com.ansu.anime.core.util.tx
 import com.ansu.anime.R
 import android.os.Build
@@ -87,10 +89,11 @@ fun ApiOutageOverlay(
             val text = outageText(shown)
             Box(
                 modifier = Modifier
+                    .tvTrapFocus()
                     .fillMaxSize()
                     // The screen behind is blurred by the caller where the platform can; this dims it further.
                     .background(Color.Black.copy(alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.40f else 0.80f))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                    .focusProperties { canFocus = false }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                         dismissedKind = shown.kind.name
                     }
                     .statusBarsPadding()
@@ -117,7 +120,7 @@ fun ApiOutageOverlay(
                     modifier = Modifier
                         .padding(horizontal = 28.dp)
                         // Taps on the card itself must not fall through to the dismiss-on-tap scrim.
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                        .focusProperties { canFocus = false }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                         .animateEnterExit(
                             enter = scaleIn(tween(280), initialScale = 0.92f) + fadeIn(tween(280)),
                             exit = scaleOut(tween(200), targetScale = 0.96f) + fadeOut(tween(200)),

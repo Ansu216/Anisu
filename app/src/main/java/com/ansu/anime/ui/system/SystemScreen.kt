@@ -141,7 +141,7 @@ fun SystemScreen(container: AppContainer, navController: NavHostController) {
                             refresh++
                         },
                     )
-                    GlassRow(
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) GlassRow(
                         icon = Icons.Filled.FileUpload,
                         title = tx(R.string.ui_b_636),
                         description = tx(R.string.ui_b_637),
@@ -166,7 +166,7 @@ fun SystemScreen(container: AppContainer, navController: NavHostController) {
                         icon = Icons.Filled.Save,
                         title = tx(R.string.ui_b_640),
                         description = tx(R.string.ui_b_641),
-                        onClick = { saveLogsLauncher.launch("Anisu-diagnostics-${timestampName()}.txt") },
+                        onClick = { runCatching { saveLogsLauncher.launch("Anisu-diagnostics-${timestampName()}.txt") }.onFailure { toast(context, "No file picker on this device") } },
                     )
                     GlassRow(
                         icon = Icons.Filled.Delete,

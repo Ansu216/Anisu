@@ -182,7 +182,7 @@ fun DeveloperOptionsScreen(container: AppContainer, navController: NavHostContro
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SeasonalTheme.entries.filter { it != SeasonalTheme.CHRISTMAS }.forEach { theme ->
+                            SeasonalTheme.entries.forEach { theme ->
                                 SeasonalChip(
                                     label = theme.label,
                                     selected = !seasonalDisabled && seasonalOverride == theme,

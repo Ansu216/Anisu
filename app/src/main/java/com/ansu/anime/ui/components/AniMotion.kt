@@ -61,6 +61,8 @@ fun SakuraSpinner(modifier: Modifier = Modifier, color: Color) {
 /** A poster rises and fades in the first time it is shown, and stays put when scrolled back to. */
 @Composable
 fun Modifier.aniEntrance(): Modifier {
+    // TV: cards just appear; fading each one in while scrolling dropped frames.
+    if (com.ansu.anime.ui.tv.rememberIsTv()) return this
     var shown by rememberSaveable { mutableStateOf(false) }
     val progress = remember { Animatable(if (shown) 1f else 0f) }
     LaunchedEffect(Unit) {

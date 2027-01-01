@@ -143,6 +143,16 @@ class PlayerPrefs(context: Context) {
         prefs.edit().putBoolean(KEY_HIDE_EPISODE_BUTTONS, value).apply()
     }
 
+    private val _pauseSnow = MutableStateFlow(prefs.getBoolean("pause_snow", false))
+
+    /** Pause screen effects: snow falling over the paused video. */
+    val pauseSnow: StateFlow<Boolean> = _pauseSnow
+
+    fun setPauseSnow(value: Boolean) {
+        _pauseSnow.value = value
+        prefs.edit().putBoolean("pause_snow", value).apply()
+    }
+
     private val _animatedIcons = MutableStateFlow(prefs.getBoolean("animated_player_icons", true))
 
     /** Player buttons play a short motion when tapped. */

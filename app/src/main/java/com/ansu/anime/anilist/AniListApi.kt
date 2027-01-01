@@ -15,6 +15,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -588,7 +591,7 @@ class AniListApi(
               SaveMediaListEntry(mediaId: ${'$'}mediaId, progress: ${'$'}progress) { id }
             }
         """.trimIndent()
-        return (execute(mutation, mapOf("mediaId" to mediaId, "progress" to progress)) != null).also { if (it) clearCache() }
+        return (execute(mutation, mapOf("mediaId" to mediaId, "progress" to progress)) != null).also { if (it) markStale() }
     }
 
     /**
@@ -884,7 +887,7 @@ class AniListApi(
             put("status", status)
             if (progress != null) put("progress", progress)
         }
-        return (execute(mutation, variables) != null).also { if (it) clearCache() }
+        return (execute(mutation, variables) != null).also { if (it) markStale() }
     }
 
     /**
@@ -899,7 +902,7 @@ class AniListApi(
             }
         """.trimIndent()
         val raw = (score * 10f).toInt().coerceIn(0, 100)
-        return (execute(mutation, mapOf("mediaId" to mediaId, "raw" to raw)) != null).also { if (it) clearCache() }
+        return (execute(mutation, mapOf("mediaId" to mediaId, "raw" to raw)) != null).also { if (it) markStale() }
     }
 
     /** Removes the show from the user's list. Succeeds when it was not on the list to begin with. */
@@ -909,7 +912,7 @@ class AniListApi(
         val mutation = """
             mutation (${'$'}id: Int) { DeleteMediaListEntry(id: ${'$'}id) { deleted } }
         """.trimIndent()
-        return (execute(mutation, mapOf("id" to entryId)) != null).also { if (it) clearCache() }
+        return (execute(mutation, mapOf("id" to entryId)) != null).also { if (it) markStale() }
     }
 
     /** Toggles the heart/favourite state on the signed-in user's AniList account for this show. */
@@ -917,7 +920,7 @@ class AniListApi(
         val mutation = """
             mutation (${'$'}id: Int) { ToggleFavourite(animeId: ${'$'}id) { anime { nodes { id } } } }
         """.trimIndent()
-        return (execute(mutation, mapOf("id" to mediaId), idempotent = false) != null).also { if (it) clearCache() }
+        return (execute(mutation, mapOf("id" to mediaId), idempotent = false) != null).also { if (it) markStale() }
     }
 
     /** The newest discussion threads about [mediaId], where its comments are written. */
@@ -1165,7 +1168,7 @@ class AniListApi(
             }
             // An answer from a previous launch, still recent enough: nothing is sent at all.
             val onDisk = withContext(Dispatchers.IO) { diskCache.read(key) }
-            if (onDisk != null && System.currentTimeMillis() - onDisk.at <= cacheTtlMs) {
+            if (onDisk != null && onDisk.at > staleBefore && System.currentTimeMillis() - onDisk.at <= cacheTtlMs) {
                 storeCached(key, onDisk.data)
                 cachedAnswers.incrementAndGet()
                 return@withLock onDisk.data
@@ -1176,6 +1179,12 @@ class AniListApi(
                 storeCached(key, onDisk.data)
                 cachedAnswers.incrementAndGet()
                 _savedDataAt.value = onDisk.at
+                return@withLock onDisk.data
+            }
+            // Out of budget: show the saved answer now and refresh it quietly instead of making the screen wait.
+            if (onDisk != null && onDisk.at > staleBefore && mustWait()) {
+                cachedAnswers.incrementAndGet()
+                refreshLater(key, query, variables, anonymous)
                 return@withLock onDisk.data
             }
             try {
@@ -1192,6 +1201,10 @@ class AniListApi(
                 if (e is CancellationException) throw e
                 // The network is gone: the last answer for this screen beats an empty page.
                 val stale = onDisk ?: withContext(Dispatchers.IO) { diskCache.read(key) }
+                // AniList being busy is not being offline: use the saved answer with no notice.
+                if (e.toApiException().kind == ApiErrorKind.RATE_LIMITED) {
+                    return@withLock stale?.data ?: throw e
+                }
                 offlineUntil = System.currentTimeMillis() + OFFLINE_GRACE_MS
                 if (stale == null) throw e
                 storeCached(key, stale.data)
@@ -1226,6 +1239,44 @@ class AniListApi(
             responseCache.entries.sortedBy { it.value.at }.take(MAX_CACHED_RESPONSES / 4).forEach { responseCache.remove(it.key) }
         }
         responseCache[key] = CachedResponse(data, System.currentTimeMillis())
+    }
+
+    /** Answers saved before this moment predate a change the user made here. */
+    @Volatile
+    private var staleBefore = 0L
+
+    /**
+     * After a change: ask AniList again next time, but keep the saved answers, so a screen still has
+     * something to show if AniList refuses the new request.
+     */
+    private fun markStale() {
+        staleBefore = System.currentTimeMillis()
+        responseCache.clear()
+    }
+
+    private val refreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val refreshing: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** Fetches a fresh answer once there is room in the budget, without anyone waiting on it. */
+    private fun refreshLater(key: String, query: String, variables: Map<String, Any?>, anonymous: Boolean) {
+        if (!refreshing.add(key)) return
+        refreshScope.launch {
+            try {
+                val startedAt = System.currentTimeMillis()
+                val data = executeUncached(query, variables, true, anonymous)
+                // A change made while this was in flight makes the answer out of date.
+                if (data != null && startedAt > staleBefore) {
+                    storeCached(key, data)
+                    diskCache.write(key, data)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The saved answer stays on screen; the next visit tries again.
+            } finally {
+                refreshing.remove(key)
+            }
+        }
     }
 
     /** Forgets every remembered response, so the next screen asks AniList again (after a change or a manual refresh). */
@@ -1265,33 +1316,41 @@ class AniListApi(
     }
 
     /**
-     * AniList allows roughly 90 requests a minute (and sometimes only 30 while it is degraded). The home
-     * screen fires many catalogue requests at once, so every request goes through this gate: at most
-     * [MAX_CONCURRENT_REQUESTS] in flight, started at least [MIN_REQUEST_GAP_MS] apart, and all of them
-     * pause together while AniList has asked us to back off. That keeps us under the limit instead of
-     * hitting HTTP 429 and showing an "overloaded" message.
+     * AniList currently allows 30 requests a minute. Requests go out quickly while there is room, and
+     * once [REQUESTS_PER_WINDOW] have started within a minute the next one waits for the oldest to age out.
      */
     private val requestPermits = Semaphore(MAX_CONCURRENT_REQUESTS)
     private val gateLock = Mutex()
-    private var nextSlotAt = 0L
+    private val recentStarts = ArrayDeque<Long>()
 
     @Volatile
     private var blockedUntil = 0L
 
-    /** Waits for this request's turn: out of any rate-limit cooldown, and spaced from the previous start. */
+    /** True when a request made now would have to wait. */
+    private suspend fun mustWait(): Boolean = gateLock.withLock {
+        val now = System.currentTimeMillis()
+        dropOldStarts(now)
+        blockedUntil > now || recentStarts.size >= REQUESTS_PER_WINDOW
+    }
+
+    private fun dropOldStarts(now: Long) {
+        while (recentStarts.isNotEmpty() && now - recentStarts.first() >= RATE_WINDOW_MS) recentStarts.removeFirst()
+    }
+
+    /** Waits for this request's turn: out of any cooldown, inside the budget, and spaced from the previous start. */
     private suspend fun awaitSlot() {
         while (true) {
-            val cooldown = blockedUntil - System.currentTimeMillis()
-            if (cooldown <= 0L) break
-            delay(cooldown)
+            val wait = gateLock.withLock {
+                val now = System.currentTimeMillis()
+                dropOldStarts(now)
+                val cooldown = blockedUntil - now
+                val budget = if (recentStarts.size >= REQUESTS_PER_WINDOW) recentStarts.first() + RATE_WINDOW_MS - now else 0L
+                val gap = recentStarts.lastOrNull()?.let { it + MIN_REQUEST_GAP_MS - now } ?: 0L
+                maxOf(cooldown, budget, gap).also { if (it <= 0L) recentStarts.addLast(now) }
+            }
+            if (wait <= 0L) return
+            delay(wait)
         }
-        val wait = gateLock.withLock {
-            val now = System.currentTimeMillis()
-            val start = maxOf(now, nextSlotAt)
-            nextSlotAt = start + MIN_REQUEST_GAP_MS
-            start - now
-        }
-        if (wait > 0L) delay(wait)
     }
 
     private fun startCooldown(seconds: Long) {
@@ -1335,6 +1394,8 @@ class AniListApi(
         if (!anonymous) authManager.accessToken.value?.let { token -> requestBuilder.addHeader("Authorization", "Bearer $token") }
 
         client.newCall(requestBuilder.build()).execute().use { response ->
+            // AniList says the budget is spent (another device on this network counts too): pause before a 429.
+            if (response.header("X-RateLimit-Remaining")?.toIntOrNull() == 0) startCooldown(RATE_WINDOW_MS / 1000L)
             val text = response.body.string()
             val root = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
             val data = root?.get("data") as? JsonObject
@@ -1699,7 +1760,7 @@ class AniListApi(
         val mutation = """
             mutation (${'$'}id: Int) { ToggleFavourite(characterId: ${'$'}id) { characters { nodes { id } } } }
         """.trimIndent()
-        return (execute(mutation, mapOf("id" to characterId), idempotent = false) != null).also { if (it) clearCache() }
+        return (execute(mutation, mapOf("id" to characterId), idempotent = false) != null).also { if (it) markStale() }
     }
 
     /** Heart (favourite) toggle for a staff member on the signed-in account. */
@@ -1707,7 +1768,7 @@ class AniListApi(
         val mutation = """
             mutation (${'$'}id: Int) { ToggleFavourite(staffId: ${'$'}id) { staff { nodes { id } } } }
         """.trimIndent()
-        return (execute(mutation, mapOf("id" to staffId), idempotent = false) != null).also { if (it) clearCache() }
+        return (execute(mutation, mapOf("id" to staffId), idempotent = false) != null).also { if (it) markStale() }
     }
 
     private fun JsonObject.toVoiceActor(): AniListVoiceActor? {
@@ -1819,6 +1880,8 @@ class AniListApi(
         private const val MAX_RATE_LIMIT_ATTEMPTS = 5
         private const val MAX_CONCURRENT_REQUESTS = 2
         private const val MIN_REQUEST_GAP_MS = 350L
+        private const val REQUESTS_PER_WINDOW = 28
+        private const val RATE_WINDOW_MS = 60_000L
         private const val RETRY_BACKOFF_MS = 400L
 
         private const val MEDIA_FIELDS = """

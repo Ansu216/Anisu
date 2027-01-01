@@ -18,13 +18,21 @@ enum class AppIcon(val label: String, val alias: String, @DrawableRes val art: I
     LAVENDER("Lavender", "LauncherLavender", R.drawable.ic_launcher_art_lavender),
     PEACH("Peach", "LauncherPeach", R.drawable.ic_launcher_art_peach),
     MIDNIGHT("Midnight", "LauncherMidnight", R.drawable.ic_launcher_art_midnight),
-    BREAD("Bread", "LauncherBread", R.drawable.ic_launcher_art_bread),
-    CHRISTMAS("Christmas", "LauncherChristmas", R.drawable.ic_launcher_art_christmas);
+    BREAD("Bread", "LauncherBread", R.drawable.ic_launcher_art_bread);
 
     internal fun component(context: Context) = ComponentName(context.packageName, "com.ansu.anime.$alias")
 }
 
 object AppIcons {
+    /** Moves anyone still on the removed Christmas icon back to Classic. Its manifest alias stays so they can be moved. */
+    fun retireChristmas(context: Context) {
+        val old = ComponentName(context.packageName, "com.ansu.anime.LauncherChristmas")
+        val pm = context.packageManager
+        if (pm.getComponentEnabledSetting(old) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return
+        apply(context, AppIcon.DEFAULT)
+        pm.setComponentEnabledSetting(old, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+    }
+
     /** The icon that is on the home screen now. A fresh install has no explicit setting, which means Classic. */
     fun current(context: Context): AppIcon {
         val pm = context.packageManager

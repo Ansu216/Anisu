@@ -234,7 +234,7 @@ fun PersonScreen(container: AppContainer, navController: NavHostController, kind
                         )
                     }
                     Spacer(Modifier.width(10.dp))
-                    RoundIconButton(
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) RoundIconButton(
                         onClick = {
                             val path = if (kind == PersonKind.CHARACTER) "character" else "staff"
                             val send = Intent(Intent.ACTION_SEND).apply {

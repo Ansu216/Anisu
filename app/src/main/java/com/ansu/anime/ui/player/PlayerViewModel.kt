@@ -235,7 +235,8 @@ private const val MAX_SUBTITLE_OFFSET_MS = 10_000L
  */
 private const val RAM_BUFFER_AHEAD_MS = 120_000
 private const val RAM_BUFFER_BEHIND_MS = 60_000
-private const val RAM_BUFFER_BYTES = 128 * 1024 * 1024
+// At most a quarter of the app's heap, so phones with little memory are not squeezed by the video buffer.
+private val RAM_BUFFER_BYTES = minOf(128L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 4).toInt()
 
 /** A stream that has not reached "ready" this long after it was opened is treated as stuck, not as slow. */
 private const val START_STALL_MS = 25_000L

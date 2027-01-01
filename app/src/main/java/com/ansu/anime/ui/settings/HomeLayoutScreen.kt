@@ -278,6 +278,11 @@ private fun HomeSectionList(
                         onCheckedChange = { onSetHidden(sectionKey, !it) },
                         colors = SwitchDefaults.colors(checkedTrackColor = AnsuColors.Accent),
                     )
+                    if (com.ansu.anime.ui.tv.rememberIsTv()) {
+                        // A remote can't drag, so TV gets move buttons.
+                        TextButton(onClick = { order.add(index + (-1), order.removeAt(index)); onSaveOrder(order.toList()) }, enabled = index > 0) { Text("\u25B2") }
+                        TextButton(onClick = { order.add(index + (1), order.removeAt(index)); onSaveOrder(order.toList()) }, enabled = index < order.lastIndex) { Text("\u25BC") }
+                    } else {
                     Icon(
                         Icons.Filled.DragHandle,
                         contentDescription = tx(R.string.ui_set_14cdf4d8, HomeLayoutPrefs.titleFor(sectionKey)),
@@ -299,6 +304,7 @@ private fun HomeSectionList(
                                 )
                             },
                     )
+                    }
                 }
             }
         }

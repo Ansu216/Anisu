@@ -71,37 +71,13 @@ object ChristmasFx {
 @Composable
 fun christmasFxOn(id: String): Boolean = id in LocalChristmasFx.current
 
-/** True from 25 December 00:00 (the phone's own clock) through 6 January, the end of the Christmas season. */
-fun isChristmasDay(date: java.time.LocalDate): Boolean =
-    (date.monthValue == 12 && date.dayOfMonth >= 25) || (date.monthValue == 1 && date.dayOfMonth <= 6)
-
-/**
- * Whether the Christmas extras (every animation, the poster and banner frames, the festive list cards) are on for
- * everybody right now. It flips by itself at midnight even while the app is open, and notices a changed clock or
- * time zone within the hour.
- */
-@Composable
-fun rememberChristmasDay(): Boolean {
-    val state = androidx.compose.runtime.produceState(isChristmasDay(java.time.LocalDate.now())) {
-        while (true) {
-            val now = java.time.LocalDateTime.now()
-            value = isChristmasDay(now.toLocalDate())
-            val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay()
-            val wait = java.time.Duration.between(now, nextMidnight).toMillis() + 1000L
-            kotlinx.coroutines.delay(wait.coerceIn(1000L, 3_600_000L))
-        }
-    }
-    return state.value
-}
-
 /** [AnsuTheme] with the Christmas animation switches provided to everything inside it. */
 @Composable
 fun ChristmasAnsuTheme(container: AppContainer, content: @Composable () -> Unit) {
     val fx by container.appearancePrefs.christmasFx.collectAsStateWithLifecycle()
     val developer by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
-    val christmasDay = rememberChristmasDay()
-    // From Christmas Day to 6 January everybody gets every animation; outside that, Developer options decide.
-    val on = if (christmasDay) ChristmasFx.all.map { it.first }.toSet() else if (developer) fx else emptySet()
+    // Only Developer options switch these on; no date does.
+    val on = if (developer) fx else emptySet()
     CompositionLocalProvider(LocalChristmasFx provides on) {
         AnsuTheme {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {

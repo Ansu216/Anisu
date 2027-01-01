@@ -384,8 +384,8 @@ fun ClassicDetailsScreen(
 
             // The show's comments are its AniList forum threads, so they need its AniList id.
             if (anime?.anilistId != null) {
-                item { DetailsSectionHeader(tx(R.string.ui_b_280)) }
-                item { CommentsEntry(onOpen = { showComments = true }) }
+                item { if (!com.ansu.anime.ui.tv.rememberIsTv()) DetailsSectionHeader(tx(R.string.ui_b_280)) }
+                item { if (!com.ansu.anime.ui.tv.rememberIsTv()) CommentsEntry(onOpen = { showComments = true }) }
             }
 
             // A movie has no episode list: its one entry sits under Comments as "Movies", the same way episodes do.
@@ -1342,6 +1342,7 @@ private class ClassicDownloadDialogTarget(val episode: SEpisode?)
 /** The button above the episode list that queues the next few episodes at once. */
 @Composable
 private fun DownloadNextRow(onClick: () -> Unit) {
+    if (!com.ansu.anime.ui.tv.rememberIsTv()) {
     Row(
         modifier = Modifier
             .padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
@@ -1354,6 +1355,7 @@ private fun DownloadNextRow(onClick: () -> Unit) {
         Icon(Icons.Filled.Download, contentDescription = null, tint = AnsuColors.Accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(tx(R.string.ui_b_182), color = AnsuColors.TextPrimary, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+    }
     }
 }
 
@@ -1387,11 +1389,13 @@ private fun EpisodeActionsSheet(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
             )
+            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
             EpisodeActionRow(
                 icon = Icons.Filled.Download,
                 text = downloadText,
                 onClick = onDownload,
             )
+            }
             EpisodeActionRow(
                 icon = Icons.Filled.PlayArrow,
                 text = if (usingAuto) tx(R.string.ui_b_273) else tx(R.string.ui_b_274),

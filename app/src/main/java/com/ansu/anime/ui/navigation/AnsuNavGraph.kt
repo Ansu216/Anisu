@@ -1,5 +1,8 @@
 package com.ansu.anime.ui.navigation
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import com.ansu.anime.data.repository.toSAnime
@@ -196,20 +199,19 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     val bannerFrame by container.appearancePrefs.bannerFrame.collectAsStateWithLifecycle()
     val christmasListCards by container.appearancePrefs.christmasListCards.collectAsStateWithLifecycle()
     val developerUnlocked by container.appearancePrefs.developerUnlocked.collectAsStateWithLifecycle()
-    // From 25 December everybody gets the frames and festive cards. A frame picked in Appearance always wins.
-    val christmasDay = com.ansu.anime.ui.components.rememberChristmasDay()
-    val posterFrameOn = posterFrame
-        ?: if (christmasDay) com.ansu.anime.data.prefs.PosterFrameStyle.Candy
-        else com.ansu.anime.data.prefs.PosterFrameStyle.Off
-    val bannerFrameOn = bannerFrame ?: christmasDay
-    val christmasCardsOn = christmasDay || (developerUnlocked && christmasListCards)
+    // Frames are off by default. A frame picked in Appearance always wins.
+    val posterFrameOn = posterFrame ?: com.ansu.anime.data.prefs.PosterFrameStyle.Off
+    val bannerFrameOn = bannerFrame ?: false
+    val christmasCardsOn = developerUnlocked && christmasListCards
     val navBarBackdropBlur by container.appearancePrefs.navBarBackdropBlur.collectAsStateWithLifecycle()
     val backgroundStyle by container.appearancePrefs.backgroundStyle.collectAsStateWithLifecycle()
     val tabletSetting by container.appearancePrefs.tabletMode.collectAsStateWithLifecycle()
     // A narrow window (split screen) gets the phone layout even with Tablet mode on.
     val tabletMode = tabletSetting && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val animePicker by container.appearancePrefs.animePicker.collectAsStateWithLifecycle()
-    val railRight by container.appearancePrefs.tabletRailRight.collectAsStateWithLifecycle()
+    val railRightSetting by container.appearancePrefs.tabletRailRight.collectAsStateWithLifecycle()
+    // TV: the rail always stays on the left, whatever a copied phone setup says.
+    val railRight = railRightSetting && !com.ansu.anime.ui.tv.rememberIsTv()
 
     // Every route change is written to the diagnostics log, so an exported report shows where the
     // user actually went before a problem happened.
@@ -267,10 +269,16 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     // No falling snow behind the Christmas list cards (Search and My Space).
     val cardRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val quietSnow = christmasCardsOn &&
-        (backgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.SNOW || backgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.CHRISTMAS) &&
+        backgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.SNOW &&
         (cardRoute == Dest.SEARCH || cardRoute == Dest.MY_SPACE)
+    // The player is opaque, so the animation behind it is stopped once the page has faded in.
+    var behindPlayer by remember { mutableStateOf(false) }
+    LaunchedEffect(cardRoute) {
+        if (cardRoute == Dest.PLAYER) kotlinx.coroutines.delay(500)
+        behindPlayer = cardRoute == Dest.PLAYER
+    }
     com.ansu.anime.ui.components.BackgroundAnimation(
-        style = if (quietSnow) com.ansu.anime.data.prefs.BackgroundStyle.NONE else backgroundStyle,
+        style = if (quietSnow || behindPlayer) com.ansu.anime.data.prefs.BackgroundStyle.NONE else backgroundStyle,
         modifier = Modifier.recordGlassBackground(glassBackground, com.ansu.anime.ui.theme.AnsuColors.Background),
     )
     // Screen transitions are about half the platform default, which makes the whole app feel snappier.
@@ -281,9 +289,29 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
     val paneRoutes = setOf(Dest.SETTINGS, Dest.APPEARANCE, Dest.APPEARANCE_THEME, Dest.APPEARANCE_SUBTITLES, Dest.APPEARANCE_NAV_BAR, Dest.APPEARANCE_FROSTED, Dest.APPEARANCE_PLAYER, Dest.APPEARANCE_LAYOUT, Dest.APPEARANCE_ICON, Dest.APPEARANCE_FRAMES, Dest.APPEARANCE_LANGUAGE, Dest.HOME_LAYOUT, Dest.PLAYER_STREAMING, Dest.ABOUT, Dest.DEVELOPER_OPTIONS, Dest.LICENSES, Dest.UPDATES, Dest.SYSTEM, Dest.BACKUP, Dest.EXTENSIONS)
     val splitScreen = tabletMode && !com.ansu.anime.ui.components.isTabletPortrait()
     fun paneSwitch(from: String?, to: String?) = splitScreen && from in paneRoutes && to in paneRoutes
+    val pageFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    val remoteTv = com.ansu.anime.ui.tv.rememberIsTv()
+    val lastMove = androidx.compose.runtime.remember { LongArray(1) }
     NavHost(
         navController = navController,
         startDestination = Dest.HOME,
+        modifier = Modifier
+            // TV: a held arrow repeats faster than rows can draw and scroll, so moves pile up and stutter.
+            // Repeats are spaced out; single presses are never delayed. The player is left alone (it seeks).
+            .onPreviewKeyEvent { event ->
+                val key = event.nativeKeyEvent
+                if (!remoteTv || key.action != android.view.KeyEvent.ACTION_DOWN ||
+                    key.keyCode !in android.view.KeyEvent.KEYCODE_DPAD_UP..android.view.KeyEvent.KEYCODE_DPAD_RIGHT ||
+                    navController.currentDestination?.route == Dest.PLAYER
+                ) {
+                    return@onPreviewKeyEvent false
+                }
+                if (key.repeatCount > 0 && key.eventTime - lastMove[0] < 110L) return@onPreviewKeyEvent true
+                lastMove[0] = key.eventTime
+                false
+            }
+            .focusRequester(pageFocus)
+            .focusGroup(),
         enterTransition = {
             if (paneSwitch(initialState.destination.route, targetState.destination.route)) {
                 EnterTransition.None
@@ -693,7 +721,7 @@ fun AnsuNavGraph(container: AppContainer, navController: NavHostController = rem
                 exit = fadeOut(animationSpec = tween(durationMillis = 150)),
                 modifier = Modifier.align(if (railRight) Alignment.CenterEnd else Alignment.CenterStart),
             ) {
-                TabletNavRail(navController = navController, currentRoute = currentRoute)
+                TabletNavRail(navController = navController, currentRoute = currentRoute, pageFocus = pageFocus)
             }
         }
     }

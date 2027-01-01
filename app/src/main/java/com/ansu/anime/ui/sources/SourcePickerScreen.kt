@@ -177,7 +177,8 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
                         LazyColumn(Modifier.tvAutoFocus(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             items(shown.size) { i ->
                                 val source = shown[i]
-                                SourceCard(source = source, size = state.sizes[source.url], onClick = { play(source) }, onLongClick = { download(source) })
+                                val tvNoDownloads = com.ansu.anime.ui.tv.rememberIsTv()
+                                SourceCard(source = source, size = state.sizes[source.url], onClick = { play(source) }, onLongClick = { if (!tvNoDownloads) download(source) })
                             }
                         }
                     }
@@ -262,6 +263,7 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
                                     menuFor = source
                                 },
                             )
+                            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                             GlassDropdownMenu(expanded = menuFor === source, onDismissRequest = { menuFor = null }) {
                                 val key = anime?.anilistId?.let { id -> episode?.let { downloadKey(id, it.episodeNumber) } }
                                 val done = key != null && downloadItems.any { it.entry.id == key && it.status.phase == DownloadPhase.Completed }
@@ -279,6 +281,7 @@ fun SourcePickerScreen(container: AppContainer, navController: NavHostController
                                         download(source)
                                     },
                                 )
+                            }
                             }
                         }
                     }

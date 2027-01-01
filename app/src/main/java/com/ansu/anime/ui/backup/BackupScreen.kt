@@ -265,7 +265,7 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Button(
-                    onClick = { backupLauncher.launch("Anisu-backup-${timestampName()}.anisu") },
+                    onClick = { runCatching { backupLauncher.launch("Anisu-backup-${timestampName()}.anisu") } },
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AnsuColors.Accent,
@@ -281,7 +281,7 @@ fun BackupScreen(container: AppContainer, navController: NavHostController) {
                     )
                 }
                 OutlinedButton(
-                    onClick = { restoreLauncher.launch(arrayOf("*/*")) },
+                    onClick = { runCatching { restoreLauncher.launch(arrayOf("*/*")) } },
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier.weight(1f),
                 ) {

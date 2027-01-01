@@ -347,6 +347,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
     LaunchedEffect(updates.isEmpty(), sheet) {
         if (sheet == ExtensionSheet.Update && updates.isEmpty()) sheet = null
     }
+    val tvRemote = com.ansu.anime.ui.tv.rememberIsTv()
     BackHandler(enabled = sheet != null && actionTarget == null) { sheet = null }
 
     settingsFor?.let { adapter -> ExtensionSettingsSheet(source = adapter, onDismiss = { settingsFor = null }) }
@@ -502,6 +503,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                                             }
                                         }
                                     },
+                                    onMore = if (tvRemote) ({ actionTarget = ExtensionActionTarget(row, holder[0]) }) else null,
                                     modifier = Modifier
                                         .onGloballyPositioned { holder[0] = it.boundsInWindow() }
                                         .pointerInput(row.key, row.enabled, row.hasUpdate) {
@@ -572,6 +574,29 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                     )
+                }
+                // TV: the tabs and the add button sit at the top, where the remote reaches them without
+                // travelling past the whole list.
+                if (tvRemote) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ExtensionsTab.entries.forEach { item ->
+                            FilterChip(
+                                selected = tab == item,
+                                onClick = { tab = item; query = ""; searching = false },
+                                label = { Text(item.label) },
+                            )
+                        }
+                        FilterChip(
+                            selected = false,
+                            onClick = {
+                                sheet = if (action == ExtensionsAction.Download) ExtensionSheet.Update else ExtensionSheet.Add
+                            },
+                            label = { Text(if (action == ExtensionsAction.Download) tx(R.string.ui_b_365) else tx(R.string.ui_b_364)) },
+                        )
+                    }
                 }
                 if (tabLangs.size > 1) {
                     Row(
@@ -706,6 +731,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
         }
 
         // ---------------- Floating bar + circle ----------------
+        if (!com.ansu.anime.ui.tv.rememberIsTv()) {
         Row(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -726,6 +752,7 @@ fun ExtensionsScreen(container: AppContainer, navController: NavHostController) 
                     }
                 },
             )
+        }
         }
 
         // ---------------- Long-press menu for an installed row ----------------

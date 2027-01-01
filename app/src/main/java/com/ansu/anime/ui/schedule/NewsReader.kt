@@ -97,6 +97,9 @@ import java.io.ByteArrayInputStream
 fun NewsReader(url: String, onClose: () -> Unit) {
     val startUrl = remember(url) { url.replaceFirst("http://", "https://") }
     var progress by remember { mutableIntStateOf(0) }
+    // Read here, on the main screen, and handed to the overlay: the overlay's own view can be told there are no
+    // system bars (the main view has already used them up), which put the floating bar under the navigation buttons.
+    val screenInsets = WindowInsets.safeDrawing
     var currentUrl by remember { mutableStateOf(startUrl) }
     var web by remember { mutableStateOf<WebView?>(null) }
 
@@ -150,7 +153,7 @@ fun NewsReader(url: String, onClose: () -> Unit) {
                 // Keeps the floating bar above the navigation bar and the page below the status bar.
                 // Takes every touch, so nothing reaches the screen underneath.
                 .pointerInput(Unit) {}
-                .windowInsetsPadding(WindowInsets.safeDrawing),
+                .windowInsetsPadding(screenInsets),
         ) {
             // Fills as the article is read (page loading is covered by the skeleton).
             LinearProgressIndicator(
@@ -175,10 +178,16 @@ fun NewsReader(url: String, onClose: () -> Unit) {
                         settings.loadWithOverviewMode = true
                         settings.builtInZoomControls = true
                         settings.displayZoomControls = false
+                        // Distance scrolled in one direction: the bar reacts to a real swipe, not to every small wobble.
+                        var travel = 0
                         setOnScrollChangeListener { _, _, y, _, oldY ->
-                            // Reading on hides the bar; scrolling back brings it in.
-                            if (y - oldY > 6) barShown = false else if (oldY - y > 6 || y == 0) barShown = true
-                            val range = contentHeight * resources.displayMetrics.density - height
+                            val step = y - oldY
+                            travel = if ((step > 0) == (travel > 0)) travel + step else step
+                            val slop = 24 * resources.displayMetrics.density
+                            if (y <= 0 || travel < -slop) barShown = true else if (travel > slop) barShown = false
+                            // The page's real zoom, so progress is right on the original page as well as in reader view.
+                            @Suppress("DEPRECATION")
+                            val range = contentHeight * scale - height
                             read = if (range > 0f) (y / range).coerceIn(0f, 1f) else 0f
                         }
                         webViewClient = object : WebViewClient() {
@@ -198,6 +207,10 @@ fun NewsReader(url: String, onClose: () -> Unit) {
                             }
 
                             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                                if (url != currentUrl) {
+                                    barShown = true
+                                    read = 0f
+                                }
                                 currentUrl = url
                             }
                         }
@@ -274,12 +287,16 @@ fun NewsReader(url: String, onClose: () -> Unit) {
                         ready = false
                         web?.reload()
                     }
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                     PillButton(Icons.Filled.Share, R.string.news_reader_share) {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, currentUrl)
                         web?.context?.startActivity(Intent.createChooser(send, null))
                     }
+                    }
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                     PillButton(Icons.AutoMirrored.Filled.OpenInNew, R.string.news_reader_open_browser) {
                         web?.context?.let { openOutside(it, Uri.parse(currentUrl)) }
+                    }
                     }
                     androidx.compose.animation.AnimatedVisibility(
                         visible = scrolledFar,

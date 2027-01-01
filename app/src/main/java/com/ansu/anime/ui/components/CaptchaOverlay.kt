@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.ui.focus.focusProperties
+import com.ansu.anime.ui.tv.tvTrapFocus
 import com.ansu.anime.core.util.tx
 import com.ansu.anime.R
 import android.annotation.SuppressLint
@@ -69,9 +71,10 @@ fun CaptchaOverlay(modifier: Modifier = Modifier) {
                 BackHandler { CaptchaCoordinator.finish(current.id, false) }
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .tvTrapFocus()
+                    .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.6f))
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                        .focusProperties { canFocus = false }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                             CaptchaCoordinator.finish(current.id, false)
                         }
                         .padding(24.dp),
@@ -79,7 +82,7 @@ fun CaptchaOverlay(modifier: Modifier = Modifier) {
                 ) {
                     ErrorGlassCard(
                         // Swallows taps on the card itself so only the dimmed area around it turns the request away.
-                        modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+                        modifier = Modifier.focusProperties { canFocus = false }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
                         title = tx(R.string.ui_b_139),
                         message = "${current.host} wants to check that you are human before this source works. Solve it once and the source carries on by itself.",
                         retryLabel = tx(R.string.ui_b_140),

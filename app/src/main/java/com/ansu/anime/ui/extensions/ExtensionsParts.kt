@@ -1,5 +1,6 @@
 package com.ansu.anime.ui.extensions
 
+import com.ansu.anime.ui.tv.tvAutoFocus
 import com.ansu.anime.core.util.tx
 import com.ansu.anime.R
 import com.ansu.anime.ui.components.ChristmasProgress
@@ -265,6 +266,8 @@ internal fun InstalledSourceCard(
     /** True when the site is asking for a captcha: Verify replaces the Test button. */
     needsVerification: Boolean = false,
     onVerify: () -> Unit = {},
+    /** TV only: opens the actions that a long press gives on a phone. */
+    onMore: (() -> Unit)? = null,
 ) {
     val extraContent: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -305,13 +308,14 @@ internal fun InstalledSourceCard(
         modifier = modifier.graphicsLayer { alpha = if (row.enabled) 1f else 0.6f },
         extra = if (resultLine != null || siteLine != null || progressLine != null) extraContent else null,
         trailing = {
-            if (row.source != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (row.source != null) {
                     // Verify takes Test's place while the site wants a captcha; once it is solved the site check
                     // runs again, needsVerification turns false and Test comes back.
                     if (needsVerification) OutlineAction(tx(R.string.ui_b_367), onClick = onVerify, minWidth = 72.dp)
                     else OutlineAction(tx(R.string.ui_b_368), onClick = onTest, loading = testing)
                 }
+                if (onMore != null) OutlineAction("\u22EE", onClick = onMore, minWidth = 48.dp)
             }
         },
     )
@@ -326,6 +330,7 @@ internal fun InstalledSourceCard(
 internal fun BottomCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     HeavyGlassCard(
         modifier = modifier
+            .tvAutoFocus(trap = true)
             .fillMaxWidth()
             // Swallow taps so touching the card never reaches the dimmed backdrop behind it.
             .pointerInput(Unit) { detectTapGestures { } },
@@ -631,7 +636,7 @@ internal fun ExtensionActionOverlay(
                         scaleY = s
                     },
             ) {
-                HeavyGlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), tintAlpha = 0.66f) {
+                HeavyGlassCard(modifier = Modifier.tvAutoFocus(trap = true).fillMaxWidth(), shape = RoundedCornerShape(20.dp), tintAlpha = 0.66f) {
                     Column {
                         entries.forEachIndexed { index, entry ->
                             if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(AnsuColors.StrokeGlass))

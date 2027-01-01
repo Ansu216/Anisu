@@ -26,6 +26,8 @@ class AnsuApp : Application(), ImageLoaderFactory {
         .diskCache { DiskCache.Builder().directory(cacheDir.resolve("image_cache")).maxSizeBytes(200L * 1024 * 1024).build() }
         .respectCacheHeaders(false)
         .crossfade(false)
+        // TV: half-size pixels for pictures without transparency, so scrolling decodes and uploads less.
+        .allowRgb565(packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK))
         // Animated pictures in comments (GIF, animated WebP) play instead of showing one still frame.
         .components {
             if (android.os.Build.VERSION.SDK_INT >= 28) add(coil.decode.ImageDecoderDecoder.Factory()) else add(coil.decode.GifDecoder.Factory())
@@ -57,6 +59,8 @@ class AnsuApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        com.ansu.anime.ui.appearance.AppIcons.retireChristmas(this)
+        com.ansu.anime.ui.components.blurOffOnTv = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
         com.ansu.anime.ui.components.GlassTuning.load(this)
         container = AppContainer(this)
         linkDevices()

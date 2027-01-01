@@ -166,7 +166,9 @@ fun ThemeSettingsScreen(container: AppContainer, navController: NavHostControlle
                 ) {
                     val name = appFontName
                     if (name == null) {
+                        if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                         FontDropBox(label = tx(R.string.ui_set_b2884b1d), hint = ".ttf or .otf", onClick = { appFontPicker.launch(arrayOf("*/*")) })
+                        }
                     } else {
                         FontCard(name = name, onDelete = { prefs.clearFont(forSubtitles = false) })
                     }

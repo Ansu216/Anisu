@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.focusRestorer
 import android.app.UiModeManager
 import android.content.Context
 import android.content.pm.PackageManager
@@ -118,10 +120,6 @@ private class FocusRingNode(
                     else -> return@collect
                 }
                 if (it is FocusInteraction.Focus) {
-                    launch {
-                        shine.snapTo(0f)
-                        shine.animateTo(1f, androidx.compose.animation.core.tween(700))
-                    }
                 }
                 val target = if (focused) 1f else if (hovered) 0.55f else 0f
                 // A new animation cancels the running one, so fast D-pad presses never queue up.
@@ -143,7 +141,7 @@ private class FocusRingNode(
         val poster = size.height > size.width * 1.2f
         scale(if (poster) 1f + 0.06f * p else 1f) {
             this@draw.drawContent()
-            if (poster && shine.value < 1f) {
+            if (false && poster && shine.value < 1f) { // light sweep off: costs frames
                 val full = size
                 val brush = shineBrush.takeIf { shineSize == full }
                     ?: androidx.compose.ui.graphics.Brush.linearGradient(
@@ -237,4 +235,13 @@ fun Modifier.tvReturnFocus(id: Any?): Modifier {
     return this
         .focusRequester(requester)
         .onFocusChanged { if (it.isFocused) lastFocused[screen] = key }
+}
+
+/** On a TV, coming back to a row with Up or Down lands on the card that was left, not whichever is nearest. */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun Modifier.tvRememberRow(): Modifier {
+    val context = LocalContext.current
+    if (!remember { context.isTv() }) return this
+    return focusRestorer().focusGroup()
 }

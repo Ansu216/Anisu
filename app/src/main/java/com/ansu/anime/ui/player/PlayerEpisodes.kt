@@ -250,7 +250,7 @@ fun EpisodeInfoPane(
                 val commentsEpisode = state.episode?.episodeNumber?.toInt()?.takeIf { it > 0 }
                     ?: (currentIndex + 1).takeIf { currentIndex >= 0 }
                 val commentsIsMovie = (state.anime?.format).equals("MOVIE", ignoreCase = true)
-                if (!showEpisodeComments) {
+                if (!showEpisodeComments || com.ansu.anime.ui.tv.rememberIsTv()) {
                     // Switched off in Settings > Appearance > Layout (Streaming details layout only).
                 } else if (commentsMedia != null && commentsIsMovie) {
                     // A movie has no episode to match a discussion to, so all of the title's discussions show.

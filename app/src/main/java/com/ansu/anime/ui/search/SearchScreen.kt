@@ -955,7 +955,7 @@ private fun SearchPanel(
         // The panel covers the results with solid colour, so the animated background is drawn inside it too.
         com.ansu.anime.ui.components.BackgroundAnimation(
             style = if (com.ansu.anime.ui.components.LocalChristmasCards.current &&
-                (panelBackgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.SNOW || panelBackgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.CHRISTMAS)
+                panelBackgroundStyle == com.ansu.anime.data.prefs.BackgroundStyle.SNOW
             ) com.ansu.anime.data.prefs.BackgroundStyle.NONE else panelBackgroundStyle,
             modifier = Modifier.recordGlassBackground(glassBackground, AnsuColors.Background),
         )

@@ -328,12 +328,12 @@ private fun MySpaceHeader(
         if (sideBySide) {
             Row(modifier = shortcuts, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Settings, label = tx(R.string.ui_b_413), onClick = onSettings) }
-                Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Download, label = tx(R.string.ui_b_344), onClick = onDownloads) }
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) Box(Modifier.weight(1f)) { ShortcutBox(icon = Icons.Filled.Download, label = tx(R.string.ui_b_344), onClick = onDownloads) }
             }
         } else {
             Column(modifier = shortcuts, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ShortcutBox(icon = Icons.Filled.Settings, label = tx(R.string.ui_b_413), onClick = onSettings)
-                ShortcutBox(icon = Icons.Filled.Download, label = tx(R.string.ui_b_344), onClick = onDownloads)
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) ShortcutBox(icon = Icons.Filled.Download, label = tx(R.string.ui_b_344), onClick = onDownloads)
             }
         }
 

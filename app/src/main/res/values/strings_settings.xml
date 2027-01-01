@@ -292,4 +292,7 @@
     <string name="ui_set_x_pct" formatted="false">0% is clear, 100% is solid</string>
     <string name="ui_set_x_gpl" formatted="false">GNU GPLv3 · read inside the app</string>
     <string name="ui_set_x_subdub" formatted="false">Sub or dub. Falls back to the other when a show has no match</string>
+    <string name="pause_effects">Pause screen effects</string>
+    <string name="pause_effect_snow">Snow</string>
+    <string name="pause_effect_snow_desc">Snow falls over the screen while a video is paused</string>
 </resources>

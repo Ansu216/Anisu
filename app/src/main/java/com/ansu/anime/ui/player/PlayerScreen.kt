@@ -304,6 +304,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
     val hideEpisodeButtons by container.playerPrefs.hideEpisodeButtons.collectAsStateWithLifecycle()
     val seekBarStyleKey by container.playerPrefs.seekBarStyle.collectAsStateWithLifecycle()
     val minimalPlayer by container.playerPrefs.minimalPlayer.collectAsStateWithLifecycle()
+    val pauseSnow by container.playerPrefs.pauseSnow.collectAsStateWithLifecycle()
     val gestureConfig = PlayerGestureConfig(doubleTapSeek, brightnessGesture, volumeGesture, skipSeconds, enabled = !locked, swipeSeek = swipeSeek, holdSpeed = holdSpeed)
     // Hold to speed: remember the speed before the hold and put it back on release.
     var speedBeforeHold by remember { mutableStateOf<Float?>(null) }
@@ -607,6 +608,22 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
     if (tv) ReturnFocusAfterPanel(controlsFocus, open = panel != null, panelShowing = { panelVisible })
 
     var seekPulse by remember { mutableStateOf(SeekPulse(0, true, 10_000L)) }
+    // TV: where the arrows have got to. The video jumps once, after the remote rests, so holding an arrow
+    // does not make the stream reload at every step.
+    var seekTarget by remember(state.episode?.id) { mutableStateOf<Long?>(null) }
+    androidx.compose.runtime.LaunchedEffect(seekTarget) {
+        val target = seekTarget ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(600)
+        viewModel.seekTo(target)
+        // Held a little longer so the bar does not flash the old position, and a new press adds to this one.
+        kotlinx.coroutines.delay(1_200)
+        seekTarget = null
+    }
+    fun aimSeek(deltaMs: Long) {
+        val now = fullState.value
+        if (now.durationMs <= 0L) return
+        seekTarget = ((seekTarget ?: now.positionMs) + deltaMs).coerceIn(0L, now.durationMs)
+    }
     // TV: the last 20 seconds show an "up next" card. OK plays it now, Back keeps watching to the end.
     var dismissedNext by remember(state.episode?.id) { mutableStateOf(false) }
     // Only moves in the last 20 seconds, when the next-episode card needs it.
@@ -710,13 +727,13 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
                 val action: (() -> Unit)? = when (key.keyCode) {
                     android.view.KeyEvent.KEYCODE_DPAD_LEFT -> ({
                         if (held % 4 == 0) {
-                            viewModel.seekBy(-step)
+                            aimSeek(-step)
                             seekPulse = SeekPulse(seekPulse.count + 1, false, step)
                         }
                     })
                     android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> ({
                         if (held % 4 == 0) {
-                            viewModel.seekBy(step)
+                            aimSeek(step)
                             seekPulse = SeekPulse(seekPulse.count + 1, true, step)
                         }
                     })
@@ -887,7 +904,12 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
                     }
                 }
                 PausedOverlay(visible = showPauseScreen, info = pausedInfo, onTouch = onPauseScreenTouch, compact = true)
-                if (com.ansu.anime.ui.components.christmasFxOn("player") && showPauseScreen) com.ansu.anime.ui.components.LogoSnow(Modifier.fillMaxSize(), alpha = 0.5f)
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showPauseScreen && pauseSnow,
+                    modifier = Modifier.fillMaxSize(),
+                    enter = androidx.compose.animation.fadeIn(tween(700)),
+                    exit = androidx.compose.animation.fadeOut(tween(300)),
+                ) { com.ansu.anime.ui.components.LogoSnow(Modifier.fillMaxSize(), alpha = 0.5f) }
                 ModeHintPill(modeHint)
                 StartingScreen(
                     visible = showStarting,
@@ -914,7 +936,12 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
 
         if (isLandscape) {
             PausedOverlay(visible = showPauseScreen, info = pausedInfo, onTouch = onPauseScreenTouch, backdrop = state.anime?.bannerUrl)
-            if (com.ansu.anime.ui.components.christmasFxOn("player") && showPauseScreen) com.ansu.anime.ui.components.LogoSnow(Modifier.fillMaxSize(), alpha = 0.5f)
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showPauseScreen && pauseSnow,
+                modifier = Modifier.fillMaxSize(),
+                enter = androidx.compose.animation.fadeIn(tween(700)),
+                exit = androidx.compose.animation.fadeOut(tween(300)),
+            ) { com.ansu.anime.ui.components.LogoSnow(Modifier.fillMaxSize(), alpha = 0.5f) }
             ModeHintPill(modeHint)
             StartingScreen(
                 visible = showStarting,
@@ -928,7 +955,7 @@ private fun PlayerScreenContent(container: AppContainer, navController: NavHostC
 
         if (tv) {
             androidx.compose.runtime.key(state.episode?.id) { TvPlayTransition(state.episode?.thumbnailUrl ?: state.anime?.bannerUrl) }
-            if (seekPulse.count > 0 && !state.showControls) WithClock(fullState) { live -> TvSeekPreview(seekPulse, live.positionMs, live.durationMs) }
+            if (seekPulse.count > 0 && !state.showControls) WithClock(fullState) { live -> TvSeekPreview(seekPulse, seekTarget ?: live.positionMs, live.durationMs) }
         }
 
         if (upNext != null) {

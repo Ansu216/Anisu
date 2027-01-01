@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
-private const val PARTS = 4
+private const val PARTS = 6
 private const val CHUNK = 8L * 1024 * 1024
 
 /** Single-file videos download in [PARTS] ranges at once; everything else goes to Media3's own downloaders. */

@@ -542,7 +542,6 @@ enum class BackgroundStyle(val key: String, val label: String, val seasonal: Boo
     SAKURA("sakura", "Cherry blossom"),
     SNOW("snow", "Snowfall"),
     BREAD("bread", "Cute bread"),
-    CHRISTMAS("christmas", "Christmas"),
     // Hidden seasonal backgrounds: they appear with their season and are not listed in the picker.
     HALLOWEEN("halloween", "Halloween", seasonal = true),
     EASTER("easter", "Easter eggs", seasonal = true);

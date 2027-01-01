@@ -71,7 +71,8 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 32.dp),
         ) {
-            if (tabletUnlocked || com.ansu.anime.ui.tv.rememberIsTv()) {
+            if (tabletUnlocked && !com.ansu.anime.ui.tv.rememberIsTv()) {
+            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                 GlassGroupLabel(tx(R.string.ui_set_36384a9e))
                 GlassGroup {
                     if (!com.ansu.anime.ui.tv.rememberIsTv()) {
@@ -93,6 +94,7 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
                     )
                 }
             }
+}
 
             GlassGroupLabel(tx(R.string.ui_set_578f2be9))
             GlassGroup {
@@ -112,13 +114,13 @@ fun LayoutSettingsScreen(container: AppContainer, navController: NavHostControll
                     }
                 }
                 if (detailsLayout == DetailsLayout.STREAMING) {
-                    GlassToggleRow(
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) GlassToggleRow(
                         title = tx(R.string.ui_set_a3812dd0),
                         description = tx(R.string.ui_set_53703261),
                         checked = verticalHero,
                         onCheckedChange = { prefs.setVerticalHero(it) },
                     )
-                    GlassToggleRow(
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) GlassToggleRow(
                         title = tx(R.string.ui_set_7a3f0b3b),
                         description = tx(R.string.ui_set_6066d387),
                         checked = portraitComments,

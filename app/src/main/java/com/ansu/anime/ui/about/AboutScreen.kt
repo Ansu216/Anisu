@@ -379,7 +379,7 @@ private fun HeroCard(season: SeasonalTheme?, onLogoTap: () -> Unit, onGithub: ()
                                 .align(Alignment.TopCenter)
                                 .offset(y = (-12).dp)
                                 .size(
-                                    width = if (season == SeasonalTheme.CHRISTMAS) 36.dp else 34.dp,
+                                    width = 34.dp,
                                     height = 24.dp,
                                 ),
                         )

@@ -405,8 +405,10 @@ private fun Composer(
                             tint = if (spoiler) AnsuColors.Accent else AnsuColors.TextSecondary,
                         )
                     }
+                    if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                     BouncyIconButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
                         Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = tx(R.string.ui_b_297), tint = AnsuColors.TextSecondary)
+                    }
                     }
                     OutlinedTextField(
                         value = draft,

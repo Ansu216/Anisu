@@ -104,7 +104,7 @@ fun StartupAnimation(
     val earPop = remember { Animatable(0f) }
     // On in the season, with the Christmas icon, or from the Developer options switch.
     val startupFx = christmasFxOn("startup")
-    val christmas = season == SeasonalTheme.CHRISTMAS || appIcon == AppIcon.CHRISTMAS || startupFx
+    val christmas = startupFx
     val snowFx = christmas && startupFx
     // The Christmas start-up is always white, whichever launcher icon is on (Midnight's gold would clash with it).
     val nameColor = when {

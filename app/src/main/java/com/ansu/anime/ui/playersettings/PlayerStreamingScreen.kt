@@ -238,6 +238,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                 }
             }
 
+            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
             GlassGroupLabel(tx(R.string.ui_set_c20c35ef))
             GlassGroup {
                 if (!com.ansu.anime.ui.tv.rememberIsTv()) {
@@ -249,6 +250,7 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                         showDivider = false,
                     )
                 }
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                 GlassContentRow(
                     title = tx(R.string.ui_set_f6be59f3),
                     description = tx(R.string.ui_set_d31c565b),
@@ -265,6 +267,8 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                         }
                     }
                 }
+                }
+                if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                 GlassContentRow(
                     title = tx(R.string.ui_set_a1cab943),
                     description = tx(R.string.ui_set_7d498d0b),
@@ -295,6 +299,8 @@ fun PlayerStreamingScreen(container: AppContainer, navController: NavHostControl
                         }
                     }
                 }
+                }
+            }
             }
 
             GlassGroupLabel(tx(R.string.ui_set_c5f29bb3))
@@ -479,6 +485,11 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
                             Text(tx(R.string.ui_set_6204491d), style = MaterialTheme.typography.labelSmall, color = AnsuColors.TextTertiary)
                         }
                     }
+                    if (com.ansu.anime.ui.tv.rememberIsTv()) {
+                        // A remote can't drag, so TV gets move buttons.
+                        TextButton(onClick = { order.add(index + (-1), order.removeAt(index)); prefs.setSourcePriority(order.map { it.id }) }, enabled = index > 0) { Text("\u25B2") }
+                        TextButton(onClick = { order.add(index + (1), order.removeAt(index)); prefs.setSourcePriority(order.map { it.id }) }, enabled = index < order.lastIndex) { Text("\u25BC") }
+                    } else {
                     Icon(
                         Icons.Filled.DragHandle,
                         contentDescription = tx(R.string.ui_set_9cfb0e72, source.label),
@@ -499,6 +510,7 @@ private fun SourcePriorityList(container: AppContainer, scrollState: ScrollState
                                 )
                             },
                     )
+                    }
                 }
             }
         }

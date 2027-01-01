@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
 import com.ansu.anime.ui.tv.isTv
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Brush
@@ -117,11 +119,14 @@ private const val SWITCH_DRAG_FRACTION = 0.4f
  * it, then comes in from the opposite edge and pushes the screen along as it settles. The side is saved, and the
  * layout mirrors with it. A short or slow drag springs back.
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun TabletNavRail(
     navController: NavHostController,
     currentRoute: String?,
     modifier: Modifier = Modifier,
+    /** TV: the page beside the rail, where the remote goes when the rail is closed. */
+    pageFocus: androidx.compose.ui.focus.FocusRequester? = null,
 ) {
     val pendingRoute = remember { mutableStateOf<String?>(null) }
     LaunchedEffect(navController) {
@@ -205,32 +210,39 @@ fun TabletNavRail(
     )
 
     // TV: the key pointing back at the page (Right, or Left with the rail on the right) closes the rail.
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    val railScope = rememberCoroutineScope()
     val closeKey = if (right) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
-    val towardsPage = if (right) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right
+    val towardsRail = if (right) androidx.compose.ui.focus.FocusDirection.Right else androidx.compose.ui.focus.FocusDirection.Left
 
     Column(
         modifier = modifier
             .onPreviewKeyEvent { event ->
                 if (!tv || event.nativeKeyEvent.keyCode != closeKey) return@onPreviewKeyEvent false
                 if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                    expanded = false
-                    railScope.launch {
-                        // Wait for the rail to narrow, or the open rail still covers what focus should move to.
-                        kotlinx.coroutines.delay(350)
-                        if (!focusManager.moveFocus(towardsPage)) focusManager.clearFocus(force = true)
-                    }
+                    // Straight to the page. Clearing focus instead let Android hand it back to the rail.
+                    runCatching { pageFocus?.requestFocus() }
                 }
                 true
             }
             .fillMaxHeight()
             .width(railWidth)
             .onFocusChanged { expanded = tv && it.hasFocus }
+            // Only a press towards the rail may open it, never focus falling back when a page changes.
+            .then(
+                if (tv) {
+                    Modifier
+                        .focusProperties {
+                            enter = { if (it == towardsRail) androidx.compose.ui.focus.FocusRequester.Default else androidx.compose.ui.focus.FocusRequester.Cancel }
+                        }
+                        .focusGroup()
+                } else {
+                    Modifier
+                },
+            )
             // The drag sits outside the moving layer: a drag on a node that moves with the finger would stutter.
             .draggable(
                 state = dragState,
                 orientation = Orientation.Horizontal,
+                enabled = !tv,
                 onDragStopped = { velocity ->
                     if (!switching) {
                         val outward = velocity * outwardSign

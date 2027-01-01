@@ -1,5 +1,7 @@
 package com.ansu.anime.ui.components
 
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.drawscope.scale
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -26,7 +28,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** True when the platform can blur a layer (RenderEffect, Android 12+); older versions keep the plain frosted glass. */
-val backdropBlurSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+/** Set once at start on TVs, whose graphics chips are too slow for live blur. */
+@Volatile var blurOffOnTv = false
+
+val backdropBlurSupported: Boolean get() = !blurOffOnTv && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 /**
  * A screen's content, recorded into a layer so a floating bar can draw a blurred copy of whatever is
@@ -112,7 +117,9 @@ fun Modifier.frostedBackdrop(state: BackdropState?, enabled: Boolean, shape: Sha
     val holder = remember { BackdropBarHolder() }
     val radiusPx = with(LocalDensity.current) { radius.toPx() }
     // Set once per radius, not on every draw: a fresh effect object each frame made the layer re-validate its blur.
-    remember(blurLayer, radiusPx) { blurLayer.renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp) }
+    // A strong blur hides detail anyway, so it is worked out on a quarter-size copy: far fewer pixels per scroll frame.
+    val shrink = if (radiusPx >= 24f) 4f else 1f
+    remember(blurLayer, radiusPx) { blurLayer.renderEffect = BlurEffect(radiusPx / shrink, radiusPx / shrink, TileMode.Clamp) }
     return this
         .onGloballyPositioned { holder.coordinates = it }
         .clip(shape)
@@ -122,13 +129,14 @@ fun Modifier.frostedBackdrop(state: BackdropState?, enabled: Boolean, shape: Sha
             val me = holder.coordinates ?: return@drawBehind
             if (!source.isAttached || !me.isAttached) return@drawBehind
             val topLeft = source.localPositionOf(me, Offset.Zero)
-            blurLayer.record {
-                // The screens are see-through (the animation sits behind them), so the blurred copy gets the page
-                // colour underneath. Without it the blur only had pixels where a poster or card was, which made
-                // the frosted areas look like blotches instead of an even haze.
-                drawRect(com.ansu.anime.ui.theme.AnsuColors.Background)
-                translate(-topLeft.x, -topLeft.y) { drawLayer(active.layer) }
+            val full = size
+            val small = IntSize((full.width / shrink).toInt().coerceAtLeast(1), (full.height / shrink).toInt().coerceAtLeast(1))
+            blurLayer.record(this, layoutDirection, small) {
+                scale(1f / shrink, 1f / shrink, Offset.Zero) {
+                    drawRect(com.ansu.anime.ui.theme.AnsuColors.Background, size = full)
+                    translate(-topLeft.x, -topLeft.y) { drawLayer(active.layer) }
+                }
             }
-            drawLayer(blurLayer)
+            scale(full.width / small.width, full.height / small.height, Offset.Zero) { drawLayer(blurLayer) }
         }
 }

@@ -163,7 +163,9 @@ fun SubtitleSettingsScreen(container: AppContainer, navController: NavHostContro
                     GlassContentRow(title = tx(R.string.ui_set_f30869a5), description = tx(R.string.ui_set_594b2959)) {
                         val name = subtitleFontName
                         if (name == null) {
+                            if (!com.ansu.anime.ui.tv.rememberIsTv()) {
                             FontDropBox(label = tx(R.string.ui_set_054eab90), hint = ".ttf or .otf", onClick = { subtitleFontPicker.launch(arrayOf("*/*")) })
+                            }
                         } else {
                             FontCard(name = name, onDelete = { appearance.clearFont(forSubtitles = true) })
                         }
