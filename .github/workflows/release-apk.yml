@@ -166,6 +166,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
+          mkdir -p keystore
           if [ -n "$KEYSTORE_BASE64" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 -d > keystore/anisu.jks
             echo "Signing with the keystore from the KEYSTORE_BASE64 secret."
